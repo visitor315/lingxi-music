@@ -2039,37 +2039,76 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setSystemBarsDarkBackground(final boolean darkBg) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Window window = getWindow();
+                        if (window == null) return;
+                        View decor = window.getDecorView();
+                        if (decor == null) return;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            android.view.WindowInsetsController controller = decor.getWindowInsetsController();
+                            if (controller != null) {
+                                int mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                         | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                                controller.setSystemBarsAppearance(darkBg ? 0 : mask, mask);
+                            }
+                        }
+                        int flags = decor.getSystemUiVisibility();
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            if (darkBg) flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                            else flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                        }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            if (darkBg) flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                            else flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                        }
+                        decor.setSystemUiVisibility(flags);
+                    } catch (Exception ignored) {}
+                }
+            });
+        }
+
+        @JavascriptInterface
         public boolean isDesktopLyricsActive() {
             return isFloatingLyricsActive;
+        }
+
+        private java.net.HttpURLConnection openHttpWithRedirects(String urlStr, int timeoutMs) throws Exception {
+            java.net.URL url = new java.net.URL(urlStr);
+            java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+            int t = timeoutMs > 0 ? timeoutMs : 6000;
+            conn.setConnectTimeout(t);
+            conn.setReadTimeout(t + 2000);
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
+            conn.setRequestProperty("Referer", "https://music.163.com/");
+            conn.setInstanceFollowRedirects(true);
+
+            int code = conn.getResponseCode();
+            int redirects = 0;
+            while ((code == 301 || code == 302 || code == 303 || code == 307 || code == 308) && redirects < 5) {
+                String loc = conn.getHeaderField("Location");
+                if (loc == null || loc.isEmpty()) break;
+                conn.disconnect();
+                url = new java.net.URL(loc);
+                conn = (java.net.HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(t);
+                conn.setReadTimeout(t + 2000);
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
+                conn.setRequestProperty("Referer", "https://music.163.com/");
+                code = conn.getResponseCode();
+                redirects++;
+            }
+            return conn;
         }
 
         @JavascriptInterface
         public String fetchHttpSync(final String urlStr, final int timeoutMs) {
             try {
-                java.net.URL url = new java.net.URL(urlStr);
-                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
-                int t = timeoutMs > 0 ? timeoutMs : 6000;
-                conn.setConnectTimeout(t);
-                conn.setReadTimeout(t + 2000);
-                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
-                conn.setRequestProperty("Referer", "https://music.163.com/");
-                conn.setInstanceFollowRedirects(true);
-
+                java.net.HttpURLConnection conn = openHttpWithRedirects(urlStr, timeoutMs);
                 int code = conn.getResponseCode();
-                int redirects = 0;
-                while ((code == 301 || code == 302 || code == 303 || code == 307 || code == 308) && redirects < 5) {
-                    String loc = conn.getHeaderField("Location");
-                    if (loc == null || loc.isEmpty()) break;
-                    conn.disconnect();
-                    url = new java.net.URL(loc);
-                    conn = (java.net.HttpURLConnection) url.openConnection();
-                    conn.setConnectTimeout(t);
-                    conn.setReadTimeout(t + 2000);
-                    conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
-                    conn.setRequestProperty("Referer", "https://music.163.com/");
-                    code = conn.getResponseCode();
-                    redirects++;
-                }
 
                 java.io.InputStream in = (code >= 200 && code < 400) ? conn.getInputStream() : conn.getErrorStream();
                 if (in == null) return "{\"ok\":false,\"status\":" + code + ",\"error\":\"no_stream\"}";
@@ -2081,17 +2120,68 @@ public class MainActivity extends Activity {
                     sb.append(line).append("\n");
                 }
                 reader.close();
+                String finalUrlStr = conn.getURL().toString();
                 conn.disconnect();
 
                 org.json.JSONObject result = new org.json.JSONObject();
                 result.put("ok", code >= 200 && code < 400);
                 result.put("status", code);
                 result.put("data", sb.toString());
-                result.put("finalUrl", url.toString());
+                result.put("finalUrl", finalUrlStr);
                 return result.toString();
             } catch (Exception e) {
                 return "{\"ok\":false,\"status\":-1,\"error\":\"" + (e.getMessage() != null ? e.getMessage().replace("\"", "'") : "network_error") + "\"}";
             }
+        }
+
+        @JavascriptInterface
+        public void fetchCoverDataAsync(final String urlStr, final String callbackId) {
+            HTTP_EXECUTOR.execute(new Runnable() {
+                @Override
+                public void run() {
+                    String dataUri = "";
+                    java.net.HttpURLConnection conn = null;
+                    Bitmap decoded = null;
+                    Bitmap scaled = null;
+                    try {
+                        conn = openHttpWithRedirects(urlStr, 5000);
+                        int code = conn.getResponseCode();
+                        if (code >= 200 && code < 400) {
+                            java.io.InputStream in = conn.getInputStream();
+                            if (in != null) {
+                                decoded = BitmapFactory.decodeStream(in);
+                                in.close();
+                            }
+                            if (decoded != null) {
+                                scaled = Bitmap.createScaledBitmap(decoded, 32, 32, true);
+                                java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+                                scaled.compress(Bitmap.CompressFormat.JPEG, 82, baos);
+                                String b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+                                dataUri = "data:image/jpeg;base64," + b64;
+                            }
+                        }
+                    } catch (Exception ignored) {
+                    } finally {
+                        if (scaled != null && scaled != decoded) scaled.recycle();
+                        if (decoded != null) decoded.recycle();
+                        if (conn != null) conn.disconnect();
+                    }
+                    final String safeDataUri = dataUri;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (webView != null) {
+                                try {
+                                    String escapedId = callbackId != null ? callbackId.replace("'", "\\'") : "";
+                                    String js = "if (window.__onFetchCoverDataCallback) { window.__onFetchCoverDataCallback('"
+                                        + escapedId + "', '" + safeDataUri + "'); }";
+                                    webView.evaluateJavascript(js, null);
+                                } catch (Exception ignored) {}
+                            }
+                        }
+                    });
+                }
+            });
         }
 
         @JavascriptInterface

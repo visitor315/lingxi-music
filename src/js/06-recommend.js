@@ -1684,11 +1684,15 @@ function togglePlayMode() {
 function playPrev() {
   if (!currentPlaybackQueue.length) return;
   if (playMode === 'random') {
-    let prev = Math.floor(Math.random() * currentPlaybackQueue.length);
-    if (currentPlaybackQueue.length > 1 && prev === currentIndex) {
-      prev = (prev - 1 + currentPlaybackQueue.length) % currentPlaybackQueue.length;
+    // 随机模式：优先从播放历史栈回退到上一首实际听过的歌，栈空时才随机兜底
+    const histIdx = popRandomPlayHistory();
+    if (histIdx >= 0) {
+      skipRandomHistoryPush = true;
+      playSongAtQueue(histIdx);
+      skipRandomHistoryPush = false;
+    } else {
+      playSongAtQueue(pickRandomQueueIndex());
     }
-    playSongAtQueue(prev);
   } else if (playMode === 'order') {
     if (currentIndex > 0) {
       playSongAtQueue(currentIndex - 1);
@@ -1710,11 +1714,7 @@ function playNext() {
     }
   }
   if (playMode === 'random') {
-    let next = Math.floor(Math.random() * currentPlaybackQueue.length);
-    if (currentPlaybackQueue.length > 1 && next === currentIndex) {
-      next = (next + 1) % currentPlaybackQueue.length;
-    }
-    playSongAtQueue(next);
+    playSongAtQueue(pickRandomQueueIndex());
   } else if (playMode === 'order') {
     if (currentIndex < currentPlaybackQueue.length - 1) {
       playSongAtQueue(currentIndex + 1);
@@ -1864,6 +1864,26 @@ function updateUI() {
   document.getElementById('totalTime').textContent = formatTime(song.duration);
   const heartBtn = document.getElementById('topHeartBtn') || document.getElementById('bottomHeartBtn');
   if (heartBtn) heartBtn.classList.toggle('unfav', !song.isFav);
+  const bHeart = document.getElementById('bottomHeartBtn');
+  if (bHeart) {
+    if (bHeart.dataset.animSongId && bHeart.dataset.animSongId !== String(song.id)) {
+      bHeart.classList.remove('fav-animating');
+      if (bHeart._favAnimTimer) {
+        clearTimeout(bHeart._favAnimTimer);
+        bHeart._favAnimTimer = null;
+      }
+    }
+    bHeart.classList.toggle('unfav', !song.isFav);
+  }
+  const pSrcTag = document.getElementById('playerSourceTag');
+  if (pSrcTag) {
+    if (song && !song.isLocal && song.title) {
+      pSrcTag.style.display = '';
+      pSrcTag.textContent = (typeof SOURCE_DISPLAY_NAMES !== 'undefined' && SOURCE_DISPLAY_NAMES[song.source]) ? SOURCE_DISPLAY_NAMES[song.source] : '网易云';
+    } else {
+      pSrcTag.style.display = 'none';
+    }
+  }
 
   if (typeof updateFixedRadioCardUI === 'function') {
     updateFixedRadioCardUI();

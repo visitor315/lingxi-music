@@ -90,6 +90,54 @@ function escapeHtml(str) {
 
 const searchResultCache = new Map();
 
+/* ============ 伴奏与劣质版本统一防御（自动换源匹配时严格拦截） ============ */
+/* 标题黑名单：伴奏、无人声、纯音乐器乐版、翻唱、现场版与试听残片等。
+   仅拦截自动匹配场景；用户搜索词本身包含此类字样时自动放行，保证主动搜索伴奏不受影响 */
+const BAD_AUTO_MATCH_KEYWORDS = [
+  '伴奏', '无人声', '纯音乐', '钢琴版', '吉他版', '八音盒', '哼唱版', '消音版', '翻唱', '现场版',
+  'instrumental', 'karaoke', '卡拉ok', 'offvocal', 'backingtrack', 'minustrack',
+  '试听', '片段', '铃声', '30s', '30秒', '副歌', '高潮版', '截取'
+];
+
+function isBadAutoMatchTitle(name) {
+  if (!name) return false;
+  const n = String(name).toLowerCase().replace(/[\s\-_—~]/g, '');
+  return BAD_AUTO_MATCH_KEYWORDS.some(k => n.includes(k.toLowerCase().replace(/[\s\-_—~]/g, '')));
+}
+
+/* 音源平台展示名映射（严禁使用间隔号，一律使用半角减号） */
+const SOURCE_DISPLAY_NAMES = { netease: '网易云', tencent: 'QQ音乐', kugou: '酷狗', auto: '智能' };
+
+/* 从多源检索结果中挑选最优候选：
+   1. 严格过滤伴奏与劣质版本标题（allowBadVersion 为 true 时放行，用于用户主动聆听伴奏等场景）；
+   2. 优先时长与原曲对齐的母带（±8 秒，其次 ±15 秒），坚决拒绝随机匹配到伴奏版；
+   3. excludeKeys 中的「源_id」组合将被排除（通常是当前已验证异常的音源组合） */
+function pickBestAudioCandidate(matches, refDurationSec, excludeKeys, allowBadVersion) {
+  if (!Array.isArray(matches) || matches.length === 0) return null;
+  const clean = matches.filter(item => {
+    if (!item) return false;
+    const candId = String(item.url_id || item.id || '');
+    if (!candId) return false;
+    const candSource = item.source || 'netease';
+    if (excludeKeys && excludeKeys.has(candSource + '_' + candId)) return false;
+    if (item.duration > 0 && item.duration < 50) return false;
+    if (!allowBadVersion && isBadAutoMatchTitle(item.name || item.title || '')) return false;
+    return true;
+  });
+  if (clean.length === 0) return null;
+  if (refDurationSec > 0) {
+    const byWindow = (win) => clean.find(item => item.duration > 0 && Math.abs(item.duration - refDurationSec) <= win);
+    return byWindow(8) || byWindow(15) || clean[0];
+  }
+  return clean[0];
+}
+
+/* 判定用户是否正在主动聆听伴奏等特殊版本：以歌曲自身标题包含黑名单字样为准，
+   此时自动换源匹配必须放行同类候选，绝不允许把用户故意点播的伴奏版切走 */
+function isDeliberateSpecialVersion(song) {
+  return !!(song && !song.isLocal && isBadAutoMatchTitle(song.title || ''));
+}
+
 /* 核心异步搜索请求：融合本地已存曲库与全网检索（本地秒出+全网无阻塞异步汇流） */
 async function executeSearch(keyword) {
   saveSearchHistory(keyword);
@@ -233,11 +281,22 @@ async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = 
     timeout: 3600
   };
 
+  const kugouCandidate = {
+    url: `https://music-api.gdstudio.xyz/api.php?types=search&count=${count}&source=kugou&pages=${page}&name=${encodedKw}`,
+    defaultSource: 'kugou',
+    timeout: 3600
+  };
+
   if (preferredSource === 'tencent') {
     candidates.push(tencentCandidate, neteaseCandidate, injahowCandidate);
+  } else if (preferredSource === 'kugou') {
+    candidates.push(kugouCandidate, tencentCandidate, neteaseCandidate, injahowCandidate);
   } else {
     candidates.push(neteaseCandidate, injahowCandidate, tencentCandidate);
   }
+
+  // 用户搜索词本身即包含伴奏等字样时，视为主动想听伴奏版本，结果过滤自动放行
+  const kwWantsBadVersion = BAD_AUTO_MATCH_KEYWORDS.some(k => keyword.toLowerCase().includes(k.toLowerCase()));
 
   // 用户自建或备用自定义通道
   if (currentApiBase && !currentApiBase.includes('injahow') && !currentApiBase.includes('gdstudio')) {
@@ -294,6 +353,8 @@ async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = 
         const lowName = s.name.toLowerCase();
         const trialKw = ['试听', '片段', '铃声', '30s', '30秒', '副歌', '高潮版', '截取'];
         if (trialKw.some(k => lowName.includes(k))) return false;
+        // 主动拦截伴奏与劣质版本流入自动换源匹配链路（用户明确搜索伴奏时放行）
+        if (!kwWantsBadVersion && isBadAutoMatchTitle(s.name)) return false;
         return true;
       });
 
@@ -1352,6 +1413,190 @@ async function fetchLyricForSong(songId, songTitle, source = 'netease', songArti
 }
 
 let currentAppliedCoverUrl = null;
+const playerBgPaletteCache = new Map();
+const pendingCoverColorCallbacks = new Map();
+
+if (typeof window !== 'undefined' && !window.__onFetchCoverDataCallback) {
+  window.__onFetchCoverDataCallback = function(callbackId, dataUri) {
+    const cb = pendingCoverColorCallbacks.get(callbackId);
+    if (cb) {
+      pendingCoverColorCallbacks.delete(callbackId);
+      cb(dataUri || '');
+    }
+  };
+}
+
+function rgbToHslNormalized(r, g, b) {
+  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+  let h = 0, s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case rn: h = (gn - bn) / d + (gn < bn ? 6 : 0); break;
+      case gn: h = (bn - rn) / d + 2; break;
+      case bn: h = (rn - gn) / d + 4; break;
+    }
+    h = Math.round(h * 60);
+  }
+  return { h, s, l };
+}
+
+function buildMoodyPlayerPalette(imgEl) {
+  const size = 24;
+  const cvs = document.createElement('canvas');
+  cvs.width = size;
+  cvs.height = size;
+  const ctx = cvs.getContext('2d');
+  ctx.drawImage(imgEl, 0, 0, size, size);
+  const data = ctx.getImageData(2, 2, size - 4, size - 4).data;
+
+  // 对内裁区域进行 RGB 8x8x8 分桶聚类，找出封面占比最高的主色块
+  const buckets = new Map();
+  for (let i = 0; i < data.length; i += 4) {
+    const a = data[i + 3];
+    if (a < 128) continue;
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const isExtremeEdge = (r > 242 && g > 242 && b > 242) || (r < 15 && g < 15 && b < 15);
+    const weight = isExtremeEdge ? 0.25 : 1.0;
+    const key = ((r >> 5) << 10) | ((g >> 5) << 5) | (b >> 5);
+    let bkt = buckets.get(key);
+    if (!bkt) {
+      bkt = { weight: 0, count: 0, rSum: 0, gSum: 0, bSum: 0 };
+      buckets.set(key, bkt);
+    }
+    bkt.weight += weight;
+    bkt.count += 1;
+    bkt.rSum += r;
+    bkt.gSum += g;
+    bkt.bSum += b;
+  }
+
+  let best = null;
+  for (const bkt of buckets.values()) {
+    if (!best || bkt.weight > best.weight) best = bkt;
+  }
+  if (!best || !best.count) return null;
+
+  const avgR = best.rSum / best.count;
+  const avgG = best.gSum / best.count;
+  const avgB = best.bSum / best.count;
+  const { h, s } = rgbToHslNormalized(avgR, avgG, avgB);
+
+  if (s < 0.08) {
+    const graySat = Math.round(s * 100);
+    return {
+      top: `hsl(${h}, ${graySat}%, 26%)`,
+      mid: `hsl(${h}, ${graySat}%, 20%)`,
+      bot: `hsl(${h}, ${graySat}%, 13%)`,
+      topNight: `hsl(${h}, ${graySat}%, 21%)`,
+      midNight: `hsl(${h}, ${graySat}%, 16%)`,
+      botNight: `hsl(${h}, ${graySat}%, 11%)`
+    };
+  }
+
+  // 压低饱和度与明度（最高不超过 34%），确保任何鲜艳封面都化成耐看不刺眼的深色背景
+  const sat = Math.round(Math.min(34, Math.max(16, s * 42 + 10)));
+  const lumShift = (h >= 45 && h <= 165) ? -3 : ((h >= 215 && h <= 275) ? 2 : 0);
+  const satNight = Math.max(12, sat - 3);
+  return {
+    top: `hsl(${h}, ${sat}%, ${29 + lumShift}%)`,
+    mid: `hsl(${h}, ${Math.min(38, sat + 2)}%, ${22 + lumShift}%)`,
+    bot: `hsl(${h}, ${Math.min(40, sat + 4)}%, ${14 + lumShift}%)`,
+    topNight: `hsl(${h}, ${satNight}%, ${23 + lumShift}%)`,
+    midNight: `hsl(${h}, ${Math.min(34, satNight + 2)}%, ${17 + lumShift}%)`,
+    botNight: `hsl(${h}, ${Math.min(36, satNight + 3)}%, ${11 + lumShift}%)`
+  };
+}
+
+function setFullPlayerBgPalette(palette) {
+  const player = document.getElementById('viewPlayerFull');
+  if (!player) return;
+  const props = [
+    ['--player-bg-top', 'top'],
+    ['--player-bg-mid', 'mid'],
+    ['--player-bg-bot', 'bot'],
+    ['--player-bg-top-night', 'topNight'],
+    ['--player-bg-mid-night', 'midNight'],
+    ['--player-bg-bot-night', 'botNight']
+  ];
+  for (const [cssVar, key] of props) {
+    if (palette && palette[key]) {
+      player.style.setProperty(cssVar, palette[key]);
+    } else {
+      player.style.removeProperty(cssVar);
+    }
+  }
+}
+
+function updatePlayerBackgroundFromCover(coverUrl) {
+  if (!useExtractedCover || !coverUrl) {
+    setFullPlayerBgPalette(null);
+    return;
+  }
+  if (playerBgPaletteCache.has(coverUrl)) {
+    setFullPlayerBgPalette(playerBgPaletteCache.get(coverUrl));
+    return;
+  }
+
+  const processDataOrImageUrl = (sampleUrl, useCorsAttr) => {
+    if (!sampleUrl) {
+      if (currentAppliedCoverUrl === coverUrl) setFullPlayerBgPalette(null);
+      return;
+    }
+    const probe = new Image();
+    if (useCorsAttr) probe.crossOrigin = 'Anonymous';
+    probe.onload = function() {
+      try {
+        const palette = buildMoodyPlayerPalette(probe);
+        if (palette) {
+          if (playerBgPaletteCache.size > 48) {
+            const firstKey = playerBgPaletteCache.keys().next().value;
+            playerBgPaletteCache.delete(firstKey);
+          }
+          playerBgPaletteCache.set(coverUrl, palette);
+        }
+        if (currentAppliedCoverUrl === coverUrl) {
+          setFullPlayerBgPalette(palette);
+        }
+      } catch (e) {
+        if (currentAppliedCoverUrl === coverUrl) setFullPlayerBgPalette(null);
+      }
+    };
+    probe.onerror = function() {
+      if (currentAppliedCoverUrl === coverUrl) setFullPlayerBgPalette(null);
+    };
+    probe.src = sampleUrl;
+  };
+
+  if (coverUrl.startsWith('data:') || coverUrl.startsWith('blob:')) {
+    processDataOrImageUrl(coverUrl, false);
+    return;
+  }
+
+  // Android WebView 下通过原生桥接先取 32x32 缩略 Base64，彻底绕开 file:// 域下的 Canvas 跨域限制
+  if (window.AndroidBridge && window.AndroidBridge.fetchCoverDataAsync && /^https?:\/\//i.test(coverUrl)) {
+    const cbId = 'cov_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    pendingCoverColorCallbacks.set(cbId, (dataUri) => {
+      if (currentAppliedCoverUrl !== coverUrl) return;
+      if (dataUri) {
+        processDataOrImageUrl(dataUri, false);
+      } else {
+        processDataOrImageUrl(coverUrl, true);
+      }
+    });
+    try {
+      window.AndroidBridge.fetchCoverDataAsync(coverUrl, cbId);
+      return;
+    } catch (e) {
+      pendingCoverColorCallbacks.delete(cbId);
+    }
+  }
+
+  processDataOrImageUrl(coverUrl, /^https?:\/\//i.test(coverUrl));
+}
 
 function applySongCoverToUI(coverUrl) {
   if (useExtractedCover && coverUrl && coverUrl === currentAppliedCoverUrl) {
@@ -1375,11 +1620,12 @@ function applySongCoverToUI(coverUrl) {
       bottomDisc.style.background = '';
       bottomDisc.innerHTML = '<div class="disc-center-dot"></div>';
     }
+    setFullPlayerBgPalette(null);
   }
 
   function renderCover(url) {
     if (plate) {
-      plate.style.background = `radial-gradient(circle at 50% 50%, rgba(20,20,20,0.5) 0%, #151413 75%), url('${url}') center/cover no-repeat`;
+      plate.style.background = '';
     }
     if (centerEl) {
       centerEl.style.background = `url('${url}') center/cover no-repeat`;
@@ -1389,6 +1635,7 @@ function applySongCoverToUI(coverUrl) {
       bottomDisc.style.background = `url('${url}') center/cover no-repeat`;
       bottomDisc.innerHTML = '';
     }
+    updatePlayerBackgroundFromCover(url);
   }
 
   if (useExtractedCover && coverUrl) {

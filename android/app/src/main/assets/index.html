@@ -1,18 +1,33 @@
 <!DOCTYPE html>
+
 <html lang="zh-CN">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
 <title>灵犀音乐</title>
+
 <link rel="icon" type="image/png" href="icon.png">
+
 <link rel="apple-touch-icon" href="icon.png">
+
 <link rel="manifest" href="manifest.json">
+
 <meta name="theme-color" content="#F7F7F5">
+
 <meta name="mobile-web-app-capable" content="yes">
+
 <meta name="apple-mobile-web-app-capable" content="yes">
+
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.1.0/style.css">
+
 <style>
+
 /* 本地内置加载霞鹜文楷字体，100% 离线生效，杜绝 Google Fonts 阻塞 */
 @font-face {
 font-family: 'LXGW WenKai';
@@ -1426,6 +1441,20 @@ line-height: 1.25;
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
+/* 弹窗标题下的素雅说明行（如音源切换弹窗的当前曲目与当前音源提示） */
+.color-modal-desc {
+font-size: 12px;
+font-weight: 400;
+color: var(--ink-light, #8A8880);
+padding: 0 24px 10px;
+letter-spacing: 0.2px;
+line-height: 1.4;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+max-width: 100%;
+box-sizing: border-box;
+}
 .color-option-row {
 display: flex;
 align-items: center;
@@ -1590,16 +1619,25 @@ color: var(--ink-black); resize: none; height: 60px; line-height: 1.5; padding-l
 }
 .edit-cell-textarea::placeholder { color: var(--ink-light); }
 /* ================== 10. 歌曲内部（全屏播放详情页） ================== */
+@property --player-bg-top { syntax: '<color>'; inherits: false; initial-value: #6B5233; }
+@property --player-bg-mid { syntax: '<color>'; inherits: false; initial-value: #523D25; }
+@property --player-bg-bot { syntax: '<color>'; inherits: false; initial-value: #362717; }
+@property --player-bg-top-night { syntax: '<color>'; inherits: false; initial-value: #523E27; }
+@property --player-bg-mid-night { syntax: '<color>'; inherits: false; initial-value: #3D2E1C; }
+@property --player-bg-bot-night { syntax: '<color>'; inherits: false; initial-value: #261C11; }
 .view-player-full {
 position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-background: radial-gradient(circle at 50% 20%, #FAF9F7 0%, #EDEDEB 100%);
+background: linear-gradient(180deg, var(--player-bg-top, #6B5233) 0%, var(--player-bg-mid, #523D25) 48%, var(--player-bg-bot, #362717) 100%);
 z-index: 500; display: flex; flex-direction: column; justify-content: space-between;
 transform: translateY(100%);
 visibility: hidden;
-transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0.28s;
+transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0.28s, --player-bg-top 0.55s ease, --player-bg-mid 0.55s ease, --player-bg-bot 0.55s ease, --player-bg-top-night 0.55s ease, --player-bg-mid-night 0.55s ease, --player-bg-bot-night 0.55s ease;
 overflow: hidden;
 overflow-anchor: none;
 pointer-events: none;
+}
+body.night .view-player-full {
+background: linear-gradient(180deg, var(--player-bg-top-night, #523E27) 0%, var(--player-bg-mid-night, #3D2E1C) 48%, var(--player-bg-bot-night, #261C11) 100%);
 }
 .view-player-full.active {
 transform: translateY(0);
@@ -1607,63 +1645,75 @@ visibility: visible;
 pointer-events: auto;
 }
 .full-player-header {
-height: 80px; padding: 38px 16px 0; display: flex; align-items: center; justify-content: space-between;
+height: 80px; padding: 38px 8px 0; display: flex; align-items: center; justify-content: space-between;
 flex-shrink: 0; z-index: 30;
 }
 .header-btn {
-width: 42px; height: 42px; background: transparent !important; border: none; display: flex;
-align-items: center; justify-content: center; color: var(--ink-dark); cursor: pointer;
+width: 40px; height: 40px; background: transparent !important; border: none; display: flex;
+align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.88); cursor: pointer;
 }
 .header-btn.back-large-btn svg { width: 24px; height: 24px; stroke-width: 1.65; stroke: currentColor; fill: none; }
-.header-title-box { text-align: center; flex: 1; min-width: 0; padding: 0 10px; }
-.song-main-title { font-size: 16px; font-weight: 600; color: var(--ink-black); letter-spacing: 0.2px; }
-.song-main-artist { font-size: 11px; color: var(--ink-gray); margin-top: 2px; }
-.header-right-placeholder { width: 42px; height: 42px; }
+.header-title-box { text-align: center; flex: 1; min-width: 0; padding: 0 10px; display: flex; align-items: center; justify-content: center; }
+.header-right-placeholder { width: 40px; height: 40px; }
 .disc-stage {
 flex: 1; position: relative; display: flex; flex-direction: column; align-items: center;
-justify-content: flex-start; padding-top: 50px; padding-bottom: 20px; overflow: hidden;
+justify-content: center; padding-top: 52px; padding-bottom: 0; overflow: hidden;
 }
 .turntable-assembly {
-position: relative; width: 250px; height: 250px; display: flex; align-items: center; justify-content: center;
-margin-top: 16px; cursor: pointer;
+position: relative; width: 298px; height: 298px; flex-shrink: 0; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
+margin-top: 8px; cursor: pointer;
 }
 .turntable-assembly::after {
-content: ''; position: absolute; width: 236px; height: 236px; border-radius: 50%;
-box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.05); pointer-events: none;
+content: ''; position: absolute; width: 298px; height: 298px; border-radius: 50%;
+background: radial-gradient(closest-side at 50% 50%, transparent 91.2%, rgba(255, 255, 255, 0.032) 92.6%, rgba(255, 255, 255, 0.062) 97.8%, rgba(255, 255, 255, 0.088) 99.4%, transparent 100%);
+pointer-events: none; z-index: 0;
 }
 .turntable-plate {
-width: 248px; height: 248px; border-radius: 50%;
-background: radial-gradient(circle at 50% 50%, #292826 0%, #151413 70%, #1d1c1a 100%);
-border: 7px solid rgba(226, 220, 208, 0.72) !important; display: flex; align-items: center; justify-content: center;
-position: relative; z-index: 1; animation: rotateDisc 22s linear infinite; animation-play-state: running; overflow: hidden;
+width: 274px; height: 274px; flex-shrink: 0; aspect-ratio: 1 / 1; border-radius: 50%;
+background: radial-gradient(circle at 50% 50%, #1c1b19 0%, #0d0d0c 68%, #161513 100%);
+border: none !important;
+box-shadow: 0 0 9px 1px rgba(0, 0, 0, 0.34);
+display: flex; align-items: center; justify-content: center;
+position: relative; z-index: 2; animation: rotateDisc 22s linear infinite; animation-play-state: running; overflow: hidden;
+box-sizing: border-box;
 }
 .turntable-plate::before {
-content: ''; position: absolute; inset: 14px; border-radius: 50%;
-border: 1px dashed rgba(255, 255, 255, 0.14);
-box-shadow: inset 0 0 0 18px rgba(0, 0, 0, 0.4), inset 0 0 0 20px rgba(255, 255, 255, 0.05);
+content: ''; position: absolute; inset: 4px; border-radius: 50%;
+background: repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.032) 0px, rgba(255, 255, 255, 0.032) 1px, transparent 1px, transparent 5px);
+box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
 pointer-events: none; z-index: 3;
 }
 .turntable-plate::after {
 content: ''; position: absolute; inset: 0; border-radius: 50%;
-background: conic-gradient(from 35deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.11) 32deg, rgba(255,255,255,0.22) 48deg, rgba(255,255,255,0.08) 64deg, rgba(255,255,255,0) 90deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,0.11) 212deg, rgba(255,255,255,0.22) 228deg, rgba(255,255,255,0.08) 244deg, rgba(255,255,255,0) 270deg);
+background: conic-gradient(from 40deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.06) 28deg, rgba(255,255,255,0.13) 44deg, rgba(255,255,255,0.05) 60deg, rgba(255,255,255,0) 88deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,0.06) 208deg, rgba(255,255,255,0.13) 224deg, rgba(255,255,255,0.05) 240deg, rgba(255,255,255,0) 268deg);
 pointer-events: none; z-index: 4; mix-blend-mode: screen;
 }
 .turntable-plate.paused { animation-play-state: paused; }
 @keyframes rotateDisc { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .turntable-center {
-width: 86px; height: 86px; border-radius: 50%; background: #FFFFFF; border: 3px solid #1C1B19;
+width: 196px; height: 196px; flex-shrink: 0; aspect-ratio: 1 / 1; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; border: 3px solid #121211;
 display: flex; align-items: center; justify-content: center; position: relative; z-index: 5;
+overflow: hidden;
 }
-.turntable-center svg { width: 34px; height: 34px; stroke: var(--brand-terracotta); }
+.turntable-center svg { width: 58px; height: 58px; stroke: var(--brand-terracotta); }
 .tonearm-wrapper {
-position: absolute; top: -20px; right: 14px; width: 78px; height: 144px;
-transform-origin: 52px 14px; transform: rotate(4deg); transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.25, 1);
+position: absolute; top: -72px; left: 50%; margin-left: -24px; width: 168px; height: 150px;
+transform-origin: 24px 20px; transform: rotate(0deg); transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.25, 1);
 pointer-events: none; z-index: 10;
 }
-.tonearm-wrapper.paused { transform: rotate(-26deg); }
-.tonearm-svg { width: 100%; height: 100%; }
+.tonearm-wrapper.paused { transform: rotate(-15deg); }
+.tonearm-svg { width: 100%; height: 100%; overflow: visible; }
+@media (max-height: 760px) {
+.disc-stage { padding-top: 24px; }
+.turntable-assembly { width: 254px; height: 254px; margin-top: 6px; }
+.turntable-assembly::after { width: 254px; height: 254px; }
+.turntable-plate { width: 234px; height: 234px; border: none !important; }
+.turntable-center { width: 166px; height: 166px; }
+.tonearm-wrapper { top: -62px; transform: scale(0.86); }
+.tonearm-wrapper.paused { transform: scale(0.86) rotate(-15deg); }
+}
 .lyrics-simple-preview {
-margin-top: 26px; height: 56px; overflow: hidden; position: relative;
+margin-top: clamp(18px, 3.6vh, 30px); height: 56px; overflow: hidden; position: relative;
 display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; width: 90%; padding: 0 16px;
 }
 .preview-scroll-track {
@@ -1672,34 +1722,34 @@ display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100
 .lyric-row-main {
 font-size: 15px; font-weight: 500; letter-spacing: 0.4px; height: 26px; line-height: 26px;
 display: inline-block; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; overflow: hidden;
-color: var(--lyric-inactive);
+color: rgba(255, 255, 255, 0.44);
 transform: none !important;
 }
 .lyric-row-main .lyric-text-body {
-background: linear-gradient(to right, var(--brand-blue) var(--fill-pct, 0%), var(--lyric-inactive) var(--fill-pct, 0%));
+background: linear-gradient(to right, #FFFFFF var(--fill-pct, 0%), rgba(255, 255, 255, 0.44) var(--fill-pct, 0%));
 -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
 .lyric-row-main.pending {
-color: var(--brand-blue) !important;
--webkit-text-fill-color: var(--brand-blue) !important;
+color: #FFFFFF !important;
+-webkit-text-fill-color: #FFFFFF !important;
 transform: none !important;
 }
 .lyric-row-main.pending .lyric-singer-tag {
-color: var(--brand-blue) !important;
--webkit-text-fill-color: var(--brand-blue) !important;
+color: #FFFFFF !important;
+-webkit-text-fill-color: #FFFFFF !important;
 background: none !important;
 -webkit-background-clip: initial !important;
 }
 .lyric-row-main.pending .lyric-text-body {
 background: none !important;
 -webkit-background-clip: initial !important;
--webkit-text-fill-color: var(--brand-blue) !important;
-color: var(--brand-blue) !important;
+-webkit-text-fill-color: #FFFFFF !important;
+color: #FFFFFF !important;
 }
 .lyric-row-sub {
-font-size: 15px; font-weight: 500; color: var(--ink-light); letter-spacing: 0.4px; height: 26px; line-height: 26px;
+font-size: 15px; font-weight: 500; color: rgba(255, 255, 255, 0.46); letter-spacing: 0.4px; height: 26px; line-height: 26px;
 white-space: nowrap; text-overflow: ellipsis; max-width: 100%; overflow: hidden;
-opacity: 0.55;
+opacity: 1;
 transform: none !important;
 }
 /* 纯歌词容器 */
@@ -1727,8 +1777,8 @@ border-radius: 0 !important;
 vertical-align: baseline !important;
 }
 .lyric-line-item.active .lyric-singer-tag {
-color: var(--brand-blue);
--webkit-text-fill-color: var(--brand-blue);
+color: #FFFFFF;
+-webkit-text-fill-color: #FFFFFF;
 }
 .lyric-row-main .lyric-singer-tag {
 display: inline;
@@ -1736,12 +1786,12 @@ font: inherit;
 font-size: inherit;
 font-weight: inherit;
 letter-spacing: inherit;
-color: var(--brand-blue);
--webkit-text-fill-color: var(--brand-blue);
+color: #FFFFFF;
+-webkit-text-fill-color: #FFFFFF;
 }
 .lyric-line-item {
 font-size: 15px; line-height: 1.5; letter-spacing: 0.4px; padding: 5px 14px; pointer-events: auto; cursor: pointer;
-color: var(--lyric-inactive);
+color: rgba(255, 255, 255, 0.44);
 transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.25s ease, opacity 0.2s ease;
 position: relative; display: inline-block; user-select: none; will-change: transform;
 }
@@ -1750,61 +1800,530 @@ position: relative; display: inline-block; user-select: none; will-change: trans
 font-weight: 600; transform: scale(1.08);
 }
 .lyric-line-item.active .lyric-text-body {
-background: linear-gradient(to right, var(--brand-blue) var(--fill-pct, 0%), var(--lyric-inactive) var(--fill-pct, 0%));
+background: linear-gradient(to right, #FFFFFF var(--fill-pct, 0%), rgba(255, 255, 255, 0.44) var(--fill-pct, 0%));
 -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
 .lyric-line-item.active:not(:has(.lyric-text-body)) {
-background: linear-gradient(to right, var(--brand-blue) var(--fill-pct, 0%), var(--lyric-inactive) var(--fill-pct, 0%));
+background: linear-gradient(to right, #FFFFFF var(--fill-pct, 0%), rgba(255, 255, 255, 0.44) var(--fill-pct, 0%));
 -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
-.lyric-line-item.passed { color: var(--lyric-inactive); opacity: 0.55; }
+.lyric-line-item.passed { color: rgba(255, 255, 255, 0.34); opacity: 1; }
 .lyrics-seek-crossline {
 position: absolute; left: 0; right: 0; top: 42%; transform: translateY(-50%); height: 32px;
 display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
 pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.25s ease; z-index: 18;
 }
 .lyrics-seek-crossline.visible { opacity: 1; visibility: visible; }
-.crossline-time-tag { font-size: 11px; color: var(--ink-light); width: 32px; text-align: left; }
-.crossline-gradient-left { width: 30px; height: 1.2px; margin-left: 6px; background: linear-gradient(to right, rgba(22, 23, 24, 0.42) 0%, rgba(22, 23, 24, 0) 100%); }
-.crossline-gradient-right { width: 30px; height: 1.2px; margin-right: 8px; background: linear-gradient(to left, rgba(22, 23, 24, 0.42) 0%, rgba(22, 23, 24, 0) 100%); }
+.crossline-time-tag { font-size: 11px; color: rgba(255, 255, 255, 0.65); width: 32px; text-align: left; }
+.crossline-gradient-left { width: 30px; height: 1.2px; margin-left: 6px; background: linear-gradient(to right, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%); }
+.crossline-gradient-right { width: 30px; height: 1.2px; margin-right: 8px; background: linear-gradient(to left, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%); }
 .crossline-play-btn {
-width: 17px; height: 17px; border-radius: 50%; border: 1.1px solid #6C7075; color: #4D5054;
+width: 17px; height: 17px; border-radius: 50%; border: 1.1px solid rgba(255, 255, 255, 0.55); color: rgba(255, 255, 255, 0.85);
 display: flex; align-items: center; justify-content: center; pointer-events: auto; cursor: pointer;
 }
 .crossline-play-btn svg { width: 10px; height: 10px; fill: currentColor; stroke: none; margin-left: 1.2px; }
 /* 详情页底部工具栏 */
 .player-controls-panel {
-padding: 10px 24px calc(14px + var(--safe-bottom, 0px));
-display: flex; flex-direction: column; gap: 20px; flex-shrink: 0; z-index: 30;
+padding: 6px 22px calc(22px + var(--safe-bottom, 0px));
+display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; z-index: 30;
 }
-.btn-quality svg { width: 26.5px; height: 24px; stroke: currentColor; fill: none; }
-.btn-heart svg { width: 18.5px; height: 18.5px; fill: var(--heart-red) !important; stroke: var(--heart-red) !important; stroke-width: 1.2; transition: transform 0.2s ease, fill 0.2s ease; }
-.btn-heart.unfav svg { fill: none !important; stroke: #5C5E62 !important; }
-.header-btn.btn-heart:active svg { transform: scale(0.88); }
-.btn-more svg { width: 18px; height: 18px; stroke: #5C5E62; fill: none; stroke-width: 1.8; }
-.progress-container { display: flex; align-items: center; gap: 12px; }
-.time-label { font-size: 12px; color: var(--ink-light); width: 34px; text-align: center; }
+/* 网易云同款歌曲信息与操作栏（第一行歌名操作比肩齐平，第二行歌手） */
+.player-song-meta-box {
+display: flex;
+flex-direction: column;
+gap: 3px;
+padding: 0 4px;
+}
+.player-title-actions-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+min-height: 28px;
+}
+.player-title-actions-row .song-main-title {
+font-size: 20px;
+font-weight: 650;
+color: rgba(255, 255, 255, 0.80);
+letter-spacing: 0.2px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+text-align: left;
+flex: 1;
+min-width: 0;
+line-height: 1.25;
+}
+.player-song-meta-box .song-main-artist {
+font-size: 12.5px;
+color: rgba(255, 255, 255, 0.56);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+text-align: left;
+line-height: 1.2;
+}
+.player-song-actions {
+display: flex;
+align-items: center;
+gap: 14px;
+flex-shrink: 0;
+}
+.player-action-btn {
+position: relative;
+background: transparent !important;
+border: none;
+cursor: pointer;
+padding: 2px 0;
+display: inline-flex;
+align-items: flex-start;
+justify-content: flex-start;
+color: rgba(255, 255, 255, 0.74);
+user-select: none;
+-webkit-user-select: none;
+}
+.player-action-btn .action-svg {
+width: 24px;
+height: 24px;
+display: block;
+flex-shrink: 0;
+transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.player-action-btn:active .action-svg {
+transform: scale(0.85);
+}
+/* 纯原生断口爱心状态切换（无 mask 零隐患） */
+.player-action-btn.btn-heart.unfav .heart-fav-path,
+.player-action-btn.btn-heart.unfav .heart-fav-full-path { display: none; }
+.player-action-btn.btn-heart.unfav .heart-unfav-path { display: block; }
+.player-action-btn.btn-heart:not(.unfav) .heart-unfav-path { display: none; }
+.player-action-btn.btn-heart:not(.unfav) .heart-fav-path { display: block; }
+.player-action-btn.btn-heart .heart-fav-full-path { display: none; }
+/* 点击收藏时的两段式动效：完整红心顺滑弹跳（暂隐数字）-> 露出圆弧缺口并在原地渐现计数 */
+.player-action-btn.btn-heart:not(.unfav).fav-animating .action-svg {
+transform-origin: center center;
+animation: favHeartBounce 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.player-action-btn.btn-heart:not(.unfav).fav-animating .heart-fav-full-path {
+display: block;
+animation: favHeartFullOverlay 1.05s ease-in-out forwards;
+}
+.player-action-btn.btn-heart:not(.unfav).fav-animating .action-count-badge {
+transform-origin: center center;
+animation: favBadgeDelayedPop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes favHeartBounce {
+0%   { transform: scale(0.68); }
+26%  { transform: scale(1.20); }
+48%  { transform: scale(0.96); }
+64%  { transform: scale(1.02); }
+100% { transform: scale(1); }
+}
+@keyframes favHeartFullOverlay {
+0%, 54% { opacity: 1; }
+86%, 100% { opacity: 0; }
+}
+@keyframes favBadgeDelayedPop {
+0%, 52% { opacity: 0; visibility: hidden; transform: scale(0.84); }
+54%     { opacity: 0; visibility: visible; transform: scale(0.84); }
+86%     { opacity: 1; visibility: visible; transform: scale(1.04); }
+100%    { opacity: 1; visibility: visible; transform: scale(1); }
+}
+/* 嵌在右上角断口凹槽处的数量文字（内联流式定位，确保多位数绝不互撞溢出） */
+.player-action-btn .action-count-badge {
+position: static;
+margin-left: -7.5px;
+margin-top: -1px;
+font-size: 9px;
+line-height: 1;
+font-weight: 700;
+color: rgba(255, 255, 255, 0.72);
+pointer-events: none;
+white-space: nowrap;
+font-family: var(--font-system) !important;
+letter-spacing: -0.2px;
+}
+.player-action-btn.btn-heart:not(.unfav) .action-count-badge {
+color: #FF3340;
+}
+.player-action-btn.btn-comment .action-count-badge {
+margin-left: -6.5px;
+}
+.btn-more svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+.progress-container {
+display: flex;
+flex-direction: column;
+gap: 6px;
+width: 100%;
+}
 .seek-bar-wrap {
-flex: 1; height: 28px; display: flex; align-items: center; cursor: pointer; position: relative;
-touch-action: none; user-select: none; -webkit-user-select: none;
+width: 100%;
+height: 20px;
+display: flex;
+align-items: center;
+cursor: pointer;
+position: relative;
+touch-action: none;
+user-select: none;
+-webkit-user-select: none;
 }
-.seek-track { width: 100%; height: 3px; background: rgba(24, 26, 28, 0.12); border-radius: 1.5px; position: relative; overflow: hidden; pointer-events: none; }
-.seek-fill { height: 100%; width: 0%; background: var(--brand-blue); border-radius: 1.5px; pointer-events: none; }
+.seek-track { width: 100%; height: 2px; background: rgba(255, 255, 255, 0.18); border-radius: 1px; position: relative; overflow: hidden; pointer-events: none; }
+.seek-fill { height: 100%; width: 0%; background: rgba(255, 255, 255, 0.66); border-radius: 1px; pointer-events: none; }
 .seek-thumb {
 position: absolute; left: 0%; top: 50%; transform: translate(-50%, -50%);
-width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF; border: 2px solid var(--brand-blue);
-box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2); pointer-events: none; transition: transform 0.1s ease;
+width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.84); border: none;
+box-shadow: none; pointer-events: none; transition: transform 0.1s ease;
 }
 .seek-bar-wrap:active .seek-thumb {
-transform: translate(-50%, -50%) scale(1.3);
+transform: translate(-50%, -50%) scale(1.45);
 }
-.main-buttons-row { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 10px; }
-.ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: var(--ink-dark); display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; }
+.progress-time-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0 2px;
+}
+.time-label {
+font-size: 11px;
+color: rgba(255, 255, 255, 0.52);
+min-width: 36px;
+font-variant-numeric: tabular-nums;
+}
+.time-label.cur { text-align: left; }
+.time-label.total { text-align: right; }
+/* 音源纯文本，无边框，无描边，居中雅致 */
+.player-quality-text {
+background: transparent !important;
+border: none !important;
+outline: none;
+font-size: 11px;
+color: rgba(255, 255, 255, 0.52);
+cursor: pointer;
+padding: 0;
+margin: 0;
+letter-spacing: 0.2px;
+user-select: none;
+-webkit-user-select: none;
+transition: opacity 0.15s ease;
+}
+.player-quality-text:active {
+opacity: 0.45;
+}
+/* 手动音源切换入口：居中纯文本，点击弹出音源选择弹窗 */
+.player-source-text {
+padding-left: 0;
+white-space: nowrap;
+}
+.main-buttons-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 6px 16px; }
+.ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: rgba(255, 255, 255, 0.70); display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; }
 .ctrl-btn:active { opacity: 0.45; transform: scale(0.92); }
 .ctrl-btn svg { width: 23px; height: 23px; stroke-width: 1.4; stroke: currentColor; fill: none; }
 .ctrl-btn.filled svg { fill: currentColor; stroke: none; }
 .play-pause-big { width: 46px !important; height: 46px !important; }
-.play-pause-big svg { width: 34px !important; height: 34px !important; fill: var(--ink-black) !important; stroke: none !important; }
+.play-pause-big svg { width: 34px !important; height: 34px !important; fill: rgba(255, 255, 255, 0.76) !important; stroke: none !important; }
+/* 网易云评论预览抽屉（宣纸水墨风） */
+.comment-drawer-backdrop {
+position: fixed;
+inset: 0;
+background: rgba(0, 0, 0, 0.45);
+z-index: 600;
+opacity: 0;
+visibility: hidden;
+transition: opacity 0.25s ease, visibility 0.25s;
+backdrop-filter: blur(2px);
+-webkit-backdrop-filter: blur(2px);
+}
+.comment-drawer-backdrop.active {
+opacity: 1;
+visibility: visible;
+}
+.comment-drawer {
+position: fixed;
+left: 0;
+right: 0;
+bottom: 0;
+max-height: 72vh;
+height: 72vh;
+background: var(--paper-warm, #FAF9F7);
+border-radius: 20px 20px 0 0;
+box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.16);
+z-index: 610;
+display: flex;
+flex-direction: column;
+transform: translateY(100%);
+transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+overflow: hidden;
+}
+.comment-drawer.open {
+transform: translateY(0);
+}
+.comment-sheet-handle {
+width: 36px;
+height: 4px;
+border-radius: 2px;
+background: rgba(0, 0, 0, 0.16);
+margin: 10px auto 4px;
+flex-shrink: 0;
+}
+.comment-drawer-header {
+height: 44px;
+padding: 0 18px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+flex-shrink: 0;
+border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+.comment-header-title {
+display: flex;
+align-items: center;
+gap: 6px;
+font-size: 15px;
+font-weight: 650;
+color: var(--ink-black);
+}
+.comment-count-chip {
+font-size: 11px;
+font-weight: normal;
+color: var(--ink-gray);
+background: rgba(0, 0, 0, 0.05);
+padding: 1px 6px;
+border-radius: 10px;
+}
+.comment-close-btn {
+width: 32px;
+height: 32px;
+border-radius: 50%;
+border: none;
+background: transparent;
+color: var(--ink-gray);
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.comment-close-btn:active {
+background: rgba(0, 0, 0, 0.06);
+}
+.comment-close-btn svg {
+width: 18px;
+height: 18px;
+stroke-width: 2;
+}
+.comment-status-banner {
+margin: 8px 16px 4px;
+padding: 6px 12px;
+background: rgba(0, 0, 0, 0.03);
+border: 1px dashed rgba(0, 0, 0, 0.08);
+border-radius: 8px;
+display: flex;
+align-items: center;
+gap: 8px;
+flex-shrink: 0;
+}
+.status-indicator-dot {
+width: 6px;
+height: 6px;
+border-radius: 50%;
+background: #4A90E2;
+flex-shrink: 0;
+}
+.status-banner-text {
+font-size: 11px;
+color: var(--ink-gray);
+line-height: 1.3;
+}
+.comment-list-container {
+flex: 1;
+overflow-y: auto;
+-webkit-overflow-scrolling: touch;
+padding: 10px 16px 20px;
+display: flex;
+flex-direction: column;
+gap: 16px;
+}
+.comment-card {
+display: flex;
+flex-direction: column;
+gap: 8px;
+padding-bottom: 14px;
+border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+.comment-user-row {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.comment-avatar-box {
+flex-shrink: 0;
+position: relative;
+}
+.comment-avatar-img {
+position: absolute;
+inset: 0;
+width: 32px;
+height: 32px;
+border-radius: 50%;
+object-fit: cover;
+}
+.comment-avatar {
+width: 32px;
+height: 32px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 13px;
+font-weight: 600;
+color: #FFFFFF;
+}
+.avatar-ink-1 { background: #3B3835; }
+.avatar-ink-2 { background: #58534E; }
+.avatar-ink-3 { background: #6F6A65; }
+.comment-section-label {
+font-size: 11.5px;
+font-weight: 600;
+color: var(--ink-gray);
+letter-spacing: 1px;
+padding-bottom: 2px;
+border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.comment-section-label.first-label {
+margin-top: 2px;
+}
+.comment-state-row {
+padding: 28px 0 22px;
+text-align: center;
+font-size: 12.5px;
+color: var(--ink-gray);
+}
+.comment-retry-btn {
+display: block;
+margin: 10px auto 0;
+padding: 4px 18px;
+font-size: 12px;
+color: var(--ink-black);
+background: transparent;
+border: 1px solid rgba(0, 0, 0, 0.18);
+border-radius: 14px;
+cursor: pointer;
+}
+.comment-retry-btn:active {
+background: rgba(0, 0, 0, 0.05);
+}
+.comment-load-more-btn {
+margin: 2px auto 6px;
+padding: 5px 22px;
+font-size: 12px;
+color: var(--ink-gray);
+background: transparent;
+border: 1px solid rgba(0, 0, 0, 0.12);
+border-radius: 15px;
+cursor: pointer;
+}
+.comment-load-more-btn:active {
+background: rgba(0, 0, 0, 0.05);
+}
+.comment-load-more-btn:disabled {
+opacity: 0.55;
+}
+.comment-end-hint {
+text-align: center;
+font-size: 11px;
+color: rgba(0, 0, 0, 0.28);
+padding: 4px 0 2px;
+}
+.comment-user-meta {
+flex: 1;
+min-width: 0;
+display: flex;
+flex-direction: column;
+gap: 1px;
+}
+.comment-username {
+font-size: 12.5px;
+font-weight: 550;
+color: var(--ink-black);
+}
+.comment-time {
+font-size: 10.5px;
+color: var(--ink-light);
+}
+.comment-like-box {
+display: flex;
+align-items: center;
+gap: 3px;
+color: var(--ink-light);
+font-size: 11px;
+cursor: pointer;
+padding: 4px 6px;
+border-radius: 6px;
+}
+.comment-like-box:active {
+background: rgba(0, 0, 0, 0.05);
+}
+.comment-like-box svg {
+width: 14px;
+height: 14px;
+}
+.comment-content {
+font-size: 13px;
+line-height: 1.55;
+color: var(--ink-black);
+padding-left: 42px;
+word-break: break-word;
+}
+.comment-quote-box {
+margin-left: 42px;
+padding: 6px 10px;
+background: rgba(0, 0, 0, 0.03);
+border-left: 2px solid rgba(0, 0, 0, 0.15);
+border-radius: 0 6px 6px 0;
+font-size: 11.5px;
+line-height: 1.45;
+color: var(--ink-gray);
+}
+.quote-user {
+color: var(--ink-dark);
+font-weight: 500;
+}
+.comment-footer-input-bar {
+padding: 10px 16px calc(10px + var(--safe-bottom, 0px));
+border-top: 1px solid rgba(0, 0, 0, 0.06);
+background: var(--paper-warm, #FAF9F7);
+display: flex;
+align-items: center;
+gap: 10px;
+flex-shrink: 0;
+}
+.comment-fake-input {
+flex: 1;
+height: 36px;
+background: rgba(0, 0, 0, 0.04);
+border: 1px solid rgba(0, 0, 0, 0.06);
+border-radius: 18px;
+padding: 0 14px;
+font-size: 12.5px;
+color: var(--ink-light);
+display: flex;
+align-items: center;
+user-select: none;
+}
+.comment-send-btn {
+height: 36px;
+padding: 0 14px;
+border-radius: 18px;
+border: none;
+background: var(--ink-black, #1C1B19);
+color: #FFFFFF;
+font-size: 12px;
+font-weight: 550;
+cursor: pointer;
+transition: opacity 0.2s ease;
+}
+.comment-send-btn:active {
+opacity: 0.75;
+}
 /* ================== 11. 弹窗与抽屉（严格分层体系：操作菜单置于抽屉之上，避免层级遮挡） ================== */
 .playlist-drawer-backdrop {
 position: absolute;
@@ -3091,1419 +3610,3002 @@ animation: discSpinSlow 0.75s linear infinite;
 .confirm-modal-card {
 border-radius: 18px !important;
 }
+
 </style>
+
 </head>
+
 <body class="apk-mode">
 
+
+
 <div class="phone-viewport">
+
   <input type="file" id="audioFileInput" accept="audio/*" multiple style="display:none;" onchange="handleAudioImport(event)">
 
+
+
   <!-- 顶部状态栏 -->
+
   <header class="status-bar">
+
     <div class="status-left"><span id="status-time">06:09</span></div>
+
     <div class="status-right">
+
       <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+
       <span class="status-battery-text">100%</span>
+
       <svg viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2"/></svg>
+
     </div>
+
   </header>
 
+
+
   <!-- 音乐 APP 页面 -->
+
   <div class="view-xianyin active" id="viewXianyin">
+
     <header class="listen-header-bar" id="listenHeaderBar">
+
       <div class="listen-nav-titles" id="homeNavTitles">
+
         <span class="nav-tag-btn active" id="tabNavDiscover" onclick="switchHomeNavTab('discover')">发现</span>
+
         <span class="nav-tag-btn" id="tabNavLibrary" onclick="switchHomeNavTab('library')">乐库</span>
+
       </div>
+
       <div class="listen-nav-titles" id="settingsNavTitles" style="display:none;"><span class="nav-tag-btn active" style="cursor:default;">设置</span></div>
+
       <div class="listen-header-actions">
+
         <button class="icon-btn" onclick="openBeginnerGuideModal()" title="新手引导">
+
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+
             <circle cx="12" cy="12" r="9.5"></circle>
+
             <path d="M9.5 9a2.5 2.5 0 0 1 4.5 1.5c0 1.5-2 2-2 3"></path>
+
             <circle cx="12" cy="17" r="0.75" fill="currentColor"></circle>
+
           </svg>
+
         </button>
+
         <button class="icon-btn" onclick="triggerFileImport()" title="导入音频">
+
           <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+
         </button>
+
         <button class="icon-btn" onclick="openSearchView()" title="全网搜歌">
+
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+
         </button>
+
       </div>
+
     </header>
 
+
+
     <div class="xianyin-content-scroll">
+
       <!-- 发现与乐库横向滑动主容器（无闪烁物理平移，两页具备独立自滚动容器，切换零跳动） -->
+
       <div class="home-tab-slider" id="homeTabSlider">
+
         <div class="home-tab-track" id="homeTabTrack">
+
           <!-- 第一页：发现与灵犀推荐（独立自滚动容器） -->
+
           <div id="paneDiscover" class="home-page-pane">
+
             <!-- 发现页真实弹性下拉刷新交互指示器 -->
+
             <div class="pull-refresh-indicator" id="discoverPullRefresh">
+
               <div class="pull-refresh-content">
+
                 <svg class="pull-refresh-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+
                   <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+
                 </svg>
+
                 <svg class="pull-refresh-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
                   <line x1="12" y1="5" x2="12" y2="19"></line>
+
                   <polyline points="19 12 12 19 5 12"></polyline>
+
                 </svg>
+
                 <span class="pull-refresh-text" id="discoverPullRefreshText">下拉刷新推荐</span>
+
               </div>
+
             </div>
+
+
 
             <div class="radio-stage-viewport">
+
               <div class="radio-stage-inner">
+
                 <div class="fixed-radio-card" onclick="openCurrentRadioAlbum()">
+
                   <div>
+
                     <div class="radio-card-header">
+
                       <span id="dynamicCardTitle">全部歌曲</span>
+
                     </div>
+
                     <div class="radio-card-sub" id="dynamicCardSub">灵犀漫步 - 遇见知音</div>
+
                   </div>
+
                   <div class="radio-card-bottom">
+
                     <div class="radio-live-bars">
+
                       <div class="radio-live-bar"></div>
+
                       <div class="radio-live-bar"></div>
+
                       <div class="radio-live-bar"></div>
+
                       <div class="radio-live-bar"></div>
+
                     </div>
+
                     <div class="radio-play-btn-circle" id="radioPlayBtnCircle" onclick="event.stopPropagation(); togglePlayCurrentRadioAlbum();" title="播放">
+
                       <svg viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+
                     </div>
+
                   </div>
+
                 </div>
+
+
 
                 <div class="vinyl-scroll-channel" id="vinylScrollChannel" onscroll="handleVinylScroll(this)">
+
                   <div class="vinyl-initial-offset"></div>
+
                   <div class="vinyl-disc-stream" id="vinylDiscStream">
+
                     <!-- 光盘由 renderVinylDiscs 动态填充 -->
+
                   </div>
+
                 </div>
+
               </div>
+
             </div>
+
+
 
             <!-- 推荐多板块流：宝藏故事、私人专属好歌等 -->
+
             <div style="padding: 0 16px 40px;">
+
               <div id="discoverSectionsContainer"></div>
+
             </div>
+
           </div>
+
+
 
           <!-- 第二页：乐库与歌曲列表（独立自滚动容器） -->
+
           <div id="paneListen" class="home-page-pane">
+
         <div class="library-album-pills-bar" id="libraryAlbumPills"></div>
 
+
+
         <div class="song-list-panel">
+
           <div class="list-panel-header">
+
             <!-- 正常状态标头 -->
+
             <div id="homeNormalHeader" style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+
               <div class="discover-section-title-wrap" onclick="togglePlayCurrentLibraryAlbum()" style="display:flex; align-items:center; gap:8px; cursor:pointer;" title="播放当前歌单">
+
                 <span id="songListPanelTitle" style="font-size:16px; font-weight:600; color:var(--ink-black);">我的曲库</span>
+
                 <div class="discover-section-play-btn" style="width:20px; height:20px; border-radius:50%; background:var(--ink-black); color:#FFFFFF; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+
                   <svg viewBox="0 0 24 24" style="width:10px; height:10px; fill:#FFFFFF; stroke:none; margin-left:1px;"><polygon points="7 4 19 12 7 20 7 4"/></svg>
+
                 </div>
+
               </div>
+
               <div style="display:flex; align-items:center; gap:8px;">
+
                 <button class="icon-btn" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; color:var(--ink-gray); padding:0; background:none; border:none; cursor:pointer;" onclick="openCreatePlaylistPrompt(event)" title="新建歌单">
+
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+
                     <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+
                     <line x1="12" y1="11" x2="12" y2="17"/>
+
                     <line x1="9" y1="14" x2="15" y2="14"/>
+
                   </svg>
+
                 </button>
+
                 <button class="icon-btn" id="homeMultiSelectBtn" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; color:var(--ink-gray); padding:0; background:none; border:none; cursor:pointer;" onclick="enterHomeMultiSelectMode()" title="多选管理">
+
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+
                     <path d="M9 6h11M9 12h11M9 18h11M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>
+
                   </svg>
+
                 </button>
+
               </div>
+
             </div>
+
             <!-- 多选状态控制栏 -->
+
             <div id="homeMultiHeader" style="display:none; align-items:center; justify-content:space-between; width:100%;">
+
               <div style="display:flex; align-items:center; gap:8px;">
+
                 <button class="drawer-select-all-btn" id="homeMultiSelectAllToggleBtn" onclick="toggleHomeSelectAllSongs()">全选</button>
+
                 <span class="drawer-selected-count" id="homeMultiSelectedCountText">已选 0 首</span>
+
               </div>
+
               <button class="drawer-multi-cancel-btn" onclick="exitHomeMultiSelectMode()">完成</button>
+
             </div>
+
           </div>
+
           <!-- 此处始终显示完整的私人专属曲目库，永不丢失截断 -->
+
           <div id="songsContainer"></div>
+
         </div>
+
       </div>
+
         </div>
+
       </div>
+
+
 
       <!-- 设置页 -->
+
       <div class="view-settings-page" id="paneSettings">
+
         <div class="settings-safe-top-bar" id="settingsSafeTopBar"></div>
+
         <div class="subpage-group-title-standard">通用设置</div>
+
         <section class="group-menu-card">
+
           <div class="group-menu-item ripple-btn" onclick="toggleDefaultHomeTabSetting()">
+
             <div class="item-left-main">
+
               <div class="item-icon-wrap">
+
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                   <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+
                   <polyline points="9 22 9 12 15 12 15 22"/>
+
                 </svg>
+
               </div>
+
               <div class="item-content">
+
                 <span class="item-main-title">启动默认主页</span>
+
                 <span class="item-subtitle-tight" id="defaultHomeTabDesc">当前：发现（精选推荐）</span>
+
               </div>
+
             </div>
+
           </div>
+
           <div class="group-menu-item ripple-btn" onclick="openThemeSettingsSubpage()">
+
             <div class="item-left-main">
+
               <div class="item-icon-wrap">
+
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                   <circle cx="12" cy="12" r="10"/>
+
                   <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+
                   <path d="M2 12h20"/>
+
                 </svg>
+
               </div>
+
               <div class="item-content">
+
                 <span class="item-main-title">外观与个性化</span>
+
                 <span class="item-subtitle-tight" id="themeSettingsSummary">跟随系统 - 克莱因蓝</span>
+
               </div>
+
             </div>
+
           </div>
+
         </section>
+
+
 
         <div class="subpage-group-title-standard">播放与控制</div>
+
         <section class="group-menu-card">
+
           <div class="group-menu-item ripple-btn" onclick="openSleepTimerModal()">
+
             <div class="item-left-main">
+
               <div class="item-icon-wrap">
+
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                   <circle cx="12" cy="12" r="10"/>
+
                   <polyline points="12 6 12 12 16 14"/>
+
                 </svg>
+
               </div>
+
               <div class="item-content">
+
                 <span class="item-main-title">定时关闭</span>
+
                 <span class="item-subtitle-tight" id="sleepTimerSettingsDesc">未开启</span>
+
               </div>
+
             </div>
+
           </div>
+
           <div class="cap-switch-row ripple-btn" onclick="toggleAudioFocusSetting()">
+
             <div class="cap-switch-left">
+
               <div class="cap-icon-box">
+
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+
                 </svg>
+
               </div>
+
               <div class="cap-switch-texts">
+
                 <span class="cap-switch-title">通话与录音时自动暂停</span>
+
                 <span class="cap-switch-sub">已开启 - 系统优先避让通话与录音</span>
+
               </div>
+
             </div>
+
             <div class="blue-toggle-switch active" id="audioFocusToggle" style="pointer-events:none; opacity:0.85;" title="已强制开启"></div>
+
           </div>
+
           <div class="cap-switch-row ripple-btn" onclick="toggleVideoAutoPauseSetting()">
+
             <div class="cap-switch-left">
+
               <div class="cap-icon-box">
+
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                   <rect x="2" y="4" width="20" height="15" rx="2.5"/>
+
                   <polygon points="10 8 16 11.5 10 15 10 8" fill="currentColor"/>
+
                 </svg>
+
               </div>
+
               <div class="cap-switch-texts">
+
                 <span class="cap-switch-title">播放视频时自动暂停</span>
+
                 <span class="cap-switch-sub" id="videoAutoPauseDesc">其他应用播放视频时自动暂停音乐</span>
+
               </div>
+
             </div>
+
             <div class="blue-toggle-switch active" id="videoAutoPauseToggle"></div>
+
           </div>
+
         </section>
+
+
 
         <div class="subpage-group-title-standard">曲库与存储</div>
+
         <section class="group-menu-card">
+
           <div class="group-menu-item ripple-btn" onclick="openQualityModal()">
+
             <div class="item-left-main">
+
               <div class="item-icon-wrap">
+
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                   <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+
                   <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+
                 </svg>
+
               </div>
+
               <div class="item-content">
+
                 <span class="item-main-title">播放音质</span>
+
                 <span class="item-subtitle-tight" id="currentQualityDesc">极高音质 - 320 kbps (高清)</span>
+
               </div>
+
             </div>
+
             <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+
           </div>
+
           <div class="group-menu-item ripple-btn" onclick="triggerFileImport()">
+
             <div class="item-left-main">
+
               <div class="item-icon-wrap">
+
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                   <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+
                   <line x1="12" y1="11" x2="12" y2="17"/>
+
                   <line x1="9" y1="14" x2="15" y2="14"/>
+
                 </svg>
+
               </div>
+
               <div class="item-content">
+
                 <span class="item-main-title">导入本地音频</span>
+
               </div>
+
             </div>
+
             <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+
           </div>
+
           <div class="group-menu-item ripple-btn" onclick="openPlaylistImportDialog()">
+
             <div class="item-left-main">
+
               <div class="item-icon-wrap">
+
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                   <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+
                   <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+
                 </svg>
+
               </div>
+
               <div class="item-content">
+
                 <span class="item-main-title">导入外部歌单</span>
+
               </div>
+
             </div>
+
             <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+
           </div>
+
           <div class="group-menu-item ripple-btn" onclick="openApiConfigModal()">
+
             <div class="item-left-main">
+
               <div class="item-icon-wrap">
+
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                   <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+
                   <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+
                   <line x1="6" y1="6" x2="6.01" y2="6"/>
+
                   <line x1="6" y1="18" x2="6.01" y2="18"/>
+
                 </svg>
+
               </div>
+
               <div class="item-content">
+
                 <span class="item-main-title">自定义音乐接口</span>
+
               </div>
+
             </div>
+
             <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+
           </div>
+
           <div class="group-menu-item ripple-btn" onclick="clearCachedMedia()">
+
             <div class="item-left-main">
+
               <div class="item-icon-wrap">
+
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                   <polyline points="3 6 5 6 21 6"/>
+
                   <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+
                 </svg>
+
               </div>
+
               <div class="item-content">
+
                 <span class="item-main-title">清理播放缓存</span>
+
               </div>
+
             </div>
+
             <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+
           </div>
+
         </section>
+
+
 
         <div class="subpage-group-title-standard">帮助指引</div>
+
         <section class="group-menu-card">
+
           <div class="group-menu-item ripple-btn" onclick="openBeginnerGuideModal()">
+
             <div class="item-left-main">
+
               <div class="item-icon-wrap">
+
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                   <circle cx="12" cy="12" r="10"/>
+
                   <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+
                   <line x1="12" y1="17" x2="12.01" y2="17"/>
+
                 </svg>
+
               </div>
+
               <div class="item-content">
+
                 <span class="item-main-title">新手入门指南</span>
+
               </div>
+
             </div>
+
             <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+
           </div>
+
         </section>
+
+
 
         <div class="subpage-group-title-standard">关于应用</div>
+
         <section class="group-menu-card">
+
           <div class="group-menu-item ripple-btn" onclick="checkAppUpdate(true)">
+
             <div class="item-left-main">
+
               <div class="item-icon-wrap">
+
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                   <path d="M7 16a4 4 0 0 1-.88-7.903A5 5 0 1 1 15.9 6L16 6a5 5 0 0 1 1 9.9"/>
+
                   <polyline points="9 14 12 17 15 14"/>
+
                   <line x1="12" y1="10" x2="12" y2="17"/>
+
                 </svg>
+
               </div>
+
               <div class="item-content">
+
                 <span class="item-main-title">检查版本更新</span>
+
                 <span class="item-subtitle-tight" id="aboutAppVersionDesc">v2.5.8</span>
+
               </div>
+
             </div>
+
             <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+
           </div>
+
         </section>
+
+
 
         <div class="subpage-group-title-standard">危险区域</div>
+
         <section class="group-menu-card">
+
           <div class="group-menu-item ripple-btn" onclick="promptResetAppData()">
+
             <div class="item-left-main">
+
               <div class="item-icon-wrap" style="color:var(--brand-red);">
+
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+
                   <polyline points="3 3 3 8 8 8"/>
+
                 </svg>
+
               </div>
+
               <div class="item-content">
+
                 <span class="item-main-title" style="color:var(--brand-red);">重置灵犀音乐</span>
+
               </div>
+
             </div>
+
             <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+
           </div>
+
         </section>
+
       </div>
+
     </div>
+
+
 
     <!-- 底部常驻栏（修正并对齐设置 SVG） -->
+
     <nav class="xianyin-bottom-nav">
+
       <div class="bottom-tab-item active" id="tabBtnListen" onclick="handleListenNavClick();">
+
         <div class="nav-wave-bars" id="navWaveBars">
+
           <span class="nav-wave-bar"></span>
+
           <span class="nav-wave-bar"></span>
+
           <span class="nav-wave-bar"></span>
+
           <span class="nav-wave-bar"></span>
+
         </div>
+
         <span class="bottom-tab-title">听歌</span>
+
       </div>
+
       <div class="bottom-center-disc-wrap" onclick="openPlayerFull()" title="打开全屏播放">
+
         <svg class="disc-progress-svg" viewBox="0 0 48 48"><circle class="progress-ring-fill" id="bottomDiscRing" cx="24" cy="24" r="22.5"></circle></svg>
+
         <div class="bottom-center-disc" id="bottomDisc"><div class="disc-center-dot"></div></div>
+
       </div>
+
       <div class="bottom-tab-item" id="tabBtnSettings" onclick="switchBottomTab('settings'); triggerSettingsGearSpin();">
+
         <svg class="nav-settings-svg" id="navSettingsSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+
           <circle cx="12" cy="12" r="3"/>
+
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+
         </svg>
+
         <span class="bottom-tab-title">设置</span>
+
       </div>
+
     </nav>
 
+
+
     <!-- 首页专属曲目多选底部操作底栏 -->
+
     <div class="multi-select-action-dock home-dock" id="homeMultiSelectActionDock">
+
       <button class="multi-dock-action-btn disabled" id="homeMultiDockPlayNextBtn" onclick="executeBatchPlayNext()">
+
         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+
         <span>下一首播放</span>
+
       </button>
+
       <button class="multi-dock-action-btn disabled" id="homeMultiDockAddPlaylistBtn" onclick="executeBatchAddToPlaylist()">
+
         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+
         <span>加入歌单</span>
+
       </button>
+
       <button class="multi-dock-action-btn danger disabled" id="homeMultiDockRemoveBtn" onclick="executeBatchRemoveFromPlaylist()">
+
         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+
         <span id="homeMultiDockRemoveBtnText">删除歌曲</span>
+
       </button>
+
     </div>
+
   </div>
+
+
 
   <!-- 4. 歌单详情页（红心歌单展示玫瑰花，纯文本无 SVG 下拉菜单） -->
+
   <div class="view-playlist-detail" id="viewPlaylistDetail">
+
     <div class="playlist-header-nav">
+
       <button class="nav-btn fine-back ripple-btn" onclick="closePlaylistDetail()" title="返回">
+
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+
           <line x1="19" y1="12" x2="5" y2="12"/>
+
           <polyline points="12 19 5 12 12 5"/>
+
         </svg>
+
       </button>
+
       <div class="playlist-nav-title">歌单</div>
+
       <button class="icon-btn" onclick="togglePlaylistMenu(event)" title="更多选项">
+
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+
           <circle cx="12" cy="7" r="2.2"></circle>
+
           <circle cx="12" cy="17" r="2.2"></circle>
+
         </svg>
+
       </button>
+
     </div>
+
+
 
     <!-- 精巧下拉菜单：左侧 SVG 图标 + 紧实雅致排布 -->
+
     <div class="menu-backdrop" id="playlistMenuBackdrop" onclick="closePlaylistMenu()"></div>
+
     <div class="corner-popup-menu" id="playlistCornerMenu">
+
       <div class="popup-menu-item" onclick="handleEditPlaylistMenu()">
+
         <div class="popup-item-icon">
+
           <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+
         </div>
+
         <span class="popup-item-text">编辑歌单</span>
+
       </div>
+
       <div class="popup-menu-item" onclick="closePlaylistMenu(); exportCurrentPlaylistJson();">
+
         <div class="popup-item-icon">
+
           <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+
         </div>
+
         <span class="popup-item-text">导出歌单</span>
+
       </div>
+
       <div class="popup-menu-item" onclick="closePlaylistMenu(); openPlaylistImportDialog();">
+
         <div class="popup-item-icon">
+
           <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+
         </div>
+
         <span class="popup-item-text">导入歌单</span>
+
       </div>
+
       <div class="popup-menu-item" onclick="handleDeletePlaylistMenu()">
+
         <div class="popup-item-icon" style="color: var(--brand-red);">
+
           <svg viewBox="0 0 24 24" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+
         </div>
+
         <span class="popup-item-text" style="color: var(--brand-red);">删除歌单</span>
+
       </div>
+
     </div>
+
+
 
     <div class="playlist-page-scroll">
+
       <div class="album-hero-presentation">
+
         <!-- 封面：红心歌单展示专属玫瑰花，其余歌单展示纯净音乐 SVG -->
+
         <div class="hero-main-cover-frame" id="heroArtBox"></div>
+
         <div class="album-headline-wrap">
+
           <span class="album-headline-title" id="heroTitle">灵犀精选</span>
+
         </div>
+
         <div class="album-creator-row">
+
           <div class="creator-avatar-dot lingxi" id="heroCreatorDot">
+
             <svg width="17" height="13" viewBox="50 85 300 220" fill="none" style="display:block;">
+
               <g stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+
                 <path d="M104.613 165C62.4895 136.517 97.2059 92.081 125 137.46"/>
+
                 <path d="M259 133.798C279.706 100.527 328.781 104.891 298.253 150"/>
+
                 <path d="M161.153 159C160.362 154.1 162.845 149.364 164 145"/>
+
                 <path d="M194 165C194.409 156.616 194.948 148.211 196 140"/>
+
                 <path d="M228 159C228 154.661 228 150.329 228 146"/>
+
                 <path d="M153 223C160.473 220.915 168.386 220.023 176 219"/>
+
                 <path d="M225 219C232.895 217.426 240.281 217.931 248 219"/>
+
                 <path d="M188 256.005C221.5 238.742 217.338 264.602 191.479 260.565"/>
+
                 <path d="M201 267C199.054 288.306 181.973 290.175 167 283.734"/>
+
                 <path d="M200.041 267C198.864 295.299 223.581 291.006 237 277.407"/>
+
                 <path d="M111 243C96.3264 238.228 80.8117 237.965 66 236"/>
+
                 <path d="M116 267C99.8675 270.808 83.7433 273.752 68 279"/>
+
                 <path d="M293 233C304.501 229.96 315.688 225.62 327 222"/>
+
                 <path d="M297 261C308.857 259.497 322.138 260.027 333 260.429"/>
+
               </g>
+
             </svg>
+
           </div><span class="creator-name-text" id="heroAuthor">灵犀音乐</span>
+
         </div>
+
         <div class="album-desc-text" id="heroDesc" style="font-size:12px; color:var(--ink-gray); line-height:1.45; margin-top:5px; text-align:center; max-width:240px; word-break:break-word; display:none;"></div>
+
                 <div class="hero-action-buttons-grid">
+
           <div class="hero-circle-btn-item" onclick="exportCurrentPlaylistText()"><div class="hero-circle-icon"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></div><span class="hero-circle-label">分享</span></div>
+
           <div class="hero-circle-btn-item" onclick="downloadCurrentPlaylist()"><div class="hero-circle-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div><span class="hero-circle-label">下载</span></div>
+
         </div>
+
       </div>
+
+
 
       <div class="album-songs-drawer-card">
+
         <!-- 默认控制栏 -->
+
         <div class="album-drawer-control-bar" id="playlistNormalControlBar">
+
           <div class="drawer-play-all-pill" onclick="playCuratedPlaylist()">
+
             <div class="drawer-play-all-icon"><svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>
+
             <span class="drawer-play-title">播放全部</span>
+
             <span class="drawer-song-count" id="heroTrackCount">(3首)</span>
+
           </div>
+
           <button class="drawer-multi-btn" id="playlistMultiSelectBtn" onclick="enterMultiSelectMode()" title="多选">
+
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
               <path d="M9 6h11M9 12h11M9 18h11M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>
+
             </svg>
+
           </button>
+
         </div>
+
         <!-- 多选控制栏（方框勾选，绝无圆形选中效果） -->
+
         <div class="album-drawer-control-bar" id="playlistMultiControlBar" style="display:none;">
+
           <div class="drawer-multi-header-left">
+
             <button class="drawer-select-all-btn" id="multiSelectAllToggleBtn" onclick="toggleSelectAllSongs()">全选</button>
+
             <span class="drawer-selected-count" id="multiSelectedCountText">已选 0 首</span>
+
           </div>
+
           <button class="drawer-multi-cancel-btn" onclick="exitMultiSelectMode()">完成</button>
+
         </div>
+
         <div id="playlistSongsBox"></div>
+
       </div>
+
     </div>
+
+
 
     <!-- 多选底部操作底栏 -->
+
     <div class="multi-select-action-dock" id="multiSelectActionDock">
+
       <button class="multi-dock-action-btn disabled" id="multiDockPlayNextBtn" onclick="executeBatchPlayNext()">
+
         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+
         <span>下一首播放</span>
+
       </button>
+
       <button class="multi-dock-action-btn disabled" id="multiDockAddPlaylistBtn" onclick="executeBatchAddToPlaylist()">
+
         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+
         <span>加入歌单</span>
+
       </button>
+
       <button class="multi-dock-action-btn danger disabled" id="multiDockRemoveBtn" onclick="executeBatchRemoveFromPlaylist()">
+
         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+
         <span id="multiDockRemoveBtnText">移出歌单</span>
+
       </button>
+
     </div>
+
   </div>
+
+
 
   <!-- 4.5 独立编辑歌单页（移植自歌单.html） -->
+
   <input type="file" id="coverImageFileInput" accept="image/*" style="display:none;" onchange="handleCoverImageUpload(event)">
+
   <input type="file" id="playlistJsonFileInput" accept=".json,application/json" style="display:none;" onchange="handlePlaylistJsonImport(event)">
+
   <div class="view-edit-playlist" id="viewEditPlaylist">
+
     <div class="edit-page-header">
+
       <button class="nav-btn fine-back ripple-btn" onclick="closeEditPlaylistPage()" title="返回">
+
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+
           <line x1="19" y1="12" x2="5" y2="12"/>
+
           <polyline points="12 19 5 12 12 5"/>
+
         </svg>
+
       </button>
+
       <div class="edit-page-title">编辑歌单</div>
+
       <button class="edit-save-capsule-btn" onclick="saveEditedPlaylist()">保存</button>
+
     </div>
+
+
 
     <div class="edit-page-body">
+
       <div class="edit-cell-row edit-cover-cell" onclick="triggerCoverImageUpload()">
+
         <span class="edit-cell-label">封面</span>
+
         <div class="edit-cover-thumbnail" id="editCoverThumbnail"></div>
+
         <div class="edit-cell-spacer"></div>
+
         <span class="edit-arrow-chevron">›</span>
+
       </div>
+
+
 
       <div class="edit-cell-row">
+
         <span class="edit-cell-label">名称</span>
+
         <div class="edit-cell-right">
+
           <input type="text" class="edit-cell-input" id="editTitleInput" placeholder="歌单名称">
+
         </div>
+
       </div>
 
+
+
       <div class="edit-cell-row edit-desc-cell">
+
         <span class="edit-cell-label">简介</span>
+
         <div class="edit-cell-right">
+
           <textarea class="edit-cell-textarea" id="editDescInput" placeholder="简单介绍主题，可以让更多人了解你的歌单"></textarea>
+
         </div>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   
 
 
+
+
+
   <!-- 4.6 外观与个性化子页（1:1 严格复刻自 hhznx） -->
+
   <div class="view-theme-subpage" id="viewThemeSettings">
+
     <header class="nav-header">
+
       <button class="nav-btn fine-back ripple-btn" onclick="closeThemeSettingsSubpage()" title="返回设置">
+
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+
           <line x1="19" y1="12" x2="5" y2="12"/>
+
           <polyline points="12 19 5 12 12 5"/>
+
         </svg>
+
       </button>
+
       <div class="nav-title">外观与个性化</div>
+
       <div style="width:48px;"></div>
+
     </header>
+
+
 
     <div class="settings-subview-scroll">
+
       <section class="group-menu-card">
+
         <div class="group-menu-item ripple-btn" onclick="openColorModal()">
+
           <div class="item-left-main">
+
             <div class="item-icon-wrap">
+
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                 <circle cx="12" cy="12" r="5"/>
+
                 <line x1="12" y1="1" x2="12" y2="3"/>
+
                 <line x1="12" y1="21" x2="12" y2="23"/>
+
                 <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+
                 <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+
                 <line x1="1" y1="12" x2="3" y2="12"/>
+
                 <line x1="21" y1="12" x2="23" y2="12"/>
+
                 <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+
                 <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+
               </svg>
+
             </div>
+
             <div class="item-content">
+
               <span class="item-main-title">显示模式</span>
+
               <span class="item-subtitle-tight" id="main-theme-display">跟随系统</span>
+
             </div>
+
           </div>
+
           <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+
         </div>
+
         <div class="group-menu-item ripple-btn" onclick="openThemeColorModal()">
+
           <div class="item-left-main">
+
             <div class="item-icon-wrap">
+
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                 <circle cx="12" cy="12" r="10"/>
+
                 <circle cx="12" cy="12" r="4"/>
+
                 <line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/>
+
                 <line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/>
+
                 <line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/>
+
                 <line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/>
+
               </svg>
+
             </div>
+
             <div class="item-content">
+
               <span class="item-main-title">主题色调</span>
+
               <span class="item-subtitle-tight" id="main-theme-color-display">克莱因蓝</span>
+
             </div>
+
           </div>
+
           <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+
         </div>
+
         <div class="group-menu-item ripple-btn" onclick="openFontModal()">
+
           <div class="item-left-main">
+
             <div class="item-icon-wrap">
+
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                 <polyline points="4 7 4 4 20 4 20 7"/>
+
                 <line x1="9" y1="20" x2="15" y2="20"/>
+
                 <line x1="12" y1="4" x2="12" y2="20"/>
+
               </svg>
+
             </div>
+
             <div class="item-content">
+
               <span class="item-main-title">应用字体</span>
+
               <span class="item-subtitle-tight" id="main-font-display">霞鹜文楷</span>
+
             </div>
+
           </div>
+
           <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+
         </div>
+
       </section>
+
+
 
       <span class="sub-group-header">视觉与交互</span>
+
       <section class="group-menu-card">
+
         <div class="cap-switch-row ripple-btn" onclick="toggleCoverDisplayMode()">
+
           <div class="cap-switch-left">
+
             <div class="cap-icon-box">
+
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+
                 <circle cx="8.5" cy="8.5" r="1.5"/>
+
                 <polyline points="21 15 16 10 5 21"/>
+
               </svg>
+
             </div>
+
             <div class="cap-switch-texts">
+
               <span class="cap-switch-title">唱片封面展示</span>
+
               <span class="cap-switch-desc" id="coverDisplayModeDesc">真实封面 (显示提取的专辑画作)</span>
+
             </div>
+
           </div>
+
           <div class="blue-toggle-switch active" id="coverDisplayToggle"></div>
+
         </div>
+
+
 
         <div class="cap-switch-row ripple-btn" onclick="toggleDesktopLyricsFromUI()">
+
           <div class="cap-switch-left">
+
             <div class="cap-icon-box">
+
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+
               </svg>
+
             </div>
+
             <div class="cap-switch-texts">
+
               <span class="cap-switch-title">桌面悬浮歌词</span>
+
               <span class="cap-switch-desc" id="desktopLyricsDesc">在手机桌面与应用上方浮窗显示歌词，支持滑动切词与拖拽</span>
+
             </div>
+
           </div>
+
           <div class="blue-toggle-switch" id="desktopLyricsToggle"></div>
+
         </div>
+
         <div class="cap-switch-row ripple-btn" onclick="cycleLyricOffsetSetting()">
+
           <div class="cap-switch-left">
+
             <div class="cap-icon-box">
+
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
                 <circle cx="12" cy="12" r="10"/>
+
                 <polyline points="12 6 12 12 16 14"/>
+
               </svg>
+
             </div>
+
             <div class="cap-switch-texts">
+
               <span class="cap-switch-title">歌词时间轴校准</span>
+
               <span class="cap-switch-desc" id="lyricOffsetSettingDesc">提前 0.15 秒 (推荐 - 抵消蓝牙与视听延迟)</span>
+
             </div>
+
           </div>
+
         </div>
+
       </section>
+
     </div>
+
   </div>
+
+
 
   <!-- 5. 全屏搜索页面（搜索视图） -->
+
   <div class="view-search-full" id="viewSearchFull">
+
     <header class="search-header-nav">
+
       <button class="search-back-btn ripple-btn" onclick="closeSearchView()" title="返回">
+
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+
           <line x1="19" y1="12" x2="5" y2="12"/>
+
           <polyline points="12 19 5 12 12 5"/>
+
         </svg>
+
       </button>
+
       <div class="search-input-pill">
+
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+
         <input type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" class="search-real-input" id="searchKeywordInput" placeholder="搜索歌曲、歌手、歌词..." oninput="handleSearchInputChange(this)" onkeydown="if(event.key==='Enter') triggerExecuteSearch()">
+
         <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearchInput()" title="清空"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+
       </div>
+
       <button class="search-submit-btn" onclick="triggerExecuteSearch()">搜索</button>
+
     </header>
 
+
+
     <div class="search-scroll-content">
+
       <!-- 发现/推荐与历史区域（未搜索时展示） -->
+
       <div id="searchDiscoverSection">
+
         <div class="search-section" id="searchHistorySection" style="display:none;">
+
           <div class="search-section-head">
+
             <span>搜索历史</span>
+
             <span class="search-clear-history-link" onclick="clearSearchHistory()">清空</span>
+
           </div>
+
           <div class="search-tags-cluster" id="searchHistoryTags"></div>
+
         </div>
+
+
 
         <div class="search-section" style="margin-top: 10px;">
+
           <div class="search-section-head">
+
             <span>热门推荐</span>
+
           </div>
+
           <div class="search-tags-cluster">
+
             <span class="search-chip-tag" onclick="quickSearch('周杰伦')">周杰伦</span>
+
             <span class="search-chip-tag" onclick="quickSearch('起风了')">起风了</span>
+
             <span class="search-chip-tag" onclick="quickSearch('晴天')">晴天</span>
+
             <span class="search-chip-tag" onclick="quickSearch('七里香')">七里香</span>
+
             <span class="search-chip-tag" onclick="quickSearch('陈奕迅')">陈奕迅</span>
+
             <span class="search-chip-tag" onclick="quickSearch('林俊杰')">林俊杰</span>
+
             <span class="search-chip-tag" onclick="quickSearch('海阔天空')">海阔天空</span>
+
             <span class="search-chip-tag" onclick="quickSearch('富士山下')">富士山下</span>
+
           </div>
+
         </div>
+
       </div>
+
+
 
       <!-- 搜索中加载动画 -->
+
       <div class="search-loading-state" id="searchLoadingState">
+
         <div class="search-wave-bars">
+
           <div class="search-wave-bar"></div>
+
           <div class="search-wave-bar"></div>
+
           <div class="search-wave-bar"></div>
+
           <div class="search-wave-bar"></div>
+
         </div>
+
         <span style="font-size:13px; letter-spacing:0.5px;">正在搜索网络音乐...</span>
+
       </div>
+
+
 
       <!-- 搜索空状态 -->
+
       <div class="search-empty-state" id="searchEmptyState">
+
         <svg viewBox="0 0 24 24" width="36" height="36" stroke="currentColor" fill="none" stroke-width="1.2" style="opacity:0.6;"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+
         <span style="font-size:13px;" id="searchEmptyMsg">未找到相关歌曲，换个关键词试试吧</span>
+
       </div>
+
+
 
       <!-- 搜索结果列表容器 -->
+
       <div class="search-results-box" id="searchResultsBox" style="display:none;">
+
         <div class="list-panel-header" style="margin-bottom:6px;">
+
           <span id="searchResultCountText">检索结果</span>
+
         </div>
+
         <div id="searchResultsContainer"></div>
+
       </div>
+
     </div>
+
   </div>
 
+
+
 <!-- 6. 歌曲内部（全屏播放详情页） -->
+
   <div class="view-player-full" id="viewPlayerFull">
+
     <nav class="full-player-header">
+
       <button class="header-btn back-large-btn" onclick="handleHeaderBackClick()" title="返回">
+
         <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+
       </button>
-      <div class="header-title-box">
-        <div class="song-main-title" id="fullPlayerSongTitle">灵犀音乐</div>
-        <div class="song-main-artist" id="fullPlayerArtist">随心聆听</div>
-      </div>
-      <button class="header-btn btn-heart" id="topHeartBtn" onclick="toggleFavCurrent()" title="收藏">
-        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+
+      <div class="header-title-box"></div>
+
+      <button class="header-btn btn-more" onclick="openSongMenu(event)" title="更多操作">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+          <circle cx="5" cy="12" r="1.75"/>
+          <circle cx="12" cy="12" r="1.75"/>
+          <circle cx="19" cy="12" r="1.75"/>
+        </svg>
       </button>
+
     </nav>
 
+
+
     <section class="disc-stage">
+
       <div class="turntable-assembly" id="turntableBox" onclick="openPureLyricsView()">
+
         <div class="tonearm-wrapper" id="tonearm">
-          <svg class="tonearm-svg" viewBox="0 0 78 144" fill="none">
-            <circle cx="52" cy="14" r="10" fill="#2E2C28" stroke="#1A1918" stroke-width="1.5"/>
-            <circle cx="52" cy="14" r="4" fill="var(--brand-terracotta)"/>
-            <path d="M52 14 L42 84 L20 122" stroke="#3D3B37" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="12" y="118" width="16" height="20" rx="3" transform="rotate(-30 20 128)" fill="var(--dark-cold-btn)" stroke="#252422" stroke-width="1.2"/>
+
+          <svg class="tonearm-svg" viewBox="0 0 168 150" fill="none">
+            <defs>
+              <filter id="tonearmShadow" x="-20%" y="-20%" width="150%" height="150%">
+                <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="rgba(0,0,0,0.28)"/>
+              </filter>
+            </defs>
+            <circle cx="24" cy="20" r="16" fill="rgba(255, 255, 255, 0.16)"/>
+            <circle cx="24" cy="20" r="10.2" fill="#FFFFFF" filter="url(#tonearmShadow)"/>
+            <g filter="url(#tonearmShadow)">
+              <path d="M 24 20 L 46 86 Q 51 101 64 110 L 96 130" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <g transform="translate(98 132) rotate(35)">
+                <rect x="-2" y="-3.8" width="9" height="7.6" rx="1.6" fill="#FFFFFF"/>
+                <rect x="6" y="-5.6" width="16.5" height="11.2" rx="2.2" fill="#FFFFFF"/>
+                <line x1="12" y1="-2.8" x2="12" y2="2.8" stroke="rgba(130, 118, 102, 0.55)" stroke-width="1.35" stroke-linecap="round"/>
+                <line x1="16.5" y1="-2.8" x2="16.5" y2="2.8" stroke="rgba(130, 118, 102, 0.55)" stroke-width="1.35" stroke-linecap="round"/>
+              </g>
+            </g>
+            <circle cx="24" cy="20" r="3.6" fill="rgba(116, 98, 78, 0.58)"/>
           </svg>
+
         </div>
+
         <div class="turntable-plate" id="plate">
+
           <div class="turntable-center">
+
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+
               <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+
             </svg>
+
           </div>
+
         </div>
+
       </div>
+
+
 
       <div class="lyrics-simple-preview" id="simpleLyricsBox" onclick="openPureLyricsView()">
+
         <div class="preview-scroll-track" id="previewScrollTrack">
+
           <div class="lyric-row-main" id="previewMainLyric"><span class="lyric-text-body">灵犀音乐</span></div>
+
           <div class="lyric-row-sub" id="previewSubLyric" style="display:none;"></div>
+
         </div>
+
       </div>
+
+
 
       <div class="pure-lyrics-scroll-container" id="pureLyricsContainer">
+
         <div class="lyrics-items-list" id="lyricsItemsList"></div>
+
       </div>
+
+
 
       <div class="lyrics-seek-crossline" id="lyricsSeekCrossline">
+
         <div style="display:flex; align-items:center;">
+
           <span class="crossline-time-tag" id="crosslineTimeText">00:05</span>
+
           <div class="crossline-gradient-left"></div>
+
         </div>
+
         <div style="flex:1;"></div>
+
         <div style="display:flex; align-items:center;">
+
           <div class="crossline-gradient-right"></div>
+
           <div class="crossline-play-btn" onclick="playAtTargetLyric(event)" title="从此处播放">
+
             <svg viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+
           </div>
+
         </div>
+
       </div>
+
     </section>
 
+
+
     <footer class="player-controls-panel">
+      <!-- 歌曲信息与操作栏 -->
+      <!-- 网易云同款两行排版：第一行歌名与爱心/评论比肩齐平，第二行歌手 -->
+      <div class="player-song-meta-box">
+        <div class="player-title-actions-row">
+          <div class="song-main-title" id="fullPlayerSongTitle">灵犀音乐</div>
+          <div class="player-song-actions">
+            <!-- 收藏爱心（网易云同款右上断口矢量） -->
+            <button class="player-action-btn btn-heart unfav" id="bottomHeartBtn" onclick="toggleFavCurrent()" title="收藏">
+              <svg class="action-svg" viewBox="0 0 24 24">
+                <path class="heart-unfav-path" d="M 13.0 4.8 C 12.5 5.2 12.2 5.7 12 6.3 C 11.2 4.8 9.7 3.7 7.8 3.7 C 4.9 3.7 2.7 5.8 2.7 8.8 C 2.7 13.5 7.4 17.4 12 20.4 C 15.8 17.9 19.6 15.0 20.8 11.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                <path class="heart-fav-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.8 3.5 C 9.8 3.5 11.2 4.6 12 6.1 C 12.6 4.9 13.4 4.1 14.3 3.9 A 5.3 5.3 0 0 0 21.3 9.8 C 20.5 14.2 16.0 17.8 12 20.6 Z" fill="#FF2B3A" stroke="none" />
+                <path class="heart-fav-full-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.8 3.5 C 9.8 3.5 11.2 4.6 12 6.1 C 12.8 4.6 14.2 3.5 16.2 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z" fill="#FF2B3A" stroke="none" />
+              </svg>
+              <span class="action-count-badge" id="playerFavCount">150w+</span>
+            </button>
+            <!-- 评论气泡（网易云同款右上断口矢量） -->
+            <button class="player-action-btn btn-comment" id="playerCommentBtn" onclick="openCommentPreviewDrawer()" title="评论">
+              <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M 12.3 4.4 C 12.0 4.35 11.7 4.3 11.4 4.3 C 7.1 4.3 3.7 7.6 3.7 11.8 C 3.7 13.4 4.2 14.9 5.0 16.1 L 4.0 18.9 Q 3.8 19.4 4.4 19.4 L 8.1 19.0 C 9.1 19.4 10.3 19.6 11.4 19.6 C 15.4 19.6 18.8 16.7 19.2 13.0" />
+                <line x1="8.4" y1="10.5" x2="12.0" y2="10.5" />
+                <line x1="8.4" y1="13.8" x2="14.4" y2="13.8" />
+              </svg>
+              <span class="action-count-badge" id="playerCommentCount">3w+</span>
+            </button>
+          </div>
+        </div>
+        <div class="song-main-artist" id="fullPlayerArtist">随心聆听</div>
+      </div>
+
+      <!-- 进度条与纯净时间行 -->
       <div class="progress-container">
-        <span class="time-label" id="curTime">00:00</span>
         <div class="seek-bar-wrap" id="seekBarWrap">
           <div class="seek-track"><div class="seek-fill" id="seekFill"></div></div>
           <div class="seek-thumb" id="seekThumb"></div>
         </div>
-        <span class="time-label" id="totalTime">03:06</span>
+        <div class="progress-time-row">
+          <span class="time-label cur" id="curTime">00:00</span>
+          <span class="player-quality-text player-source-text" onclick="openSourceSwitchModal()" title="切换音源" id="playerSourceTag">网易云</span>
+          <span class="time-label total" id="totalTime">03:06</span>
+        </div>
       </div>
 
       <div class="main-buttons-row">
+
         <button class="ctrl-btn" onclick="togglePlayMode()" id="playModeBtn" title="播放模式">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+
             <path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+
           </svg>
+
         </button>
+
         <button class="ctrl-btn filled" onclick="playPrev()" title="上一首">
+
           <svg viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5"/></svg>
+
         </button>
+
         <button class="ctrl-btn play-pause-big" onclick="togglePlayState()" id="bigPlayBtn" title="播放/暂停">
+
           <svg id="playIcon" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+
         </button>
+
         <button class="ctrl-btn filled" onclick="playNext()" title="下一首">
+
           <svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5"/></svg>
+
         </button>
+
         <button class="ctrl-btn" onclick="openPlaylistDrawer()" title="当前播放列表">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+
             <line x1="8" y1="6" x2="21" y2="6"/>
+
             <line x1="8" y1="12" x2="21" y2="12"/>
+
             <line x1="8" y1="18" x2="21" y2="18"/>
+
             <line x1="3" y1="6" x2="3.01" y2="6" stroke-width="2.6"/>
+
             <line x1="3" y1="12" x2="3.01" y2="12" stroke-width="2.6"/>
+
             <line x1="3" y1="18" x2="3.01" y2="18" stroke-width="2.6"/>
+
           </svg>
+
         </button>
+
       </div>
+
     </footer>
+
   </div>
+
+
+
+  <!-- 7.5 网易云评论预览抽屉 -->
+
+  <div class="comment-drawer-backdrop" id="commentDrawerBackdrop" onclick="closeCommentPreviewDrawer()"></div>
+
+  <div class="comment-drawer" id="commentPreviewDrawer">
+
+    <div class="comment-sheet-handle"></div>
+
+    <div class="comment-drawer-header">
+
+      <div class="comment-header-title">
+
+        <span>精彩评论</span>
+
+        <span class="comment-count-chip" id="commentDrawerCount">-</span>
+
+      </div>
+
+      <button class="comment-close-btn" onclick="closeCommentPreviewDrawer()" title="关闭评论">
+
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+
+      </button>
+
+    </div>
+
+
+
+    <!-- 状态横幅（动态：加载中/失败提示，成功后隐藏） -->
+
+    <div class="comment-status-banner" id="commentStatusBanner" style="display:none;">
+
+      <div class="status-indicator-dot"></div>
+
+      <div class="status-banner-text" id="commentBannerText">正在加载云村评论...</div>
+
+    </div>
+
+
+
+    <!-- 评论列表内容区（由 15-netease-comments.js 拉取真实云村评论并渲染） -->
+
+    <div class="comment-list-container" id="commentListContainer"></div>
+
+
+
+    <!-- 底部写评论输入框预览 -->
+
+    <div class="comment-footer-input-bar">
+
+      <div class="comment-fake-input">随乐而思，写下你的评论...</div>
+
+      <button class="comment-send-btn" onclick="toast('发布评论需登录网易云账号，功能筹备中')">
+
+        <span>发送</span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+
 
   <!-- 7. 播放队列抽屉 -->
+
   <div class="playlist-drawer-backdrop" id="playlistDrawerBackdrop" onclick="closePlaylistDrawer()"></div>
+
   <div class="playlist-drawer" id="playlistDrawer">
+
     <div class="add-sheet-drag-handle"></div>
+
     <div class="playlist-header">
+
       <button class="add-sheet-close-btn" onclick="closePlaylistDrawer()" title="关闭">
+
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+
       </button>
+
       <div class="playlist-title">当前播放列表 (<span id="drawerCountText">0</span>)</div>
+
       <div style="width:32px;"></div>
+
     </div>
+
     <div class="playlist-items" id="drawerItemsList"></div>
+
   </div>
+
+
 
   <!-- 8. 歌曲操作轻灵弹窗（SVG与文字精确对齐、无分割线、可选择歌单） -->
+
   <div class="add-sheet-overlay" id="songMenuOverlay" onclick="closeSongMenu(event)">
+
     <div class="add-sheet-card" onclick="event.stopPropagation()">
+
       <div class="add-sheet-drag-handle"></div>
+
       
+
       <div class="add-sheet-header">
+
         <button class="add-sheet-close-btn" onclick="closeSongMenu()">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+
         </button>
+
         <span class="add-sheet-title" id="sheetSongTitle">歌曲操作</span>
+
         <div style="width:32px;"></div>
+
       </div>
+
+
 
       <div class="add-clean-list">
+
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('next')">
+
           <div class="add-clean-icon"><svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke-width="2"/></svg></div>
+
           <span class="add-clean-label">下一首播放</span>
+
         </div>
+
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('playlist')">
+
           <div class="add-clean-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg></div>
+
           <span class="add-clean-label">加入歌单</span>
+
         </div>
+
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('fav')">
+
           <div class="add-clean-icon" id="sheetFavIcon"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+
           <span class="add-clean-label" id="sheetFavText">收藏歌曲</span>
+
         </div>
+
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('download')">
+
           <div class="add-clean-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+
           <span class="add-clean-label">离线下载</span>
+
         </div>
+
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('ringtone')">
+
           <div class="add-clean-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+
           <span class="add-clean-label">设为系统铃声</span>
+
         </div>
+
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('extract_cover')">
+
           <div class="add-clean-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+
           <span class="add-clean-label">提取封面</span>
+
         </div>
+
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('share')">
+
           <div class="add-clean-icon"><svg viewBox="0 0 24 24"><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></svg></div>
+
           <span class="add-clean-label">分享歌曲</span>
+
         </div>
+
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('delete')" style="color:var(--brand-red);">
+
           <div class="add-clean-icon" style="color:var(--brand-red);"><svg viewBox="0 0 24 24" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+
           <span class="add-clean-label" id="sheetDeleteText" style="color:var(--brand-red);">移出此歌曲</span>
+
         </div>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 8.5 加入歌单专属选择子弹窗（底部滑出、无分割线极简高级质感） -->
+
   <div class="choose-playlist-modal" id="choosePlaylistModal" onclick="closeChoosePlaylistModal(event)">
+
     <div class="choose-playlist-card" onclick="event.stopPropagation()">
+
       <div class="add-sheet-drag-handle"></div>
+
       <div class="choose-sheet-header">
+
         <button class="choose-sheet-close-btn" onclick="closeChoosePlaylistModalDirect()" title="关闭">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+
         </button>
+
         <div class="choose-sheet-title">加入歌单</div>
+
         <button class="choose-sheet-header-action-btn ripple-btn" onclick="openCreatePlaylistFromChoose()">新建歌单</button>
+
       </div>
+
       <div id="choosePlaylistItems" class="choose-playlist-list" style="max-height:48vh; overflow-y:auto;"></div>
+
       <div class="choose-capsule-wrap">
+
         <button class="choose-sheet-confirm-btn ripple-btn" onclick="confirmBatchAddToPlaylists()">完成</button>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 8.55 设为系统铃声类型选择子弹窗（底部滑出、无分割线极简高级质感） -->
+
   <div class="choose-playlist-modal" id="chooseRingtoneModal" onclick="closeChooseRingtoneModal(event)">
+
     <div class="choose-playlist-card" onclick="event.stopPropagation()">
+
       <div class="add-sheet-drag-handle"></div>
+
       <div class="choose-sheet-header">
+
         <button class="choose-sheet-close-btn" onclick="document.getElementById('chooseRingtoneModal').classList.remove('active')" title="关闭">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+
         </button>
+
         <div class="choose-sheet-title" id="chooseRingtoneSongTitle">设为系统铃声</div>
+
         <div style="width:36px;"></div>
+
       </div>
+
       <div class="choose-playlist-list" style="margin-top:4px;">
+
         <div class="choose-item-row ripple-btn" onclick="confirmSetRingtone(1)">
+
           <div style="display:flex; align-items:center; gap:12px;">
+
             <div class="add-clean-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+
             <span class="choose-item-title">来电铃声 (默认)</span>
+
           </div>
+
           <span class="choose-item-sub">设为电话铃声</span>
+
         </div>
+
         <div class="choose-item-row ripple-btn" onclick="confirmSetRingtone(2)">
+
           <div style="display:flex; align-items:center; gap:12px;">
+
             <div class="add-clean-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+
             <span class="choose-item-title">通知提示音</span>
+
           </div>
+
           <span class="choose-item-sub">设为系统通知音</span>
+
         </div>
+
         <div class="choose-item-row ripple-btn" onclick="confirmSetRingtone(4)">
+
           <div style="display:flex; align-items:center; gap:12px;">
+
             <div class="add-clean-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="m5 3 4 4"/><path d="m19 3-4 4"/></svg></div>
+
             <span class="choose-item-title">闹钟铃声</span>
+
           </div>
+
           <span class="choose-item-sub">设为系统闹铃</span>
+
         </div>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 8.56 应用内版本更新升级弹窗（底部滑出、高级卡片、下载进度平滑展示） -->
+
   <div class="choose-playlist-modal" id="appUpdateModal" onclick="closeAppUpdateModal(event)">
+
     <div class="choose-playlist-card" onclick="event.stopPropagation()" style="max-height:85vh; padding: 0 22px calc(20px + var(--safe-bottom, 14px)) !important; max-width: 440px; margin: 0 auto;">
+
       <div class="add-sheet-drag-handle"></div>
+
       <div class="choose-sheet-header">
+
         <button class="choose-sheet-close-btn" onclick="closeAppUpdateModalDirect()" title="关闭">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+
         </button>
+
         <div class="choose-sheet-title">发现新版本</div>
+
         <div style="width:32px;"></div>
+
       </div>
+
       <div style="display:flex; flex-direction:column; align-items:center; padding:4px 0 14px;">
+
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+
           <span style="font-size:18px; font-weight:700; color:var(--ink-black);" id="updateVersionTitle">v2.5.8</span>
+
           <span style="font-size:11px; font-weight:600; background:rgba(35,75,184,0.08); color:var(--brand-blue); padding:2px 8px; border-radius:10px;" id="updateVersionBadge">最新版本</span>
+
         </div>
+
         <div id="updateChangelogBox" style="width:100%; box-sizing:border-box; background:var(--claude-pill-bg, rgba(20,20,19,0.03)); border:none; border-radius:14px; padding:14px 16px; font-size:13.5px; line-height:1.65; color:var(--ink-gray); white-space:pre-line; max-height:36vh; overflow-y:auto;"></div>
+
       </div>
+
       <div style="display:flex; flex-direction:column; gap:8px; width:100%; padding-bottom:4px;">
+
         <button id="btnStartAppUpdate" class="create-playlist-sheet-confirm ripple-btn" onclick="executeAppUpdate()">立即升级</button>
+
         <button id="btnCancelAppUpdate" class="update-sheet-cancel-btn" onclick="closeAppUpdateModalDirect()" style="background:transparent; border:none; box-shadow:none; color:var(--ink-light); font-size:13px; height:36px; cursor:pointer;">稍后再说</button>
+
         <div id="updateProgressWrap" style="display:none; width:100%; flex-direction:column; gap:6px;">
+
           <div style="width:100%; height:6px; background:var(--claude-pill-bg); border-radius:999px; overflow:hidden;">
+
             <div id="updateProgressBar" style="width:0%; height:100%; background:var(--ink-black); border-radius:999px; transition:width 0.15s ease;"></div>
+
           </div>
+
           <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--ink-light);">
+
             <span id="updateProgressPercent">下载中 0%</span>
+
             <span id="updateProgressBytes">正在连接...</span>
+
           </div>
+
         </div>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 8.6 自定义音乐接口弹窗（严格对齐显示模式/主题色调设计规范） -->
+
   <div class="modal-overlay" id="apiConfigModal" onclick="closeApiConfigModal(event)">
+
     <div class="color-modal-card" onclick="event.stopPropagation()">
+
       <div class="color-modal-title">自定义音乐接口</div>
+
       
+
       <div class="color-option-row ripple-btn" id="apiOpt_injahow" onclick="selectApiChannelDirect('injahow', this)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
+
           <span>Injahow 镜像 (高可用)</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" id="apiOpt_gdstudio" onclick="selectApiChannelDirect('gdstudio', this)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
+
           <span>GDStudio 聚合解析</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" id="apiOpt_custom" onclick="selectApiChannelDirect('custom', this)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+
           <span>自定义私有接口</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 8.6.1 自定义私有接口填写弹窗（独立弹窗、纯文字底横线输入） -->
+
   <div class="modern-dialog-backdrop" id="customApiModal" onclick="closeCustomApiModal(event)">
+
     <div class="modern-dialog-card" onclick="event.stopPropagation()" style="max-width:320px; padding:22px 20px 20px;">
+
       <div class="modern-dialog-title" style="margin-bottom:6px; font-size:16px;">自定义私有接口</div>
+
       <div style="font-size:12.5px; color:var(--ink-gray); line-height:1.5; margin-bottom:16px; text-align:left;">
+
         请输入第三方或自建的 Meting 兼容接口地址。
+
       </div>
+
       <input type="text" class="config-input-box" id="apiServerInput" placeholder="输入自定义 API (https://...)" autocomplete="off" spellcheck="false" style="margin-bottom:22px;">
+
       <div class="modern-dialog-actions" style="gap:10px;">
+
         <button class="modern-pill-btn modern-pill-cancel" onclick="closeCustomApiModal()">取消</button>
+
         <button class="modern-pill-btn modern-pill-primary" onclick="saveCustomApiUrl()">保存生效</button>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 8.7 参考设计图：全站统一现代双药丸确认弹窗（删除/重置通用） -->
+
   <div class="modern-dialog-backdrop" id="universalConfirmModal" onclick="closeUniversalConfirmModal(event)">
+
     <div class="modern-dialog-card" onclick="event.stopPropagation()">
+
       <div class="modern-dialog-title" id="universalConfirmTitle">移出歌曲</div>
+
       <div class="modern-dialog-desc" id="universalConfirmDesc">确定要将这首歌曲移出吗？</div>
+
       <div class="modern-dialog-actions">
+
         <button class="modern-pill-btn modern-pill-cancel" onclick="closeUniversalConfirmModal()">取消</button>
+
         <button class="modern-pill-btn modern-pill-danger" id="universalConfirmActionBtn" onclick="executeUniversalConfirm()">确认</button>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 8.8 新手入门指南弹窗（极简滑动卡片，一信息一页，绝无 Emoji） -->
+
   <div class="modern-dialog-backdrop" id="beginnerGuideModal" onclick="closeBeginnerGuideModal(event)">
+
     <div class="modern-dialog-card guide-carousel-card" onclick="event.stopPropagation()">
+
       <div class="guide-header-row">
+
         <span class="guide-step-tag" id="guideStepTag">机制指引 1 / 4</span>
+
         <button class="guide-close-btn" onclick="closeBeginnerGuideModal()" title="关闭">
+
           <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+
         </button>
+
       </div>
+
+
 
       <div class="guide-slides-viewport" id="guideViewport">
+
         <div class="guide-slides-track" id="guideSlidesTrack">
+
           <!-- Slide 1: 全部歌曲机制 -->
+
           <div class="guide-slide-item">
+
             <div class="guide-slide-num">01</div>
+
             <div class="guide-slide-title">全部歌曲机制</div>
+
             <div class="guide-slide-text">
+
               在全网搜索并播放过的歌曲，都会自动保存到<b>「全部歌曲」</b>中，相当于你的完整收听记录，刷新页面也不会丢失。
+
             </div>
+
           </div>
+
           <!-- Slide 2: 收藏与整理 -->
+
           <div class="guide-slide-item">
+
             <div class="guide-slide-num">02</div>
+
             <div class="guide-slide-title">收藏与整理</div>
+
             <div class="guide-slide-text">
+
               常听的歌曲建议点亮<b>红心</b>加入「我喜欢」，或点击三点加入自建歌单；不想要的歌曲点三点选择<b>「移出」</b>即可。
+
             </div>
+
           </div>
+
           <!-- Slide 3: 网络与下载 -->
+
           <div class="guide-slide-item">
+
             <div class="guide-slide-num">03</div>
+
             <div class="guide-slide-title">网络点播与接口寿命</div>
+
             <div class="guide-slide-text">
+
               在线歌曲为网络即时点播，不占手机存储。点播依托开源社区聚合解析引擎，偶有波动；若遇到无法播放或搜歌失效，随时可在<b>【设置】->【自定义音乐接口】</b>中填入新接口地址，即可永久复活使用。
+
             </div>
+
           </div>
+
           <!-- Slide 4: 唱片与切歌 -->
+
           <div class="guide-slide-item">
+
             <div class="guide-slide-num">04</div>
+
             <div class="guide-slide-title">黑胶唱片联动</div>
+
             <div class="guide-slide-text">
+
               左右横滑上方的<b>黑胶唱片</b>可切换歌单；在任何歌单中点击播放，唱片就会<b>自动塞入左侧卡片</b>并旋转转动，充满仪式感。
+
             </div>
+
           </div>
+
         </div>
+
       </div>
+
+
 
       <!-- 分页圆点 -->
+
       <div class="guide-dots-bar" id="guideDotsBar">
+
         <div class="guide-dot active" onclick="goToGuideSlide(0)"></div>
+
         <div class="guide-dot" onclick="goToGuideSlide(1)"></div>
+
         <div class="guide-dot" onclick="goToGuideSlide(2)"></div>
+
         <div class="guide-dot" onclick="goToGuideSlide(3)"></div>
+
       </div>
+
+
 
       <!-- 底部操作按钮 -->
+
       <div class="guide-actions-bar">
+
         <button class="modern-pill-btn modern-pill-cancel" id="guidePrevBtn" style="visibility:hidden;" onclick="prevGuideSlide()">上一条</button>
+
         <button class="modern-pill-btn modern-pill-primary" id="guideNextBtn" onclick="nextGuideSlide()">下一条</button>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 8.9 播放音质选择弹窗（严格对齐显示模式/主题色调设计规范） -->
+
   <div class="modal-overlay" id="audioQualityModal" onclick="closeQualityModal(event)">
+
     <div class="color-modal-card" onclick="event.stopPropagation()">
+
       <div class="color-modal-title">播放音质</div>
+
       
+
       <div class="color-option-row ripple-btn" id="qualityOpt320" onclick="selectQuality('320', this)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10v4M6 6v12M10 3v18M14 6v12M18 10v4M22 12v0"/></svg>
+
           <span>极高音质 (320 kbps)</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" id="qualityOpt128" onclick="selectQuality('128', this)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12v0M6 10v4M10 7v10M14 10v4M18 12v0M22 12v0"/></svg>
+
           <span>标准音质 (128 kbps)</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
     </div>
+
   </div>
+
+
+
+  <!-- 8.9.2 手动切换音源弹窗（过滤伴奏劣质版本，一键跨平台自救） -->
+
+  <div class="modal-overlay" id="sourceSwitchModal" onclick="closeSourceSwitchModal(event)">
+
+    <div class="color-modal-card" onclick="event.stopPropagation()">
+
+      <div class="color-modal-title">切换音源</div>
+
+      <div class="color-modal-desc" id="sourceSwitchSongTitle"></div>
+
+      <div class="color-option-row ripple-btn" id="sourceOpt_auto" onclick="selectManualSource('auto', this)">
+
+        <div class="color-option-left">
+
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2.4"/></svg>
+
+          <span>智能匹配 (自动过滤伴奏)</span>
+
+        </div>
+
+        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
+      </div>
+
+
+
+      <div class="color-option-row ripple-btn" id="sourceOpt_netease" onclick="selectManualSource('netease', this)">
+
+        <div class="color-option-left">
+
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+
+          <span>网易云音源</span>
+
+        </div>
+
+        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
+      </div>
+
+
+
+      <div class="color-option-row ripple-btn" id="sourceOpt_tencent" onclick="selectManualSource('tencent', this)">
+
+        <div class="color-option-left">
+
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3a9 9 0 0 1 9 9h-9z"/><circle cx="12" cy="12" r="2.4"/></svg>
+
+          <span>QQ 音乐音源</span>
+
+        </div>
+
+        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
+      </div>
+
+
+
+      <div class="color-option-row ripple-btn" id="sourceOpt_kugou" onclick="selectManualSource('kugou', this)">
+
+        <div class="color-option-left">
+
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 15v-4M12 15v-6M16 15v-3"/></svg>
+
+          <span>酷狗音源</span>
+
+        </div>
+
+        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
 
   <!-- 8.9.1 定时关闭选择弹窗 -->
+
   <div class="modal-overlay" id="sleepTimerModal" onclick="closeSleepTimerModal(event)">
+
     <div class="color-modal-card" onclick="event.stopPropagation()">
+
       <div class="color-modal-title">定时关闭</div>
+
       
+
       <div class="color-option-row ripple-btn selected" id="sleepTimerOpt_off" onclick="selectSleepTimer('off')">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+
           <span>不开启</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" id="sleepTimerOpt_15" onclick="selectSleepTimer('time', 15)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+
           <span>15 分钟后</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" id="sleepTimerOpt_30" onclick="selectSleepTimer('time', 30)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+
           <span>30 分钟后</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" id="sleepTimerOpt_45" onclick="selectSleepTimer('time', 45)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+
           <span>45 分钟后</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" id="sleepTimerOpt_60" onclick="selectSleepTimer('time', 60)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+
           <span>60 分钟后</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" id="sleepTimerOpt_90" onclick="selectSleepTimer('time', 90)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+
           <span>90 分钟后</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" id="sleepTimerOpt_track" onclick="selectSleepTimer('track')">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+
           <span>播完当前歌曲后</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" id="sleepTimerOpt_custom" onclick="selectSleepTimerCustom()">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+
           <span id="sleepTimerCustomLabel">自定义分钟</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 8.9.2 自定义定时分钟弹窗 -->
+
   <div class="modern-dialog-backdrop" id="sleepTimerCustomModal" onclick="closeSleepTimerCustomModal(event)">
+
     <div class="modern-dialog-card" onclick="event.stopPropagation()" style="max-width:320px; padding:22px 20px 20px;">
+
       <div class="modern-dialog-title" style="margin-bottom:8px; font-size:16px;">自定义定时时长</div>
+
       <div style="font-size:12.5px; color:var(--ink-gray); line-height:1.5; margin-bottom:14px; text-align:left;">
+
         请输入定时关闭的分钟数（1 ~ 720 分钟）：
+
       </div>
+
       <input type="number" id="sleepTimerCustomInput" class="config-input-box" placeholder="例如：20" min="1" max="720" style="margin-bottom:18px;">
+
       <div class="modern-dialog-actions" style="gap:10px;">
+
         <button class="modern-pill-btn modern-pill-cancel" onclick="closeSleepTimerCustomModal()">取消</button>
+
         <button class="modern-pill-btn modern-pill-primary" onclick="confirmSleepTimerCustom()">确定</button>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 8.10 歌曲封面查看、更换与保存弹窗 -->
+
   <div class="modern-dialog-backdrop" id="coverPreviewModal" onclick="closeCoverPreviewModal(event)">
+
     <div class="modern-dialog-card" onclick="event.stopPropagation()" style="max-width:320px; text-align:center; padding: 22px 20px;">
+
       <div class="modern-dialog-title" id="coverPreviewTitle" style="margin-bottom:14px; font-size:16px;">歌曲封面</div>
+
       <div style="width:190px; height:190px; margin:0 auto 16px; border-radius:14px; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,0.12); background:var(--pinned-bg); display:flex; align-items:center; justify-content:center;">
+
         <img id="coverPreviewImg" src="" alt="封面原图" style="width:100%; height:100%; object-fit:cover; display:none;">
+
         <div id="coverPreviewPlaceholder" style="color:var(--ink-light); font-size:13px;">暂无独立封面</div>
+
       </div>
+
       <div class="modern-dialog-actions" style="flex-direction:column; gap:10px;">
+
         <button class="modern-pill-btn modern-pill-primary" id="coverChangeBtn" onclick="triggerCustomSongCoverUpload()" style="width:100%; height:42px; min-height:42px; flex:none; font-size:14px; font-weight:600;">更换歌曲封面</button>
+
         <button class="modern-pill-btn" id="coverSaveBtn" onclick="saveCoverImageToDevice()" style="width:100%; height:42px; min-height:42px; flex:none; font-size:14px; border:1px solid var(--border-input); background:var(--card-bg); color:var(--ink-black); display:none;">保存封面图片</button>
+
         <button class="modern-pill-btn modern-pill-cancel" onclick="closeCoverPreviewModal()" style="width:100%; height:42px; min-height:42px; flex:none; font-size:14px;">关闭</button>
+
       </div>
+
     </div>
+
   </div>
+
   <input type="file" id="songCoverFileInput" accept="image/*" style="display:none;" onchange="handleCustomSongCoverUpload(event)">
 
+
+
   
+
   <!-- 8.12 导出歌单文本弹窗（修复居中定位与标准蒙层） -->
+
   <div class="modern-dialog-backdrop" id="playlistExportTextModal" onclick="closeExportPlaylistModal(event)">
+
     <div class="modern-dialog-card" onclick="event.stopPropagation()" style="max-width:330px; padding:22px 20px;">
+
       <div class="modern-dialog-title" id="exportModalTitle" style="margin-bottom:6px; font-size:16px;">导出歌单文本</div>
+
       <div id="exportModalDesc" style="font-size:12px; color:var(--ink-gray); line-height:1.5; margin-bottom:12px; text-align:left;">
+
         已自动复制到剪贴板，可直接粘贴分享或导入其他平台。
+
       </div>
+
       <textarea id="exportPlaylistTextArea" class="config-input-box" style="height:120px; resize:none; padding:10px; font-size:12px; line-height:1.5; margin-bottom:14px;" readonly></textarea>
+
       <div class="modern-dialog-actions" style="gap:8px;">
+
         <button class="modern-pill-btn modern-pill-cancel" onclick="closeExportPlaylistModal()" style="font-size:13px;">关闭</button>
+
         <button class="modern-pill-btn modern-pill-primary" onclick="copyExportedText()" style="font-size:13px; font-weight:600;">复制全部</button>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 8.11 外部歌单导入弹窗（支持酷狗概念版/网易云歌单文本粘贴与 JSON 文件导入） -->
+
   <div class="modern-dialog-backdrop" id="playlistImportModal" onclick="closePlaylistImportModal(event)">
+
     <div class="modern-dialog-card" onclick="event.stopPropagation()" style="max-width:330px; padding:22px 20px 20px;">
+
       <div class="modern-dialog-title" style="margin-bottom:6px; font-size:16px;">导入外部歌单</div>
+
       <div style="font-size:12.5px; color:var(--ink-gray); line-height:1.5; margin-bottom:14px; text-align:left;">
+
         支持直接粘贴酷狗概念版、网易云等应用的分享文本或卡片，系统将自动过滤多余字符并提取歌曲。
+
       </div>
+
       <input type="text" id="importPlaylistNameInput" class="config-input-box" placeholder="歌单名称（如：酷狗导入歌单）" style="margin-bottom:14px;">
+
       <textarea id="importPlaylistTextInput" class="config-input-box" style="height:100px; resize:none; font-size:13px; line-height:1.5; margin-bottom:18px;" placeholder="直接粘贴分享卡片或歌单文本，例如：&#10;晴天 - 周杰伦&#10;告白气球 - 周杰伦&#10;或包含链接的酷狗概念版分享文本"></textarea>
+
       <div class="modern-dialog-actions" style="gap:10px;">
+
         <button class="modern-pill-btn modern-pill-cancel" onclick="closePlaylistImportModal()">取消</button>
+
         <button class="modern-pill-btn modern-pill-primary" onclick="executeTextPlaylistImport()">一键导入</button>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 8.12 显示模式弹窗（对齐新UI设计规范） -->
+
   <div class="modal-overlay" id="color-modal-overlay" onclick="closeColorModal(event)">
+
     <div class="color-modal-card" onclick="event.stopPropagation()">
+
       <div class="color-modal-title">显示模式</div>
+
       
+
       <div class="color-option-row ripple-btn" data-mode="system" onclick="selectTheme('system', this)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20Z"/></svg>
+
           <span>跟随系统</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" data-mode="light" onclick="selectTheme('light', this)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+
           <span>浅色明亮</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" data-mode="dark" onclick="selectTheme('dark', this)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+
           <span>深色夜间</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 8.13 主题色调弹窗（严格对齐新UI设计规范） -->
+
   <div class="modal-overlay" id="theme-color-modal-overlay" onclick="closeThemeColorModal(event)">
+
     <div class="color-modal-card" onclick="event.stopPropagation()">
+
       <div class="color-modal-title">主题色调</div>
+
       
+
       <div class="color-option-row ripple-btn" data-color-id="blue" onclick="selectThemeColor('blue', '#234BB8', '克莱因蓝', this)">
+
         <span class="pure-theme-name">克莱因蓝 (默认经典)</span>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" data-color-id="terracotta" onclick="selectThemeColor('terracotta', '#D97757', '陶土橙', this)">
+
         <span class="pure-theme-name">陶土橙 (剧情本色)</span>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" data-color-id="green" onclick="selectThemeColor('green', '#2E6B4F', '青翠绿', this)">
+
         <span class="pure-theme-name">青翠绿 (自然清新)</span>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" data-color-id="purple" onclick="selectThemeColor('purple', '#6A1B9A', '深邃紫', this)">
+
         <span class="pure-theme-name">深邃紫 (典雅华丽)</span>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" data-color-id="black" onclick="selectThemeColor('black', '#171715', '水墨黑', this)">
+
         <span class="pure-theme-name">水墨黑 (纯粹极简)</span>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 8.135 应用字体弹窗（严格复用显示模式结构规范与定制SVG） -->
+
   <div class="modal-overlay" id="font-modal-overlay" onclick="closeFontModal(event)">
+
     <div class="color-modal-card" onclick="event.stopPropagation()">
+
       <div class="color-modal-title">应用字体</div>
+
       
+
       <div class="color-option-row ripple-btn" data-font="lxgw" onclick="selectAppFont('lxgw', this)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="13" y2="11"/></svg>
+
           <span style="font-family:'LXGW WenKai', serif;">霞鹜文楷 (默认)</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
+
 
       <div class="color-option-row ripple-btn" data-font="system" onclick="selectAppFont('system', this)">
+
         <div class="color-option-left">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+
           <span style="font-family:system-ui, -apple-system, sans-serif;">系统自带</span>
+
         </div>
+
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 新建歌单底部滑出抽屉 (1:1 对齐 hhznx 个人资料页输入框风格与底部抽屉交互) -->
+
   <div class="create-playlist-sheet-overlay" id="createPlaylistModalOverlay" onclick="closeCreatePlaylistModal(event)">
+
     <div class="create-playlist-sheet-card" onclick="event.stopPropagation()">
+
       <div class="create-playlist-drag-handle"></div>
+
       <div class="create-playlist-sheet-header">
+
         <button class="choose-sheet-close-btn" onclick="closeCreatePlaylistModal(event)" title="关闭">
+
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+
         </button>
+
         <div class="create-playlist-sheet-title">新建歌单</div>
+
         <div style="width: 32px;"></div>
+
       </div>
+
       <div class="create-playlist-input-wrap">
+
         <input type="text" class="create-playlist-input" id="createPlaylistInput" placeholder="输入歌单名称..." maxlength="24" onkeydown="if(event.key==='Enter')submitCreatePlaylistModal()" onblur="if(typeof forceResetViewportScroll==='function')forceResetViewportScroll()">
+
       </div>
+
       <div class="create-playlist-sheet-actions">
+
         <button type="button" class="create-playlist-sheet-confirm ripple-btn" onclick="submitCreatePlaylistModal()">确定</button>
+
       </div>
+
     </div>
+
   </div>
 
+
+
   <!-- 9. 系统虚拟导航键 -->
+
   <footer class="nav-bar">
+
     <div class="nav-btn" onclick="handleSystemBack()"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10.5a4.5 4.5 0 0 1 0 9H11"/></svg></div>
+
     <div class="nav-btn" onclick="handleSystemHome()"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+
     <div class="nav-btn" onclick="toast('多任务视图')"><svg viewBox="0 0 24 24"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="16" x2="20" y2="16"/></svg></div>
+
   </footer>
 
+
+
   <div class="toast-msg" id="toastMsg"></div>
+
 </div>
 
+
+
 <script>
+
 /* ================== 全局统一玫瑰花矢量路径（与发现页完全一致） ================== */
 const ROSE_SVG_PATH = "M281.31 21.217L239.997 127.13l76.01 103.673 97.135-7.532-3.1-79.284-78.2-12.468-1.61 41.535 29.11 7.568-.766-14.1 18.662-1.012 2.15 39.635-68.41-17.788 3.004-77.61 68.65 10.946-2.456-86.044-98.863-13.43zM243.63 66.39l-73.702 39.917L195.885 243.7l141.306 80.704 154.447-80.037-11.252-142.205-79.617-.988.642 22.512 26.705 4.257 4.403 112.57-125.436 9.727-88.227-120.338 24.774-63.51zm-93.107 88.706c-2.992-.017-6.01.004-9.054.06-9.456.174-19.425.853-29.44 1.594 9.427 13.32 18.694 26.165 30.157 35.938 7.894 6.73 16.835 12.308 28.075 16.056l-10.1-53.453c-3.184-.11-6.396-.176-9.64-.194zm25.57 84.51c-14.278 5.27-27.16 13.25-39.437 23.55-17.875 14.995-34.273 35.22-50.625 58.47 56.9 2.6 100.16-6.41 147.316-35.01l-54.223-30.966-3.03-16.045zm270.854 48.968l-50.64 26.244c27.874 20.83 54.865 27.206 90.162 28.557-8.76-21.213-22.617-39.484-39.523-54.8zm-189.853 4.895c-14.566 9.75-28.84 17.8-43.156 24.342.37 10.843 2.813 19.703 6.968 26.47-29.49 37.69-61.714 72.017-96.78 102.843-17.584-1.215-24.577-19.137-17.845-37.344-22.758 18.074-30.427 42.166-20 68.376-6.832 5.23-13.75 10.354-20.78 15.344h45.344c25.65-20.11 49.915-41.82 72.844-65.094 29.485 9.192 54.05-1.51 69.625-27.97-14.975 8.052-31.217 5.627-37.438-6.686 9.653-11.06 19.037-22.436 28.156-34.125 7.25 1.21 15.586.57 24.72-2.03-8.863-17.974-13.326-39.19-11.656-64.126zm18.133 17.065c1.205 25.213 10.463 44.01 24.648 60.12 17.914 20.346 44.73 35.942 73.625 50.814 7.79-33.575 9.555-62.664-2.05-93.77l-34.692 17.978-61.53-35.143z";
 
@@ -4517,7 +6619,7 @@ const OTHER_AVATAR_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="
 const APP_CONFIG = {
   name: '灵犀音乐',
   version: '2.6.8',
-  build: '2026.10.25',
+  build: '2026.11.10',
   codename: 'Pure Sound'
 };
 
@@ -4816,6 +6918,9 @@ let currentIndex = 0;
 let isPlaying = false;
 let currentSec = 5;
 let playMode = 'list';
+/* 随机播放历史栈：记录已播放歌曲的队列索引与歌曲 id，供随机模式下一曲回退到上一首 */
+let randomPlayHistory = [];
+let skipRandomHistoryPush = false;
 let playProgressTimer = null;
 let islandEnabled = true;
 let isPureLyrics = false;
@@ -5547,6 +7652,11 @@ function updateMediaSession(song) {
 /* 在当前队列中播放 */
 function playSongAtQueue(idx) {
   if (idx < 0 || idx >= currentPlaybackQueue.length) return;
+  // 随机模式下切歌前，先把当前正在播的歌曲压入历史栈，供上一曲回退（历史回退本身不再重复入栈）
+  if (playMode === 'random' && !skipRandomHistoryPush && idx !== currentIndex && currentPlaybackQueue[currentIndex]) {
+    pushRandomPlayHistory(currentIndex);
+  }
+  skipRandomHistoryPush = false;
   currentIndex = idx;
   const song = currentPlaybackQueue[currentIndex];
   if (!song) return;
@@ -5761,6 +7871,38 @@ function stopPlaybackLoop() {
   playProgressTimer = null;
 }
 
+/* 随机播放历史：入栈（上限 100 条，连续重复只记一次） */
+function pushRandomPlayHistory(prevIdx) {
+  if (prevIdx < 0 || prevIdx >= currentPlaybackQueue.length) return;
+  const last = randomPlayHistory[randomPlayHistory.length - 1];
+  if (last && last.idx === prevIdx) return;
+  const prevSong = currentPlaybackQueue[prevIdx];
+  randomPlayHistory.push({ idx: prevIdx, id: prevSong ? prevSong.id : '' });
+  if (randomPlayHistory.length > 100) randomPlayHistory.shift();
+}
+
+/* 随机播放历史：回退出栈，索引越界或队列中歌曲 id 已对不上的旧记录直接丢弃 */
+function popRandomPlayHistory() {
+  while (randomPlayHistory.length) {
+    const entry = randomPlayHistory.pop();
+    if (entry.idx === currentIndex) continue;
+    if (entry.idx < 0 || entry.idx >= currentPlaybackQueue.length) continue;
+    const song = currentPlaybackQueue[entry.idx];
+    if (entry.id && (!song || song.id !== entry.id)) continue;
+    return entry.idx;
+  }
+  return -1;
+}
+
+/* 随机模式下挑选下一首队列索引（历史入栈统一由 playSongAtQueue 完成） */
+function pickRandomQueueIndex() {
+  let next = Math.floor(Math.random() * currentPlaybackQueue.length);
+  if (currentPlaybackQueue.length > 1 && next === currentIndex) {
+    next = (next + 1) % currentPlaybackQueue.length;
+  }
+  return next;
+}
+
 function handleTrackEnd() {
   const finishedSong = currentPlaybackQueue[currentIndex];
   if (finishedSong && !ALL_LIBRARY_SONGS.some(s => s.id === finishedSong.id || (s.title === finishedSong.title && s.artist === finishedSong.artist))) {
@@ -5791,11 +7933,7 @@ function handleTrackEnd() {
   if (typeof resetPlaybackClock === "function") resetPlaybackClock(0);
     playSongAtQueue(currentIndex);
   } else if (playMode === 'random') {
-    let next = Math.floor(Math.random() * currentPlaybackQueue.length);
-    if (currentPlaybackQueue.length > 1 && next === currentIndex) {
-      next = (next + 1) % currentPlaybackQueue.length;
-    }
-    playSongAtQueue(next);
+    playSongAtQueue(pickRandomQueueIndex());
   } else if (playMode === 'order') {
     if (currentIndex < currentPlaybackQueue.length - 1) {
       playSongAtQueue(currentIndex + 1);
@@ -6171,6 +8309,54 @@ function escapeHtml(str) {
 
 const searchResultCache = new Map();
 
+/* ============ 伴奏与劣质版本统一防御（自动换源匹配时严格拦截） ============ */
+/* 标题黑名单：伴奏、无人声、纯音乐器乐版、翻唱、现场版与试听残片等。
+   仅拦截自动匹配场景；用户搜索词本身包含此类字样时自动放行，保证主动搜索伴奏不受影响 */
+const BAD_AUTO_MATCH_KEYWORDS = [
+  '伴奏', '无人声', '纯音乐', '钢琴版', '吉他版', '八音盒', '哼唱版', '消音版', '翻唱', '现场版',
+  'instrumental', 'karaoke', '卡拉ok', 'offvocal', 'backingtrack', 'minustrack',
+  '试听', '片段', '铃声', '30s', '30秒', '副歌', '高潮版', '截取'
+];
+
+function isBadAutoMatchTitle(name) {
+  if (!name) return false;
+  const n = String(name).toLowerCase().replace(/[\s\-_—~]/g, '');
+  return BAD_AUTO_MATCH_KEYWORDS.some(k => n.includes(k.toLowerCase().replace(/[\s\-_—~]/g, '')));
+}
+
+/* 音源平台展示名映射（严禁使用间隔号，一律使用半角减号） */
+const SOURCE_DISPLAY_NAMES = { netease: '网易云', tencent: 'QQ音乐', kugou: '酷狗', auto: '智能' };
+
+/* 从多源检索结果中挑选最优候选：
+   1. 严格过滤伴奏与劣质版本标题（allowBadVersion 为 true 时放行，用于用户主动聆听伴奏等场景）；
+   2. 优先时长与原曲对齐的母带（±8 秒，其次 ±15 秒），坚决拒绝随机匹配到伴奏版；
+   3. excludeKeys 中的「源_id」组合将被排除（通常是当前已验证异常的音源组合） */
+function pickBestAudioCandidate(matches, refDurationSec, excludeKeys, allowBadVersion) {
+  if (!Array.isArray(matches) || matches.length === 0) return null;
+  const clean = matches.filter(item => {
+    if (!item) return false;
+    const candId = String(item.url_id || item.id || '');
+    if (!candId) return false;
+    const candSource = item.source || 'netease';
+    if (excludeKeys && excludeKeys.has(candSource + '_' + candId)) return false;
+    if (item.duration > 0 && item.duration < 50) return false;
+    if (!allowBadVersion && isBadAutoMatchTitle(item.name || item.title || '')) return false;
+    return true;
+  });
+  if (clean.length === 0) return null;
+  if (refDurationSec > 0) {
+    const byWindow = (win) => clean.find(item => item.duration > 0 && Math.abs(item.duration - refDurationSec) <= win);
+    return byWindow(8) || byWindow(15) || clean[0];
+  }
+  return clean[0];
+}
+
+/* 判定用户是否正在主动聆听伴奏等特殊版本：以歌曲自身标题包含黑名单字样为准，
+   此时自动换源匹配必须放行同类候选，绝不允许把用户故意点播的伴奏版切走 */
+function isDeliberateSpecialVersion(song) {
+  return !!(song && !song.isLocal && isBadAutoMatchTitle(song.title || ''));
+}
+
 /* 核心异步搜索请求：融合本地已存曲库与全网检索（本地秒出+全网无阻塞异步汇流） */
 async function executeSearch(keyword) {
   saveSearchHistory(keyword);
@@ -6314,11 +8500,22 @@ async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = 
     timeout: 3600
   };
 
+  const kugouCandidate = {
+    url: `https://music-api.gdstudio.xyz/api.php?types=search&count=${count}&source=kugou&pages=${page}&name=${encodedKw}`,
+    defaultSource: 'kugou',
+    timeout: 3600
+  };
+
   if (preferredSource === 'tencent') {
     candidates.push(tencentCandidate, neteaseCandidate, injahowCandidate);
+  } else if (preferredSource === 'kugou') {
+    candidates.push(kugouCandidate, tencentCandidate, neteaseCandidate, injahowCandidate);
   } else {
     candidates.push(neteaseCandidate, injahowCandidate, tencentCandidate);
   }
+
+  // 用户搜索词本身即包含伴奏等字样时，视为主动想听伴奏版本，结果过滤自动放行
+  const kwWantsBadVersion = BAD_AUTO_MATCH_KEYWORDS.some(k => keyword.toLowerCase().includes(k.toLowerCase()));
 
   // 用户自建或备用自定义通道
   if (currentApiBase && !currentApiBase.includes('injahow') && !currentApiBase.includes('gdstudio')) {
@@ -6375,6 +8572,8 @@ async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = 
         const lowName = s.name.toLowerCase();
         const trialKw = ['试听', '片段', '铃声', '30s', '30秒', '副歌', '高潮版', '截取'];
         if (trialKw.some(k => lowName.includes(k))) return false;
+        // 主动拦截伴奏与劣质版本流入自动换源匹配链路（用户明确搜索伴奏时放行）
+        if (!kwWantsBadVersion && isBadAutoMatchTitle(s.name)) return false;
         return true;
       });
 
@@ -7433,6 +9632,190 @@ async function fetchLyricForSong(songId, songTitle, source = 'netease', songArti
 }
 
 let currentAppliedCoverUrl = null;
+const playerBgPaletteCache = new Map();
+const pendingCoverColorCallbacks = new Map();
+
+if (typeof window !== 'undefined' && !window.__onFetchCoverDataCallback) {
+  window.__onFetchCoverDataCallback = function(callbackId, dataUri) {
+    const cb = pendingCoverColorCallbacks.get(callbackId);
+    if (cb) {
+      pendingCoverColorCallbacks.delete(callbackId);
+      cb(dataUri || '');
+    }
+  };
+}
+
+function rgbToHslNormalized(r, g, b) {
+  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+  let h = 0, s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case rn: h = (gn - bn) / d + (gn < bn ? 6 : 0); break;
+      case gn: h = (bn - rn) / d + 2; break;
+      case bn: h = (rn - gn) / d + 4; break;
+    }
+    h = Math.round(h * 60);
+  }
+  return { h, s, l };
+}
+
+function buildMoodyPlayerPalette(imgEl) {
+  const size = 24;
+  const cvs = document.createElement('canvas');
+  cvs.width = size;
+  cvs.height = size;
+  const ctx = cvs.getContext('2d');
+  ctx.drawImage(imgEl, 0, 0, size, size);
+  const data = ctx.getImageData(2, 2, size - 4, size - 4).data;
+
+  // 对内裁区域进行 RGB 8x8x8 分桶聚类，找出封面占比最高的主色块
+  const buckets = new Map();
+  for (let i = 0; i < data.length; i += 4) {
+    const a = data[i + 3];
+    if (a < 128) continue;
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const isExtremeEdge = (r > 242 && g > 242 && b > 242) || (r < 15 && g < 15 && b < 15);
+    const weight = isExtremeEdge ? 0.25 : 1.0;
+    const key = ((r >> 5) << 10) | ((g >> 5) << 5) | (b >> 5);
+    let bkt = buckets.get(key);
+    if (!bkt) {
+      bkt = { weight: 0, count: 0, rSum: 0, gSum: 0, bSum: 0 };
+      buckets.set(key, bkt);
+    }
+    bkt.weight += weight;
+    bkt.count += 1;
+    bkt.rSum += r;
+    bkt.gSum += g;
+    bkt.bSum += b;
+  }
+
+  let best = null;
+  for (const bkt of buckets.values()) {
+    if (!best || bkt.weight > best.weight) best = bkt;
+  }
+  if (!best || !best.count) return null;
+
+  const avgR = best.rSum / best.count;
+  const avgG = best.gSum / best.count;
+  const avgB = best.bSum / best.count;
+  const { h, s } = rgbToHslNormalized(avgR, avgG, avgB);
+
+  if (s < 0.08) {
+    const graySat = Math.round(s * 100);
+    return {
+      top: `hsl(${h}, ${graySat}%, 26%)`,
+      mid: `hsl(${h}, ${graySat}%, 20%)`,
+      bot: `hsl(${h}, ${graySat}%, 13%)`,
+      topNight: `hsl(${h}, ${graySat}%, 21%)`,
+      midNight: `hsl(${h}, ${graySat}%, 16%)`,
+      botNight: `hsl(${h}, ${graySat}%, 11%)`
+    };
+  }
+
+  // 压低饱和度与明度（最高不超过 34%），确保任何鲜艳封面都化成耐看不刺眼的深色背景
+  const sat = Math.round(Math.min(34, Math.max(16, s * 42 + 10)));
+  const lumShift = (h >= 45 && h <= 165) ? -3 : ((h >= 215 && h <= 275) ? 2 : 0);
+  const satNight = Math.max(12, sat - 3);
+  return {
+    top: `hsl(${h}, ${sat}%, ${29 + lumShift}%)`,
+    mid: `hsl(${h}, ${Math.min(38, sat + 2)}%, ${22 + lumShift}%)`,
+    bot: `hsl(${h}, ${Math.min(40, sat + 4)}%, ${14 + lumShift}%)`,
+    topNight: `hsl(${h}, ${satNight}%, ${23 + lumShift}%)`,
+    midNight: `hsl(${h}, ${Math.min(34, satNight + 2)}%, ${17 + lumShift}%)`,
+    botNight: `hsl(${h}, ${Math.min(36, satNight + 3)}%, ${11 + lumShift}%)`
+  };
+}
+
+function setFullPlayerBgPalette(palette) {
+  const player = document.getElementById('viewPlayerFull');
+  if (!player) return;
+  const props = [
+    ['--player-bg-top', 'top'],
+    ['--player-bg-mid', 'mid'],
+    ['--player-bg-bot', 'bot'],
+    ['--player-bg-top-night', 'topNight'],
+    ['--player-bg-mid-night', 'midNight'],
+    ['--player-bg-bot-night', 'botNight']
+  ];
+  for (const [cssVar, key] of props) {
+    if (palette && palette[key]) {
+      player.style.setProperty(cssVar, palette[key]);
+    } else {
+      player.style.removeProperty(cssVar);
+    }
+  }
+}
+
+function updatePlayerBackgroundFromCover(coverUrl) {
+  if (!useExtractedCover || !coverUrl) {
+    setFullPlayerBgPalette(null);
+    return;
+  }
+  if (playerBgPaletteCache.has(coverUrl)) {
+    setFullPlayerBgPalette(playerBgPaletteCache.get(coverUrl));
+    return;
+  }
+
+  const processDataOrImageUrl = (sampleUrl, useCorsAttr) => {
+    if (!sampleUrl) {
+      if (currentAppliedCoverUrl === coverUrl) setFullPlayerBgPalette(null);
+      return;
+    }
+    const probe = new Image();
+    if (useCorsAttr) probe.crossOrigin = 'Anonymous';
+    probe.onload = function() {
+      try {
+        const palette = buildMoodyPlayerPalette(probe);
+        if (palette) {
+          if (playerBgPaletteCache.size > 48) {
+            const firstKey = playerBgPaletteCache.keys().next().value;
+            playerBgPaletteCache.delete(firstKey);
+          }
+          playerBgPaletteCache.set(coverUrl, palette);
+        }
+        if (currentAppliedCoverUrl === coverUrl) {
+          setFullPlayerBgPalette(palette);
+        }
+      } catch (e) {
+        if (currentAppliedCoverUrl === coverUrl) setFullPlayerBgPalette(null);
+      }
+    };
+    probe.onerror = function() {
+      if (currentAppliedCoverUrl === coverUrl) setFullPlayerBgPalette(null);
+    };
+    probe.src = sampleUrl;
+  };
+
+  if (coverUrl.startsWith('data:') || coverUrl.startsWith('blob:')) {
+    processDataOrImageUrl(coverUrl, false);
+    return;
+  }
+
+  // Android WebView 下通过原生桥接先取 32x32 缩略 Base64，彻底绕开 file:// 域下的 Canvas 跨域限制
+  if (window.AndroidBridge && window.AndroidBridge.fetchCoverDataAsync && /^https?:\/\//i.test(coverUrl)) {
+    const cbId = 'cov_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    pendingCoverColorCallbacks.set(cbId, (dataUri) => {
+      if (currentAppliedCoverUrl !== coverUrl) return;
+      if (dataUri) {
+        processDataOrImageUrl(dataUri, false);
+      } else {
+        processDataOrImageUrl(coverUrl, true);
+      }
+    });
+    try {
+      window.AndroidBridge.fetchCoverDataAsync(coverUrl, cbId);
+      return;
+    } catch (e) {
+      pendingCoverColorCallbacks.delete(cbId);
+    }
+  }
+
+  processDataOrImageUrl(coverUrl, /^https?:\/\//i.test(coverUrl));
+}
 
 function applySongCoverToUI(coverUrl) {
   if (useExtractedCover && coverUrl && coverUrl === currentAppliedCoverUrl) {
@@ -7456,11 +9839,12 @@ function applySongCoverToUI(coverUrl) {
       bottomDisc.style.background = '';
       bottomDisc.innerHTML = '<div class="disc-center-dot"></div>';
     }
+    setFullPlayerBgPalette(null);
   }
 
   function renderCover(url) {
     if (plate) {
-      plate.style.background = `radial-gradient(circle at 50% 50%, rgba(20,20,20,0.5) 0%, #151413 75%), url('${url}') center/cover no-repeat`;
+      plate.style.background = '';
     }
     if (centerEl) {
       centerEl.style.background = `url('${url}') center/cover no-repeat`;
@@ -7470,6 +9854,7 @@ function applySongCoverToUI(coverUrl) {
       bottomDisc.style.background = `url('${url}') center/cover no-repeat`;
       bottomDisc.innerHTML = '';
     }
+    updatePlayerBackgroundFromCover(url);
   }
 
   if (useExtractedCover && coverUrl) {
@@ -9256,11 +11641,15 @@ function togglePlayMode() {
 function playPrev() {
   if (!currentPlaybackQueue.length) return;
   if (playMode === 'random') {
-    let prev = Math.floor(Math.random() * currentPlaybackQueue.length);
-    if (currentPlaybackQueue.length > 1 && prev === currentIndex) {
-      prev = (prev - 1 + currentPlaybackQueue.length) % currentPlaybackQueue.length;
+    // 随机模式：优先从播放历史栈回退到上一首实际听过的歌，栈空时才随机兜底
+    const histIdx = popRandomPlayHistory();
+    if (histIdx >= 0) {
+      skipRandomHistoryPush = true;
+      playSongAtQueue(histIdx);
+      skipRandomHistoryPush = false;
+    } else {
+      playSongAtQueue(pickRandomQueueIndex());
     }
-    playSongAtQueue(prev);
   } else if (playMode === 'order') {
     if (currentIndex > 0) {
       playSongAtQueue(currentIndex - 1);
@@ -9282,11 +11671,7 @@ function playNext() {
     }
   }
   if (playMode === 'random') {
-    let next = Math.floor(Math.random() * currentPlaybackQueue.length);
-    if (currentPlaybackQueue.length > 1 && next === currentIndex) {
-      next = (next + 1) % currentPlaybackQueue.length;
-    }
-    playSongAtQueue(next);
+    playSongAtQueue(pickRandomQueueIndex());
   } else if (playMode === 'order') {
     if (currentIndex < currentPlaybackQueue.length - 1) {
       playSongAtQueue(currentIndex + 1);
@@ -9436,6 +11821,26 @@ function updateUI() {
   document.getElementById('totalTime').textContent = formatTime(song.duration);
   const heartBtn = document.getElementById('topHeartBtn') || document.getElementById('bottomHeartBtn');
   if (heartBtn) heartBtn.classList.toggle('unfav', !song.isFav);
+  const bHeart = document.getElementById('bottomHeartBtn');
+  if (bHeart) {
+    if (bHeart.dataset.animSongId && bHeart.dataset.animSongId !== String(song.id)) {
+      bHeart.classList.remove('fav-animating');
+      if (bHeart._favAnimTimer) {
+        clearTimeout(bHeart._favAnimTimer);
+        bHeart._favAnimTimer = null;
+      }
+    }
+    bHeart.classList.toggle('unfav', !song.isFav);
+  }
+  const pSrcTag = document.getElementById('playerSourceTag');
+  if (pSrcTag) {
+    if (song && !song.isLocal && song.title) {
+      pSrcTag.style.display = '';
+      pSrcTag.textContent = (typeof SOURCE_DISPLAY_NAMES !== 'undefined' && SOURCE_DISPLAY_NAMES[song.source]) ? SOURCE_DISPLAY_NAMES[song.source] : '网易云';
+    } else {
+      pSrcTag.style.display = 'none';
+    }
+  }
 
   if (typeof updateFixedRadioCardUI === 'function') {
     updateFixedRadioCardUI();
@@ -11805,6 +14210,9 @@ function openPlayerFull() {
   collapseIslandCard();
   if (typeof setDragProgressState === 'function') setDragProgressState(false);
   document.getElementById('viewPlayerFull').classList.add('active');
+  if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
+    try { window.AndroidBridge.setSystemBarsDarkBackground(true); } catch(e) {}
+  }
   updateUI();
   syncProgress();
   if (typeof updateSleepTimerUI === 'function') updateSleepTimerUI();
@@ -11847,9 +14255,9 @@ async function prefetchOnlineSongSource(song) {
       }
     } else if (song.title) {
       const query = `${song.title} ${song.artist !== '未知歌手' ? song.artist : ''}`.trim();
-      const matches = await requestOnlineSearch(query, 1);
-      if (matches && matches.length) {
-        const item = matches[0];
+      const matches = await requestOnlineSearch(query, 5);
+      const item = pickBestAudioCandidate(matches, song.duration > 0 ? song.duration : 0, null, isDeliberateSpecialVersion(song));
+      if (item) {
         song.onlineId = item.url_id || item.id;
         song.source = item.source || 'netease';
         if (item.cover && !song.cover) {
@@ -11880,6 +14288,12 @@ async function prefetchOnlineSongSource(song) {
 function closePlayerFull() {
   const player = document.getElementById('viewPlayerFull');
   if (player) player.classList.remove('active');
+  if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
+    try {
+      const isNight = document.body && document.body.classList.contains('night');
+      window.AndroidBridge.setSystemBarsDarkBackground(!!isNight);
+    } catch(e) {}
+  }
   if (typeof setDragProgressState === 'function') setDragProgressState(false);
   if (isPureLyrics) closePureLyricsView();
   closePlaylistDrawer();
@@ -12062,7 +14476,23 @@ function toggleSongFav(id, triggerBtn, event) {
   if (curPlaying && curPlaying.id === id) {
     curPlaying.isFav = newFav;
     const heartBtn = document.getElementById('topHeartBtn') || document.getElementById('bottomHeartBtn');
-    if (heartBtn) heartBtn.classList.toggle('unfav', !newFav);
+    if (heartBtn) {
+      heartBtn.classList.remove('fav-animating');
+      if (heartBtn._favAnimTimer) {
+        clearTimeout(heartBtn._favAnimTimer);
+        heartBtn._favAnimTimer = null;
+      }
+      heartBtn.classList.toggle('unfav', !newFav);
+      if (newFav) {
+        heartBtn.dataset.animSongId = String(id);
+        void heartBtn.offsetWidth;
+        heartBtn.classList.add('fav-animating');
+        heartBtn._favAnimTimer = setTimeout(() => {
+          heartBtn.classList.remove('fav-animating');
+          heartBtn._favAnimTimer = null;
+        }, 1080);
+      }
+    }
     if (window.AndroidBridge && window.AndroidBridge.updateMediaCardFull) {
       try {
         const curSec = isNativeAudioSupported
@@ -12591,42 +15021,43 @@ async function resolveAndPlayOnlineSong(song, isRetry = false, resumeSec = 0) {
       }
     }
 
-    // 2. 如果无 onlineId，或者已有 ID 在重试时解析失败，执行多源全网检索匹配（QQ/网易/酷狗跨平台互备）
-    if (!audioUrl || isRetry) {
+    // 2. 仅当直连解析彻底失败时，才执行多源全网检索匹配（QQ/网易/酷狗跨平台互备）。
+    //    关键修复：绝不因网络抖动重试就盲目跨源换候选！候选必须通过伴奏黑名单与时长对齐双重校验，
+    //    否则宁可继续使用原曲直连地址，坚决拒绝随机匹配到伴奏版并永久污染曲库元数据。
+    if (!audioUrl) {
       const query = `${song.title} ${song.artist !== '未知歌手' ? song.artist : ''}`.trim();
       try {
-        const matches = await requestOnlineSearch(query, 5, 1, true, isRetry ? 'tencent' : '');
-        if (matches && matches.length) {
-          for (const item of matches) {
-            const candId = item.url_id || item.id;
-            const candSource = item.source || 'netease';
-            if (candId && (candId !== targetOnlineId || candSource !== targetSource)) {
-              if (!currentApiBase.includes('injahow')) {
-                try {
-                  const candUrlApi = `${currentApiBase}?types=url&id=${candId}&source=${candSource}&br=${currentAudioQuality}`;
-                  const cRes = await universalFetch(candUrlApi, { timeout: 4000 });
-                  if (cRes.ok) {
-                    const cData = await cRes.json();
-                    if (cData && cData.url && typeof cData.url === 'string' && cData.url.startsWith('http')) {
-                      if (!cData.url.includes('musicrep-ts')) {
-                        audioUrl = cData.url;
-                      }
-                    }
+        const matches = await requestOnlineSearch(query, 8, 1, true, isRetry ? 'tencent' : '');
+        const excludeKeys = new Set([`${targetSource || 'netease'}_${targetOnlineId || ''}`]);
+        const candidate = pickBestAudioCandidate(matches, song.duration > 0 ? song.duration : 0, excludeKeys, isDeliberateSpecialVersion(song));
+        if (candidate) {
+          const candId = candidate.url_id || candidate.id;
+          const candSource = candidate.source || 'netease';
+          let candAudioUrl = '';
+          if (!currentApiBase.includes('injahow')) {
+            try {
+              const candUrlApi = `${currentApiBase}?types=url&id=${candId}&source=${candSource}&br=${currentAudioQuality}`;
+              const cRes = await universalFetch(candUrlApi, { timeout: 4000 });
+              if (cRes.ok) {
+                const cData = await cRes.json();
+                if (cData && cData.url && typeof cData.url === 'string' && cData.url.startsWith('http')) {
+                  if (!cData.url.includes('musicrep-ts')) {
+                    candAudioUrl = cData.url;
                   }
-                } catch(e) {}
+                }
               }
-              if (!audioUrl) {
-                audioUrl = `https://api.injahow.cn/meting/?server=${candSource}&type=url&id=${candId}`;
-              }
-              if (audioUrl) {
-                targetOnlineId = candId;
-                targetSource = candSource;
-                song.onlineId = targetOnlineId;
-                song.source = targetSource;
-                if (item.cover && !song.cover) song.cover = item.cover;
-                break;
-              }
-            }
+            } catch(e) {}
+          }
+          if (!candAudioUrl) {
+            candAudioUrl = `https://api.injahow.cn/meting/?server=${candSource}&type=url&id=${candId}`;
+          }
+          if (candAudioUrl) {
+            audioUrl = candAudioUrl;
+            targetOnlineId = candId;
+            targetSource = candSource;
+            song.onlineId = targetOnlineId;
+            song.source = targetSource;
+            if (candidate.cover && !song.cover) song.cover = candidate.cover;
           }
         }
       } catch(e) {
@@ -12724,11 +15155,10 @@ async function tryResolveAlternativeFullTrack(song) {
       const list = await requestOnlineSearch(query, 10, 1, true, altServer);
       if (!Array.isArray(list) || list.length === 0) continue;
 
-      const trialKeywords = ['试听', '片段', '铃声', '30s', '30秒', '副歌', '高潮版', '截取'];
-      const candidate = list.find(item => {
-        const t = (item.name || item.title || '').toLowerCase();
-        return !trialKeywords.some(k => t.includes(k));
-      }) || list[0];
+      // 严格双重校验：伴奏黑名单 + 时长对齐优选，绝不把伴奏版误当全长完整版
+      // （歌名本身即伴奏等特殊版本时放行同类候选，尊重用户主动点播意图）
+      const excludeKeys = new Set([`${currentSrc}_${song.onlineId || ''}`]);
+      const candidate = pickBestAudioCandidate(list, song.duration > 0 ? song.duration : 0, excludeKeys, isDeliberateSpecialVersion(song));
 
       if (!candidate) continue;
 
@@ -12792,6 +15222,147 @@ async function tryResolveAlternativeFullTrack(song) {
 
   toast(`《${song.title}》各平台均为试听片段，自动播放下一首...`);
   setTimeout(() => playNext(), 1500);
+}
+
+/* ================== 手动切换音源（用户听到伴奏版或劣质音源时一键自救） ================== */
+let isManualSourceSwitching = false;
+
+function openSourceSwitchModal() {
+  const overlay = document.getElementById('sourceSwitchModal');
+  if (!overlay) return;
+  const song = currentPlaybackQueue[currentIndex];
+  if (!song || song.isLocal) {
+    toast('本地歌曲无需切换在线音源');
+    return;
+  }
+  const curSource = song.source || 'netease';
+  ['auto', 'netease', 'tencent', 'kugou'].forEach(key => {
+    const row = document.getElementById(`sourceOpt_${key}`);
+    if (row) row.classList.toggle('selected', key === curSource);
+  });
+  const songTitleEl = document.getElementById('sourceSwitchSongTitle');
+  if (songTitleEl) songTitleEl.textContent = `《${song.title}》当前音源：${SOURCE_DISPLAY_NAMES[curSource] || '网易云'}`;
+  overlay.classList.add('active');
+}
+
+function closeSourceSwitchModal(e) {
+  if (!e || e.target === e.currentTarget) {
+    const el = document.getElementById('sourceSwitchModal');
+    if (el) el.classList.remove('active');
+  }
+}
+
+function selectManualSource(sourceKey, rowEl) {
+  document.querySelectorAll('#sourceSwitchModal .color-option-row').forEach(r => r.classList.remove('selected'));
+  if (rowEl) rowEl.classList.add('selected');
+  setTimeout(() => {
+    const el = document.getElementById('sourceSwitchModal');
+    if (el) el.classList.remove('active');
+  }, 150);
+  manualSwitchSongSource(sourceKey);
+}
+
+/* 手动按指定平台重新解析当前曲目：严格过滤伴奏劣质版本，保留播放进度与已加载歌词 */
+async function manualSwitchSongSource(sourceKey) {
+  const song = currentPlaybackQueue[currentIndex];
+  if (!song || song.isLocal || !song.title) return;
+  if (isManualSourceSwitching) {
+    toast('正在切换音源，请稍候');
+    return;
+  }
+  isManualSourceSwitching = true;
+  const prevSource = song.source || 'netease';
+  try {
+    const targetName = SOURCE_DISPLAY_NAMES[sourceKey] || '更优';
+    toast(`正在为《${song.title}》检索${targetName}音源...`);
+
+    const query = `${song.title} ${song.artist && song.artist !== '未知歌手' ? song.artist : ''}`.trim();
+    const matches = await requestOnlineSearch(query, 10, 1, true, sourceKey === 'auto' ? '' : sourceKey);
+    const excludeKeys = new Set([`${song.source || 'netease'}_${song.onlineId || ''}`]);
+    const candidate = pickBestAudioCandidate(matches, song.duration > 0 ? song.duration : 0, excludeKeys, isDeliberateSpecialVersion(song));
+
+    if (!candidate) {
+      toast(`《${song.title}》在${targetName}音源暂无匹配曲目，已保持原音源`);
+      return;
+    }
+
+    const candId = candidate.url_id || candidate.id;
+    const candSource = candidate.source || 'netease';
+    let candAudioUrl = '';
+    if (!currentApiBase.includes('injahow')) {
+      try {
+        const candUrlApi = `${currentApiBase}?types=url&id=${candId}&source=${candSource}&br=${currentAudioQuality}`;
+        const cRes = await universalFetch(candUrlApi, { timeout: 4000 });
+        if (cRes.ok) {
+          const cData = await cRes.json();
+          if (cData && cData.url && typeof cData.url === 'string' && cData.url.startsWith('http')) {
+            if (!cData.url.includes('musicrep-ts')) {
+              candAudioUrl = cData.url;
+            }
+          }
+        }
+      } catch(e) {}
+    }
+    if (!candAudioUrl) {
+      candAudioUrl = `https://api.injahow.cn/meting/?server=${candSource}&type=url&id=${candId}`;
+    }
+
+    // 若新版本总时长短于当前进度，则从头播放，避免 seek 越界异常
+    let resumeSec = (typeof currentSec === 'number' && currentSec > 3) ? currentSec : 0;
+    const newDur = Number(candidate.duration) || 0;
+    if (newDur > 0 && resumeSec > newDur - 3) {
+      resumeSec = 0;
+    }
+
+    song.onlineId = String(candId);
+    song.source = candSource;
+    song.fileUrl = candAudioUrl;
+    song.urlFetchedAt = Date.now();
+    song._switchedToFull = false;
+    if (newDur > 0) song.duration = Math.floor(newDur);
+    if (candidate.cover && !song.cover) song.cover = candidate.cover;
+    persistData();
+
+    // 关键防抖：已加载歌词绝不重拉重刷，换源仅替换音频流
+    stopPlaybackLoop();
+    keepBackgroundAlive();
+    if (isNativeAudioSupported) {
+      if (audioPlayer && !audioPlayer.paused) {
+        try { audioPlayer.pause(); } catch(e) {}
+      }
+      keepBackgroundAlive();
+      window.AndroidBridge.playNativeAudio(candAudioUrl, resumeSec);
+      isPlaying = true;
+      if (resumeSec > 0) {
+        currentSec = resumeSec;
+        syncProgress();
+        updateLyricProgressSmooth();
+      }
+      songRetryCounts[song.id] = 0;
+    } else {
+      audioPlayer.src = candAudioUrl;
+      audioPlayer.load();
+      audioPlayer.currentTime = resumeSec;
+      audioPlayer.play().catch(e => console.warn("Manual switch play failed", e));
+      isPlaying = true;
+      if (resumeSec > 0) {
+        currentSec = resumeSec;
+        syncProgress();
+        updateLyricProgressSmooth();
+      }
+      songRetryCounts[song.id] = 0;
+    }
+
+    updateMediaSession(song);
+    updateUI();
+    toast(`已切换至 ${SOURCE_DISPLAY_NAMES[candSource] || candSource} 音源`);
+  } catch(e) {
+    console.warn('Manual source switch failed:', e);
+    song.source = prevSource;
+    toast(`《${song.title}》音源切换失败，请稍后重试`);
+  } finally {
+    isManualSourceSwitching = false;
+  }
 }
 
 /* ================== 真实原生桌面悬浮歌词与画中画降级兼容 ================== */
@@ -13559,383 +16130,681 @@ function updateSongRowCover(song) {
 }
 
 /* ================= 歌曲封面高可用解析保障 ================= */
+
 async function ensureSongCover(song) {
+
   if (!song) return '';
+
   const curPlaying = currentPlaybackQueue[currentIndex];
+
   const isCurPlaying = curPlaying && (curPlaying.id === song.id || (curPlaying.title === song.title && curPlaying.artist === song.artist));
 
   if (song.cover && song.cover.startsWith('http') && !song.cover.includes('injahow.cn/meting/?server=')) {
+
     if (isCurPlaying) applySongCoverToUI(song.cover);
+
     return song.cover;
+
   }
 
   // 1. 优先通过 GDStudio 或 Injahow 302 直接提取真实高清封面
+
   const directCover = await resolveSongCoverUrl(song);
+
   if (directCover && directCover.startsWith('http')) {
+
     song.cover = directCover;
+
     if (isCurPlaying) applySongCoverToUI(song.cover);
+
     persistData();
+
     updateSongRowCover(song);
+
     return song.cover;
+
   }
 
   // 2. 通过标题与歌手在线检索匹配 pic_id 与封面
+
   if (song.title) {
+
     const query = `${song.title} ${song.artist !== '未知歌手' ? song.artist : ''}`.trim();
+
     try {
+
       const matches = await requestOnlineSearch(query, 1);
+
       if (matches && matches.length) {
+
         const match = matches[0];
+
         if (match.pic_id || match.url_id || match.id) {
+
           const matchedCover = await resolveSongCoverUrl(match);
+
           if (matchedCover) {
+
             song.cover = matchedCover;
+
             if (isCurPlaying) applySongCoverToUI(song.cover);
+
             persistData();
+
             updateSongRowCover(song);
+
             return song.cover;
+
           }
+
         }
+
         if (match.cover) {
+
           song.cover = match.cover;
+
           if (isCurPlaying) applySongCoverToUI(song.cover);
+
           persistData();
+
           updateSongRowCover(song);
+
           return song.cover;
+
         }
+
       }
+
     } catch(e) {}
+
   }
 
   return song.cover || '';
+
 }
 
 /* ================= 应用内版本检测与自动更新管理 ================= */
+
 let currentPendingUpdate = null;
+
 let lastUpdateCheckTime = 0;
 
 function checkAppUpdateOnResume() {
+
   const now = Date.now();
+
   if (now - lastUpdateCheckTime > 3 * 60 * 1000) {
+
     checkAppUpdate(false);
+
   }
+
 }
 
 document.addEventListener('visibilitychange', () => {
+
   if (document.visibilityState === 'visible') {
+
     checkAppUpdateOnResume();
+
   }
+
 });
+
 window.addEventListener('focus', () => {
+
   checkAppUpdateOnResume();
+
 });
 
 async function checkAppUpdate(isManual = false) {
+
   lastUpdateCheckTime = Date.now();
+
   let localCode = 40;
+
   if (window.AndroidBridge && window.AndroidBridge.getAppVersionCode) {
+
     try {
+
       const code = window.AndroidBridge.getAppVersionCode();
+
       if (typeof code === 'number' && code > 0) localCode = code;
+
     } catch(e) {}
+
   }
 
   if (isManual) {
+
     toast('正在检查版本更新...');
+
   }
 
   let remoteData = null;
+
   const ts = Date.now();
+
   const endpoints = [
+
     'https://ghfast.top/https://raw.githubusercontent.com/visitor315/lingxi-music/main/version.json?t=' + ts,
+
     'https://fastly.jsdelivr.net/gh/visitor315/lingxi-music@main/version.json?t=' + ts,
+
     'https://ghproxy.net/https://raw.githubusercontent.com/visitor315/lingxi-music/main/version.json?t=' + ts,
+
     'https://cdn.jsdelivr.net/gh/visitor315/lingxi-music@main/version.json?t=' + ts,
+
     'https://raw.githubusercontent.com/visitor315/lingxi-music/main/version.json?t=' + ts
+
   ];
 
   for (let u of endpoints) {
+
     try {
+
       const res = await universalFetch(u, { timeout: 3500 });
+
       if (res && res.ok) {
+
         let json = null;
+
         try {
+
           json = await res.json();
+
         } catch(pe) {}
+
         if (json && json.versionCode) {
+
           remoteData = json;
+
           break;
+
         }
+
       }
+
     } catch(e) {}
+
   }
 
   if (!remoteData || !remoteData.versionCode) {
+
     if (isManual) toast('未能获取到更新信息，请检查网络');
+
     return;
+
   }
 
   if (remoteData.versionCode > localCode) {
+
     currentPendingUpdate = remoteData;
+
     openAppUpdateModal(remoteData);
+
   } else {
+
     if (isManual) {
+
       toast(`当前已是最新版本 (v${APP_CONFIG.version || '2.0.9'})`);
+
     }
+
   }
+
 }
 
 function openAppUpdateModal(data) {
+
   const modal = document.getElementById('appUpdateModal');
+
   const titleEl = document.getElementById('updateVersionTitle');
+
   const badgeEl = document.getElementById('updateVersionBadge');
+
   const logEl = document.getElementById('updateChangelogBox');
+
   const btn = document.getElementById('btnStartAppUpdate');
+
   const cancelBtn = document.getElementById('btnCancelAppUpdate');
+
   const progressWrap = document.getElementById('updateProgressWrap');
 
   if (titleEl) titleEl.textContent = data.versionName ? (data.versionName.startsWith('v') ? data.versionName : 'v' + data.versionName) : '新版本';
+
   if (badgeEl) badgeEl.textContent = `发现新版 (Build ${data.versionCode})`;
+
   if (logEl) logEl.textContent = data.changelog || '功能优化与体验改进';
+
   if (btn) {
+
     btn.style.display = 'block';
+
     btn.textContent = '立即升级';
+
     btn.disabled = false;
+
   }
+
   if (cancelBtn) cancelBtn.style.display = 'block';
+
   if (progressWrap) progressWrap.style.display = 'none';
 
   if (modal) modal.classList.add('active');
+
 }
 
 function closeAppUpdateModalDirect() {
+
   const modal = document.getElementById('appUpdateModal');
+
   if (modal) modal.classList.remove('active');
+
 }
 
 function closeAppUpdateModal(e) {
+
   if (e && e.target !== document.getElementById('appUpdateModal')) return;
+
   closeAppUpdateModalDirect();
+
 }
 
 function executeAppUpdate() {
+
   if (!currentPendingUpdate || !currentPendingUpdate.downloadUrl) {
+
     toast('下载链接不可用');
+
     return;
+
   }
 
   const btn = document.getElementById('btnStartAppUpdate');
+
   const cancelBtn = document.getElementById('btnCancelAppUpdate');
+
   const progressWrap = document.getElementById('updateProgressWrap');
+
   const percentEl = document.getElementById('updateProgressPercent');
+
   const bytesEl = document.getElementById('updateProgressBytes');
+
   const bar = document.getElementById('updateProgressBar');
 
   if (btn) btn.style.display = 'none';
+
   if (cancelBtn) cancelBtn.style.display = 'none';
+
   if (progressWrap) progressWrap.style.display = 'flex';
+
   if (bar) bar.style.width = '0%';
+
   if (percentEl) percentEl.textContent = '准备下载...';
+
   if (bytesEl) bytesEl.textContent = '正在连接云端加速节点...';
 
   if (window.AndroidBridge && window.AndroidBridge.startAppUpdate) {
+
     window.AndroidBridge.startAppUpdate(currentPendingUpdate.downloadUrl);
+
   } else {
+
     window.open(currentPendingUpdate.downloadUrl, '_blank');
+
     toast('已打开浏览器下载');
+
   }
+
 }
 
 window.onAppUpdateProgress = function(percent, readBytes, totalBytes) {
+
   const bar = document.getElementById('updateProgressBar');
+
   const percentEl = document.getElementById('updateProgressPercent');
+
   const bytesEl = document.getElementById('updateProgressBytes');
 
   if (bar && percent >= 0) {
+
     bar.style.width = Math.min(100, Math.max(0, percent)) + '%';
+
   }
+
   if (percentEl) {
+
     percentEl.textContent = percent >= 0 ? `正在极速下载 ${percent}%` : '正在极速下载...';
+
   }
+
   if (bytesEl && totalBytes > 0) {
+
     const mbRead = (readBytes / (1024 * 1024)).toFixed(1);
+
     const mbTotal = (totalBytes / (1024 * 1024)).toFixed(1);
+
     bytesEl.textContent = `${mbRead}MB / ${mbTotal}MB`;
+
   }
+
 };
 
 window.onAppUpdateCompleted = function() {
+
   const bar = document.getElementById('updateProgressBar');
+
   const percentEl = document.getElementById('updateProgressPercent');
+
   const bytesEl = document.getElementById('updateProgressBytes');
 
   if (bar) bar.style.width = '100%';
+
   if (percentEl) percentEl.textContent = '下载完成';
+
   if (bytesEl) bytesEl.textContent = '正在调起系统覆盖安装...';
+
   toast('安装包已就绪，正在调起系统安装');
+
 };
 
 window.onAppUpdateFailed = function(err) {
+
   const btn = document.getElementById('btnStartAppUpdate');
+
   const cancelBtn = document.getElementById('btnCancelAppUpdate');
+
   const progressWrap = document.getElementById('updateProgressWrap');
+
   if (btn) {
+
     btn.style.display = 'block';
+
     btn.textContent = '重试升级';
+
     btn.disabled = false;
+
   }
+
   if (cancelBtn) cancelBtn.style.display = 'block';
+
   if (progressWrap) progressWrap.style.display = 'none';
+
   toast('更新失败: ' + (err || '网络节点连接超时'));
+
 };
 
 function openCreatePlaylistFromChoose() {
+
   openCreatePlaylistPrompt();
+
 }
 
 /* 新手入门指南：滑动式引导卡片，一信息一页 */
+
 let currentGuideSlide = 0;
+
 const TOTAL_GUIDE_SLIDES = 4;
 
 function openBeginnerGuideModal() {
+
   currentGuideSlide = 0;
+
   updateGuideUI();
+
   document.getElementById('beginnerGuideModal').classList.add('active');
+
 }
 
 function closeBeginnerGuideModal(e) {
+
   if (e && e.target !== document.getElementById('beginnerGuideModal') && !e.target.closest('.guide-close-btn') && !e.target.closest('#guideNextBtn')) {
+
     if (e.target.closest('.guide-carousel-card')) return;
+
   }
+
   document.getElementById('beginnerGuideModal').classList.remove('active');
+
 }
 
 function goToGuideSlide(idx) {
+
   if (idx < 0) idx = 0;
+
   if (idx >= TOTAL_GUIDE_SLIDES) idx = TOTAL_GUIDE_SLIDES - 1;
+
   currentGuideSlide = idx;
+
   updateGuideUI();
+
 }
 
 function nextGuideSlide() {
+
   if (currentGuideSlide < TOTAL_GUIDE_SLIDES - 1) {
+
     currentGuideSlide++;
+
     updateGuideUI();
+
   } else {
+
     document.getElementById('beginnerGuideModal').classList.remove('active');
+
   }
+
 }
 
 function prevGuideSlide() {
+
   if (currentGuideSlide > 0) {
+
     currentGuideSlide--;
+
     updateGuideUI();
+
   }
+
 }
 
 function updateGuideUI() {
+
   const track = document.getElementById('guideSlidesTrack');
+
   const tag = document.getElementById('guideStepTag');
+
   const prevBtn = document.getElementById('guidePrevBtn');
+
   const nextBtn = document.getElementById('guideNextBtn');
+
   const dots = document.querySelectorAll('.guide-dot');
 
   if (track) {
+
     track.style.transform = `translateX(-${currentGuideSlide * 25}%)`;
+
   }
+
   if (tag) {
+
     tag.textContent = `机制指引 ${currentGuideSlide + 1} / ${TOTAL_GUIDE_SLIDES}`;
+
   }
+
   if (prevBtn) {
+
     prevBtn.style.visibility = currentGuideSlide === 0 ? 'hidden' : 'visible';
+
   }
+
   if (nextBtn) {
+
     nextBtn.textContent = currentGuideSlide === TOTAL_GUIDE_SLIDES - 1 ? '我知道了' : '下一条';
+
   }
+
   dots.forEach((dot, idx) => {
+
     dot.classList.toggle('active', idx === currentGuideSlide);
+
   });
+
 }
 
 function initGuideCarousel() {
+
   const viewport = document.getElementById('guideViewport');
+
   if (!viewport) return;
+
   let startX = 0;
+
   let startY = 0;
+
   let isMoving = false;
 
   viewport.addEventListener('touchstart', (e) => {
+
     if (!e.touches.length) return;
+
     startX = e.touches[0].clientX;
+
     startY = e.touches[0].clientY;
+
     isMoving = true;
+
   }, { passive: true });
 
   viewport.addEventListener('touchmove', (e) => {
+
     if (!isMoving || !e.touches.length) return;
+
     const diffX = e.touches[0].clientX - startX;
+
     const diffY = e.touches[0].clientY - startY;
+
     if (Math.abs(diffX) > Math.abs(diffY)) {
+
       e.preventDefault();
+
     }
+
   }, { passive: false });
 
   viewport.addEventListener('touchend', (e) => {
+
     if (!isMoving) return;
+
     isMoving = false;
+
     const diffX = e.changedTouches[0].clientX - startX;
+
     const diffY = e.changedTouches[0].clientY - startY;
+
     if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY)) {
+
       if (diffX < 0) {
+
         nextGuideSlide();
+
       } else {
+
         prevGuideSlide();
+
       }
+
     }
+
   }, { passive: true });
+
 }
 
 /* 播放音质切换逻辑（严格对齐显示模式/主题色调设计规范） */
+
 function openQualityModal() {
+
   const overlay = document.getElementById('audioQualityModal');
+
   if (!overlay) return;
+
   const opt320 = document.getElementById('qualityOpt320');
+
   const opt128 = document.getElementById('qualityOpt128');
+
   if (opt320) opt320.classList.toggle('selected', currentAudioQuality === '320');
+
   if (opt128) opt128.classList.toggle('selected', currentAudioQuality === '128');
+
   overlay.classList.add('active');
+
 }
 
 function closeQualityModal(e) {
+
   if (!e || e.target === e.currentTarget) {
+
     const el = document.getElementById('audioQualityModal');
+
     if (el) el.classList.remove('active');
+
   }
+
 }
 
 function selectQuality(q, rowEl) {
+
   document.querySelectorAll('#audioQualityModal .color-option-row').forEach(r => r.classList.remove('selected'));
+
   if (rowEl) {
+
     rowEl.classList.add('selected');
+
   } else {
+
     const target = document.getElementById(`qualityOpt${q}`);
+
     if (target) target.classList.add('selected');
+
   }
+
   currentAudioQuality = q;
+
   localStorage.setItem('yyrc_audio_quality', q);
+
   updateQualityDescText();
+
   toast(q === '320' ? '已切换至极高音质 (320 kbps)' : '已切换至标准音质 (128 kbps)');
+
   setTimeout(() => {
+
     const el = document.getElementById('audioQualityModal');
+
     if (el) el.classList.remove('active');
+
   }, 120);
+
 }
 
 function updateQualityDescText() {
+
   const el = document.getElementById('currentQualityDesc');
+
   if (el) {
+
     el.textContent = currentAudioQuality === '320' ? '极高音质 - 320 kbps (高清)' : '标准音质 - 128 kbps (流畅)';
+
   }
+
+  const playerPill = document.getElementById('playerQualityTag');
+
+  if (playerPill) {
+
+    playerPill.textContent = currentAudioQuality === '320' ? '极高音质' : '标准音质';
+
+  }
+
 }
 
 /* ================== 定时关闭功能 ================== */
@@ -14187,9 +17056,15 @@ function executeResetAppData() {
 }
 
 function handleSystemBack() {
+  const commentDrawer = document.getElementById('commentPreviewDrawer');
+  if (commentDrawer && commentDrawer.classList.contains('open')) {
+    closeCommentPreviewDrawer();
+    return;
+  }
   const createPlaylistM = document.getElementById('createPlaylistModalOverlay');
   const guideM = document.getElementById('beginnerGuideModal');
   const qualityM = document.getElementById('audioQualityModal');
+  const sourceM = document.getElementById('sourceSwitchModal');
   const coverM = document.getElementById('coverPreviewModal');
   const uniConfirm = document.getElementById('universalConfirmModal');
   const configM = document.getElementById('apiConfigModal');
@@ -14208,6 +17083,7 @@ function handleSystemBack() {
   if (createPlaylistM && createPlaylistM.classList.contains('active')) closeCreatePlaylistModal();
   else if (guideM && guideM.classList.contains('active')) closeBeginnerGuideModal();
   else if (qualityM && qualityM.classList.contains('active')) closeQualityModal();
+  else if (sourceM && sourceM.classList.contains('active')) closeSourceSwitchModal();
   else if (coverM && coverM.classList.contains('active')) closeCoverPreview();
   else if (uniConfirm && uniConfirm.classList.contains('active')) closeUniversalConfirm();
   else if (customApiM && customApiM.classList.contains('active')) closeCustomApiModal();
@@ -14235,6 +17111,7 @@ function handleSystemBack() {
 function handleSystemHome() {
   const guideM = document.getElementById('beginnerGuideModal');
   const qualityM = document.getElementById('audioQualityModal');
+  const sourceM = document.getElementById('sourceSwitchModal');
   const coverM = document.getElementById('coverPreviewModal');
   const uniConfirm = document.getElementById('universalConfirmModal');
   const configM = document.getElementById('apiConfigModal');
@@ -14243,6 +17120,7 @@ function handleSystemHome() {
   const searchP = document.getElementById('viewSearchFull');
   if (guideM) guideM.classList.remove('active');
   if (qualityM) qualityM.classList.remove('active');
+  if (sourceM) sourceM.classList.remove('active');
   if (coverM) coverM.classList.remove('active');
   if (uniConfirm) uniConfirm.classList.remove('active');
   if (customApiM) customApiM.classList.remove('active');
@@ -15380,7 +18258,393 @@ window.addEventListener('load', () => {
   });
 })();
 
+/* 网易云真实评论区：拉取、缓存与抽屉渲染
+   接口结论实测存档（zcode-sandbox/netease-comment-api/工作记录.md）：
+   - 裸 GET 通道 https://music.163.com/api/v1/resource/comments/{threadId}?limit=&offset= 匿名可用，
+     无需任何自定义请求头与加密；匿名翻页上限 offset<=1000
+   - threadId 规则：歌曲 R_SO_4_{id}，歌单 A_PL_0_{id}，专辑 R_AL_3_{id}
+   - 响应：{ code, total, more, hotComments[], comments[] }
+     单条含 commentId / content / timeStr / likedCount / user{nickname,avatarUrl} / ipLocation.location / beReplied[]
+   - 无 CORS 头：Android 端走 universalFetch 原生桥直连；网页端浏览器 fetch 会被拦，
+     失败时自动降级为预览样例评论（与真实评论同一渲染管线），方便在浏览器中调整 UI */
+
+const COMMENT_LS_CACHE_KEY = 'lingxi_netease_comments_v1';
+const COMMENT_LS_IDMAP_KEY = 'lingxi_netease_id_map_v1';
+const COMMENT_CACHE_TTL = 30 * 60 * 1000;
+const COMMENT_PAGE_SIZE = 20;
+const COMMENT_IDMAP_CAP = 200;
+
+const commentState = {
+  seq: 0,
+  threadId: '',
+  songKey: '',
+  total: 0,
+  more: false,
+  loadedCommentIds: new Set(),
+  rawLatestFetched: 0,
+  loadingMore: false
+};
+
+function lsReadJsonComment(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+
+function lsWriteJsonComment(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+
+function normalizeNeteaseThreadId(id) {
+  const s = String(id || '');
+  return s.includes('_') ? s : 'R_SO_4_' + s;
+}
+
+function getCommentPlayingSong() {
+  if (typeof currentPlaybackQueue !== 'undefined' && currentPlaybackQueue && currentPlaybackQueue[currentIndex]) {
+    return currentPlaybackQueue[currentIndex];
+  }
+  if (typeof currentSong !== 'undefined' && currentSong) return currentSong;
+  return null;
+}
+
+/* 定位当前歌曲对应的网易云歌曲 id：网易云源直接用 onlineId，其余源按标题歌手反查并长期缓存映射 */
+async function resolveNeteaseSongIdForComment(song) {
+  if (!song) return null;
+  const src = String(song.source || 'netease').toLowerCase();
+  if ((src === 'netease' || src === '') && song.onlineId) return String(song.onlineId);
+
+  const cleanTitle = (typeof formatCleanTitle === 'function') ? formatCleanTitle(song.title || '') : (song.title || '');
+  const cleanArtist = (typeof formatCleanArtist === 'function') ? formatCleanArtist(song.artist || '') : (song.artist || '');
+  if (!cleanTitle) return null;
+  const sig = `${cleanTitle.trim().toLowerCase()}|${(cleanArtist || '').trim().toLowerCase()}`;
+
+  const idMap = lsReadJsonComment(COMMENT_LS_IDMAP_KEY);
+  if (idMap[sig]) return idMap[sig];
+
+  try {
+    if (typeof currentApiBase === 'undefined') return null;
+    const q = encodeURIComponent(`${cleanTitle} ${cleanArtist}`.trim());
+    const res = await universalFetch(`${currentApiBase}?types=search&source=netease&name=${q}&count=1&pages=1`, { timeout: 6000 });
+    if (res && res.ok) {
+      const arr = await res.json();
+      if (Array.isArray(arr) && arr.length > 0) {
+        const nid = String(arr[0].id || arr[0].url_id || '');
+        if (nid && /^\d+$/.test(nid)) {
+          const keys = Object.keys(idMap);
+          if (keys.length >= COMMENT_IDMAP_CAP) {
+            for (let i = 0; i < keys.length - COMMENT_IDMAP_CAP + 1; i++) delete idMap[keys[i]];
+          }
+          idMap[sig] = nid;
+          lsWriteJsonComment(COMMENT_LS_IDMAP_KEY, idMap);
+          return nid;
+        }
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
+async function fetchNeteaseCommentPage(threadId, offset) {
+  const url = `https://music.163.com/api/v1/resource/comments/${threadId}?limit=${COMMENT_PAGE_SIZE}&offset=${offset}`;
+  const res = await universalFetch(url, { timeout: 9000 });
+  if (!res || !res.ok) throw new Error('network');
+  const text = await res.text();
+  const data = JSON.parse(text);
+  if (!data || data.code !== 200) throw new Error('api ' + (data ? data.code : 'null'));
+  return data;
+}
+
+/* 网页端跨域受限时的预览样例（调 UI 用），结构与真实接口一致，走同一渲染管线 */
+function buildCommentDemoData() {
+  return {
+    total: 32187,
+    more: false,
+    hotComments: [
+      { commentId: 903, content: '夏至三十八年，长风穿过旧时廊檐。每当旋律响起，便像在故人信笺上落下一滴温热墨痕。', timeStr: '2024-05-18', likedCount: 16321, user: { nickname: '云村听风客' }, ipLocation: { location: '广东' }, beReplied: [] },
+      { commentId: 901, content: '高中晚自习戴着单只耳机听这首歌的人，如今也在人海浮沉里成了独当一面的人了吧。', timeStr: '2024-06-02', likedCount: 8520, user: { nickname: '南城微凉' }, ipLocation: { location: '浙江' }, beReplied: [{ user: { nickname: '清池落雨' }, content: '青春在旋律里永不落幕。' }] },
+      { commentId: 902, content: '河图的声线有种宿命感，一曲入魂，十年如梦。', timeStr: '2024-07-15', likedCount: 3429, user: { nickname: '山河远阔' }, ipLocation: { location: '四川' }, beReplied: [] }
+    ],
+    comments: []
+  };
+}
+
+function formatNeteaseCount(n) {
+  const num = Number(n) || 0;
+  if (num >= 100000000) {
+    const v = (num / 100000000).toFixed(1);
+    return v.replace(/\.0$/, '') + '亿';
+  }
+  if (num >= 10000) {
+    const v = (num / 10000).toFixed(1);
+    return v.replace(/\.0$/, '') + 'w';
+  }
+  return String(num);
+}
+
+function escapeCommentHtml(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function formatCommentContent(s) {
+  return escapeCommentHtml(s).replace(/\r\n|\n|\r/g, '<br>');
+}
+
+function renderCommentCardHtml(c) {
+  if (!c) return '';
+  const nick = (c.user && c.user.nickname) ? String(c.user.nickname) : '云村村民';
+  const initial = nick.slice(0, 1) || '云';
+  const inkCls = 'avatar-ink-' + ((c.commentId || 0) % 3 + 1);
+  const avatarUrl = (c.user && c.user.avatarUrl) ? String(c.user.avatarUrl).replace(/^http:\/\//, 'https://') : '';
+  const avatarImgHtml = avatarUrl ? `<img class="comment-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.remove()" referrerpolicy="no-referrer" loading="lazy" alt="">` : '';
+  const timeText = String(c.timeStr || '');
+  const ipLoc = (c.ipLocation && c.ipLocation.location) ? String(c.ipLocation.location) : '';
+  const liked = formatNeteaseCount(c.likedCount);
+
+  let quoteHtml = '';
+  if (Array.isArray(c.beReplied) && c.beReplied.length > 0 && c.beReplied[0]) {
+    const r = c.beReplied[0];
+    const rNick = (r.user && r.user.nickname) ? String(r.user.nickname) : '云村村民';
+    quoteHtml = `<div class="comment-quote-box"><span class="quote-user">@${escapeCommentHtml(rNick)}：</span>${formatCommentContent(r.content)}</div>`;
+  }
+
+  return `<div class="comment-card">
+    <div class="comment-user-row">
+      <div class="comment-avatar-box">
+        <div class="comment-avatar ${inkCls}">${escapeCommentHtml(initial)}</div>
+        ${avatarImgHtml}
+      </div>
+      <div class="comment-user-meta">
+        <div class="comment-username">${escapeCommentHtml(nick)}</div>
+        <div class="comment-time">${escapeCommentHtml(timeText)}${ipLoc ? ' - IP' + escapeCommentHtml(ipLoc) : ''}</div>
+      </div>
+      <div class="comment-like-box">
+        <span class="like-count">${liked}</span>
+        <svg class="like-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+      </div>
+    </div>
+    <div class="comment-content">${formatCommentContent(c.content)}</div>
+    ${quoteHtml}
+  </div>`;
+}
+
+function setCommentBanner(text, visible) {
+  const banner = document.getElementById('commentStatusBanner');
+  const txt = document.getElementById('commentBannerText');
+  if (banner) banner.style.display = visible ? 'flex' : 'none';
+  if (txt && text !== null && text !== undefined) txt.textContent = text;
+}
+
+function buildCommentListHtml(data) {
+  const hot = Array.isArray(data.hotComments) ? data.hotComments : [];
+  const latestRaw = Array.isArray(data.comments) ? data.comments : [];
+  const hotIds = new Set(hot.map(c => c.commentId));
+  /* 服务端翻页 offset 按最新评论原始条数推进（rawLatestFetched），去重只影响展示不影响游标 */
+  const latestDeduped = latestRaw.filter(c => !hotIds.has(c.commentId) && !commentState.loadedCommentIds.has(c.commentId));
+
+  let html = '';
+  if (hot.length > 0) {
+    html += `<div class="comment-section-label">热评</div>`;
+    html += hot.map(renderCommentCardHtml).join('');
+  }
+  if (latestDeduped.length > 0) {
+    html += `<div class="comment-section-label${hot.length > 0 ? '' : ' first-label'}">${hot.length > 0 ? '最新评论' : '全部评论'}</div>`;
+    html += latestDeduped.map(renderCommentCardHtml).join('');
+  }
+  return { html, hot, latestDeduped };
+}
+
+function appendLoadMoreBtnHtml() {
+  if (!commentState.more) return '';
+  return `<button class="comment-load-more-btn" id="commentLoadMoreBtn" onclick="loadMoreNeteaseComments()">加载更多评论</button>`;
+}
+
+function renderCommentsStateRow(text) {
+  const box = document.getElementById('commentListContainer');
+  if (box) box.innerHTML = `<div class="comment-state-row">${escapeCommentHtml(text)}</div>`;
+}
+
+function applyCommentData(data, append) {
+  const box = document.getElementById('commentListContainer');
+  if (!box) return;
+
+  if (!append) {
+    commentState.loadedCommentIds = new Set();
+    commentState.rawLatestFetched = 0;
+  }
+  const built = buildCommentListHtml(data);
+  commentState.rawLatestFetched += (Array.isArray(data.comments) ? data.comments.length : 0);
+
+  if (!append) {
+    box.innerHTML = '';
+    if (!built.hot.length && !built.latestDeduped.length) {
+      box.innerHTML = `<div class="comment-state-row">云村暂无评论，快来抢占沙发</div>`;
+      return;
+    }
+  }
+
+  for (const c of [...built.hot, ...built.latestDeduped]) {
+    commentState.loadedCommentIds.add(c.commentId);
+  }
+
+  const moreBtn = document.getElementById('commentLoadMoreBtn');
+  if (moreBtn) moreBtn.remove();
+  const endHint = box.querySelector('.comment-end-hint');
+  if (endHint) endHint.remove();
+
+  if (!append) {
+    box.innerHTML = built.html;
+  } else {
+    box.insertAdjacentHTML('beforeend', built.html);
+  }
+
+  if (commentState.more) {
+    box.insertAdjacentHTML('beforeend', appendLoadMoreBtnHtml());
+  } else if (commentState.total > 0) {
+    box.insertAdjacentHTML('beforeend', `<div class="comment-end-hint">已经到底啦</div>`);
+  }
+}
+
+async function loadCommentsForCurrentSong(force) {
+  const song = getCommentPlayingSong();
+  const seq = ++commentState.seq;
+
+  commentState.threadId = '';
+  commentState.total = 0;
+  commentState.more = false;
+  commentState.rawLatestFetched = 0;
+  commentState.loadingMore = false;
+  commentState.songKey = song ? String(song.id || song.title || '') : '';
+
+  const chip = document.getElementById('commentDrawerCount');
+  if (chip) chip.textContent = '...';
+
+  if (!song) {
+    setCommentBanner('当前没有正在播放的歌曲', true);
+    renderCommentsStateRow('先去挑一首歌，再来听云村的故事');
+    return;
+  }
+
+  setCommentBanner('正在与云村同步精彩评论...', true);
+  renderCommentsStateRow('评论加载中...');
+
+  let threadId = null;
+  try {
+    const nid = await resolveNeteaseSongIdForComment(song);
+    if (nid) threadId = normalizeNeteaseThreadId(nid);
+  } catch (e) {}
+
+  if (seq !== commentState.seq) return;
+  if (!threadId) {
+    setCommentBanner('未能定位这首歌的云村评论区', true);
+    renderCommentsStateRow('这首歌暂时找不到对应的云村评论');
+    return;
+  }
+  commentState.threadId = threadId;
+
+  const cache = lsReadJsonComment(COMMENT_LS_CACHE_KEY)[threadId];
+  if (!force && cache && cache.data && (Date.now() - cache.ts) < COMMENT_CACHE_TTL) {
+    commentState.total = cache.data.total || 0;
+    commentState.more = !!cache.data.more;
+    if (chip) chip.textContent = formatNeteaseCount(commentState.total);
+    setCommentBanner(null, false);
+    applyCommentData(cache.data, false);
+    return;
+  }
+
+  try {
+    const data = await fetchNeteaseCommentPage(threadId, 0);
+    if (seq !== commentState.seq) return;
+    commentState.total = data.total || 0;
+    commentState.more = !!data.more;
+    if (chip) chip.textContent = formatNeteaseCount(commentState.total);
+    setCommentBanner(null, false);
+    applyCommentData(data, false);
+
+    const store = lsReadJsonComment(COMMENT_LS_CACHE_KEY);
+    const cacheKeys = Object.keys(store);
+    if (cacheKeys.length >= 40) {
+      cacheKeys.sort((a, b) => (store[a].ts || 0) - (store[b].ts || 0));
+      for (let i = 0; i < cacheKeys.length - 39; i++) delete store[cacheKeys[i]];
+    }
+    store[threadId] = { ts: Date.now(), data: { total: data.total, more: data.more, hotComments: data.hotComments, comments: data.comments } };
+    lsWriteJsonComment(COMMENT_LS_CACHE_KEY, store);
+  } catch (err) {
+    if (seq !== commentState.seq) return;
+    /* 纯网页环境无原生桥，music.163.com 无 CORS 头必然被拦：降级为预览样例，保证浏览器端可调 UI */
+    const isWebEnv = !(window.AndroidBridge && window.AndroidBridge.fetchHttpAsync);
+    if (isWebEnv) {
+      const demo = buildCommentDemoData();
+      commentState.total = demo.total;
+      commentState.more = false;
+      if (chip) chip.textContent = formatNeteaseCount(commentState.total);
+      setCommentBanner('网页端受跨域限制，当前为评论预览模式', true);
+      applyCommentData(demo, false);
+      return;
+    }
+    setCommentBanner('云村评论加载失败，请检查网络后重试', true);
+    const box = document.getElementById('commentListContainer');
+    if (box) box.innerHTML = `<div class="comment-state-row">评论加载失败<button class="comment-retry-btn" onclick="loadCommentsForCurrentSong(true)">重试</button></div>`;
+  }
+}
+
+async function loadMoreNeteaseComments() {
+  if (!commentState.threadId || commentState.loadingMore || !commentState.more) return;
+  commentState.loadingMore = true;
+  const btn = document.getElementById('commentLoadMoreBtn');
+  if (btn) { btn.textContent = '正在加载...'; btn.disabled = true; }
+  try {
+    const data = await fetchNeteaseCommentPage(commentState.threadId, commentState.rawLatestFetched);
+    if (data.code === 200) {
+      commentState.total = data.total || commentState.total;
+      /* 裸通道匿名翻页实测上限 offset<=1000，越界后返回空列表，此时判定到底 */
+      if (!Array.isArray(data.comments) || data.comments.length === 0) commentState.more = false;
+      else commentState.more = !!data.more;
+      applyCommentData({ hotComments: [], comments: data.comments }, true);
+    }
+  } catch (e) {
+    if (btn) { btn.textContent = '加载失败，点击重试'; }
+  }
+  commentState.loadingMore = false;
+  const btnAfter = document.getElementById('commentLoadMoreBtn');
+  if (btnAfter) { btnAfter.disabled = false; if (btnAfter.textContent === '正在加载...') btnAfter.textContent = '加载更多评论'; }
+}
+
+/* 抽屉开合与打开时自动按当前歌曲加载（自 09 模块迁入并扩展） */
+function openCommentPreviewDrawer() {
+  const backdrop = document.getElementById('commentDrawerBackdrop');
+  const drawer = document.getElementById('commentPreviewDrawer');
+  if (backdrop && drawer) {
+    backdrop.classList.add('active');
+    drawer.classList.add('open');
+  }
+  const song = getCommentPlayingSong();
+  const songKey = song ? String(song.id || song.title || '') : '';
+  if (songKey !== commentState.songKey || !commentState.threadId) {
+    loadCommentsForCurrentSong(false);
+  }
+}
+
+function closeCommentPreviewDrawer() {
+  const backdrop = document.getElementById('commentDrawerBackdrop');
+  const drawer = document.getElementById('commentPreviewDrawer');
+  if (backdrop && drawer) {
+    backdrop.classList.remove('active');
+    drawer.classList.remove('open');
+  }
+}
+
+window.openCommentPreviewDrawer = openCommentPreviewDrawer;
+window.closeCommentPreviewDrawer = closeCommentPreviewDrawer;
+window.loadCommentsForCurrentSong = loadCommentsForCurrentSong;
+window.loadMoreNeteaseComments = loadMoreNeteaseComments;
+
 
 </script>
+
 </body>
+
 </html>

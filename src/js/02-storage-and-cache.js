@@ -20,6 +20,9 @@ let currentIndex = 0;
 let isPlaying = false;
 let currentSec = 5;
 let playMode = 'list';
+/* 随机播放历史栈：记录已播放歌曲的队列索引与歌曲 id，供随机模式下一曲回退到上一首 */
+let randomPlayHistory = [];
+let skipRandomHistoryPush = false;
 let playProgressTimer = null;
 let islandEnabled = true;
 let isPureLyrics = false;

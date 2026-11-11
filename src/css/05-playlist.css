@@ -300,6 +300,21 @@ body.night .color-modal-card {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* 弹窗标题下的素雅说明行（如音源切换弹窗的当前曲目与当前音源提示） */
+.color-modal-desc {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-light, #8A8880);
+  padding: 0 24px 10px;
+  letter-spacing: 0.2px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 .color-option-row {
   display: flex;
   align-items: center;

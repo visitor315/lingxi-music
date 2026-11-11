@@ -336,6 +336,11 @@ function updateMediaSession(song) {
 /* 在当前队列中播放 */
 function playSongAtQueue(idx) {
   if (idx < 0 || idx >= currentPlaybackQueue.length) return;
+  // 随机模式下切歌前，先把当前正在播的歌曲压入历史栈，供上一曲回退（历史回退本身不再重复入栈）
+  if (playMode === 'random' && !skipRandomHistoryPush && idx !== currentIndex && currentPlaybackQueue[currentIndex]) {
+    pushRandomPlayHistory(currentIndex);
+  }
+  skipRandomHistoryPush = false;
   currentIndex = idx;
   const song = currentPlaybackQueue[currentIndex];
   if (!song) return;
@@ -550,6 +555,38 @@ function stopPlaybackLoop() {
   playProgressTimer = null;
 }
 
+/* 随机播放历史：入栈（上限 100 条，连续重复只记一次） */
+function pushRandomPlayHistory(prevIdx) {
+  if (prevIdx < 0 || prevIdx >= currentPlaybackQueue.length) return;
+  const last = randomPlayHistory[randomPlayHistory.length - 1];
+  if (last && last.idx === prevIdx) return;
+  const prevSong = currentPlaybackQueue[prevIdx];
+  randomPlayHistory.push({ idx: prevIdx, id: prevSong ? prevSong.id : '' });
+  if (randomPlayHistory.length > 100) randomPlayHistory.shift();
+}
+
+/* 随机播放历史：回退出栈，索引越界或队列中歌曲 id 已对不上的旧记录直接丢弃 */
+function popRandomPlayHistory() {
+  while (randomPlayHistory.length) {
+    const entry = randomPlayHistory.pop();
+    if (entry.idx === currentIndex) continue;
+    if (entry.idx < 0 || entry.idx >= currentPlaybackQueue.length) continue;
+    const song = currentPlaybackQueue[entry.idx];
+    if (entry.id && (!song || song.id !== entry.id)) continue;
+    return entry.idx;
+  }
+  return -1;
+}
+
+/* 随机模式下挑选下一首队列索引（历史入栈统一由 playSongAtQueue 完成） */
+function pickRandomQueueIndex() {
+  let next = Math.floor(Math.random() * currentPlaybackQueue.length);
+  if (currentPlaybackQueue.length > 1 && next === currentIndex) {
+    next = (next + 1) % currentPlaybackQueue.length;
+  }
+  return next;
+}
+
 function handleTrackEnd() {
   const finishedSong = currentPlaybackQueue[currentIndex];
   if (finishedSong && !ALL_LIBRARY_SONGS.some(s => s.id === finishedSong.id || (s.title === finishedSong.title && s.artist === finishedSong.artist))) {
@@ -580,11 +617,7 @@ function handleTrackEnd() {
   if (typeof resetPlaybackClock === "function") resetPlaybackClock(0);
     playSongAtQueue(currentIndex);
   } else if (playMode === 'random') {
-    let next = Math.floor(Math.random() * currentPlaybackQueue.length);
-    if (currentPlaybackQueue.length > 1 && next === currentIndex) {
-      next = (next + 1) % currentPlaybackQueue.length;
-    }
-    playSongAtQueue(next);
+    playSongAtQueue(pickRandomQueueIndex());
   } else if (playMode === 'order') {
     if (currentIndex < currentPlaybackQueue.length - 1) {
       playSongAtQueue(currentIndex + 1);

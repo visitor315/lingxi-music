@@ -19,6 +19,9 @@ function openPlayerFull() {
   collapseIslandCard();
   if (typeof setDragProgressState === 'function') setDragProgressState(false);
   document.getElementById('viewPlayerFull').classList.add('active');
+  if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
+    try { window.AndroidBridge.setSystemBarsDarkBackground(true); } catch(e) {}
+  }
   updateUI();
   syncProgress();
   if (typeof updateSleepTimerUI === 'function') updateSleepTimerUI();
@@ -61,9 +64,9 @@ async function prefetchOnlineSongSource(song) {
       }
     } else if (song.title) {
       const query = `${song.title} ${song.artist !== '未知歌手' ? song.artist : ''}`.trim();
-      const matches = await requestOnlineSearch(query, 1);
-      if (matches && matches.length) {
-        const item = matches[0];
+      const matches = await requestOnlineSearch(query, 5);
+      const item = pickBestAudioCandidate(matches, song.duration > 0 ? song.duration : 0, null, isDeliberateSpecialVersion(song));
+      if (item) {
         song.onlineId = item.url_id || item.id;
         song.source = item.source || 'netease';
         if (item.cover && !song.cover) {
@@ -94,6 +97,12 @@ async function prefetchOnlineSongSource(song) {
 function closePlayerFull() {
   const player = document.getElementById('viewPlayerFull');
   if (player) player.classList.remove('active');
+  if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
+    try {
+      const isNight = document.body && document.body.classList.contains('night');
+      window.AndroidBridge.setSystemBarsDarkBackground(!!isNight);
+    } catch(e) {}
+  }
   if (typeof setDragProgressState === 'function') setDragProgressState(false);
   if (isPureLyrics) closePureLyricsView();
   closePlaylistDrawer();
@@ -276,7 +285,23 @@ function toggleSongFav(id, triggerBtn, event) {
   if (curPlaying && curPlaying.id === id) {
     curPlaying.isFav = newFav;
     const heartBtn = document.getElementById('topHeartBtn') || document.getElementById('bottomHeartBtn');
-    if (heartBtn) heartBtn.classList.toggle('unfav', !newFav);
+    if (heartBtn) {
+      heartBtn.classList.remove('fav-animating');
+      if (heartBtn._favAnimTimer) {
+        clearTimeout(heartBtn._favAnimTimer);
+        heartBtn._favAnimTimer = null;
+      }
+      heartBtn.classList.toggle('unfav', !newFav);
+      if (newFav) {
+        heartBtn.dataset.animSongId = String(id);
+        void heartBtn.offsetWidth;
+        heartBtn.classList.add('fav-animating');
+        heartBtn._favAnimTimer = setTimeout(() => {
+          heartBtn.classList.remove('fav-animating');
+          heartBtn._favAnimTimer = null;
+        }, 1080);
+      }
+    }
     if (window.AndroidBridge && window.AndroidBridge.updateMediaCardFull) {
       try {
         const curSec = isNativeAudioSupported
@@ -805,42 +830,43 @@ async function resolveAndPlayOnlineSong(song, isRetry = false, resumeSec = 0) {
       }
     }
 
-    // 2. 如果无 onlineId，或者已有 ID 在重试时解析失败，执行多源全网检索匹配（QQ/网易/酷狗跨平台互备）
-    if (!audioUrl || isRetry) {
+    // 2. 仅当直连解析彻底失败时，才执行多源全网检索匹配（QQ/网易/酷狗跨平台互备）。
+    //    关键修复：绝不因网络抖动重试就盲目跨源换候选！候选必须通过伴奏黑名单与时长对齐双重校验，
+    //    否则宁可继续使用原曲直连地址，坚决拒绝随机匹配到伴奏版并永久污染曲库元数据。
+    if (!audioUrl) {
       const query = `${song.title} ${song.artist !== '未知歌手' ? song.artist : ''}`.trim();
       try {
-        const matches = await requestOnlineSearch(query, 5, 1, true, isRetry ? 'tencent' : '');
-        if (matches && matches.length) {
-          for (const item of matches) {
-            const candId = item.url_id || item.id;
-            const candSource = item.source || 'netease';
-            if (candId && (candId !== targetOnlineId || candSource !== targetSource)) {
-              if (!currentApiBase.includes('injahow')) {
-                try {
-                  const candUrlApi = `${currentApiBase}?types=url&id=${candId}&source=${candSource}&br=${currentAudioQuality}`;
-                  const cRes = await universalFetch(candUrlApi, { timeout: 4000 });
-                  if (cRes.ok) {
-                    const cData = await cRes.json();
-                    if (cData && cData.url && typeof cData.url === 'string' && cData.url.startsWith('http')) {
-                      if (!cData.url.includes('musicrep-ts')) {
-                        audioUrl = cData.url;
-                      }
-                    }
+        const matches = await requestOnlineSearch(query, 8, 1, true, isRetry ? 'tencent' : '');
+        const excludeKeys = new Set([`${targetSource || 'netease'}_${targetOnlineId || ''}`]);
+        const candidate = pickBestAudioCandidate(matches, song.duration > 0 ? song.duration : 0, excludeKeys, isDeliberateSpecialVersion(song));
+        if (candidate) {
+          const candId = candidate.url_id || candidate.id;
+          const candSource = candidate.source || 'netease';
+          let candAudioUrl = '';
+          if (!currentApiBase.includes('injahow')) {
+            try {
+              const candUrlApi = `${currentApiBase}?types=url&id=${candId}&source=${candSource}&br=${currentAudioQuality}`;
+              const cRes = await universalFetch(candUrlApi, { timeout: 4000 });
+              if (cRes.ok) {
+                const cData = await cRes.json();
+                if (cData && cData.url && typeof cData.url === 'string' && cData.url.startsWith('http')) {
+                  if (!cData.url.includes('musicrep-ts')) {
+                    candAudioUrl = cData.url;
                   }
-                } catch(e) {}
+                }
               }
-              if (!audioUrl) {
-                audioUrl = `https://api.injahow.cn/meting/?server=${candSource}&type=url&id=${candId}`;
-              }
-              if (audioUrl) {
-                targetOnlineId = candId;
-                targetSource = candSource;
-                song.onlineId = targetOnlineId;
-                song.source = targetSource;
-                if (item.cover && !song.cover) song.cover = item.cover;
-                break;
-              }
-            }
+            } catch(e) {}
+          }
+          if (!candAudioUrl) {
+            candAudioUrl = `https://api.injahow.cn/meting/?server=${candSource}&type=url&id=${candId}`;
+          }
+          if (candAudioUrl) {
+            audioUrl = candAudioUrl;
+            targetOnlineId = candId;
+            targetSource = candSource;
+            song.onlineId = targetOnlineId;
+            song.source = targetSource;
+            if (candidate.cover && !song.cover) song.cover = candidate.cover;
           }
         }
       } catch(e) {
@@ -938,11 +964,10 @@ async function tryResolveAlternativeFullTrack(song) {
       const list = await requestOnlineSearch(query, 10, 1, true, altServer);
       if (!Array.isArray(list) || list.length === 0) continue;
 
-      const trialKeywords = ['试听', '片段', '铃声', '30s', '30秒', '副歌', '高潮版', '截取'];
-      const candidate = list.find(item => {
-        const t = (item.name || item.title || '').toLowerCase();
-        return !trialKeywords.some(k => t.includes(k));
-      }) || list[0];
+      // 严格双重校验：伴奏黑名单 + 时长对齐优选，绝不把伴奏版误当全长完整版
+      // （歌名本身即伴奏等特殊版本时放行同类候选，尊重用户主动点播意图）
+      const excludeKeys = new Set([`${currentSrc}_${song.onlineId || ''}`]);
+      const candidate = pickBestAudioCandidate(list, song.duration > 0 ? song.duration : 0, excludeKeys, isDeliberateSpecialVersion(song));
 
       if (!candidate) continue;
 
@@ -1008,3 +1033,143 @@ async function tryResolveAlternativeFullTrack(song) {
   setTimeout(() => playNext(), 1500);
 }
 
+/* ================== 手动切换音源（用户听到伴奏版或劣质音源时一键自救） ================== */
+let isManualSourceSwitching = false;
+
+function openSourceSwitchModal() {
+  const overlay = document.getElementById('sourceSwitchModal');
+  if (!overlay) return;
+  const song = currentPlaybackQueue[currentIndex];
+  if (!song || song.isLocal) {
+    toast('本地歌曲无需切换在线音源');
+    return;
+  }
+  const curSource = song.source || 'netease';
+  ['auto', 'netease', 'tencent', 'kugou'].forEach(key => {
+    const row = document.getElementById(`sourceOpt_${key}`);
+    if (row) row.classList.toggle('selected', key === curSource);
+  });
+  const songTitleEl = document.getElementById('sourceSwitchSongTitle');
+  if (songTitleEl) songTitleEl.textContent = `《${song.title}》当前音源：${SOURCE_DISPLAY_NAMES[curSource] || '网易云'}`;
+  overlay.classList.add('active');
+}
+
+function closeSourceSwitchModal(e) {
+  if (!e || e.target === e.currentTarget) {
+    const el = document.getElementById('sourceSwitchModal');
+    if (el) el.classList.remove('active');
+  }
+}
+
+function selectManualSource(sourceKey, rowEl) {
+  document.querySelectorAll('#sourceSwitchModal .color-option-row').forEach(r => r.classList.remove('selected'));
+  if (rowEl) rowEl.classList.add('selected');
+  setTimeout(() => {
+    const el = document.getElementById('sourceSwitchModal');
+    if (el) el.classList.remove('active');
+  }, 150);
+  manualSwitchSongSource(sourceKey);
+}
+
+/* 手动按指定平台重新解析当前曲目：严格过滤伴奏劣质版本，保留播放进度与已加载歌词 */
+async function manualSwitchSongSource(sourceKey) {
+  const song = currentPlaybackQueue[currentIndex];
+  if (!song || song.isLocal || !song.title) return;
+  if (isManualSourceSwitching) {
+    toast('正在切换音源，请稍候');
+    return;
+  }
+  isManualSourceSwitching = true;
+  const prevSource = song.source || 'netease';
+  try {
+    const targetName = SOURCE_DISPLAY_NAMES[sourceKey] || '更优';
+    toast(`正在为《${song.title}》检索${targetName}音源...`);
+
+    const query = `${song.title} ${song.artist && song.artist !== '未知歌手' ? song.artist : ''}`.trim();
+    const matches = await requestOnlineSearch(query, 10, 1, true, sourceKey === 'auto' ? '' : sourceKey);
+    const excludeKeys = new Set([`${song.source || 'netease'}_${song.onlineId || ''}`]);
+    const candidate = pickBestAudioCandidate(matches, song.duration > 0 ? song.duration : 0, excludeKeys, isDeliberateSpecialVersion(song));
+
+    if (!candidate) {
+      toast(`《${song.title}》在${targetName}音源暂无匹配曲目，已保持原音源`);
+      return;
+    }
+
+    const candId = candidate.url_id || candidate.id;
+    const candSource = candidate.source || 'netease';
+    let candAudioUrl = '';
+    if (!currentApiBase.includes('injahow')) {
+      try {
+        const candUrlApi = `${currentApiBase}?types=url&id=${candId}&source=${candSource}&br=${currentAudioQuality}`;
+        const cRes = await universalFetch(candUrlApi, { timeout: 4000 });
+        if (cRes.ok) {
+          const cData = await cRes.json();
+          if (cData && cData.url && typeof cData.url === 'string' && cData.url.startsWith('http')) {
+            if (!cData.url.includes('musicrep-ts')) {
+              candAudioUrl = cData.url;
+            }
+          }
+        }
+      } catch(e) {}
+    }
+    if (!candAudioUrl) {
+      candAudioUrl = `https://api.injahow.cn/meting/?server=${candSource}&type=url&id=${candId}`;
+    }
+
+    // 若新版本总时长短于当前进度，则从头播放，避免 seek 越界异常
+    let resumeSec = (typeof currentSec === 'number' && currentSec > 3) ? currentSec : 0;
+    const newDur = Number(candidate.duration) || 0;
+    if (newDur > 0 && resumeSec > newDur - 3) {
+      resumeSec = 0;
+    }
+
+    song.onlineId = String(candId);
+    song.source = candSource;
+    song.fileUrl = candAudioUrl;
+    song.urlFetchedAt = Date.now();
+    song._switchedToFull = false;
+    if (newDur > 0) song.duration = Math.floor(newDur);
+    if (candidate.cover && !song.cover) song.cover = candidate.cover;
+    persistData();
+
+    // 关键防抖：已加载歌词绝不重拉重刷，换源仅替换音频流
+    stopPlaybackLoop();
+    keepBackgroundAlive();
+    if (isNativeAudioSupported) {
+      if (audioPlayer && !audioPlayer.paused) {
+        try { audioPlayer.pause(); } catch(e) {}
+      }
+      keepBackgroundAlive();
+      window.AndroidBridge.playNativeAudio(candAudioUrl, resumeSec);
+      isPlaying = true;
+      if (resumeSec > 0) {
+        currentSec = resumeSec;
+        syncProgress();
+        updateLyricProgressSmooth();
+      }
+      songRetryCounts[song.id] = 0;
+    } else {
+      audioPlayer.src = candAudioUrl;
+      audioPlayer.load();
+      audioPlayer.currentTime = resumeSec;
+      audioPlayer.play().catch(e => console.warn("Manual switch play failed", e));
+      isPlaying = true;
+      if (resumeSec > 0) {
+        currentSec = resumeSec;
+        syncProgress();
+        updateLyricProgressSmooth();
+      }
+      songRetryCounts[song.id] = 0;
+    }
+
+    updateMediaSession(song);
+    updateUI();
+    toast(`已切换至 ${SOURCE_DISPLAY_NAMES[candSource] || candSource} 音源`);
+  } catch(e) {
+    console.warn('Manual source switch failed:', e);
+    song.source = prevSource;
+    toast(`《${song.title}》音源切换失败，请稍后重试`);
+  } finally {
+    isManualSourceSwitching = false;
+  }
+}

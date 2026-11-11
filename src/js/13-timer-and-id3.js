@@ -247,9 +247,15 @@ function executeResetAppData() {
 }
 
 function handleSystemBack() {
+  const commentDrawer = document.getElementById('commentPreviewDrawer');
+  if (commentDrawer && commentDrawer.classList.contains('open')) {
+    closeCommentPreviewDrawer();
+    return;
+  }
   const createPlaylistM = document.getElementById('createPlaylistModalOverlay');
   const guideM = document.getElementById('beginnerGuideModal');
   const qualityM = document.getElementById('audioQualityModal');
+  const sourceM = document.getElementById('sourceSwitchModal');
   const coverM = document.getElementById('coverPreviewModal');
   const uniConfirm = document.getElementById('universalConfirmModal');
   const configM = document.getElementById('apiConfigModal');
@@ -268,6 +274,7 @@ function handleSystemBack() {
   if (createPlaylistM && createPlaylistM.classList.contains('active')) closeCreatePlaylistModal();
   else if (guideM && guideM.classList.contains('active')) closeBeginnerGuideModal();
   else if (qualityM && qualityM.classList.contains('active')) closeQualityModal();
+  else if (sourceM && sourceM.classList.contains('active')) closeSourceSwitchModal();
   else if (coverM && coverM.classList.contains('active')) closeCoverPreview();
   else if (uniConfirm && uniConfirm.classList.contains('active')) closeUniversalConfirm();
   else if (customApiM && customApiM.classList.contains('active')) closeCustomApiModal();
@@ -295,6 +302,7 @@ function handleSystemBack() {
 function handleSystemHome() {
   const guideM = document.getElementById('beginnerGuideModal');
   const qualityM = document.getElementById('audioQualityModal');
+  const sourceM = document.getElementById('sourceSwitchModal');
   const coverM = document.getElementById('coverPreviewModal');
   const uniConfirm = document.getElementById('universalConfirmModal');
   const configM = document.getElementById('apiConfigModal');
@@ -303,6 +311,7 @@ function handleSystemHome() {
   const searchP = document.getElementById('viewSearchFull');
   if (guideM) guideM.classList.remove('active');
   if (qualityM) qualityM.classList.remove('active');
+  if (sourceM) sourceM.classList.remove('active');
   if (coverM) coverM.classList.remove('active');
   if (uniConfirm) uniConfirm.classList.remove('active');
   if (customApiM) customApiM.classList.remove('active');
