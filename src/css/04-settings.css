@@ -656,29 +656,6 @@ body.night .xianyin-bottom-nav {
   font-weight: 600;
 }
 
-body.in-player-full .xianyin-bottom-chrome,
-body.night.in-player-full .xianyin-bottom-chrome {
-  z-index: 520;
-  background: transparent !important;
-}
-body.in-player-full .xianyin-bottom-chrome::before,
-body.night.in-player-full .xianyin-bottom-chrome::before {
-  display: none !important;
-}
-body.in-player-full .mini-player-float {
-  display: none !important;
-}
-body.in-player-full .xianyin-bottom-nav,
-body.night.in-player-full .xianyin-bottom-nav {
-  background: transparent !important;
-}
-body.in-player-full .bottom-tab-item {
-  color: rgba(255, 255, 255, 0.48);
-}
-body.in-player-full .bottom-tab-item.active {
-  color: rgba(255, 255, 255, 0.94);
-}
-
 /* 底部导航跳频音波 */
 .nav-wave-bars {
   width: 21px;

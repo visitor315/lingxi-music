@@ -277,43 +277,4 @@ body.night .listen-header-actions .header-top-search-btn.icon-btn {
 body.night .listen-header-actions .header-top-search-btn.icon-btn:active {
   background: rgba(255, 255, 255, 0.08);
 }
-.home-heart-stub {
-  padding: 56px 20px 140px;
-  display: flex;
-  justify-content: center;
-}
-.home-heart-stub-card {
-  width: 100%;
-  background: var(--card-bg);
-  border-radius: 14px;
-  padding: 28px 20px;
-  text-align: center;
-  box-shadow: 0 2px 10px rgba(22, 23, 24, 0.04);
-}
-body.night .home-heart-stub-card {
-  box-shadow: none;
-}
-.home-heart-stub-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ink-black);
-}
-.home-heart-stub-desc {
-  margin-top: 8px;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--ink-gray);
-}
-.home-heart-stub-btn {
-  margin-top: 18px;
-  height: 34px;
-  padding: 0 18px;
-  border-radius: 17px;
-  border: none;
-  background: var(--claude-pill-bg);
-  color: var(--ink-dark);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
 

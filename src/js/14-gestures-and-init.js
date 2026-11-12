@@ -102,12 +102,16 @@ window.addEventListener('load', () => {
     document.addEventListener('touchstart', (e) => {
       if (!e.touches || e.touches.length !== 1) return;
 
+      const paneSettings = document.getElementById('paneSettings');
+      const sideDrawer = document.getElementById('homeSideDrawer');
       const fullP = document.getElementById('viewPlayerFull');
       const searchP = document.getElementById('viewSearchFull');
       const themeP = document.getElementById('viewThemeSettings');
       const detailP = document.getElementById('viewPlaylistDetail');
       const editP = document.getElementById('viewEditPlaylist');
       if (
+        (paneSettings && paneSettings.classList.contains('active')) ||
+        (sideDrawer && sideDrawer.classList.contains('open')) ||
         (fullP && fullP.classList.contains('active')) ||
         (searchP && searchP.classList.contains('active')) ||
         (themeP && themeP.classList.contains('active')) ||

@@ -498,19 +498,14 @@ function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
 function syncBottomNavActiveState() {
   const paneSettings = document.getElementById('paneSettings');
   const btnListen = document.getElementById('tabBtnListen');
-  const btnLibrary = document.getElementById('tabBtnLibrary');
-  const btnPlayer = document.getElementById('tabBtnPlayer');
   const btnSettings = document.getElementById('tabBtnSettings');
   const inSettings = paneSettings && paneSettings.classList.contains('active');
   const playerEl = document.getElementById('viewPlayerFull');
   const inPlayer = Boolean(playerEl && playerEl.classList.contains('active'));
   const searchEl = document.getElementById('viewSearchFull');
   const inSearch = !inPlayer && Boolean(searchEl && searchEl.classList.contains('active'));
-  const isLibraryActive = typeof currentHomeTab !== 'undefined' && currentHomeTab === 'library';
 
-  if (btnListen) btnListen.classList.toggle('active', !inPlayer && !inSearch && !inSettings && !isLibraryActive);
-  if (btnLibrary) btnLibrary.classList.toggle('active', !inPlayer && !inSearch && !inSettings && isLibraryActive);
-  if (btnPlayer) btnPlayer.classList.toggle('active', inPlayer);
+  if (btnListen) btnListen.classList.toggle('active', !inPlayer && !inSearch && !inSettings);
   if (btnSettings) btnSettings.classList.toggle('active', !inPlayer && !inSearch && inSettings);
 }
 
@@ -557,20 +552,6 @@ function switchBottomTab(tab, targetHomeTab) {
   }
 }
 
-function handlePlayerBottomClick() {
-  const playerEl = document.getElementById('viewPlayerFull');
-  if (playerEl && playerEl.classList.contains('active')) {
-    syncBottomNavActiveState();
-    return;
-  }
-  const paneSettings = document.getElementById('paneSettings');
-  const fromRightTab = Boolean(paneSettings && paneSettings.classList.contains('active'));
-  if (typeof openPlayerFull === 'function') {
-    openPlayerFull({ slideDirection: fromRightTab ? 'from-left' : 'from-right' });
-  }
-  syncBottomNavActiveState();
-}
-
 function handleListenNavClick() {
   const leftOverlay = dismissSubpagesForBottomNav(false, 'to-right');
   triggerListenWaveTap();
@@ -578,29 +559,12 @@ function handleListenNavClick() {
   const inSettings = paneSettings && paneSettings.classList.contains('active');
 
   if (inSettings) {
-    switchBottomTab('listen', 'discover');
-  } else if (typeof currentHomeTab !== 'undefined' && currentHomeTab !== 'discover') {
-    switchHomeNavTab('discover', leftOverlay);
+    switchBottomTab('listen');
   } else if (!leftOverlay) {
-    const scroller = document.getElementById('paneDiscover');
-    if (scroller && scroller.scrollTop > 20) {
-      scroller.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }
-  syncBottomNavActiveState();
-}
-
-function handleLibraryNavClick() {
-  const leftOverlay = dismissSubpagesForBottomNav(false, 'to-right');
-  const paneSettings = document.getElementById('paneSettings');
-  const inSettings = paneSettings && paneSettings.classList.contains('active');
-
-  if (inSettings) {
-    switchBottomTab('listen', 'library');
-  } else if (typeof currentHomeTab !== 'undefined' && currentHomeTab !== 'library') {
-    switchHomeNavTab('library', leftOverlay);
-  } else if (!leftOverlay) {
-    const scroller = document.getElementById('paneListen');
+    const activeId = (typeof currentHomeTab !== 'undefined' && currentHomeTab === 'library')
+      ? 'paneListen'
+      : 'paneDiscover';
+    const scroller = document.getElementById(activeId);
     if (scroller && scroller.scrollTop > 20) {
       scroller.scrollTo({ top: 0, behavior: 'smooth' });
     }

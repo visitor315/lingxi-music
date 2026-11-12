@@ -130,31 +130,6 @@ body.apk-mode .xianyin-content-scroll {
   }
 }
 
-body.in-player-full .xianyin-bottom-chrome,
-body.apk-mode.in-player-full .xianyin-bottom-chrome,
-body.night.in-player-full .xianyin-bottom-chrome {
-  z-index: 520 !important;
-  background: transparent !important;
-}
-
-body.in-player-full .mini-player-float {
-  display: none !important;
-}
-
-body.in-player-full .xianyin-bottom-nav,
-body.apk-mode.in-player-full .xianyin-bottom-nav,
-body.night.in-player-full .xianyin-bottom-nav {
-  background: transparent !important;
-}
-
-body.in-player-full .bottom-tab-item {
-  color: rgba(255, 255, 255, 0.48) !important;
-}
-
-body.in-player-full .bottom-tab-item.active {
-  color: rgba(255, 255, 255, 0.94) !important;
-}
-
 /* ================= 灵动岛通用层级与真机适配 ================= */
 .island-capsule {
   position: absolute !important;

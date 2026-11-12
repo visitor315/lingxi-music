@@ -447,7 +447,7 @@ body.night .view-player-full {
 
 .player-controls-panel {
 
-  padding: 6px 22px calc(62px + var(--safe-bottom, 0px));
+  padding: 6px 22px calc(28px + var(--safe-bottom, 0px));
 
   display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; z-index: 30;
 
@@ -659,23 +659,23 @@ body.night .view-player-full {
   .view-player-full .tonearm-wrapper { top: -54px; transform: scale(0.82); }
   .view-player-full .tonearm-wrapper.paused { transform: scale(0.82) rotate(-15deg); }
   .view-player-full .player-controls-panel {
-    padding: 4px 22px calc(60px + var(--safe-bottom, 0px));
+    padding: 4px 22px calc(22px + var(--safe-bottom, 0px));
     gap: 8px;
   }
   .view-player-full .main-buttons-row { margin: 2px -10px; padding: 9px 0; }
 }
 
-.ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: rgba(255, 255, 255, 0.70); display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; }
+.ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: #ffffff; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; }
 
 .ctrl-btn:active { opacity: 0.45; transform: scale(0.92); }
 
-.ctrl-btn svg { width: 23px; height: 23px; stroke-width: 1.4; stroke: currentColor; fill: none; }
+.ctrl-btn svg { width: 23px; height: 23px; stroke-width: 1.4; stroke: currentColor; fill: none; opacity: 0.70; }
 
 .ctrl-btn.filled svg { fill: currentColor; stroke: none; }
 
 .play-pause-big { width: 54px !important; height: 54px !important; }
 
-.play-pause-big svg { width: 40px !important; height: 40px !important; fill: rgba(255, 255, 255, 0.80) !important; stroke: none !important; }
+.play-pause-big svg { width: 40px !important; height: 40px !important; fill: #ffffff !important; stroke: none !important; opacity: 0.80; }
 
 
 
