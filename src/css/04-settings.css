@@ -18,6 +18,10 @@
   display: block;
   flex-shrink: 0;
   height: calc(118px + var(--safe-bottom, 0px));
+  background: #F5F5F2 !important;
+}
+body.night .view-settings-page::after {
+  background: #141413 !important;
 }
 .view-settings-page::-webkit-scrollbar { display: none; }
 .view-settings-page.active { display: flex; }
@@ -236,9 +240,9 @@ body.night .mine-stat-chip-divider {
   background: rgba(255, 255, 255, 0.25);
 }
 
-/* 3. 歌单内容区：下半部分网易云纯白大卡片 (Sheet)，无阴影无外描边 */
+/* 3. 歌单内容区：下半部分网易云大卡片 (Sheet)，与底部导航栏同色 */
 .mine-cloud-sheet {
-  background: #FFFFFF !important;
+  background: #F5F5F2 !important;
   border-radius: 24px 24px 0 0 !important;
   padding: 18px 16px 20px !important;
   margin: 0 !important;
@@ -252,7 +256,7 @@ body.night .mine-stat-chip-divider {
   box-sizing: border-box;
 }
 body.night .mine-cloud-sheet {
-  background: #1E1E22 !important;
+  background: #141413 !important;
   border: none !important;
   box-shadow: none !important;
 }
