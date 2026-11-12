@@ -1360,58 +1360,11 @@ background: rgba(255, 255, 255, 0.35);
 body.night .mine-stat-chip-divider {
 background: rgba(255, 255, 255, 0.25);
 }
-/* 2.3 听过喜欢下方的描边白底胶囊快捷栏 */
-.mine-capsules-bar {
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 8px;
-margin-top: 14px;
-width: 100%;
-max-width: 320px;
-}
-.mine-capsule-chip {
-flex: 1;
-height: 32px;
-padding: 0 8px;
-border-radius: 999px;
-background: #FFFFFF !important;
-border: 1px solid rgba(0, 0, 0, 0.12) !important;
-box-shadow: none !important;
-display: inline-flex;
-align-items: center;
-justify-content: center;
-gap: 5px;
-color: var(--ink-dark, #2C2C2C);
-font-size: 12.5px;
-font-weight: 500;
-cursor: pointer;
-user-select: none;
--webkit-tap-highlight-color: transparent;
-transition: opacity 0.15s ease, transform 0.12s ease;
-box-sizing: border-box;
-}
-.mine-capsule-chip:active {
-opacity: 0.8;
-transform: scale(0.97);
-}
-.mine-capsule-chip svg {
-flex-shrink: 0;
-color: var(--ink-dark, #2C2C2C);
-}
-body.night .mine-capsule-chip {
-background: rgba(255, 255, 255, 0.12) !important;
-border: 1px solid rgba(255, 255, 255, 0.22) !important;
-color: #FAF9F5;
-}
-body.night .mine-capsule-chip svg {
-color: #FAF9F5;
-}
 /* 3. 功能中心区：下半部分圆角大卡片 (Sheet)，与底部导航栏同色 */
 .mine-cloud-sheet {
 background: #F5F5F2 !important;
 border-radius: 32px 32px 0 0 !important;
-padding: 18px 14px 20px !important;
+padding: 18px 0 20px !important;
 margin: 0 !important;
 flex: 1;
 border: none !important;
@@ -1435,8 +1388,8 @@ gap: 2px;
 .mine-menu-item {
 display: flex;
 align-items: center;
-padding: 13px 16px; /* 左内边距 16px，与右间距 16px 严格等距 */
-border-radius: 14px;
+padding: 15px 20px; /* 列表左右留白同步加大至 20px */
+border-radius: 0;
 cursor: pointer;
 background: transparent;
 transition: background 0.15s ease, opacity 0.15s ease;
@@ -1446,53 +1399,54 @@ box-sizing: border-box;
 }
 .mine-menu-item:active {
 background: rgba(0, 0, 0, 0.04);
-opacity: 0.8;
+opacity: 0.85;
 }
 body.night .mine-menu-item:active {
 background: rgba(255, 255, 255, 0.06);
 }
 .mine-menu-icon-wrap {
-width: 20px;
-height: 20px;
+width: 22px;
+height: 22px;
 display: flex;
 align-items: center;
 justify-content: center;
 color: var(--ink-dark);
 flex-shrink: 0;
-margin-right: 16px; /* 略增加右侧间距至 16px，保证左右完全对称等距 (16px == 16px) */
+margin-right: 20px; /* 图标右侧留白同步加大至 20px，保证左右完全等距对称 (20px == 20px) */
 }
 body.night .mine-menu-icon-wrap {
 color: #FAF9F5;
 }
 .mine-menu-icon-wrap svg {
-width: 20px !important;
-height: 20px !important;
-stroke-width: 1.3 !important;
+width: 22px !important;
+height: 22px !important;
+stroke-width: 1.35 !important;
 }
 .mine-menu-content {
 flex: 1;
 min-width: 0;
 display: flex;
 flex-direction: column;
-gap: 3px;
+gap: 4px;
 }
 .mine-menu-title {
-font-size: 15px;
+font-size: 16.5px; /* 列表主标题字号 */
 font-weight: 500;
 color: var(--ink-black);
-letter-spacing: -0.1px;
+letter-spacing: -0.15px;
 line-height: 1.25;
 }
 body.night .mine-menu-title {
 color: #FAF9F5;
 }
 .mine-menu-subtitle {
-font-size: 12px;
+font-size: 14px; /* 右侧描述字号单独加大 */
 color: var(--ink-gray);
-line-height: 1.2;
+line-height: 1.3;
+letter-spacing: -0.05px;
 }
 body.night .mine-menu-subtitle {
-color: rgba(255, 255, 255, 0.5);
+color: rgba(255, 255, 255, 0.55);
 }
 /* 3.3 底部系统设置折叠收纳栏（极细水墨线状排版） */
 .mine-settings-accordion {
@@ -5039,41 +4993,6 @@ border-radius: 18px !important;
             <div class="mine-stat-chip ripple-btn" onclick="openDiscoverFavoritePlaylist()">
               <span class="stat-value" id="mineStatFavCount">0</span>
               <span class="stat-name">喜欢</span>
-            </div>
-          </div>
-
-          <!-- 听过喜欢下方的描边白底胶囊快捷栏 -->
-          <div class="mine-capsules-bar">
-            <div class="mine-capsule-chip ripple-btn" onclick="openMineAllSongsPlaylist()" title="最近播放">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <polyline points="12 6 12 12 15 14"/>
-              </svg>
-              <span>最近</span>
-            </div>
-            <div class="mine-capsule-chip ripple-btn" onclick="openMineLocalPlaylist()" title="本地歌曲">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18V5l12-2v13"/>
-                <circle cx="6" cy="18" r="3"/>
-                <circle cx="18" cy="16" r="3"/>
-              </svg>
-              <span>本地</span>
-            </div>
-            <div class="mine-capsule-chip ripple-btn" onclick="openMineLibraryTab()" title="我的歌单">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
-              <span>歌单</span>
-            </div>
-            <div class="mine-capsule-chip ripple-btn" onclick="openThemeSettingsSubpage()" title="外观装扮">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
-                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
-                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
-                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C22 6.5 17.5 2 12 2z"/>
-              </svg>
-              <span>装扮</span>
             </div>
           </div>
         </div>
