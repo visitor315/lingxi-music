@@ -311,22 +311,60 @@
               <span class="stat-name">喜欢</span>
             </div>
           </div>
+
+          <!-- 听过喜欢下方的描边白底胶囊快捷栏 -->
+          <div class="mine-capsules-bar">
+            <div class="mine-capsule-chip ripple-btn" onclick="openMineAllSongsPlaylist()" title="最近播放">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 15 14"/>
+              </svg>
+              <span>最近</span>
+            </div>
+            <div class="mine-capsule-chip ripple-btn" onclick="openMineLocalPlaylist()" title="本地歌曲">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+              <span>本地</span>
+            </div>
+            <div class="mine-capsule-chip ripple-btn" onclick="openMineLibraryTab()" title="我的歌单">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span>歌单</span>
+            </div>
+            <div class="mine-capsule-chip ripple-btn" onclick="openThemeSettingsSubpage()" title="外观装扮">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C22 6.5 17.5 2 12 2z"/>
+              </svg>
+              <span>装扮</span>
+            </div>
+          </div>
         </div>
 
         <!-- 3. 下半部分大圆角卡片 Sheet（与底部导航栏同色 #F5F5F2） -->
         <div class="mine-cloud-sheet" id="mineCloudSheet">
           <div class="mine-menu-list">
-            <!-- 1. 我喜欢的音乐 -->
+            <!-- 1. 喜欢音乐 -->
             <div class="mine-menu-item ripple-btn" onclick="openDiscoverFavoritePlaylist()">
               <div class="mine-menu-icon-wrap">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
                 </svg>
               </div>
-              <div class="mine-menu-title">我喜欢的音乐</div>
+              <div class="mine-menu-content">
+                <div class="mine-menu-title">喜欢音乐</div>
+                <div class="mine-menu-subtitle" id="mineFavSubText">0首 心选收藏</div>
+              </div>
             </div>
 
-            <!-- 2. 本地与下载歌曲 -->
+            <!-- 2. 本地歌曲 -->
             <div class="mine-menu-item ripple-btn" onclick="openMineLocalPlaylist()">
               <div class="mine-menu-icon-wrap">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
@@ -335,10 +373,13 @@
                   <circle cx="18" cy="16" r="3"/>
                 </svg>
               </div>
-              <div class="mine-menu-title">本地与下载歌曲</div>
+              <div class="mine-menu-content">
+                <div class="mine-menu-title">本地歌曲</div>
+                <div class="mine-menu-subtitle">手机本地已下载音频</div>
+              </div>
             </div>
 
-            <!-- 3. 外观与个性化 -->
+            <!-- 3. 主题风格 -->
             <div class="mine-menu-item ripple-btn" onclick="openThemeSettingsSubpage()">
               <div class="mine-menu-icon-wrap">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
@@ -349,10 +390,13 @@
                   <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C22 6.5 17.5 2 12 2z"/>
                 </svg>
               </div>
-              <div class="mine-menu-title">外观与主题风格</div>
+              <div class="mine-menu-content">
+                <div class="mine-menu-title">主题风格</div>
+                <div class="mine-menu-subtitle">水墨宣纸 深色模式</div>
+              </div>
             </div>
 
-            <!-- 4. 定时关闭睡眠模式 -->
+            <!-- 4. 定时关闭 -->
             <div class="mine-menu-item ripple-btn" onclick="openSleepTimerModal()">
               <div class="mine-menu-icon-wrap">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
@@ -360,7 +404,10 @@
                   <polyline points="12 6 12 12 16 14"/>
                 </svg>
               </div>
-              <div class="mine-menu-title">定时关闭睡眠模式</div>
+              <div class="mine-menu-content">
+                <div class="mine-menu-title">定时关闭</div>
+                <div class="mine-menu-subtitle" id="mineSleepTimerSub">未开启</div>
+              </div>
             </div>
 
             <!-- 5. 清理缓存 -->
@@ -371,10 +418,13 @@
                   <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                 </svg>
               </div>
-              <div class="mine-menu-title">清理本地播放缓存</div>
+              <div class="mine-menu-content">
+                <div class="mine-menu-title">清理缓存</div>
+                <div class="mine-menu-subtitle" id="mineCacheSizeSub">释放本地存储空间</div>
+              </div>
             </div>
 
-            <!-- 6. 检查版本更新 -->
+            <!-- 6. 检查更新 -->
             <div class="mine-menu-item ripple-btn" onclick="checkAppUpdate(true)">
               <div class="mine-menu-icon-wrap">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
@@ -383,7 +433,10 @@
                   <line x1="12" y1="8" x2="12.01" y2="8"/>
                 </svg>
               </div>
-              <div class="mine-menu-title">检查版本更新</div>
+              <div class="mine-menu-content">
+                <div class="mine-menu-title">检查更新</div>
+                <div class="mine-menu-subtitle" id="mineAppVerSub">当前版本 v2.6.8</div>
+              </div>
             </div>
           </div>
         </div>
