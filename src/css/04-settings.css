@@ -10,26 +10,22 @@
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch !important;
   scrollbar-width: none;
-  background: #E8E4DC !important;
-  background: linear-gradient(180deg, #E2DDD5 0%, #EDE9E1 280px, #EDE9E1 100%) !important;
+  background: #8A9CA9 !important;
+  background: linear-gradient(180deg, #96A7B3 0%, #7E929F 140px, #6C818E 280px, #6C818E 100%) !important;
 }
 .view-settings-page::after {
   content: "";
   display: block;
   flex-shrink: 0;
-  height: calc(120px + var(--safe-bottom, 0px));
-  background: #FFFFFF !important;
-}
-body.night .view-settings-page::after {
-  background: #1E1E22 !important;
+  height: calc(118px + var(--safe-bottom, 0px));
 }
 .view-settings-page::-webkit-scrollbar { display: none; }
 .view-settings-page.active { display: flex; }
 body.night .view-settings-page {
-  background: #121214 !important;
+  background: #14171A !important;
 }
 
-/* 顶部吸顶沉浸式状态栏防护遮罩（与上半部分宣纸景深底色完全融为一体） */
+/* 顶部吸顶沉浸式状态栏防护遮罩（对齐最顶部冷雾青黛色，绝不发黄） */
 .settings-safe-top-bar {
   position: sticky !important;
   top: 0 !important;
@@ -37,12 +33,12 @@ body.night .view-settings-page {
   right: 0 !important;
   width: 100% !important;
   height: var(--safe-top, 38px) !important;
-  background: #E2DDD5 !important;
+  background: #96A7B3 !important;
   z-index: 50;
   flex-shrink: 0;
 }
 body.night .settings-safe-top-bar {
-  background: #121214 !important;
+  background: #14171A !important;
 }
 
 /* 1. 网易云式顶部沉浸导航栏（纯通透，无中间标题，左右双图标，绝不遮挡头像） */
@@ -65,7 +61,7 @@ body.night .mine-cloud-top-bar {
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: var(--ink-black);
+  color: #FFFFFF !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -111,11 +107,11 @@ body.night .mine-cloud-top-bar {
   justify-content: center;
   background: #D97757;
   color: #FFFFFF;
-  border: 2px solid rgba(255, 255, 255, 0.7);
+  border: 2.5px solid rgba(255, 255, 255, 0.85);
   box-shadow: none !important;
 }
 body.night .mine-wa-avatar-inner {
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.25);
 }
 .mine-avatar-edit-badge {
   position: absolute;
@@ -129,14 +125,14 @@ body.night .mine-wa-avatar-inner {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #EBE7DF;
+  border: 2px solid #7E929F;
   box-shadow: none !important;
   z-index: 2;
 }
 body.night .mine-avatar-edit-badge {
   background: #FAF9F5;
   color: #161718;
-  border-color: #121214;
+  border-color: #14171A;
 }
 .mine-avatar-edit-badge svg {
   width: 12px;
@@ -168,7 +164,7 @@ body.night .mine-avatar-edit-badge {
 .mine-cloud-username {
   font-size: 19px;
   font-weight: 600;
-  color: var(--ink-black);
+  color: #FFFFFF !important;
   letter-spacing: -0.3px;
 }
 
@@ -182,7 +178,7 @@ body.night .mine-avatar-edit-badge {
 }
 .mine-cloud-bio {
   font-size: 12.5px;
-  color: var(--ink-gray);
+  color: rgba(255, 255, 255, 0.8);
   max-width: 200px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -191,19 +187,19 @@ body.night .mine-avatar-edit-badge {
 }
 .mine-cloud-account-badge {
   font-size: 11px;
-  color: var(--ink-gray);
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   background: transparent;
   padding: 1.5px 8px;
   border-radius: 999px;
   cursor: pointer;
 }
 body.night .mine-cloud-account-badge {
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.25);
 }
 .mine-cloud-account-badge.linked {
-  color: var(--brand-blue);
-  border-color: var(--brand-blue);
+  color: #FFFFFF;
+  border-color: #FFFFFF;
 }
 
 /* 听歌统计横条（线状通透感，纯空格与极细分隔线） */
@@ -225,19 +221,19 @@ body.night .mine-cloud-account-badge {
 .mine-stat-chip .stat-value {
   font-size: 16px;
   font-weight: 600;
-  color: var(--ink-black);
+  color: #FFFFFF !important;
 }
 .mine-stat-chip .stat-name {
   font-size: 12px;
-  color: var(--ink-gray);
+  color: rgba(255, 255, 255, 0.8) !important;
 }
 .mine-stat-chip-divider {
   width: 1px;
   height: 12px;
-  background: rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.35);
 }
 body.night .mine-stat-chip-divider {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.25);
 }
 
 /* 3. 歌单内容区：下半部分网易云纯白大卡片 (Sheet)，无阴影无外描边 */
@@ -865,27 +861,6 @@ body.night .xianyin-bottom-chrome::before {
     #141413 34px,
     #141413 100%
   );
-}
-/* 当处于“我的”主页时，底栏渐变遮罩与歌单大卡片纯白底色完全统一，绝无色差 */
-body.in-mine-tab .xianyin-bottom-chrome::before {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.72) 14px,
-    rgba(255, 255, 255, 0.96) 24px,
-    #FFFFFF 34px,
-    #FFFFFF 100%
-  ) !important;
-}
-body.night.in-mine-tab .xianyin-bottom-chrome::before {
-  background: linear-gradient(
-    180deg,
-    rgba(30, 30, 34, 0) 0%,
-    rgba(30, 30, 34, 0.72) 14px,
-    rgba(30, 30, 34, 0.96) 24px,
-    #1E1E22 34px,
-    #1E1E22 100%
-  ) !important;
 }
 body.in-search-full .xianyin-bottom-chrome {
   z-index: 95;
