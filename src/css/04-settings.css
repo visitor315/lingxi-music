@@ -1,4 +1,4 @@
-/* ================== 6. 我的主页 (网易云音乐经典精简水墨宣纸风) ================== */
+/* ================== 6. 我的主页 (网易云经典极简 Sheet 卡片架构) ================== */
 .view-settings-page {
   display: none;
   flex-direction: column;
@@ -10,21 +10,26 @@
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch !important;
   scrollbar-width: none;
-  background: var(--settings-bg, #F5F5F2) !important;
+  background: #E8E4DC !important;
+  background: linear-gradient(180deg, #E2DDD5 0%, #EDE9E1 280px, #EDE9E1 100%) !important;
 }
 .view-settings-page::after {
   content: "";
   display: block;
   flex-shrink: 0;
-  height: calc(118px + var(--safe-bottom, 0px));
+  height: calc(120px + var(--safe-bottom, 0px));
+  background: #FFFFFF !important;
+}
+body.night .view-settings-page::after {
+  background: #1E1E22 !important;
 }
 .view-settings-page::-webkit-scrollbar { display: none; }
 .view-settings-page.active { display: flex; }
 body.night .view-settings-page {
-  background: var(--settings-bg, #131312) !important;
+  background: #121214 !important;
 }
 
-/* 顶部吸顶沉浸式状态栏防护遮罩 */
+/* 顶部吸顶沉浸式状态栏防护遮罩（与上半部分宣纸景深底色完全融为一体） */
 .settings-safe-top-bar {
   position: sticky !important;
   top: 0 !important;
@@ -32,12 +37,12 @@ body.night .view-settings-page {
   right: 0 !important;
   width: 100% !important;
   height: var(--safe-top, 38px) !important;
-  background: var(--settings-bg, #F5F5F2) !important;
+  background: #E2DDD5 !important;
   z-index: 50;
   flex-shrink: 0;
 }
 body.night .settings-safe-top-bar {
-  background: var(--settings-bg, #131312) !important;
+  background: #121214 !important;
 }
 
 /* 1. 网易云式顶部沉浸导航栏（纯通透，无中间标题，左右双图标，绝不遮挡头像） */
@@ -87,12 +92,12 @@ body.night .mine-cloud-top-bar {
   background: transparent !important;
 }
 .mine-avatar-anchor {
-  width: 82px;
-  height: 82px;
+  width: 86px;
+  height: 86px;
   position: relative;
   flex-shrink: 0;
   cursor: pointer;
-  margin: 0 auto 12px;
+  margin: 2px auto 14px;
   display: block;
   overflow: visible;
 }
@@ -106,32 +111,32 @@ body.night .mine-cloud-top-bar {
   justify-content: center;
   background: #D97757;
   color: #FFFFFF;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 2px solid rgba(255, 255, 255, 0.7);
   box-shadow: none !important;
 }
 body.night .mine-wa-avatar-inner {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.15);
 }
 .mine-avatar-edit-badge {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 23px;
-  height: 23px;
+  right: 1px;
+  bottom: 1px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #242527;
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--settings-bg, #F5F5F2);
+  border: 2px solid #EBE7DF;
   box-shadow: none !important;
   z-index: 2;
 }
 body.night .mine-avatar-edit-badge {
   background: #FAF9F5;
   color: #161718;
-  border-color: var(--settings-bg, #131312);
+  border-color: #121214;
 }
 .mine-avatar-edit-badge svg {
   width: 12px;
@@ -235,95 +240,56 @@ body.night .mine-stat-chip-divider {
   background: rgba(255, 255, 255, 0.15);
 }
 
-/* 3. 歌单内容区（与全页面、底部栏背景色 100% 统一，绝无颜色撕裂） */
+/* 3. 歌单内容区：下半部分网易云纯白大卡片 (Sheet)，无阴影无外描边 */
 .mine-cloud-sheet {
-  background: transparent !important;
-  border-radius: 0;
-  padding: 12px 16px 28px;
-  margin: 0;
+  background: #FFFFFF !important;
+  border-radius: 24px 24px 0 0 !important;
+  padding: 18px 16px 20px !important;
+  margin: 0 !important;
   flex: 1;
   border: none !important;
   box-shadow: none !important;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-height: 65vh;
+  box-sizing: border-box;
 }
 body.night .mine-cloud-sheet {
-  background: transparent !important;
+  background: #1E1E22 !important;
   border: none !important;
   box-shadow: none !important;
 }
 
-/* Sheet 顶部 Tab 栏（线状水墨） */
-.mine-sheet-tabs {
+/* 歌单卡片头部：大方清晰，杜绝零碎 */
+.mine-sheet-header-clean {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 4px 2px 14px;
 }
-body.night .mine-sheet-tabs {
-  border-bottom-color: rgba(255, 255, 255, 0.06);
-}
-.mine-sheet-tab {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0 2px;
-}
-.mine-sheet-tab .tab-text {
-  font-size: 16px;
-  font-weight: 700;
+.mine-sheet-title {
+  font-size: 16.5px;
+  font-weight: 600;
   color: var(--ink-black);
   letter-spacing: -0.2px;
 }
-.mine-sheet-tab .tab-indicator {
-  position: absolute;
-  bottom: -9px;
-  width: 16px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--brand-blue);
-}
-
-.mine-sheet-sub-tabs {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-left: 14px;
-  margin-right: auto;
-}
-.sub-tab-chip {
-  font-size: 12.5px;
-  font-weight: 400;
-  color: var(--ink-gray);
-  padding: 2px 0;
-  border-radius: 0;
-  cursor: pointer;
-  background: transparent !important;
-  transition: color 0.15s ease;
-}
-.sub-tab-chip.active {
-  color: var(--ink-black);
-  font-weight: 600;
-  background: transparent !important;
-}
-.sheet-tool-btn {
-  width: 28px;
-  height: 28px;
+.mine-create-pl-btn {
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: var(--ink-gray);
+  color: var(--ink-dark);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 0;
 }
-.sheet-tool-btn:hover {
+.mine-create-pl-btn:active {
   color: var(--ink-black);
+  transform: scale(0.92);
 }
 
 /* 3.1 标志性置顶：【我喜欢的音乐】（线状感素雅排布，绝无灰底胶囊） */
@@ -899,6 +865,27 @@ body.night .xianyin-bottom-chrome::before {
     #141413 34px,
     #141413 100%
   );
+}
+/* 当处于“我的”主页时，底栏渐变遮罩与歌单大卡片纯白底色完全统一，绝无色差 */
+body.in-mine-tab .xianyin-bottom-chrome::before {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.72) 14px,
+    rgba(255, 255, 255, 0.96) 24px,
+    #FFFFFF 34px,
+    #FFFFFF 100%
+  ) !important;
+}
+body.night.in-mine-tab .xianyin-bottom-chrome::before {
+  background: linear-gradient(
+    180deg,
+    rgba(30, 30, 34, 0) 0%,
+    rgba(30, 30, 34, 0.72) 14px,
+    rgba(30, 30, 34, 0.96) 24px,
+    #1E1E22 34px,
+    #1E1E22 100%
+  ) !important;
 }
 body.in-search-full .xianyin-bottom-chrome {
   z-index: 95;

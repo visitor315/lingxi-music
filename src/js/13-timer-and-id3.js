@@ -512,6 +512,11 @@ function syncBottomNavActiveState() {
 
   if (btnListen) btnListen.classList.toggle('active', !inPlayer && !inSearch && !inSettings);
   if (btnSettings) btnSettings.classList.toggle('active', !inPlayer && !inSearch && inSettings);
+
+  const isMineActive = Boolean(inSettings && !inPlayer && !inSearch);
+  if (document.body) {
+    document.body.classList.toggle('in-mine-tab', isMineActive);
+  }
 }
 
 function switchBottomTab(tab, targetHomeTab) {
