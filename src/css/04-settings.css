@@ -10,7 +10,7 @@
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch !important;
   scrollbar-width: none;
-  background: linear-gradient(180deg, hsl(18, 30%, 36%) 0%, hsl(18, 28%, 46%) 140px, hsl(18, 26%, 54%) 280px, #F5F5F2 280px, #F5F5F2 100%);
+  background: linear-gradient(180deg, hsl(18, 30%, 36%) 0%, hsl(18, 28%, 46%) 140px, hsl(18, 26%, 54%) 350px, hsl(18, 26%, 54%) 100%);
 }
 .view-settings-page::after {
   content: "";
@@ -25,7 +25,7 @@ body.night .view-settings-page::after {
 .view-settings-page::-webkit-scrollbar { display: none; }
 .view-settings-page.active { display: flex; }
 body.night .view-settings-page {
-  background: linear-gradient(180deg, hsl(18, 20%, 18%) 0%, hsl(18, 18%, 22%) 140px, hsl(18, 16%, 26%) 280px, #141413 280px, #141413 100%);
+  background: linear-gradient(180deg, hsl(18, 20%, 18%) 0%, hsl(18, 18%, 22%) 140px, hsl(18, 16%, 26%) 350px, hsl(18, 16%, 26%) 100%);
 }
 
 /* 1. 顶部通透导航栏（样式与定位100%对齐音乐页） */
@@ -250,8 +250,8 @@ body.night .mine-stat-chip-divider {
 /* 3. 功能中心区：下半部分圆角大卡片 (Sheet)，与底部导航栏同色 */
 .mine-cloud-sheet {
   background: #F5F5F2 !important;
-  border-radius: 28px 28px 0 0 !important;
-  padding: 16px 14px 20px !important;
+  border-radius: 32px 32px 0 0 !important;
+  padding: 18px 14px 20px !important;
   margin: 0 !important;
   flex: 1;
   border: none !important;
@@ -276,7 +276,7 @@ body.night .mine-cloud-sheet {
 .mine-menu-item {
   display: flex;
   align-items: center;
-  padding: 13px 14px; /* 左内边距 14px */
+  padding: 15px 14px; /* 舒适的单行选项高度，左边距 14px */
   border-radius: 14px;
   cursor: pointer;
   background: transparent;
@@ -310,32 +310,16 @@ body.night .mine-menu-icon-wrap {
   height: 20px !important;
   stroke-width: 1.3 !important;
 }
-.mine-menu-content {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
 .mine-menu-title {
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--ink-black);
-  letter-spacing: -0.2px;
-  line-height: 1.25;
+  letter-spacing: -0.1px;
+  line-height: 1.3;
+  flex: 1;
 }
-.mine-menu-subtitle {
-  font-size: 12px;
-  color: var(--ink-gray);
-  line-height: 1.2;
-}
-.mine-menu-arrow {
-  width: 14px;
-  height: 14px;
-  stroke-width: 1.3 !important;
-  color: var(--ink-light);
-  flex-shrink: 0;
-  opacity: 0.55;
+body.night .mine-menu-title {
+  color: #FAF9F5;
 }
 
 /* 3.3 底部系统设置折叠收纳栏（极细水墨线状排版） */

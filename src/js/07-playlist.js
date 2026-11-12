@@ -1822,15 +1822,16 @@ function applyMineHeroBackgroundFromAvatar(imgSrc) {
   const sheetColor = isNight ? '#141413' : '#F5F5F2';
 
   // 默认备用优雅陶赭渐变（从默认头像底色 #D97757 提取并做水墨雅致降饱和与明度微调）
-  const defaultGradient = `linear-gradient(180deg, hsl(18, 28%, 34%) 0%, hsl(18, 26%, 44%) 150px, hsl(18, 24%, 52%) 280px, ${sheetColor} 280px, ${sheetColor} 100%)`;
-  const defaultGradientNight = `linear-gradient(180deg, hsl(18, 18%, 16%) 0%, hsl(18, 16%, 22%) 150px, hsl(18, 14%, 26%) 280px, ${sheetColor} 280px, ${sheetColor} 100%)`;
+  // 渐变延伸至卡片后方，使下半部大卡片的 32px 顶部圆角在渐变底色衬托下清晰分明
+  const defaultGradient = `linear-gradient(180deg, hsl(18, 28%, 34%) 0%, hsl(18, 26%, 44%) 150px, hsl(18, 24%, 52%) 350px, hsl(18, 24%, 52%) 100%)`;
+  const defaultGradientNight = `linear-gradient(180deg, hsl(18, 18%, 16%) 0%, hsl(18, 16%, 22%) 150px, hsl(18, 14%, 26%) 350px, hsl(18, 14%, 26%) 100%)`;
 
   const applyGrad = (h, s, baseL) => {
     const finalS = Math.min(36, Math.max(18, s));
     const topL = isNight ? Math.max(12, Math.min(22, baseL - 8)) : Math.max(26, Math.min(38, baseL - 8));
     const midL = isNight ? Math.max(16, Math.min(26, baseL)) : Math.max(34, Math.min(46, baseL));
     const botL = isNight ? Math.max(20, Math.min(32, baseL + 8)) : Math.max(42, Math.min(54, baseL + 8));
-    const grad = `linear-gradient(180deg, hsl(${h}, ${finalS}%, ${topL}%) 0%, hsl(${h}, ${finalS}%, ${midL}%) 150px, hsl(${h}, ${finalS}%, ${botL}%) 280px, ${sheetColor} 280px, ${sheetColor} 100%)`;
+    const grad = `linear-gradient(180deg, hsl(${h}, ${finalS}%, ${topL}%) 0%, hsl(${h}, ${finalS}%, ${midL}%) 150px, hsl(${h}, ${finalS}%, ${botL}%) 350px, hsl(${h}, ${finalS}%, ${botL}%) 100%)`;
     page.style.setProperty('background', grad, 'important');
   };
 
