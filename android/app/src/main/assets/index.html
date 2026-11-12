@@ -1298,17 +1298,17 @@ letter-spacing: -0.3px;
 display: flex;
 align-items: center;
 justify-content: center;
-gap: 8px;
-margin-top: 5px;
-flex-wrap: wrap;
+margin-top: 4px;
+cursor: pointer;
 }
 .mine-cloud-bio {
-font-size: 12.5px;
-color: rgba(255, 255, 255, 0.8);
-max-width: 200px;
+font-size: 13px;
+color: rgba(255, 255, 255, 0.78);
+max-width: 260px;
 overflow: hidden;
 text-overflow: ellipsis;
 white-space: nowrap;
+letter-spacing: 0.2px;
 cursor: pointer;
 }
 .mine-cloud-account-badge {
@@ -1383,12 +1383,12 @@ box-shadow: none !important;
 .mine-menu-list {
 display: flex;
 flex-direction: column;
-gap: 4px;
+gap: 2px;
 }
 .mine-menu-item {
 display: flex;
 align-items: center;
-padding: 17px 24px; /* 间距加大：上下 17px，左内边距 24px */
+padding: 13.5px 18px; /* 舒适间距，左内边距 18px */
 border-radius: 0;
 cursor: pointer;
 background: transparent;
@@ -1405,21 +1405,21 @@ body.night .mine-menu-item:active {
 background: rgba(255, 255, 255, 0.06);
 }
 .mine-menu-icon-wrap {
-width: 24px;
-height: 24px;
+width: 18px;
+height: 18px;
 display: flex;
 align-items: center;
 justify-content: center;
 color: var(--ink-dark);
 flex-shrink: 0;
-margin-right: 24px; /* 图标右侧留白加大至 24px，保证左右完全对称等距 (24px == 24px) */
+margin-right: 18px; /* 缩小 SVG 并保持左右完全等距对称 (18px == 18px) */
 }
 body.night .mine-menu-icon-wrap {
 color: #FAF9F5;
 }
 .mine-menu-icon-wrap svg {
-width: 24px !important;
-height: 24px !important;
+width: 18px !important;
+height: 18px !important;
 stroke-width: 1.35 !important;
 }
 .mine-menu-content {
@@ -1427,22 +1427,22 @@ flex: 1;
 min-width: 0;
 display: flex;
 flex-direction: column;
-gap: 5px;
+gap: 3px;
 }
 .mine-menu-title {
-font-size: 17.5px; /* 列表主标题字号加大 */
+font-size: 15.5px; /* 回调主标题字号至 15.5px */
 font-weight: 500;
 color: var(--ink-black);
-letter-spacing: -0.15px;
+letter-spacing: -0.1px;
 line-height: 1.25;
 }
 body.night .mine-menu-title {
 color: #FAF9F5;
 }
 .mine-menu-subtitle {
-font-size: 15px; /* 右侧描述字号加大 */
+font-size: 13.5px; /* 描述文字保持舒适可读 */
 color: var(--ink-gray);
-line-height: 1.35;
+line-height: 1.3;
 letter-spacing: -0.05px;
 }
 body.night .mine-menu-subtitle {
@@ -4981,6 +4981,10 @@ border-radius: 18px !important;
 
           <div class="mine-cloud-name-row" onclick="openMineProfileEditModal()">
             <span class="mine-cloud-username" id="mineProfileName">灵犀听友</span>
+          </div>
+
+          <div class="mine-cloud-bio-row" onclick="openMineProfileEditModal()" title="点击修改个性签名">
+            <span class="mine-cloud-bio" id="mineProfileBio">净享纯音</span>
           </div>
 
           <!-- 精简听歌数据统计（横向居中排列，纯净无中点） -->
