@@ -10,8 +10,7 @@
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch !important;
   scrollbar-width: none;
-  background: #8A9CA9 !important;
-  background: linear-gradient(180deg, #96A7B3 0%, #7E929F 140px, #6C818E 280px, #6C818E 100%) !important;
+  background: linear-gradient(180deg, hsl(18, 30%, 36%) 0%, hsl(18, 28%, 46%) 140px, hsl(18, 26%, 54%) 280px, #F5F5F2 280px, #F5F5F2 100%);
 }
 .view-settings-page::after {
   content: "";
@@ -26,55 +25,66 @@ body.night .view-settings-page::after {
 .view-settings-page::-webkit-scrollbar { display: none; }
 .view-settings-page.active { display: flex; }
 body.night .view-settings-page {
-  background: #14171A !important;
+  background: linear-gradient(180deg, hsl(18, 20%, 18%) 0%, hsl(18, 18%, 22%) 140px, hsl(18, 16%, 26%) 280px, #141413 280px, #141413 100%);
 }
 
-/* 顶部吸顶沉浸式状态栏防护遮罩（完全透明直接透出页面背景，彻底消灭色差） */
-.settings-safe-top-bar {
+/* 1. 顶部通透导航栏（样式与定位100%对齐音乐页） */
+.mine-cloud-top-bar.listen-header-bar {
+  height: auto !important;
+  min-height: 52px !important;
+  padding: calc(var(--safe-top, 38px) + 6px) 16px 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
   position: relative !important;
-  width: 100% !important;
-  height: var(--safe-top, 38px) !important;
-  background: transparent !important;
-  z-index: 50;
-  flex-shrink: 0;
-}
-body.night .settings-safe-top-bar {
+  z-index: 12 !important;
+  box-sizing: border-box !important;
   background: transparent !important;
 }
-
-/* 1. 网易云式顶部沉浸导航栏（纯通透，无中间标题，左右双图标，绝不遮挡头像） */
-.mine-cloud-top-bar {
-  position: relative;
-  z-index: 45;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 14px 4px;
-  background: transparent !important;
-  flex-shrink: 0;
-}
-body.night .mine-cloud-top-bar {
-  background: transparent !important;
-}
-.mine-top-icon-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
+.mine-cloud-top-bar .header-menu-btn.icon-btn {
+  width: 34px !important;
+  height: 34px !important;
+  margin-left: -10px !important;
+  border-radius: 50% !important;
+  border: none !important;
   color: #FFFFFF !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  padding: 0;
+  background: transparent !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  padding: 0 !important;
+}
+.mine-cloud-top-bar .header-menu-btn.icon-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 1.45 !important;
+}
+.mine-cloud-top-bar .header-top-search-btn.icon-btn {
+  width: 34px !important;
+  height: 34px !important;
+  margin-right: -10px !important;
+  border-radius: 50% !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  background: transparent !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  padding: 0 !important;
+}
+.mine-cloud-top-bar .header-top-search-btn.icon-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 1.45 !important;
 }
 .mine-cloud-top-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  width: 38px;
 }
 
 /* 2. 居中对称的个人资料区 (Profile Hero，头像完整展露绝不截断) */
@@ -126,7 +136,7 @@ body.night .mine-wa-avatar-inner {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #7E929F;
+  border: 2px solid rgba(255, 255, 255, 0.7);
   box-shadow: none !important;
   z-index: 2;
 }
@@ -266,14 +276,14 @@ body.night .mine-cloud-sheet {
 .mine-menu-item {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 14px 10px;
+  padding: 13px 14px; /* 左内边距 14px */
   border-radius: 14px;
   cursor: pointer;
   background: transparent;
   transition: background 0.15s ease, opacity 0.15s ease;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
 }
 .mine-menu-item:active {
   background: rgba(0, 0, 0, 0.04);
@@ -283,16 +293,22 @@ body.night .mine-menu-item:active {
   background: rgba(255, 255, 255, 0.06);
 }
 .mine-menu-icon-wrap {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--ink-dark);
   flex-shrink: 0;
+  margin-right: 14px; /* 右间距 14px，与左边距 14px 绝对等距！ */
 }
 body.night .mine-menu-icon-wrap {
   color: #FAF9F5;
+}
+.mine-menu-icon-wrap svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 1.3 !important;
 }
 .mine-menu-content {
   flex: 1;
@@ -314,9 +330,12 @@ body.night .mine-menu-icon-wrap {
   line-height: 1.2;
 }
 .mine-menu-arrow {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.3 !important;
   color: var(--ink-light);
   flex-shrink: 0;
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
 /* 3.3 底部系统设置折叠收纳栏（极细水墨线状排版） */

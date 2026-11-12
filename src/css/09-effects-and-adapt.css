@@ -32,7 +32,7 @@ body.apk-mode .view-xianyin {
   pointer-events: auto !important;
 }
 
-body.apk-mode .listen-header-bar {
+body.apk-mode .listen-header-bar:not(.mine-cloud-top-bar) {
   height: auto !important;
   min-height: 52px !important;
   padding: calc(var(--safe-top, 38px) + 6px) 16px 8px !important;
@@ -250,13 +250,18 @@ body.in-pip-mode .view-player-full {
   background: var(--bg-page) !important;
 }
 
-.listen-header-bar {
+.listen-header-bar:not(.mine-cloud-top-bar) {
   height: auto !important;
   min-height: 52px !important;
   padding: calc(var(--safe-top, 38px) + 6px) 16px 8px !important;
   background: var(--bg-page) !important;
   position: relative !important;
   z-index: 12 !important;
+}
+
+.mine-cloud-top-bar.listen-header-bar,
+body.apk-mode .mine-cloud-top-bar.listen-header-bar {
+  background: transparent !important;
 }
 
 .view-settings-page {

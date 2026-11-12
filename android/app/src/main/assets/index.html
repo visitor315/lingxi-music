@@ -1129,8 +1129,7 @@ overflow-y: auto !important;
 overflow-x: hidden !important;
 -webkit-overflow-scrolling: touch !important;
 scrollbar-width: none;
-background: #8A9CA9 !important;
-background: linear-gradient(180deg, #96A7B3 0%, #7E929F 140px, #6C818E 280px, #6C818E 100%) !important;
+background: linear-gradient(180deg, hsl(18, 30%, 36%) 0%, hsl(18, 28%, 46%) 140px, hsl(18, 26%, 54%) 280px, #F5F5F2 280px, #F5F5F2 100%);
 }
 .view-settings-page::after {
 content: "";
@@ -1145,53 +1144,65 @@ background: #141413 !important;
 .view-settings-page::-webkit-scrollbar { display: none; }
 .view-settings-page.active { display: flex; }
 body.night .view-settings-page {
-background: #14171A !important;
+background: linear-gradient(180deg, hsl(18, 20%, 18%) 0%, hsl(18, 18%, 22%) 140px, hsl(18, 16%, 26%) 280px, #141413 280px, #141413 100%);
 }
-/* 顶部吸顶沉浸式状态栏防护遮罩（完全透明直接透出页面背景，彻底消灭色差） */
-.settings-safe-top-bar {
+/* 1. 顶部通透导航栏（样式与定位100%对齐音乐页） */
+.mine-cloud-top-bar.listen-header-bar {
+height: auto !important;
+min-height: 52px !important;
+padding: calc(var(--safe-top, 38px) + 6px) 16px 8px !important;
+display: flex !important;
+align-items: center !important;
+justify-content: space-between !important;
 position: relative !important;
-width: 100% !important;
-height: var(--safe-top, 38px) !important;
-background: transparent !important;
-z-index: 50;
-flex-shrink: 0;
-}
-body.night .settings-safe-top-bar {
+z-index: 12 !important;
+box-sizing: border-box !important;
 background: transparent !important;
 }
-/* 1. 网易云式顶部沉浸导航栏（纯通透，无中间标题，左右双图标，绝不遮挡头像） */
-.mine-cloud-top-bar {
-position: relative;
-z-index: 45;
-display: flex;
-align-items: center;
-justify-content: space-between;
-padding: 8px 14px 4px;
-background: transparent !important;
-flex-shrink: 0;
-}
-body.night .mine-cloud-top-bar {
-background: transparent !important;
-}
-.mine-top-icon-btn {
-width: 38px;
-height: 38px;
-border-radius: 50%;
-border: none;
-background: transparent;
+.mine-cloud-top-bar .header-menu-btn.icon-btn {
+width: 34px !important;
+height: 34px !important;
+margin-left: -10px !important;
+border-radius: 50% !important;
+border: none !important;
 color: #FFFFFF !important;
-display: inline-flex;
-align-items: center;
-justify-content: center;
-cursor: pointer;
-flex-shrink: 0;
-padding: 0;
+background: transparent !important;
+display: inline-flex !important;
+align-items: center !important;
+justify-content: center !important;
+cursor: pointer !important;
+flex-shrink: 0 !important;
+padding: 0 !important;
+}
+.mine-cloud-top-bar .header-menu-btn.icon-btn svg {
+width: 20px !important;
+height: 20px !important;
+stroke-width: 1.45 !important;
+}
+.mine-cloud-top-bar .header-top-search-btn.icon-btn {
+width: 34px !important;
+height: 34px !important;
+margin-right: -10px !important;
+border-radius: 50% !important;
+border: none !important;
+color: #FFFFFF !important;
+background: transparent !important;
+display: inline-flex !important;
+align-items: center !important;
+justify-content: center !important;
+cursor: pointer !important;
+flex-shrink: 0 !important;
+padding: 0 !important;
+}
+.mine-cloud-top-bar .header-top-search-btn.icon-btn svg {
+width: 20px !important;
+height: 20px !important;
+stroke-width: 1.45 !important;
 }
 .mine-cloud-top-actions {
 display: flex;
 align-items: center;
 justify-content: flex-end;
-width: 38px;
 }
 /* 2. 居中对称的个人资料区 (Profile Hero，头像完整展露绝不截断) */
 .mine-cloud-profile {
@@ -1242,7 +1253,7 @@ color: #FFFFFF;
 display: flex;
 align-items: center;
 justify-content: center;
-border: 2px solid #7E929F;
+border: 2px solid rgba(255, 255, 255, 0.7);
 box-shadow: none !important;
 z-index: 2;
 }
@@ -1377,14 +1388,14 @@ gap: 2px;
 .mine-menu-item {
 display: flex;
 align-items: center;
-gap: 16px;
-padding: 14px 10px;
+padding: 13px 14px; /* 左内边距 14px */
 border-radius: 14px;
 cursor: pointer;
 background: transparent;
 transition: background 0.15s ease, opacity 0.15s ease;
 user-select: none;
 -webkit-tap-highlight-color: transparent;
+box-sizing: border-box;
 }
 .mine-menu-item:active {
 background: rgba(0, 0, 0, 0.04);
@@ -1394,16 +1405,22 @@ body.night .mine-menu-item:active {
 background: rgba(255, 255, 255, 0.06);
 }
 .mine-menu-icon-wrap {
-width: 24px;
-height: 24px;
+width: 20px;
+height: 20px;
 display: flex;
 align-items: center;
 justify-content: center;
 color: var(--ink-dark);
 flex-shrink: 0;
+margin-right: 14px; /* 右间距 14px，与左边距 14px 绝对等距！ */
 }
 body.night .mine-menu-icon-wrap {
 color: #FAF9F5;
+}
+.mine-menu-icon-wrap svg {
+width: 20px !important;
+height: 20px !important;
+stroke-width: 1.3 !important;
 }
 .mine-menu-content {
 flex: 1;
@@ -1425,9 +1442,12 @@ color: var(--ink-gray);
 line-height: 1.2;
 }
 .mine-menu-arrow {
+width: 14px;
+height: 14px;
+stroke-width: 1.3 !important;
 color: var(--ink-light);
 flex-shrink: 0;
-opacity: 0.6;
+opacity: 0.55;
 }
 /* 3.3 底部系统设置折叠收纳栏（极细水墨线状排版） */
 .mine-settings-accordion {
@@ -4225,7 +4245,7 @@ transform: none !important;
 opacity: 1 !important;
 pointer-events: auto !important;
 }
-body.apk-mode .listen-header-bar {
+body.apk-mode .listen-header-bar:not(.mine-cloud-top-bar) {
 height: auto !important;
 min-height: 52px !important;
 padding: calc(var(--safe-top, 38px) + 6px) 16px 8px !important;
@@ -4420,13 +4440,17 @@ opacity: 1 !important;
 pointer-events: auto !important;
 background: var(--bg-page) !important;
 }
-.listen-header-bar {
+.listen-header-bar:not(.mine-cloud-top-bar) {
 height: auto !important;
 min-height: 52px !important;
 padding: calc(var(--safe-top, 38px) + 6px) 16px 8px !important;
 background: var(--bg-page) !important;
 position: relative !important;
 z-index: 12 !important;
+}
+.mine-cloud-top-bar.listen-header-bar,
+body.apk-mode .mine-cloud-top-bar.listen-header-bar {
+background: transparent !important;
 }
 .view-settings-page {
 height: 100% !important;
@@ -4920,28 +4944,27 @@ border-radius: 18px !important;
 
 
 
-      <!-- 设置与个人中心：网易云经典精简主页（沉浸式顶栏 + 居中个人信息 + 4宫格金刚区 + 歌单Sheet主卡） -->
+      <!-- 设置与个人中心：网易云经典精简主页 -->
       <div class="view-settings-page view-mine-cloud" id="paneSettings">
-        <div class="settings-safe-top-bar" id="settingsSafeTopBar"></div>
-
-        <!-- 1. 网易云式顶部通透导航栏（彻底删除中间“我的”字样，通透留白，放完整头像） -->
-        <div class="mine-cloud-top-bar">
-          <button type="button" class="mine-top-icon-btn ripple-btn" onclick="openHomeSideDrawer()" title="打开侧边栏菜单">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-              <line x1="4" y1="6.5" x2="20" y2="6.5"/>
+        <!-- 1. 顶部通透导航栏（样式与定位100%对齐音乐页） -->
+        <header class="listen-header-bar mine-cloud-top-bar" id="mineCloudTopBar">
+          <button class="icon-btn header-menu-btn" onclick="openHomeSideDrawer()" title="菜单">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6"/>
               <line x1="4" y1="12" x2="20" y2="12"/>
-              <line x1="4" y1="17.5" x2="14.5" y2="17.5"/>
+              <line x1="4" y1="18" x2="12" y2="18"/>
             </svg>
           </button>
-          <div class="mine-cloud-top-actions">
-            <button type="button" class="mine-top-icon-btn ripple-btn" onclick="openSearchView()" title="全网搜歌">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <div class="listen-nav-titles" style="pointer-events:none;"></div>
+          <div class="listen-header-actions">
+            <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" onclick="openSearchView()" title="全网搜歌">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="7.2"/>
                 <line x1="16.4" y1="16.4" x2="20.8" y2="20.8"/>
               </svg>
             </button>
           </div>
-        </div>
+        </header>
 
         <!-- 2. 居中对称的个人资料区 (纯粹极简，无花里胡哨杂质) -->
         <div class="mine-cloud-profile">
@@ -4981,7 +5004,7 @@ border-radius: 18px !important;
             <!-- 1. 我喜欢的音乐 -->
             <div class="mine-menu-item ripple-btn" onclick="openDiscoverFavoritePlaylist()">
               <div class="mine-menu-icon-wrap">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
                 </svg>
               </div>
@@ -4989,13 +5012,13 @@ border-radius: 18px !important;
                 <div class="mine-menu-title">我喜欢的音乐</div>
                 <div class="mine-menu-subtitle" id="mineFavSubText">0首 心选收藏</div>
               </div>
-              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </div>
 
             <!-- 2. 本地与下载歌曲 -->
             <div class="mine-menu-item ripple-btn" onclick="openMineLocalPlaylist()">
               <div class="mine-menu-icon-wrap">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M9 18V5l12-2v13"/>
                   <circle cx="6" cy="18" r="3"/>
                   <circle cx="18" cy="16" r="3"/>
@@ -5005,13 +5028,13 @@ border-radius: 18px !important;
                 <div class="mine-menu-title">本地与下载歌曲</div>
                 <div class="mine-menu-subtitle">管理手机本地已下载的音频文件</div>
               </div>
-              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </div>
 
             <!-- 3. 外观与个性化 -->
             <div class="mine-menu-item ripple-btn" onclick="openThemeSettingsSubpage()">
               <div class="mine-menu-icon-wrap">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
                   <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
                   <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
@@ -5023,13 +5046,13 @@ border-radius: 18px !important;
                 <div class="mine-menu-title">外观与主题风格</div>
                 <div class="mine-menu-subtitle">古典水墨宣纸、深色模式与界面定制</div>
               </div>
-              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </div>
 
             <!-- 4. 定时关闭睡眠模式 -->
             <div class="mine-menu-item ripple-btn" onclick="openSleepTimerModal()">
               <div class="mine-menu-icon-wrap">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="10"/>
                   <polyline points="12 6 12 12 16 14"/>
                 </svg>
@@ -5038,13 +5061,13 @@ border-radius: 18px !important;
                 <div class="mine-menu-title">定时关闭睡眠模式</div>
                 <div class="mine-menu-subtitle" id="mineSleepTimerSub">未开启</div>
               </div>
-              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </div>
 
             <!-- 5. 清理缓存 -->
             <div class="mine-menu-item ripple-btn" onclick="clearCachedMedia()">
               <div class="mine-menu-icon-wrap">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="3 6 5 6 21 6"/>
                   <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                 </svg>
@@ -5053,13 +5076,13 @@ border-radius: 18px !important;
                 <div class="mine-menu-title">清理本地播放缓存</div>
                 <div class="mine-menu-subtitle" id="mineCacheSizeSub">释放存储空间</div>
               </div>
-              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </div>
 
             <!-- 6. 检查版本更新 -->
             <div class="mine-menu-item ripple-btn" onclick="checkAppUpdate(true)">
               <div class="mine-menu-icon-wrap">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="10"/>
                   <line x1="12" y1="16" x2="12" y2="12"/>
                   <line x1="12" y1="8" x2="12.01" y2="8"/>
@@ -5069,7 +5092,7 @@ border-radius: 18px !important;
                 <div class="mine-menu-title">检查版本更新</div>
                 <div class="mine-menu-subtitle" id="mineAppVerSub">当前版本 v2.6.8</div>
               </div>
-              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </div>
           </div>
         </div>
@@ -14764,6 +14787,7 @@ function renderMinePage() {
       avatarImg.onerror = () => {
         avatarImg.style.display = 'none';
         avatarFallback.style.display = 'flex';
+        applyMineHeroBackgroundFromAvatar(null);
       };
     } else {
       avatarImg.style.display = 'none';
@@ -14771,8 +14795,86 @@ function renderMinePage() {
     }
   }
 
+  // 从头像自动提取主色并微调为渐变色背景
+  applyMineHeroBackgroundFromAvatar(hasValidAvatar ? displayAvatar : null);
+
   // 渲染自建歌单列表
   renderMinePlaylists();
+}
+
+function applyMineHeroBackgroundFromAvatar(imgSrc) {
+  const page = document.getElementById('paneSettings');
+  if (!page) return;
+
+  const isNight = document.body && document.body.classList.contains('night');
+  const sheetColor = isNight ? '#141413' : '#F5F5F2';
+
+  // 默认备用优雅陶赭渐变（从默认头像底色 #D97757 提取并做水墨雅致降饱和与明度微调）
+  const defaultGradient = `linear-gradient(180deg, hsl(18, 28%, 34%) 0%, hsl(18, 26%, 44%) 150px, hsl(18, 24%, 52%) 280px, ${sheetColor} 280px, ${sheetColor} 100%)`;
+  const defaultGradientNight = `linear-gradient(180deg, hsl(18, 18%, 16%) 0%, hsl(18, 16%, 22%) 150px, hsl(18, 14%, 26%) 280px, ${sheetColor} 280px, ${sheetColor} 100%)`;
+
+  const applyGrad = (h, s, baseL) => {
+    const finalS = Math.min(36, Math.max(18, s));
+    const topL = isNight ? Math.max(12, Math.min(22, baseL - 8)) : Math.max(26, Math.min(38, baseL - 8));
+    const midL = isNight ? Math.max(16, Math.min(26, baseL)) : Math.max(34, Math.min(46, baseL));
+    const botL = isNight ? Math.max(20, Math.min(32, baseL + 8)) : Math.max(42, Math.min(54, baseL + 8));
+    const grad = `linear-gradient(180deg, hsl(${h}, ${finalS}%, ${topL}%) 0%, hsl(${h}, ${finalS}%, ${midL}%) 150px, hsl(${h}, ${finalS}%, ${botL}%) 280px, ${sheetColor} 280px, ${sheetColor} 100%)`;
+    page.style.setProperty('background', grad, 'important');
+  };
+
+  if (!imgSrc || !/^(https?:|data:image\/)/i.test(imgSrc)) {
+    page.style.setProperty('background', isNight ? defaultGradientNight : defaultGradient, 'important');
+    return;
+  }
+
+  const img = new Image();
+  img.crossOrigin = 'Anonymous';
+  img.onload = () => {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 16;
+      canvas.height = 16;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('No canvas context');
+      ctx.drawImage(img, 0, 0, 16, 16);
+      const data = ctx.getImageData(0, 0, 16, 16).data;
+      let totalR = 0, totalG = 0, totalB = 0, count = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 128) continue;
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const br = (r * 299 + g * 587 + b * 114) / 1000;
+        if (br < 20 || br > 240) continue;
+        totalR += r; totalG += g; totalB += b;
+        count++;
+      }
+      if (count === 0) {
+        page.style.setProperty('background', isNight ? defaultGradientNight : defaultGradient, 'important');
+        return;
+      }
+      const rNorm = (totalR / count) / 255;
+      const gNorm = (totalG / count) / 255;
+      const bNorm = (totalB / count) / 255;
+      const max = Math.max(rNorm, gNorm, bNorm), min = Math.min(rNorm, gNorm, bNorm);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case rNorm: h = (gNorm - bNorm) / d + (gNorm < bNorm ? 6 : 0); break;
+          case gNorm: h = (bNorm - rNorm) / d + 2; break;
+          case bNorm: h = (rNorm - gNorm) / d + 4; break;
+        }
+        h = Math.round(h * 60);
+      }
+      applyGrad(h, Math.round(s * 100 * 0.6), isNight ? 22 : 44);
+    } catch (err) {
+      page.style.setProperty('background', isNight ? defaultGradientNight : defaultGradient, 'important');
+    }
+  };
+  img.onerror = () => {
+    page.style.setProperty('background', isNight ? defaultGradientNight : defaultGradient, 'important');
+  };
+  img.src = imgSrc;
 }
 
 function openMineLibraryTab() {
