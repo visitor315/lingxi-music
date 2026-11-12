@@ -404,9 +404,12 @@ function playSongAtQueue(idx) {
   stopPlaybackLoop();
 
   // 1. 自动补全歌曲封面（高可用解析真实高清封面）；本地导入歌曲保留 ID3 内嵌封面，不做在线检索覆盖
+  if (song.cover && !song.isLocal) {
+    song.cover = normalizeHighResCoverUrl(song.cover);
+  }
   if (song.isLocal && song.cover) {
     applySongCoverToUI(song.cover);
-  } else if (!song.cover || !song.cover.startsWith('http') || song.cover.includes('injahow.cn/meting/?server=') || song.cover.includes('param=300y300')) {
+  } else if (isLowResCoverUrl(song.cover)) {
     ensureSongCover(song);
   } else {
     applySongCoverToUI(song.cover);

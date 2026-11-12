@@ -35,21 +35,24 @@ body.apk-mode .view-xianyin {
 body.apk-mode .listen-header-bar {
   height: auto !important;
   min-height: 52px !important;
-  padding-top: calc(var(--safe-top, 38px) + 8px) !important;
-  padding-bottom: 8px !important;
+  padding: calc(var(--safe-top, 38px) + 6px) 16px 8px !important;
   background: var(--bg-page) !important;
   position: relative !important;
-  z-index: 10 !important;
+  z-index: 12 !important;
 }
 
-body.apk-mode .xianyin-bottom-nav {
+body.apk-mode .xianyin-bottom-chrome {
   position: absolute !important;
   left: 0 !important;
   right: 0 !important;
   bottom: 0 !important;
-  height: calc(64px + var(--safe-bottom, 0px)) !important;
-  padding-bottom: var(--safe-bottom, 0px) !important;
-  background: var(--bg-page) !important;
+}
+
+body.apk-mode .xianyin-bottom-nav {
+  position: relative !important;
+  height: calc(50px + var(--safe-bottom, 0px)) !important;
+  padding: 0 16px calc(14px + var(--safe-bottom, 0px)) !important;
+  background: transparent !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: none !important;
@@ -100,18 +103,21 @@ body.apk-mode .xianyin-content-scroll {
   .listen-header-bar {
     height: auto !important;
     min-height: 52px !important;
-    padding-top: calc(var(--safe-top, 38px) + 8px) !important;
-    padding-bottom: 8px !important;
+    padding: calc(var(--safe-top, 38px) + 6px) 16px 8px !important;
   }
 
-  .xianyin-bottom-nav {
+  .xianyin-bottom-chrome {
     position: absolute !important;
     left: 0 !important;
     right: 0 !important;
     bottom: 0 !important;
-    height: calc(64px + var(--safe-bottom, 0px)) !important;
-    padding-bottom: var(--safe-bottom, 0px) !important;
-    background: var(--bg-page) !important;
+  }
+
+  .xianyin-bottom-nav {
+    position: relative !important;
+    height: calc(50px + var(--safe-bottom, 0px)) !important;
+    padding: 0 16px calc(14px + var(--safe-bottom, 0px)) !important;
+    background: transparent !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border: none !important;
@@ -122,6 +128,31 @@ body.apk-mode .xianyin-content-scroll {
   .xianyin-content-scroll {
     padding-bottom: 0 !important;
   }
+}
+
+body.in-player-full .xianyin-bottom-chrome,
+body.apk-mode.in-player-full .xianyin-bottom-chrome,
+body.night.in-player-full .xianyin-bottom-chrome {
+  z-index: 520 !important;
+  background: transparent !important;
+}
+
+body.in-player-full .mini-player-float {
+  display: none !important;
+}
+
+body.in-player-full .xianyin-bottom-nav,
+body.apk-mode.in-player-full .xianyin-bottom-nav,
+body.night.in-player-full .xianyin-bottom-nav {
+  background: transparent !important;
+}
+
+body.in-player-full .bottom-tab-item {
+  color: rgba(255, 255, 255, 0.48) !important;
+}
+
+body.in-player-full .bottom-tab-item.active {
+  color: rgba(255, 255, 255, 0.94) !important;
 }
 
 /* ================= 灵动岛通用层级与真机适配 ================= */
@@ -166,6 +197,7 @@ body.apk-mode .xianyin-content-scroll {
 /* ================= 画中画桌面小窗模式 ================= */
 body.in-pip-mode .listen-header-bar,
 body.in-pip-mode .xianyin-content-scroll,
+body.in-pip-mode .xianyin-bottom-chrome,
 body.in-pip-mode .xianyin-bottom-nav,
 body.in-pip-mode .status-bar,
 body.in-pip-mode .nav-bar,
@@ -246,11 +278,10 @@ body.in-pip-mode .view-player-full {
 .listen-header-bar {
   height: auto !important;
   min-height: 52px !important;
-  padding-top: calc(var(--safe-top, 38px) + 8px) !important;
-  padding-bottom: 8px !important;
+  padding: calc(var(--safe-top, 38px) + 6px) 16px 8px !important;
   background: var(--bg-page) !important;
   position: relative !important;
-  z-index: 10 !important;
+  z-index: 12 !important;
 }
 
 .view-settings-page {
@@ -259,7 +290,7 @@ body.in-pip-mode .view-player-full {
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
   padding-top: 0 !important;
-  padding-bottom: calc(84px + var(--safe-bottom, 0px)) !important;
+  padding-bottom: calc(122px + var(--safe-bottom, 0px)) !important;
 }
 
 /* ================== Material 3 物理水波纹体系 (1:1 移植自 hhznx) ================== */
@@ -270,7 +301,7 @@ body.night {
   --ripple-solid-color: rgba(255, 255, 255, 0.12);
 }
 
-.ripple-btn, .group-menu-item, .cap-switch-row, .settings-item-row, .song-row, .discover-card-row, .library-album-pill, .voice-modal-btn, .modern-pill-btn, .icon-btn, .nav-btn, .color-option-row, .popup-menu-item, .modal-action-btn, .drawer-row {
+.ripple-btn, .group-menu-item, .cap-switch-row, .settings-item-row, .song-row, .discover-card-row, .library-album-pill, .playlist-shelf-card, .header-search-btn, .side-menu-item, .settings-night-chip, .voice-modal-btn, .modern-pill-btn, .icon-btn, .nav-btn, .color-option-row, .popup-menu-item, .modal-action-btn, .drawer-row {
   position: relative;
   overflow: hidden !important;
   -webkit-tap-highlight-color: transparent !important;

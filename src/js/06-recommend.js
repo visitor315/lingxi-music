@@ -189,6 +189,7 @@ function switchHomeNavTab(tab, immediate = false) {
     if (tabNavLibrary) tabNavLibrary.classList.remove('active');
     if (tabNavDiscover) tabNavDiscover.classList.add('active');
   }
+  if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
 
   if (!homeTabTrack) return;
 
@@ -216,10 +217,10 @@ function formatCleanTitle(title) {
 
 function formatCleanArtist(artist) {
   if (!artist) return '未知歌手';
-  let str = String(artist).replace(/\s*[\(\[（【].*?[\)\]）】]/g, '').trim();
+  let str = String(artist).replace(/\s*[\(\[（【].*?[\)\]）】]/g, '').replace(/[\u00b7]/g, '-').trim();
   const parts = str.split(/[\/,、&]/).map(p => p.trim()).filter(Boolean);
-  if (parts.length > 2) {
-    return parts.slice(0, 2).join(' / ');
+  if (parts.length > 1) {
+    return parts.slice(0, 2).join('、');
   }
   return str || '未知歌手';
 }
@@ -328,27 +329,9 @@ function appendTracksToTopAndQueue(batch) {
       currentDiscoverSongs.push(song);
     }
 
-    // 增量追加卡片至 #vinylDiscStream
+    // 增量同步队列并刷新顶部卡片封面
     if (container) {
-      const coverUrl = song.cover || song.pic || '';
-      const cardHtml = `
-        <div class="vinyl-stream-card" onclick="handleStreamCardClick(${newTopIdx})">
-          <div class="stream-disc" id="streamDisc${newTopIdx}" style="position:relative; overflow:hidden;">
-            <div class="stream-disc-core" style="${coverUrl ? 'display:none;' : ''}">
-              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
-              </svg>
-            </div>
-            ${coverUrl ? `
-              <img class="stream-disc-cover-img" src="${coverUrl}" alt="" loading="lazy"
-                onload="const core=this.previousElementSibling; if(core) core.style.display='none';"
-                onerror="this.style.display='none'; const core=this.previousElementSibling; if(core) core.style.display='flex';"
-                style="position:absolute; inset:0; width:100%; height:100%; border-radius:50%; object-fit:cover; pointer-events:none; z-index:2;" />
-            ` : ''}
-          </div>
-        </div>
-      `;
-      container.insertAdjacentHTML('beforeend', cardHtml);
+      updateFixedRadioCardUI();
     }
 
     // 若当前播放队列处于推荐流，同步追加到当前播放队列
@@ -392,7 +375,8 @@ function updateStreamDiscCover(idx, coverUrl) {
 
 async function resolveSongCoverUrl(song) {
   if (!song) return '';
-  if (song.cover && song.cover.startsWith('http') && !song.cover.includes('injahow.cn/meting/?server=') && !song.cover.includes('param=300y300')) {
+  if (song.cover) song.cover = normalizeHighResCoverUrl(song.cover);
+  if (!isLowResCoverUrl(song.cover)) {
     return song.cover;
   }
   const source = song.source || 'netease';
@@ -400,7 +384,7 @@ async function resolveSongCoverUrl(song) {
   const cleanSongId = (rawSongId && /^\d+$/.test(String(rawSongId))) ? String(rawSongId) : '';
   const picId = song.pic_id ? String(song.pic_id).replace('online_', '') : '';
 
-  // 1. 对于网易云音乐，直接通过官方歌曲详情接口拉取真实专辑高清大图，100% 官方有效且绝不 404
+  // 1. 对于网易云音乐，直接通过官方歌曲详情接口拉取真实专辑高清大图
   if ((!source || source === 'netease') && cleanSongId) {
     try {
       const detailRes = await universalFetch(`https://music.163.com/api/song/detail/?ids=%5B${cleanSongId}%5D`, { timeout: 2500 });
@@ -408,7 +392,7 @@ async function resolveSongCoverUrl(song) {
         const detailData = await detailRes.json();
         const songs = detailData.songs || [];
         if (songs.length > 0 && songs[0].album && songs[0].album.picUrl) {
-          const picUrl = songs[0].album.picUrl;
+          const picUrl = normalizeHighResCoverUrl(songs[0].album.picUrl);
           if (picUrl && picUrl.startsWith('http')) {
             song.cover = picUrl;
             if (songs[0].album.picId) song.pic_id = String(songs[0].album.picId);
@@ -419,15 +403,16 @@ async function resolveSongCoverUrl(song) {
     } catch(e) {}
   }
 
-  // 2. 如果存在真实的 picId，尝试通过 GDStudio 获取 300x300 高清图直链（必须传 picId，严禁传 songId 防 404）
+  // 2. 通过 GDStudio 获取 800x800 高清图直链（必须传 picId 与 size=800）
   if (picId && /^\d+$/.test(picId)) {
     try {
-      const gdRes = await universalFetch(`https://music-api.gdstudio.xyz/api.php?types=pic&id=${picId}&source=${source}`, { timeout: 2500 });
+      const gdRes = await universalFetch(`https://music-api.gdstudio.xyz/api.php?types=pic&id=${picId}&source=${source}&size=800`, { timeout: 2500 });
       if (gdRes.ok) {
         const gdData = await gdRes.json();
         if (gdData && gdData.url && gdData.url.startsWith('http')) {
-          song.cover = gdData.url;
-          return gdData.url;
+          const hdUrl = normalizeHighResCoverUrl(gdData.url);
+          song.cover = hdUrl;
+          return hdUrl;
         }
       }
     } catch(e) {}
@@ -441,14 +426,15 @@ async function resolveSongCoverUrl(song) {
       if (res.ok) {
         const d = await res.json();
         if (d && d.url && d.url.startsWith('http')) {
-          song.cover = d.url;
-          return d.url;
+          const hdUrl = normalizeHighResCoverUrl(d.url);
+          song.cover = hdUrl;
+          return hdUrl;
         }
       }
     } catch(e) {}
   }
 
-  // 4. Fallback 到 Injahow 302 直链（优先用 picId，其次用 cleanSongId）
+  // 4. Fallback 到 Injahow 直链（仅作最终兜底，网易云会返回 90x90 缩略图）
   const finalId = picId || cleanSongId;
   if (finalId) {
     const metingUrl = `https://api.injahow.cn/meting/?server=${source}&type=pic&id=${finalId}`;
@@ -460,17 +446,22 @@ async function resolveSongCoverUrl(song) {
 }
 
 function fetchCoversForBatch(batch) {
-  const needPicSongs = batch.filter(s => !s.cover && (s.pic_id || s.url_id || s.id));
+  const needPicSongs = (batch || []).filter(s => {
+    if (!s) return false;
+    if (s.cover) s.cover = normalizeHighResCoverUrl(s.cover);
+    return isLowResCoverUrl(s.cover) && (s.pic_id || s.url_id || s.id);
+  });
   if (needPicSongs.length === 0) return;
 
   Promise.all(needPicSongs.map(async song => {
     try {
-      const url = await resolveSongCoverUrl(song);
+      const url = normalizeHighResCoverUrl(await resolveSongCoverUrl(song));
       if (url) {
         song.cover = url;
         const idx = topRecommendedTracks.indexOf(song);
         if (idx !== -1) {
           updateStreamDiscCover(idx, url);
+          if (typeof renderVinylDiscs === 'function') renderVinylDiscs();
         }
         const qItem = currentPlaybackQueue.find(q => isSameSongIdentifier(q, song));
         if (qItem) qItem.cover = url;
@@ -958,6 +949,177 @@ async function refreshRecommendations(showToast = false) {
   }
 }
 
+function formatCompactDiscoverTag(reason, idx) {
+  const variedBadges = ['灵犀心选', '宝藏佳作', 'SQ无损', '常听推荐', '清欢慢调', '十万红心'];
+  const raw = String(reason || '').replace(/[\u00b7\/]/g, '-').trim();
+  const dashIdx = raw.indexOf(' - ');
+  const concise = dashIdx > 0 ? raw.slice(0, dashIdx).trim() : raw;
+  if (!concise || concise === '根据搜索偏好' || concise === '精选推荐') {
+    return variedBadges[idx % variedBadges.length];
+  }
+  return concise.length > 7 ? concise.slice(0, 7) : concise;
+}
+
+function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
+  if (!sec || !sec.songs || sec.songs.length === 0) return '';
+  const cols = [];
+  for (let i = 0; i < sec.songs.length; i += 3) {
+    cols.push(sec.songs.slice(i, i + 3));
+  }
+  return `
+    <div class="discover-section-block">
+      <div class="discover-section-header">
+        <div class="discover-section-title-wrap" onclick="playDiscoverSection(${secIdx})">
+          <span class="discover-section-title">${escapeHtml(sec.title)}</span>
+          <span class="discover-section-chevron">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </div>
+        <div class="discover-section-more" onclick="refreshRecommendations(true)" title="换一组推荐">
+          <span>换一批</span>
+        </div>
+      </div>
+      <div class="discover-columns-scroll">
+        ${cols.map((colSongs, colIdx) => `
+          <div class="discover-column">
+            ${colSongs.map((song, rowIdx) => {
+              const globalIdx = song._globalIdx;
+              const isCurPlaying = curPlayingSong &&
+                (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist)) &&
+                isPlaying;
+              const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
+              const tagText = formatCompactDiscoverTag(song.reason, colIdx * 3 + rowIdx + secIdx * 2);
+
+              return `
+                <div class="discover-card-row ${isCurPlaying ? 'playing' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
+                  <div class="discover-card-cover-wrap">
+                    ${coverUrl ? `
+                      <img src="${coverUrl}" class="discover-card-cover" alt="cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    ` : ''}
+                    <div style="display:${coverUrl ? 'none' : 'flex'}; width:100%; height:100%; align-items:center; justify-content:center; color:var(--ink-light); background:var(--claude-pill-bg);">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    </div>
+                    ${isCurPlaying ? `
+                      <div class="playing-bars" style="z-index:4;"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+                    ` : ''}
+                  </div>
+                  <div class="discover-card-info">
+                    <div class="discover-card-title">${escapeHtml(formatCleanTitle(song.name || song.title))}</div>
+                    <div class="discover-card-meta">
+                      <span class="discover-card-tag">${escapeHtml(tagText)}</span>
+                      <span class="discover-card-artist">${escapeHtml(formatCleanArtist(song.artist))}</span>
+                    </div>
+                  </div>
+                  <div class="discover-card-play-btn" title="播放">
+                    <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function buildDiscoverPlaylistShelfHtml() {
+  const shelfCards = [];
+  const usedCovers = new Set();
+
+  function pickUniqueCover(list) {
+    if (!Array.isArray(list)) return '';
+    const uniqueHit = list.find(s => {
+      const c = normalizeHighResCoverUrl(s && (s.cover || s.pic));
+      return c && String(c).startsWith('http') && !usedCovers.has(c);
+    });
+    if (uniqueHit) return normalizeHighResCoverUrl(uniqueHit.cover || uniqueHit.pic);
+    const anyHit = list.find(s => s && (s.cover || s.pic) && String(s.cover || s.pic).startsWith('http'));
+    return anyHit ? normalizeHighResCoverUrl(anyHit.cover || anyHit.pic) : '';
+  }
+
+  if (Array.isArray(VINYL_ALBUMS)) {
+    VINYL_ALBUMS.forEach((alb, albIdx) => {
+      if (!alb || !alb.songs || alb.songs.length === 0) return;
+      const picked = pickUniqueCover(alb.songs) || (alb.customCover || '');
+      if (!picked) return;
+      usedCovers.add(picked);
+      shelfCards.push({
+        type: 'album',
+        idx: albIdx,
+        title: alb.title || '精选歌单',
+        countText: `${alb.songs.length}首`,
+        cover: picked
+      });
+    });
+  }
+
+  if (Array.isArray(currentDiscoverSections)) {
+    const cleanShelfNames = ['今日精选佳作', '私人专属好歌', '小众宝藏合集'];
+    currentDiscoverSections.forEach((sec, secIdx) => {
+      if (shelfCards.length >= 6) return;
+      if (sec && sec.songs && sec.songs.length > 0) {
+        const picked = pickUniqueCover(sec.songs);
+        if (picked) usedCovers.add(picked);
+        shelfCards.push({
+          type: 'section',
+          idx: secIdx,
+          title: cleanShelfNames[secIdx] || sec.title,
+          countText: `${sec.songs.length}首`,
+          cover: picked
+        });
+      }
+    });
+  }
+
+  if (shelfCards.length < 4 && Array.isArray(topRecommendedTracks) && topRecommendedTracks.length > 0) {
+    const extraCover = pickUniqueCover(topRecommendedTracks);
+    shelfCards.push({
+      type: 'top',
+      idx: 0,
+      title: '灵犀每日热门速递',
+      countText: `${topRecommendedTracks.length}首`,
+      cover: extraCover
+    });
+  }
+
+  if (shelfCards.length === 0) return '';
+
+  return `
+    <div class="discover-section-block">
+      <div class="discover-section-header">
+        <div class="discover-section-title-wrap" onclick="switchHomeNavTab('library')">
+          <span class="discover-section-title">推荐歌单</span>
+          <span class="discover-section-chevron">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </div>
+      </div>
+      <div class="discover-playlists-scroll">
+        ${shelfCards.map(item => `
+          <div class="playlist-shelf-card ripple-btn" onclick="${item.type === 'album' ? `openPlaylistDetail(${item.idx})` : (item.type === 'top' ? `playTopRecommendedTrack(0, false)` : `playDiscoverSection(${item.idx})`)}">
+            <div class="playlist-shelf-stack"></div>
+            <div class="playlist-shelf-cover-wrap">
+              ${item.cover ? `<img src="${item.cover}" class="playlist-shelf-cover" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
+              <div class="playlist-shelf-fallback" style="display:${item.cover ? 'none' : 'flex'};">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </div>
+              <div class="playlist-shelf-count">
+                <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span>${escapeHtml(item.countText)}</span>
+              </div>
+              <div class="playlist-shelf-play-dot">
+                <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" stroke="none"><polygon points="8 5 19 12 8 19 8 5"/></svg>
+              </div>
+            </div>
+            <div class="playlist-shelf-title">${escapeHtml(item.title)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
 function renderDiscoverPane() {
   const container = document.getElementById('discoverSectionsContainer');
   if (!container) return;
@@ -975,81 +1137,22 @@ function renderDiscoverPane() {
   }
 
   const curPlayingSong = currentPlaybackQueue[currentIndex];
+  const firstSectionHtml = buildDiscoverSectionHtml(currentDiscoverSections[0], 0, curPlayingSong);
+  const playlistShelfHtml = buildDiscoverPlaylistShelfHtml();
+  const restSectionsHtml = currentDiscoverSections.slice(1).map((sec, idx) =>
+    buildDiscoverSectionHtml(sec, idx + 1, curPlayingSong)
+  ).join('');
 
   container.innerHTML = `
     <div class="discover-sections-wrap">
-      ${currentDiscoverSections.map((sec, secIdx) => `
-        <div class="discover-section-block">
-          <div class="discover-section-header">
-            <div class="discover-section-title-wrap" onclick="playDiscoverSection(${secIdx})">
-              <span class="discover-section-title">${escapeHtml(sec.title)}</span>
-              <div class="discover-section-play-btn" title="播放此板块">
-                <svg viewBox="0 0 24 24"><polygon points="7 4 19 12 7 20 7 4"/></svg>
-              </div>
-            </div>
-            <div class="discover-section-more" onclick="refreshRecommendations(true)" title="换一组推荐">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"/>
-              </svg>
-            </div>
-          </div>
-          <div class="discover-columns-scroll">
-            ${(() => {
-              const cols = [];
-              for (let i = 0; i < sec.songs.length; i += 3) {
-                cols.push(sec.songs.slice(i, i + 3));
-              }
-              return cols.map(colSongs => `
-                <div class="discover-column">
-                  ${colSongs.map(song => {
-                    const globalIdx = song._globalIdx;
-                    const isCurPlaying = curPlayingSong && 
-                      (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist)) && 
-                      isPlaying;
-
-                    const isFav = ALL_LIBRARY_SONGS.some(item => 
-                      (item.id === 'online_' + song.id || 
-                       item.onlineId === (song.url_id || song.id) || 
-                       (item.title === song.name && item.artist === song.artist)) && 
-                      item.isFav
-                    );
-
-                    const coverUrl = song.cover || song.pic || '';
-
-                    return `
-                      <div class="discover-card-row ${isCurPlaying ? 'playing' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
-                        <div class="discover-card-cover-wrap">
-                          ${coverUrl ? `
-                            <img src="${coverUrl}" class="discover-card-cover" alt="cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                          ` : ''}
-                          <div style="display:${coverUrl ? 'none' : 'flex'}; width:100%; height:100%; align-items:center; justify-content:center; color:var(--ink-light); background:var(--claude-pill-bg);">
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                          </div>
-                          ${isCurPlaying ? `
-                            <div class="playing-bars" style="z-index:4;"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
-                          ` : ''}
-                        </div>
-                        <div class="discover-card-info">
-                          <div class="discover-card-title">${escapeHtml(formatCleanTitle(song.name || song.title))}</div>
-                          <div class="discover-card-artist">${escapeHtml(formatCleanArtist(song.artist))}</div>
-                          <div class="discover-card-reason">${escapeHtml(song.reason || '灵犀心选')}</div>
-                        </div>
-                        <div class="discover-card-fav ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleDiscoverSongFav(${globalIdx})" title="收藏">
-                          <svg viewBox="0 0 24 24" width="20" height="20" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4">
-                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                          </svg>
-                        </div>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              `).join('');
-            })()}
-          </div>
-        </div>
-      `).join('')}
+      ${firstSectionHtml}
+      ${playlistShelfHtml}
+      ${restSectionsHtml}
     </div>
   `;
+  container.querySelectorAll('.discover-columns-scroll, .discover-playlists-scroll').forEach(el => {
+    el.scrollLeft = 0;
+  });
 }
 
 function updateDiscoverCardPlayingStates() {
@@ -1634,12 +1737,12 @@ const PLAY_MODES = [
   {
     key: 'list',
     name: '列表循环',
-    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M 16.0 5.0 H 9.2 A 6.0 6.0 0 0 0 3.2 11.0 V 13.8 A 6.0 6.0 0 0 0 9.2 19.8 H 14.2 A 6.0 6.0 0 0 0 20.2 13.8" fill="none"/><path d="M 15.8 2.6 L 20.8 5.0 L 15.8 7.4 Z" fill="currentColor" stroke="currentColor" stroke-width="0.95" stroke-linejoin="round"/></svg>`
   },
   {
     key: 'single',
     name: '单曲循环',
-    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><path d="M11.4 10.3l1.2-.8v5" stroke-width="1.2"/></svg>`
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M 16.0 5.0 H 9.2 A 6.0 6.0 0 0 0 3.2 11.0 V 13.8 A 6.0 6.0 0 0 0 9.2 19.8 H 14.2 A 6.0 6.0 0 0 0 20.2 13.8" fill="none"/><path d="M 15.8 2.6 L 20.8 5.0 L 15.8 7.4 Z" fill="currentColor" stroke="currentColor" stroke-width="0.95" stroke-linejoin="round"/><path d="M 10.2 10.6 L 11.8 9.3 V 15.5" fill="none"/></svg>`
   },
   {
     key: 'random',
@@ -1813,7 +1916,10 @@ function syncProgress(sampledSec) {
   if (curTime) curTime.textContent = formatTime(Math.min(currentSec, duration));
 
   const ring = document.getElementById('bottomDiscRing');
-  if (ring) ring.style.strokeDashoffset = RING_PERIMETER * (1 - ratio);
+  if (ring) {
+    ring.style.strokeDashoffset = RING_PERIMETER * (1 - ratio);
+    ring.style.opacity = ratio > 0.002 ? '1' : '0';
+  }
 }
 
 function updateUI() {
@@ -1826,7 +1932,18 @@ function updateUI() {
   document.getElementById('plate').classList.toggle('paused', !isPlaying);
   document.getElementById('tonearm').classList.toggle('paused', !isPlaying);
 
-  document.getElementById('bottomDisc').classList.toggle('playing', isPlaying);
+  const bDisc = document.getElementById('bottomDisc');
+  if (bDisc) bDisc.classList.toggle('playing', isPlaying);
+  const miniTitle = document.getElementById('miniPlayerTitle');
+  if (miniTitle) miniTitle.textContent = (song && song.title) ? song.title : '灵犀音乐';
+  const miniArtist = document.getElementById('miniPlayerArtist');
+  if (miniArtist) miniArtist.textContent = song ? formatCleanArtist(song.artist) : '随心听';
+  const miniPlayGlyph = document.getElementById('miniPlayGlyph');
+  if (miniPlayGlyph) miniPlayGlyph.innerHTML = isPlaying ? pauseSvg : playSvg;
+  const heroStats = document.getElementById('settingsHeroStats');
+  if (heroStats && Array.isArray(ALL_LIBRARY_SONGS) && Array.isArray(VINYL_ALBUMS)) {
+    heroStats.textContent = `曲库 ${ALL_LIBRARY_SONGS.length} 首 - ${VINYL_ALBUMS.length} 个歌单`;
+  }
   // 双重系统媒体卡片同步 (Web MediaSession + Android 原生通知栏播控卡片)
   if ('mediaSession' in navigator && song) {
     try {

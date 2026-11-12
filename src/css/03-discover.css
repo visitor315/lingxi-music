@@ -1,10 +1,138 @@
-/* ================== 灵犀推荐模块样式（古典文人水墨纸质风，绝无半透明橙色与橙色描边） ================== */
-/* ================== 灵犀推荐模块样式（完全对齐用户参考图2多板块推荐流） ================== */
+/* ================== 灵犀推荐模块样式（对齐网易云主界面层次秩序与宣纸水墨质感） ================== */
+.discover-hero-section {
+  width: 100%;
+  padding: 6px 0 4px;
+}
+.hero-cards-scroll {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 16px 4px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.hero-cards-scroll::-webkit-scrollbar { display: none; }
+
+.discover-hero-card {
+  width: 142px;
+  height: 176px;
+  border-radius: 9px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  background: #282624;
+  transition: transform 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.discover-hero-card:active {
+  transform: scale(0.97);
+}
+.hero-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hero-card-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.35);
+}
+.hero-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.04) 24%, rgba(36, 22, 16, 0.86) 100%);
+  pointer-events: none;
+}
+.discover-hero-card.tone-warm .hero-card-overlay {
+  background: linear-gradient(180deg, rgba(20, 12, 8, 0.04) 24%, rgba(58, 30, 16, 0.9) 100%);
+}
+.discover-hero-card.tone-emerald .hero-card-overlay {
+  background: linear-gradient(180deg, rgba(6, 24, 16, 0.04) 24%, rgba(12, 62, 38, 0.9) 100%);
+}
+.discover-hero-card.tone-plum .hero-card-overlay {
+  background: linear-gradient(180deg, rgba(24, 14, 30, 0.04) 24%, rgba(62, 42, 74, 0.88) 100%);
+}
+.discover-hero-card.tone-slate .hero-card-overlay {
+  background: linear-gradient(180deg, rgba(16, 18, 22, 0.04) 24%, rgba(28, 33, 40, 0.9) 100%);
+}
+.hero-card-badge {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 2;
+  padding: 2.5px 7px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.hero-card-bottom {
+  position: absolute;
+  left: 11px;
+  right: 10px;
+  bottom: 11px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+}
+.hero-card-meta {
+  flex: 1;
+  min-width: 0;
+}
+.hero-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.2;
+  letter-spacing: -0.1px;
+}
+.hero-card-sub {
+  margin-top: 3px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.84);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hero-card-play {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+.hero-card-play svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.discover-feed-body {
+  padding: 2px 0 24px;
+}
+
 .discover-sections-wrap {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 6px 0 20px;
+  gap: 10px;
+  padding: 2px 0 16px;
 }
 .discover-section-block {
   display: flex;
@@ -14,87 +142,65 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 0 10px;
+  padding: 14px 16px 10px;
 }
 .discover-section-title-wrap {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   cursor: pointer;
   user-select: none;
 }
 .discover-section-title {
-  font-size: 14.5px;
-  font-weight: 600;
+  font-size: 15.5px;
+  font-weight: 650;
   color: var(--ink-black);
   letter-spacing: -0.2px;
 }
-.discover-section-play-btn {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--ink-black);
-  color: #FFFFFF;
-  display: flex;
+.discover-section-chevron {
+  color: var(--ink-dark);
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
-  flex-shrink: 0;
-}
-.discover-section-play-btn:active {
-  transform: scale(0.9);
-  opacity: 0.85;
-}
-body.night .discover-section-play-btn {
-  background: #ECE9E2;
-  color: #1C1B19;
-}
-.discover-section-play-btn svg {
-  width: 8px;
-  height: 8px;
-  fill: currentColor;
-  margin-left: 1px;
 }
 .discover-section-more {
   color: var(--ink-light);
   display: flex;
   align-items: center;
+  justify-content: center;
   cursor: pointer;
-  padding: 4px;
-  transition: transform 0.15s ease, color 0.15s ease;
+  padding: 4px 0;
+  font-size: 12px;
+  gap: 2px;
 }
 .discover-section-more:active {
   opacity: 0.6;
-  transform: translateX(2px);
 }
 
-/* 推荐双列横滑流容器（每列3首歌，横向滑动切至下一列，右侧露出一截诱导滑动） */
+/* 推荐横滑三行歌单流（右侧露出一截下一列） */
 .discover-columns-scroll {
   display: flex;
   gap: 12px;
   overflow-x: auto;
-  padding-bottom: 6px;
+  padding: 0 16px 6px;
+  box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
-  scroll-snap-type: x mandatory;
   touch-action: pan-x pan-y;
 }
 .discover-columns-scroll::-webkit-scrollbar { display: none; }
 .discover-column {
-  width: calc(78vw - 14px);
-  min-width: 250px;
-  max-width: 295px;
+  width: calc(83vw - 16px);
+  min-width: 268px;
+  max-width: 318px;
   flex-shrink: 0;
-  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
-/* 推荐歌曲项（精巧素雅排版） */
+/* 网易云风两行紧凑曲目项（50px 方形封面 + 右侧三角播放） */
 .discover-card-row {
-  display: flex; align-items: center; gap: 12px;
-  padding: 8px 6px 8px 0 !important; cursor: pointer;
+  display: flex; align-items: center; gap: 11px;
+  padding: 6px 0 !important; cursor: pointer;
   border-radius: 10px !important; overflow: hidden !important;
   position: relative; transition: background 0.15s ease;
 }
@@ -102,21 +208,20 @@ body.night .discover-section-play-btn {
   opacity: 1 !important;
 }
 .discover-card-cover-wrap {
-  width: 48px;
-  height: 62px;
-  border-radius: 7px;
+  width: 50px;
+  height: 50px;
+  border-radius: 5px;
   overflow: hidden;
   position: relative;
   flex-shrink: 0;
   background: var(--claude-pill-bg);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 }
 .discover-card-cover {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  border-radius: 7px;
+  border-radius: 5px;
 }
 .discover-card-info {
   flex: 1;
@@ -124,59 +229,161 @@ body.night .discover-section-play-btn {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 3.5px;
+  gap: 4px;
 }
 .discover-card-title {
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 500;
   color: var(--ink-black);
-  letter-spacing: 0.25px;
-  line-height: 1.35;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.discover-card-row.playing .discover-card-title {
-  color: var(--brand-blue);
-  font-weight: 600;
-}
-.discover-card-artist {
-  font-size: 11.5px;
-  color: var(--ink-gray);
-  letter-spacing: 0.2px;
-  line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.discover-card-reason {
-  font-size: 10.5px;
-  color: var(--ink-light);
-  letter-spacing: 0.2px;
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.discover-card-fav {
-  width: 30px;
+.discover-card-row.playing .discover-card-title {
+  color: var(--brand-red);
+  font-weight: 600;
+}
+.discover-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.discover-card-tag {
+  background: rgba(217, 59, 52, 0.09);
+  color: #C93B34;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 1.5px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+body.night .discover-card-tag {
+  background: rgba(224, 92, 82, 0.18);
+  color: #E8827A;
+}
+.discover-card-artist {
+  font-size: 12px;
+  color: var(--ink-gray);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.discover-card-play-btn {
+  width: 24px;
   height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  color: #5C626B;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+body.night .discover-card-play-btn {
+  color: #8F8D84;
+}
+.discover-card-play-btn svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  stroke: none;
+}
+
+/* 推荐歌单横滑方形卡阵 */
+.discover-playlists-scroll {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 16px 6px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.discover-playlists-scroll::-webkit-scrollbar { display: none; }
+
+.playlist-shelf-card {
+  width: 112px;
+  flex-shrink: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.playlist-shelf-card:active { opacity: 0.85; }
+.playlist-shelf-stack {
+  width: 86%;
+  height: 5px;
+  margin: 0 auto -2px;
+  border-radius: 4px 4px 0 0;
+  background: rgba(22, 23, 24, 0.1);
+}
+body.night .playlist-shelf-stack {
+  background: rgba(255, 255, 255, 0.12);
+}
+.playlist-shelf-cover-wrap {
+  width: 112px;
+  height: 112px;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  background: var(--claude-pill-bg);
+}
+.playlist-shelf-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.playlist-shelf-fallback {
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--ink-light);
-  cursor: pointer;
-  flex-shrink: 0;
 }
-.discover-card-fav svg {
-  width: 17px;
-  height: 17px;
+.playlist-shelf-count {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
-.discover-card-fav.active {
-  color: var(--brand-red);
+.playlist-shelf-play-dot {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(4px);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.discover-card-fav:active {
-  transform: scale(0.9);
+.playlist-shelf-title {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--ink-black);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .listen-header-actions { display: flex; align-items: center; gap: 6px; }
@@ -215,7 +422,7 @@ body.night .discover-section-play-btn {
   -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
   overscroll-behavior-y: contain;
-  padding-bottom: calc(84px + var(--safe-bottom, 0px));
+  padding-bottom: calc(122px + var(--safe-bottom, 0px));
 }
 .home-page-pane::-webkit-scrollbar { display: none; }
 
@@ -404,6 +611,10 @@ body.night .stream-disc.stream-disc-add { border-color: #444 !important; }
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+body.night .library-album-pill {
+  background: #222220;
+  box-shadow: none !important;
 }
 .library-album-pill:active { transform: none !important; }
 .library-album-pill.active {

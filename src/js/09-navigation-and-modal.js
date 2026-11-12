@@ -14,11 +14,32 @@ function closeXianyin() {
 
 let openedPlayerFromSearch = false;
 
-function openPlayerFull() {
+function openPlayerFull(options) {
   if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();
   collapseIslandCard();
   if (typeof setDragProgressState === 'function') setDragProgressState(false);
-  document.getElementById('viewPlayerFull').classList.add('active');
+  const playerEl = document.getElementById('viewPlayerFull');
+  if (playerEl) {
+    const slideDir = options && options.slideDirection;
+    const wasActive = playerEl.classList.contains('active');
+    playerEl.classList.remove('player-enter-left', 'player-enter-right');
+    if (slideDir === 'from-right' || slideDir === 'from-left') {
+      const enterCls = slideDir === 'from-left' ? 'player-enter-left' : 'player-enter-right';
+      if (!wasActive) {
+        playerEl.style.transition = 'none';
+        playerEl.classList.add(enterCls);
+        void playerEl.offsetWidth;
+        playerEl.style.transition = '';
+      }
+    } else if (!wasActive) {
+      playerEl.style.transition = 'none';
+      void playerEl.offsetWidth;
+      playerEl.style.transition = '';
+    }
+    playerEl.classList.add('active');
+  }
+  document.body.classList.add('in-player-full');
+  if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
   if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
     try { window.AndroidBridge.setSystemBarsDarkBackground(true); } catch(e) {}
   }
@@ -79,9 +100,8 @@ async function prefetchOnlineSongSource(song) {
     if (audioUrl) {
       song.fileUrl = audioUrl;
       song.urlFetchedAt = Date.now();
-      if (!song.cover && song.onlineId) {
-        song.cover = `https://api.injahow.cn/meting/?server=${song.source || 'netease'}&type=pic&id=${song.onlineId}`;
-        applySongCoverToUI(song.cover);
+      if (isLowResCoverUrl(song.cover) && typeof ensureSongCover === 'function') {
+        ensureSongCover(song);
       }
       persistData();
       updateUI();
@@ -94,9 +114,19 @@ async function prefetchOnlineSongSource(song) {
     song._isPrefetching = false;
   }
 }
-function closePlayerFull() {
+function closePlayerFull(exitDirection) {
   const player = document.getElementById('viewPlayerFull');
-  if (player) player.classList.remove('active');
+  if (player) {
+    player.classList.remove('player-enter-left', 'player-enter-right');
+    if (exitDirection === 'to-right') {
+      player.classList.add('player-enter-right');
+    } else if (exitDirection === 'to-left') {
+      player.classList.add('player-enter-left');
+    }
+    player.classList.remove('active');
+  }
+  document.body.classList.remove('in-player-full');
+  if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
   if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
     try {
       const isNight = document.body && document.body.classList.contains('night');
@@ -892,9 +922,8 @@ async function resolveAndPlayOnlineSong(song, isRetry = false, resumeSec = 0) {
     persistData();
 
     // 4. 封面联动补全（歌词统一由 loadBestAvailableLyric 全权调度，严禁此处偷跑网易云长句覆盖 QRC）
-    if (targetOnlineId && !song.cover) {
-      song.cover = `https://api.injahow.cn/meting/?server=${targetSource}&type=pic&id=${targetOnlineId}`;
-      applySongCoverToUI(song.cover);
+    if (isLowResCoverUrl(song.cover) && typeof ensureSongCover === 'function') {
+      ensureSongCover(song);
     }
 
     // 5. 播放音频流

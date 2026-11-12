@@ -15,6 +15,29 @@ const APP_CONFIG = {
   codename: 'Pure Sound'
 };
 
+function normalizeHighResCoverUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  let normalized = url.trim();
+  if (!normalized.startsWith('http')) return normalized;
+  normalized = normalized.replace(/^http:\/\/(p\d+\.music\.126\.net\/)/i, 'https://$1');
+  if (/music\.126\.net/i.test(normalized)) {
+    normalized = normalized.replace(/([?&]param=)(\d+)y(\d+)/i, (m, prefix, w, h) => {
+      return (Number(w) < 800 || Number(h) < 800) ? `${prefix}800y800` : m;
+    });
+  }
+  return normalized;
+}
+
+function isLowResCoverUrl(url) {
+  if (!url || typeof url !== 'string') return true;
+  const trimmed = url.trim();
+  if (!trimmed.startsWith('http')) return true;
+  if (trimmed.includes('injahow.cn')) return true;
+  const paramMatch = trimmed.match(/[?&]param=(\d+)y(\d+)/i);
+  if (paramMatch && (Number(paramMatch[1]) < 500 || Number(paramMatch[2]) < 500)) return true;
+  return false;
+}
+
 /* ================== 设置页主页面切换（发现 vs 乐库） ================== */
 let defaultHomeTab = localStorage.getItem('lingxi_default_tab') || 'discover';
 let currentHomeTab = defaultHomeTab;
@@ -158,10 +181,11 @@ function loadPersistedData() {
     if (alb.songs) alb.songs.forEach(cleanExpiredUrls);
   });
 
-  // 清理带 param=300y300 等失效或导致404的旧封面缓存
+  // 清理并升级低清、失效或外链小图封面缓存（如 injahow 90x90 与 126 图床小尺寸参数）
   const cleanBadCovers = (song) => {
-    if (!song) return;
-    if (song.cover && song.cover.includes('param=300y300')) {
+    if (!song || !song.cover) return;
+    song.cover = normalizeHighResCoverUrl(song.cover);
+    if (isLowResCoverUrl(song.cover)) {
       song.cover = '';
     }
   };

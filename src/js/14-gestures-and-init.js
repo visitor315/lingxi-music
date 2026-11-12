@@ -37,11 +37,11 @@ window.addEventListener('load', () => {
   if (typeof updateLyricOffsetSettingUI === 'function') updateLyricOffsetSettingUI();
   setTimeout(() => checkAppUpdate(false), 1500);
 });
-/* ================== 顶部唱片滑动切歌 (全区域左右滑动手势直接切换上下曲) ================== */
-(function initVinylSwipeGesture() {
+/* ================== 底部悬浮胶囊左右滑动切换上下曲 ================== */
+(function initMiniPlayerSwipeGesture() {
   function bindGesture() {
-    const stage = document.querySelector('.radio-stage-viewport');
-    if (!stage) return;
+    const miniBar = document.getElementById('miniPlayerFloat');
+    if (!miniBar) return;
 
     let touchStartX = 0;
     let touchStartY = 0;
@@ -49,7 +49,7 @@ window.addEventListener('load', () => {
     let touchDeltaY = 0;
     let isSwiping = false;
 
-    stage.addEventListener('touchstart', (e) => {
+    miniBar.addEventListener('touchstart', (e) => {
       if (e.touches && e.touches.length === 1) {
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
@@ -59,7 +59,7 @@ window.addEventListener('load', () => {
       }
     }, { passive: true });
 
-    stage.addEventListener('touchmove', (e) => {
+    miniBar.addEventListener('touchmove', (e) => {
       if (!isSwiping || !e.touches || e.touches.length !== 1) return;
       touchDeltaX = e.touches[0].clientX - touchStartX;
       touchDeltaY = e.touches[0].clientY - touchStartY;
@@ -72,24 +72,17 @@ window.addEventListener('load', () => {
       const absX = Math.abs(touchDeltaX);
       const absY = Math.abs(touchDeltaY);
 
-      if (absX > 25 && absX > absY * 0.6) {
-        const total = topRecommendedTracks ? topRecommendedTracks.length : 0;
-        if (total > 1) {
-          if (touchDeltaX < 0) {
-            // 左滑 -> 下一曲
-            const nextIdx = (activeTopTrackIndex + 1) % total;
-            playTopRecommendedTrack(nextIdx, false);
-          } else {
-            // 右滑 -> 上一曲
-            const prevIdx = (activeTopTrackIndex - 1 + total) % total;
-            playTopRecommendedTrack(prevIdx, false);
-          }
+      if (absX > 36 && absX > absY * 1.1) {
+        if (touchDeltaX < 0) {
+          if (typeof playNext === 'function') playNext();
+        } else {
+          if (typeof playPrev === 'function') playPrev();
         }
       }
     };
 
-    stage.addEventListener('touchend', handleSwipeEnd, { passive: true });
-    stage.addEventListener('touchcancel', handleSwipeEnd, { passive: true });
+    miniBar.addEventListener('touchend', handleSwipeEnd, { passive: true });
+    miniBar.addEventListener('touchcancel', handleSwipeEnd, { passive: true });
   }
 
   if (document.readyState === 'loading') {
@@ -142,10 +135,11 @@ window.addEventListener('load', () => {
       // 排除具有独立横向滑动的区域与交互输入框
       const target = e.target;
       if (
-        target.closest('.radio-stage-viewport') ||
-        target.closest('.vinyl-scroll-channel') ||
-        target.closest('.library-album-pills-bar') ||
+        target.closest('.hero-cards-scroll') ||
+        target.closest('.discover-playlists-scroll') ||
         target.closest('.discover-columns-scroll') ||
+        target.closest('.library-album-pills-bar') ||
+        target.closest('.mini-player-float') ||
         target.closest('.slider-track') ||
         target.closest('input, textarea, select')
       ) {

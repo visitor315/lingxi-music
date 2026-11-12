@@ -27,9 +27,9 @@
   --safe-top: max(var(--status-bar-height, 38px), env(safe-area-inset-top, 38px));
   --nav-bar-height: 0px;
   --safe-bottom: max(var(--nav-bar-height, 0px), env(safe-area-inset-bottom, 0px));
-  --bg-page: #F7F7F5;
-  --settings-bg: #F8F8F6;
-  --paper-bg: #F7F7F5;
+  --bg-page: #F5F5F2;
+  --settings-bg: #F5F5F2;
+  --paper-bg: #F5F5F2;
   --card-bg: #FFFFFF;
   --pinned-bg: #EDEDEB;
   --chat-input-bar-bg: #F4F4F2;

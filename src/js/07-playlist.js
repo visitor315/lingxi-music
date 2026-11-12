@@ -9,77 +9,183 @@ function getAlbumCover(alb) {
   return '';
 }
 
-function renderVinylDiscs() {
-  const container = document.getElementById('vinylDiscStream');
-  if (!container) return;
+function pickFirstValidCover(list, excludeSet) {
+  if (!Array.isArray(list)) return '';
+  const item = list.find(s => {
+    const c = s && (s.cover || s.pic);
+    return c && String(c).startsWith('http') && (!excludeSet || !excludeSet.has(c));
+  });
+  if (item) return item.cover || item.pic;
+  if (excludeSet) return '';
+  const fallback = list.find(s => s && (s.cover || s.pic) && String(s.cover || s.pic).startsWith('http'));
+  return fallback ? (fallback.cover || fallback.pic) : '';
+}
+
+function getDiscoverHeroCardConfigs() {
   if (!topRecommendedTracks || topRecommendedTracks.length === 0) {
-    initTopRecommendedTracks();
+    if (typeof initTopRecommendedTracks === 'function') initTopRecommendedTracks();
   }
+  const allAlb = (VINYL_ALBUMS || []).find(a => a.id === 'alb_all') || (VINYL_ALBUMS || [])[0];
+  const favAlb = (VINYL_ALBUMS || []).find(a => a.id === 'alb_fav');
+  const sec1 = Array.isArray(currentDiscoverSections) ? currentDiscoverSections[1] : null;
+  const sec2 = Array.isArray(currentDiscoverSections) ? currentDiscoverSections[2] : null;
+  const target = (topRecommendedTracks && topRecommendedTracks[activeTopTrackIndex]) || (topRecommendedTracks && topRecommendedTracks[0]);
 
-  const curPlayingSong = currentPlaybackQueue[currentIndex];
+  const used = new Set();
+  const dailyCover = (target && (target.cover || target.pic)) || pickFirstValidCover(topRecommendedTracks);
+  if (dailyCover) used.add(dailyCover);
 
-  container.innerHTML = topRecommendedTracks.map((song, idx) => {
-    const isThisPlaying = isPlaying && curPlayingSong && (
-      curPlayingSong.id === 'online_' + song.id || 
-      (curPlayingSong.title === (song.name || song.title) && curPlayingSong.artist === song.artist)
-    );
-    const coverUrl = song.cover || song.pic || '';
-    return `
-      <div class="vinyl-stream-card" onclick="handleStreamCardClick(${idx})">
-        <div class="stream-disc ${isThisPlaying ? 'playing' : ''}" id="streamDisc${idx}" style="position:relative; overflow:hidden;">
-          <div class="stream-disc-core" style="${coverUrl ? 'display:none;' : ''}">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
-            </svg>
+  const radarCover = pickFirstValidCover(allAlb && allAlb.songs, used)
+    || pickFirstValidCover(topRecommendedTracks, used)
+    || getAlbumCover(allAlb)
+    || dailyCover;
+  if (radarCover) used.add(radarCover);
+
+  const heartCover = pickFirstValidCover(favAlb && favAlb.songs, used)
+    || pickFirstValidCover(sec1 && sec1.songs, used)
+    || pickFirstValidCover(topRecommendedTracks, used)
+    || getAlbumCover(favAlb)
+    || dailyCover;
+  if (heartCover) used.add(heartCover);
+
+  const nightCover = pickFirstValidCover(sec2 && sec2.songs, used)
+    || pickFirstValidCover(topRecommendedTracks, used)
+    || dailyCover;
+
+  const dailySub = (target && (target.name || target.title))
+    ? `今日精选 - ${formatCleanTitle(target.name || target.title)}`
+    : '今天限定好歌推荐';
+
+  return [
+    {
+      id: 'daily',
+      badge: '随心听',
+      title: '每日推荐',
+      sub: dailySub,
+      cover: dailyCover,
+      tone: 'tone-warm',
+      onclick: 'handleHeroCardClick("daily")'
+    },
+    {
+      id: 'radar',
+      badge: '',
+      title: '雷达歌单',
+      sub: '反复聆听你爱的歌',
+      cover: radarCover,
+      tone: 'tone-emerald',
+      onclick: 'handleHeroCardClick("radar")'
+    },
+    {
+      id: 'heart',
+      badge: '',
+      title: '心动模式',
+      sub: '红心歌曲和相似推荐',
+      cover: heartCover,
+      tone: 'tone-plum',
+      onclick: 'handleHeroCardClick("heart")'
+    },
+    {
+      id: 'night',
+      badge: '',
+      title: '深夜私享',
+      sub: '静谧时光沉浸聆听',
+      cover: nightCover,
+      tone: 'tone-slate',
+      onclick: 'handleHeroCardClick("night")'
+    }
+  ];
+}
+
+function handleHeroCardClick(mode) {
+  if (mode === 'daily') {
+    togglePlayCurrentRadioAlbum();
+    return;
+  }
+  if (mode === 'radar') {
+    const allIdx = VINYL_ALBUMS.findIndex(a => a.id === 'alb_all');
+    const targetAlb = VINYL_ALBUMS[allIdx !== -1 ? allIdx : 0];
+    if (targetAlb && targetAlb.songs && targetAlb.songs.length > 0) {
+      isDiscoverRecommendationQueue = false;
+      currentPlayingAlbumIndex = (allIdx !== -1 ? allIdx : 0);
+      currentPlaybackQueue = [...targetAlb.songs];
+      currentIndex = 0;
+      playSongAtQueue(0);
+      toast('开启雷达歌单漫游');
+    } else {
+      playDiscoverSection(0);
+    }
+    return;
+  }
+  if (mode === 'heart') {
+    const favAlb = VINYL_ALBUMS.find(a => a.id === 'alb_fav');
+    if (favAlb && favAlb.songs && favAlb.songs.length > 0) {
+      isDiscoverRecommendationQueue = false;
+      currentPlayingAlbumIndex = VINYL_ALBUMS.indexOf(favAlb);
+      currentPlaybackQueue = [...favAlb.songs];
+      currentIndex = 0;
+      playSongAtQueue(0);
+      toast('已开启心动红心模式');
+    } else if (Array.isArray(currentDiscoverSections) && currentDiscoverSections[1]) {
+      playDiscoverSection(1);
+    } else {
+      playDiscoverSection(0);
+    }
+    return;
+  }
+  if (mode === 'night') {
+    if (Array.isArray(currentDiscoverSections) && currentDiscoverSections[2]) {
+      playDiscoverSection(2);
+    } else {
+      playDiscoverSection(0);
+    }
+  }
+}
+
+function openDiscoverFavoritePlaylist() {
+  const favIdx = VINYL_ALBUMS.findIndex(a => a.id === 'alb_fav');
+  if (favIdx !== -1) {
+    openPlaylistDetail(favIdx);
+  } else {
+    switchHomeNavTab('library');
+  }
+}
+
+function renderVinylDiscs() {
+  const heroContainer = document.getElementById('discoverHeroCards');
+  if (heroContainer) {
+    const cards = getDiscoverHeroCardConfigs();
+    const curPlayingSong = currentPlaybackQueue[currentIndex];
+    const target = topRecommendedTracks[activeTopTrackIndex];
+    const isDailyPlaying = isPlaying && curPlayingSong && target && isSameSongIdentifier(curPlayingSong, target);
+    const pauseSvg = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" fill="currentColor"/><rect x="14" y="4" width="4" height="16" fill="currentColor"/></svg>';
+    const playSvg = '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+
+    heroContainer.innerHTML = cards.map(c => {
+      const showPause = (c.id === 'daily' && isDailyPlaying);
+      return `
+        <div class="discover-hero-card ${c.tone} ripple-btn" onclick='${c.onclick}'>
+          <div class="hero-card-fallback">
+            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
           </div>
-          ${coverUrl ? `
-            <img class="stream-disc-cover-img" src="${coverUrl}" alt="" loading="lazy"
-              onload="const core=this.previousElementSibling; if(core) core.style.display='none';"
-              onerror="this.style.display='none'; const core=this.previousElementSibling; if(core) core.style.display='flex';"
-              style="position:absolute; inset:0; width:100%; height:100%; border-radius:50%; object-fit:cover; pointer-events:none; z-index:2;" />
-          ` : ''}
+          ${c.cover ? `<img src="${normalizeHighResCoverUrl(c.cover)}" class="hero-card-img" alt="" onerror="this.style.display='none';">` : ''}
+          <div class="hero-card-overlay"></div>
+          ${c.badge ? `<span class="hero-card-badge">${escapeHtml(c.badge)}</span>` : ''}
+          <div class="hero-card-bottom">
+            <div class="hero-card-meta">
+              <div class="hero-card-title">${escapeHtml(c.title)}</div>
+              <div class="hero-card-sub">${escapeHtml(c.sub)}</div>
+            </div>
+            <div class="hero-card-play">${showPause ? pauseSvg : playSvg}</div>
+          </div>
         </div>
-      </div>
-    `;
-  }).join('');
+      `;
+    }).join('');
+    heroContainer.scrollLeft = 0;
+  }
 }
 
 function updateFixedRadioCardUI() {
-  if (!topRecommendedTracks || topRecommendedTracks.length === 0) {
-    initTopRecommendedTracks();
-  }
-
-  const curPlayingSong = currentPlaybackQueue[currentIndex];
-  const target = topRecommendedTracks[activeTopTrackIndex];
-  if (!target) return;
-
-  const isTargetPlaying = isPlaying && curPlayingSong && isSameSongIdentifier(curPlayingSong, target);
-
-  const titleEl = document.getElementById('dynamicCardTitle');
-  if (titleEl) {
-    titleEl.textContent = formatCleanTitle(target.name || target.title || '灵犀推荐');
-  }
-
-  const subEl = document.getElementById('dynamicCardSub');
-  if (subEl) {
-    const cleanArt = formatCleanArtist(target.artist);
-    subEl.textContent = `${cleanArt} - 灵犀心选`;
-  }
-
-  const radioPlayBtn = document.getElementById('radioPlayBtnCircle');
-  if (radioPlayBtn) {
-    const pauseSvg = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="3.5" height="16" fill="currentColor"/><rect x="14.5" y="4" width="3.5" height="16" fill="currentColor"/></svg>';
-    const playSvg = '<svg viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></svg>';
-    radioPlayBtn.innerHTML = isTargetPlaying ? pauseSvg : playSvg;
-  }
-
-  const card = document.querySelector('.fixed-radio-card');
-  if (card) {
-    card.classList.toggle('playing', isPlaying);
-  }
-
-  const coverUrl = target.cover || target.pic || '';
-  extractCardGlowColor(coverUrl);
+  renderVinylDiscs();
 }
 
 function extractCardGlowColor(imgUrl) {
@@ -150,32 +256,9 @@ let isProgrammaticVinylScroll = false;
 let programmaticVinylScrollTimer = null;
 
 function scrollVinylToTrack(idx, smooth = true) {
-  const channel = document.getElementById('vinylScrollChannel');
-  if (!channel) return;
   const count = topRecommendedTracks ? topRecommendedTracks.length : 1;
   const validIdx = Math.min(count - 1, Math.max(0, idx));
   activeTopTrackIndex = validIdx;
-  const targetLeft = validIdx * 108;
-
-  isProgrammaticVinylScroll = true;
-  if (programmaticVinylScrollTimer) clearTimeout(programmaticVinylScrollTimer);
-  programmaticVinylScrollTimer = setTimeout(() => {
-    isProgrammaticVinylScroll = false;
-  }, 380);
-
-  if (smooth && document.visibilityState === 'visible') {
-    try {
-      channel.scrollTo({
-        left: targetLeft,
-        behavior: 'smooth'
-      });
-    } catch(e) {
-      channel.scrollLeft = targetLeft;
-    }
-  } else {
-    channel.scrollLeft = targetLeft;
-  }
-
   updateFixedRadioCardUI();
 }
 
@@ -347,6 +430,8 @@ function enterHomeMultiSelectMode() {
   if (multiHeader) multiHeader.style.display = 'flex';
   const dock = document.getElementById('homeMultiSelectActionDock');
   if (dock) dock.classList.add('active');
+  const bottomChrome = document.getElementById('xianyinBottomChrome');
+  if (bottomChrome) bottomChrome.classList.add('multi-hidden');
   updateMultiSelectUI();
   renderSongList();
 }
@@ -363,6 +448,8 @@ function exitHomeMultiSelectMode() {
   if (multiHeader) multiHeader.style.display = 'none';
   const dock = document.getElementById('homeMultiSelectActionDock');
   if (dock) dock.classList.remove('active');
+  const bottomChrome = document.getElementById('xianyinBottomChrome');
+  if (bottomChrome) bottomChrome.classList.remove('multi-hidden');
   renderSongList();
 }
 

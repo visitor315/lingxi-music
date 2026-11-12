@@ -18,7 +18,7 @@ let currentActionSong = null;
 let currentPlaybackQueue = [...ALL_LIBRARY_SONGS];
 let currentIndex = 0;
 let isPlaying = false;
-let currentSec = 5;
+let currentSec = 0;
 let playMode = 'list';
 /* 随机播放历史栈：记录已播放歌曲的队列索引与歌曲 id，供随机模式下一曲回退到上一首 */
 let randomPlayHistory = [];
@@ -32,7 +32,7 @@ let activeMenuIdx = null;
 
 const audioPlayer = new Audio();
 audioPlayer.preload = 'auto';
-const RING_PERIMETER = 2 * Math.PI * 22.5;
+const RING_PERIMETER = 2 * Math.PI * 14;
 
 /* 保持后台运行免休眠静音音频锚点（仅非 Android 原生环境使用） */
 let bgMediaAnchor = null;
@@ -347,9 +347,13 @@ function renderSongList() {
     `;
   }).join('');
 
-  // 静默排查并补全无封面或失效封面的曲目
+  // 静默排查并补全无封面或低清失效封面的曲目
   if (useExtractedCover) {
-    const needCovers = songs.filter(s => s && (!s.cover || s.cover.includes('param=300y300') || s.cover.includes('injahow.cn')));
+    const needCovers = songs.filter(s => {
+      if (!s) return false;
+      if (s.cover) s.cover = normalizeHighResCoverUrl(s.cover);
+      return isLowResCoverUrl(s.cover);
+    });
     if (needCovers.length > 0) {
       setTimeout(() => {
         batchFillNetEaseCovers(needCovers.slice(0, 30));

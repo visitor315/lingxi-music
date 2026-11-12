@@ -1,16 +1,43 @@
 /* ================== 全网音乐搜索业务核心逻辑 ================== */
+let _searchFocusTimer = null;
+
 function openSearchView() {
-  document.getElementById('viewSearchFull').classList.add('active');
-  renderSearchHistory();
-  const input = document.getElementById('searchKeywordInput');
-  setTimeout(() => { if (input) input.focus(); }, 150);
+  const player = document.getElementById('viewPlayerFull');
+  if (player && player.classList.contains('active')) {
+    if (typeof openedPlayerFromSearch !== 'undefined') openedPlayerFromSearch = false;
+    if (typeof closePlayerFull === 'function') closePlayerFull('to-right');
+  }
+  const searchEl = document.getElementById('viewSearchFull');
+  const alreadyOpen = Boolean(searchEl && searchEl.classList.contains('active'));
+  if (searchEl) searchEl.classList.add('active');
+  document.body.classList.add('in-search-full');
+  if (!alreadyOpen) {
+    renderSearchHistory();
+    const input = document.getElementById('searchKeywordInput');
+    if (_searchFocusTimer) clearTimeout(_searchFocusTimer);
+    _searchFocusTimer = setTimeout(() => {
+      _searchFocusTimer = null;
+      const sv = document.getElementById('viewSearchFull');
+      if (input && sv && sv.classList.contains('active')) input.focus();
+    }, 150);
+  }
+  if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
 }
 
 function closeSearchView() {
+  if (_searchFocusTimer) {
+    clearTimeout(_searchFocusTimer);
+    _searchFocusTimer = null;
+  }
+  const input = document.getElementById('searchKeywordInput');
+  if (input && document.activeElement === input) input.blur();
   document.getElementById('viewSearchFull').classList.remove('active');
+  document.body.classList.remove('in-search-full');
+  if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();
   renderSongList();
   renderVinylDiscs();
   renderDrawerList();
+  if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
 }
 
 function handleSearchInputChange(el) {
@@ -202,15 +229,25 @@ async function executeSearch(keyword) {
   }
 }
 
-// 网易云原生高速批量高清封面获取服务（批量接口直达官方最新图床，秒级解析且绝不404）
+// 网易云原生高速批量高清封面获取服务（批量接口直达官方最新图床，自动升级小尺寸参数并支持 GDStudio 800px 补全）
 async function batchFillNetEaseCovers(songList) {
   if (!Array.isArray(songList) || songList.length === 0) return;
+  songList.forEach(s => {
+    if (!s || !s.cover) return;
+    const upgraded = normalizeHighResCoverUrl(s.cover);
+    if (upgraded && upgraded !== s.cover) {
+      s.cover = upgraded;
+      updateSongRowCover(s);
+    }
+  });
+
   const targetSongs = songList.filter(s => {
     if (!s) return false;
     const isNetease = (!s.source || s.source === 'netease');
-    const hasBadCover = !s.cover || s.cover.includes('param=300y300') || s.cover.includes('injahow.cn') || !s.cover.startsWith('http');
     const rawId = s.onlineId || s.url_id || (s.id ? String(s.id).replace('online_', '').replace('init_', '') : '');
-    return isNetease && hasBadCover && rawId && /^\d+$/.test(String(rawId));
+    const hasNumericSongId = Boolean(rawId && /^\d+$/.test(String(rawId)));
+    const hasNumericPicId = Boolean(s.pic_id && /^\d+$/.test(String(s.pic_id)));
+    return isNetease && isLowResCoverUrl(s.cover) && (hasNumericSongId || hasNumericPicId);
   });
 
   if (targetSongs.length === 0) return;
@@ -221,33 +258,50 @@ async function batchFillNetEaseCovers(songList) {
       const rawId = s.onlineId || s.url_id || (s.id ? String(s.id).replace('online_', '').replace('init_', '') : '');
       return Number(rawId);
     }).filter(id => !isNaN(id) && id > 0);
-    if (ids.length === 0) continue;
-    const idsParam = '%5B' + ids.join('%2C') + '%5D';
-    const url = `https://music.163.com/api/song/detail/?ids=${idsParam}`;
-    try {
-      const res = await universalFetch(url, { timeout: 3500 });
-      if (res.ok) {
-        const data = await res.json();
-        const songs = data.songs || [];
-        const coverMap = new Map();
-        const picIdMap = new Map();
-        songs.forEach(item => {
-          if (item && item.id && item.album && item.album.picUrl) {
-            coverMap.set(String(item.id), item.album.picUrl);
-            if (item.album.picId) picIdMap.set(String(item.id), String(item.album.picId));
-          }
-        });
-        chunk.forEach(s => {
-          const sid = String(s.onlineId || s.url_id || (s.id ? String(s.id).replace('online_', '').replace('init_', '') : ''));
-          if (coverMap.has(sid)) {
-            s.cover = coverMap.get(sid);
-            if (picIdMap.has(sid)) s.pic_id = picIdMap.get(sid);
-            updateSongRowCover(s);
-          }
-        });
+    if (ids.length > 0) {
+      const idsParam = '%5B' + ids.join('%2C') + '%5D';
+      const url = `https://music.163.com/api/song/detail/?ids=${idsParam}`;
+      try {
+        const res = await universalFetch(url, { timeout: 3500 });
+        if (res.ok) {
+          const data = await res.json();
+          const songs = data.songs || [];
+          const coverMap = new Map();
+          const picIdMap = new Map();
+          songs.forEach(item => {
+            if (item && item.id && item.album && item.album.picUrl) {
+              coverMap.set(String(item.id), normalizeHighResCoverUrl(item.album.picUrl));
+              if (item.album.picId) picIdMap.set(String(item.id), String(item.album.picId));
+            }
+          });
+          chunk.forEach(s => {
+            const sid = String(s.onlineId || s.url_id || (s.id ? String(s.id).replace('online_', '').replace('init_', '') : ''));
+            if (coverMap.has(sid)) {
+              s.cover = coverMap.get(sid);
+              if (picIdMap.has(sid)) s.pic_id = picIdMap.get(sid);
+              updateSongRowCover(s);
+            }
+          });
+        }
+      } catch(e) {
+        console.warn('Batch cover resolution error:', e);
       }
-    } catch(e) {
-      console.warn('Batch cover resolution error:', e);
+    }
+
+    const stillMissing = chunk.filter(s => isLowResCoverUrl(s.cover) && s.pic_id && /^\d+$/.test(String(s.pic_id)));
+    if (stillMissing.length > 0) {
+      await Promise.all(stillMissing.map(async s => {
+        try {
+          const gdRes = await universalFetch(`https://music-api.gdstudio.xyz/api.php?types=pic&id=${s.pic_id}&source=netease&size=800`, { timeout: 2500 });
+          if (gdRes.ok) {
+            const gdData = await gdRes.json();
+            if (gdData && gdData.url && gdData.url.startsWith('http')) {
+              s.cover = normalizeHighResCoverUrl(gdData.url);
+              updateSongRowCover(s);
+            }
+          }
+        } catch(e) {}
+      }));
     }
   }
 }
@@ -329,8 +383,8 @@ async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = 
         let artist = item.artist || item.author || '未知歌手';
         if (Array.isArray(artist)) artist = artist.join(' / ');
         const picId = item.pic_id || songId;
-        let cover = item.pic || item.cover || '';
-        if (!cover && picId) {
+        let cover = normalizeHighResCoverUrl(item.pic || item.cover || '');
+        if (!cover && picId && server !== 'netease') {
           cover = `https://api.injahow.cn/meting/?server=${server}&type=pic&id=${picId}`;
         }
         const dur = Number(item.duration || item.interval || item.length) || 0;
@@ -513,10 +567,10 @@ async function playOnlineTrack(idx) {
     realAudioUrl = `https://api.injahow.cn/meting/?server=${item.source || 'netease'}&type=url&id=${item.url_id || item.id}`;
   }
 
-  // 3. 异步获取真实封面
-  let coverUrl = initialCover;
-  if (!coverUrl || coverUrl.includes('param=300y300') || coverUrl.includes('injahow.cn')) {
-    coverUrl = await resolveSongCoverUrl(libSong) || initialCover;
+  // 3. 异步获取真实高清封面
+  let coverUrl = normalizeHighResCoverUrl(initialCover);
+  if (isLowResCoverUrl(coverUrl)) {
+    coverUrl = normalizeHighResCoverUrl(await resolveSongCoverUrl(libSong)) || coverUrl;
   }
 
   // 4. 更新歌曲数据并启动播放
@@ -1391,10 +1445,8 @@ async function fetchLyricForSong(songId, songTitle, source = 'netease', songArti
         lastActiveIdx = -1;
         initLyricsList();
         activeSong.lrc = rawLrc;
-        if (!activeSong.cover && songId) {
-          activeSong.cover = `https://api.injahow.cn/meting/?server=${source}&type=pic&id=${songId}`;
-          applySongCoverToUI(activeSong.cover);
-          updateUI();
+        if (isLowResCoverUrl(activeSong.cover) && typeof ensureSongCover === 'function') {
+          ensureSongCover(activeSong);
         }
         saveLyricToCache(activeSong.title, activeSong.artist, rawLrc);
         persistData();
@@ -1605,20 +1657,20 @@ function applySongCoverToUI(coverUrl) {
   currentAppliedCoverUrl = (useExtractedCover && coverUrl) ? coverUrl : '';
 
   const plate = document.getElementById('plate');
-  const bottomDisc = document.getElementById('bottomDisc');
+  const bottomDiscCover = document.getElementById('bottomDiscCover');
   const centerEl = document.querySelector('.turntable-center');
 
   function renderDefaultSvg() {
     if (plate) plate.style.background = '';
     if (centerEl) {
-      centerEl.style.background = '#FFFFFF';
-      centerEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      centerEl.style.background = '#222326';
+      centerEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.90)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
       </svg>`;
     }
-    if (bottomDisc) {
-      bottomDisc.style.background = '';
-      bottomDisc.innerHTML = '<div class="disc-center-dot"></div>';
+    if (bottomDiscCover) {
+      bottomDiscCover.style.background = '#222326';
+      bottomDiscCover.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
     }
     setFullPlayerBgPalette(null);
   }
@@ -1631,9 +1683,9 @@ function applySongCoverToUI(coverUrl) {
       centerEl.style.background = `url('${url}') center/cover no-repeat`;
       centerEl.innerHTML = '';
     }
-    if (bottomDisc) {
-      bottomDisc.style.background = `url('${url}') center/cover no-repeat`;
-      bottomDisc.innerHTML = '';
+    if (bottomDiscCover) {
+      bottomDiscCover.style.background = `url('${url}') center/cover no-repeat`;
+      bottomDiscCover.innerHTML = '';
     }
     updatePlayerBackgroundFromCover(url);
   }

@@ -246,7 +246,26 @@ function executeResetAppData() {
   toast('已恢复初始出厂设置');
 }
 
+function openHomeSideDrawer() {
+  const drawer = document.getElementById('homeSideDrawer');
+  const backdrop = document.getElementById('homeSideDrawerBackdrop');
+  if (drawer) drawer.classList.add('open');
+  if (backdrop) backdrop.classList.add('open');
+}
+
+function closeHomeSideDrawer() {
+  const drawer = document.getElementById('homeSideDrawer');
+  const backdrop = document.getElementById('homeSideDrawerBackdrop');
+  if (drawer) drawer.classList.remove('open');
+  if (backdrop) backdrop.classList.remove('open');
+}
+
 function handleSystemBack() {
+  const sideDrawer = document.getElementById('homeSideDrawer');
+  if (sideDrawer && sideDrawer.classList.contains('open')) {
+    closeHomeSideDrawer();
+    return;
+  }
   const commentDrawer = document.getElementById('commentPreviewDrawer');
   if (commentDrawer && commentDrawer.classList.contains('open')) {
     closeCommentPreviewDrawer();
@@ -321,6 +340,7 @@ function handleSystemHome() {
   document.getElementById('choosePlaylistModal').classList.remove('active');
   closeSongMenu();
   closePlaylistMenu();
+  closeHomeSideDrawer();
   closePlaylistDrawer();
   closeEditPlaylistPage();
   closePlayerFull();
@@ -440,16 +460,70 @@ function toggleIslandFeature() {
   updateUI();
   toast(islandEnabled ? '灵动岛已开启' : '灵动岛已关闭');
 }
-function switchBottomTab(tab) {
+function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
+  let dismissedAny = false;
+  if (typeof openedPlayerFromSearch !== 'undefined') {
+    openedPlayerFromSearch = false;
+  }
+  const player = document.getElementById('viewPlayerFull');
+  if (player && player.classList.contains('active')) {
+    dismissedAny = true;
+    if (typeof closePlayerFull === 'function') closePlayerFull(playerExitDir);
+  }
+  if (!keepSearchView) {
+    const searchView = document.getElementById('viewSearchFull');
+    if (searchView && searchView.classList.contains('active')) {
+      dismissedAny = true;
+      if (typeof closeSearchView === 'function') closeSearchView();
+    }
+  }
+  const detailView = document.getElementById('viewPlaylistDetail');
+  if (detailView && detailView.classList.contains('active')) {
+    dismissedAny = true;
+    if (typeof closePlaylistDetail === 'function') closePlaylistDetail();
+  }
+  const editView = document.getElementById('viewEditPlaylist');
+  if (editView && editView.classList.contains('active')) {
+    dismissedAny = true;
+    if (typeof closeEditPlaylistPage === 'function') closeEditPlaylistPage();
+  }
+  const themeView = document.getElementById('viewThemeSettings');
+  if (themeView && themeView.classList.contains('active')) {
+    dismissedAny = true;
+    if (typeof closeThemeSettingsSubpage === 'function') closeThemeSettingsSubpage();
+  }
+  return dismissedAny;
+}
+
+function syncBottomNavActiveState() {
+  const paneSettings = document.getElementById('paneSettings');
+  const btnListen = document.getElementById('tabBtnListen');
+  const btnLibrary = document.getElementById('tabBtnLibrary');
+  const btnPlayer = document.getElementById('tabBtnPlayer');
+  const btnSettings = document.getElementById('tabBtnSettings');
+  const inSettings = paneSettings && paneSettings.classList.contains('active');
+  const playerEl = document.getElementById('viewPlayerFull');
+  const inPlayer = Boolean(playerEl && playerEl.classList.contains('active'));
+  const searchEl = document.getElementById('viewSearchFull');
+  const inSearch = !inPlayer && Boolean(searchEl && searchEl.classList.contains('active'));
+  const isLibraryActive = typeof currentHomeTab !== 'undefined' && currentHomeTab === 'library';
+
+  if (btnListen) btnListen.classList.toggle('active', !inPlayer && !inSearch && !inSettings && !isLibraryActive);
+  if (btnLibrary) btnLibrary.classList.toggle('active', !inPlayer && !inSearch && !inSettings && isLibraryActive);
+  if (btnPlayer) btnPlayer.classList.toggle('active', inPlayer);
+  if (btnSettings) btnSettings.classList.toggle('active', !inPlayer && !inSearch && inSettings);
+}
+
+function switchBottomTab(tab, targetHomeTab) {
+  const exitDir = (tab === 'settings') ? 'to-left' : 'to-right';
+  dismissSubpagesForBottomNav(false, exitDir);
   const paneListen = document.getElementById('paneListen');
   const paneDiscover = document.getElementById('paneDiscover');
   const paneSettings = document.getElementById('paneSettings');
   const headerBar = document.getElementById('listenHeaderBar');
-  const btnListen = document.getElementById('tabBtnListen');
-  const btnSettings = document.getElementById('tabBtnSettings');
   const homeNavTitles = document.getElementById('homeNavTitles');
   const settingsNavTitles = document.getElementById('settingsNavTitles');
-  const headerActions = document.querySelector('.listen-header-actions');
+  const headerActions = document.getElementById('headerRightActions') || document.querySelector('.listen-header-actions');
 
   const homeTabSlider = document.getElementById('homeTabSlider');
 
@@ -459,49 +533,94 @@ function switchBottomTab(tab) {
     if (headerActions) headerActions.style.display = 'flex';
     if (headerBar) headerBar.style.display = 'flex';
     paneSettings.classList.remove('active');
-    btnListen.classList.add('active');
-    btnSettings.classList.remove('active');
     triggerListenWaveTap();
 
+    if (targetHomeTab === 'discover' || targetHomeTab === 'library') {
+      currentHomeTab = targetHomeTab;
+    }
     if (homeTabSlider) homeTabSlider.style.display = 'block';
     switchHomeNavTab(currentHomeTab, true);
+    syncBottomNavActiveState();
   } else {
     exitHomeMultiSelectMode();
     if (homeTabSlider) homeTabSlider.style.display = 'none';
     if (headerBar) headerBar.style.display = 'none';
     paneSettings.classList.add('active');
-    btnListen.classList.remove('active');
-    btnSettings.classList.add('active');
+    syncBottomNavActiveState();
     triggerSettingsGearSpin();
     updateCacheStorageDisplay();
     updateDynamicAppVersion();
     if (typeof updateSleepTimerUI === 'function') updateSleepTimerUI();
     if (typeof updateAudioFocusUI === 'function') updateAudioFocusUI();
     if (typeof updateVideoAutoPauseUI === 'function') updateVideoAutoPauseUI();
+    if (typeof updateUI === 'function') updateUI();
   }
 }
 
-function handleListenNavClick() {
-  triggerListenWaveTap();
-  const btnListen = document.getElementById('tabBtnListen');
-  const isAlreadyActive = btnListen && btnListen.classList.contains('active');
+function handlePlayerBottomClick() {
+  const playerEl = document.getElementById('viewPlayerFull');
+  if (playerEl && playerEl.classList.contains('active')) {
+    syncBottomNavActiveState();
+    return;
+  }
+  const paneSettings = document.getElementById('paneSettings');
+  const fromRightTab = Boolean(paneSettings && paneSettings.classList.contains('active'));
+  if (typeof openPlayerFull === 'function') {
+    openPlayerFull({ slideDirection: fromRightTab ? 'from-left' : 'from-right' });
+  }
+  syncBottomNavActiveState();
+}
 
-  if (!isAlreadyActive) {
-    switchBottomTab('listen');
-  } else {
-    // 已经处于听歌/发现页，再次点击音波：响应用户“这个功能好像是播放音乐”的操作认知
-    if (!isPlaying) {
-      if (currentPlaybackQueue.length > 0) {
-        togglePlayState();
-      } else {
-        togglePlayCurrentRadioAlbum();
-      }
-    } else {
-      const cur = currentPlaybackQueue[currentIndex];
-      if (cur) {
-        toast(`正在播放：${cur.title}`);
-      }
+function handleListenNavClick() {
+  const leftOverlay = dismissSubpagesForBottomNav(false, 'to-right');
+  triggerListenWaveTap();
+  const paneSettings = document.getElementById('paneSettings');
+  const inSettings = paneSettings && paneSettings.classList.contains('active');
+
+  if (inSettings) {
+    switchBottomTab('listen', 'discover');
+  } else if (typeof currentHomeTab !== 'undefined' && currentHomeTab !== 'discover') {
+    switchHomeNavTab('discover', leftOverlay);
+  } else if (!leftOverlay) {
+    const scroller = document.getElementById('paneDiscover');
+    if (scroller && scroller.scrollTop > 20) {
+      scroller.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  }
+  syncBottomNavActiveState();
+}
+
+function handleLibraryNavClick() {
+  const leftOverlay = dismissSubpagesForBottomNav(false, 'to-right');
+  const paneSettings = document.getElementById('paneSettings');
+  const inSettings = paneSettings && paneSettings.classList.contains('active');
+
+  if (inSettings) {
+    switchBottomTab('listen', 'library');
+  } else if (typeof currentHomeTab !== 'undefined' && currentHomeTab !== 'library') {
+    switchHomeNavTab('library', leftOverlay);
+  } else if (!leftOverlay) {
+    const scroller = document.getElementById('paneListen');
+    if (scroller && scroller.scrollTop > 20) {
+      scroller.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+  syncBottomNavActiveState();
+}
+
+function handleAudioRecognizeClick() {
+  if (typeof toast === 'function') {
+    toast('听歌识曲功能敬请期待，可先点搜索框输入歌词片段查找');
+  }
+}
+
+function handleBrandHeaderClick() {
+  const activeId = (typeof currentHomeTab !== 'undefined' && currentHomeTab === 'library')
+    ? 'paneListen'
+    : 'paneDiscover';
+  const scroller = document.getElementById(activeId);
+  if (scroller && scroller.scrollTop > 20) {
+    scroller.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }
 

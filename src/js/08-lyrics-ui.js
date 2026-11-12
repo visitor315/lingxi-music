@@ -166,7 +166,17 @@ function initLyricsList() {
     }
   }
 
+  bindPureLyricsContainerEvents();
+}
+
+let lastPureLyricsCloseAt = 0;
+let lastPureLyricsDragAt = 0;
+
+function bindPureLyricsContainerEvents() {
   const scrollBox = document.getElementById('pureLyricsContainer');
+  if (!scrollBox || scrollBox.dataset.lyricsBound === '1') return;
+  scrollBox.dataset.lyricsBound = '1';
+
   let startY = 0;
   let moved = false;
 
@@ -180,6 +190,7 @@ function initLyricsList() {
   scrollBox.addEventListener('touchmove', (e) => {
     if (Math.abs(e.touches[0].clientY - startY) > 6) {
       moved = true;
+      lastPureLyricsDragAt = Date.now();
       triggerSeekLineOnScroll();
     }
   }, { passive: true });
@@ -214,11 +225,26 @@ function startAutoCenterCountdown() {
   }, 4000);
 }
 
+function handleDiscStageClick(e) {
+  if (e && e.target && e.target.closest('.crossline-play-btn')) return;
+  if (isPureLyrics) {
+    if (Date.now() - lastPureLyricsDragAt < 350) return;
+    if (!e || !e.target || !e.target.closest('.lyric-line-item')) {
+      closePureLyricsView();
+    }
+    return;
+  }
+  if (Date.now() - lastPureLyricsCloseAt < 350) return;
+  openPureLyricsView();
+}
+
 function openPureLyricsView() {
+  bindPureLyricsContainerEvents();
   isPureLyrics = true;
   isUserInteractingWithLyrics = false;
   document.getElementById('turntableBox').style.display = 'none';
-  document.getElementById('simpleLyricsBox').style.display = 'none';
+  const simpleBox = document.getElementById('simpleLyricsBox');
+  if (simpleBox) simpleBox.style.display = 'none';
   document.getElementById('pureLyricsContainer').classList.add('active');
   const container = document.getElementById('lyricsItemsList');
   if (container && (!container.children || container.children.length === 0)) {
@@ -233,12 +259,14 @@ function openPureLyricsView() {
 
 function closePureLyricsView() {
   isPureLyrics = false;
+  lastPureLyricsCloseAt = Date.now();
   isUserInteractingWithLyrics = false;
   if (autoCenterTimer) clearTimeout(autoCenterTimer);
   document.getElementById('pureLyricsContainer').classList.remove('active');
   document.getElementById('lyricsSeekCrossline').classList.remove('visible');
   document.getElementById('turntableBox').style.display = 'flex';
-  document.getElementById('simpleLyricsBox').style.display = 'flex';
+  const simpleBox = document.getElementById('simpleLyricsBox');
+  if (simpleBox) simpleBox.style.display = 'none';
 }
 
 function triggerSeekLineOnScroll() {
