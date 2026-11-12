@@ -263,7 +263,7 @@
       <div class="view-settings-page view-mine-cloud" id="paneSettings">
         <div class="settings-safe-top-bar" id="settingsSafeTopBar"></div>
 
-        <!-- 1. 网易云式顶部沉浸导航栏 -->
+        <!-- 1. 网易云式顶部沉浸导航栏（左右严格对称，中间“我的”物理绝对居中，右侧仅留搜歌） -->
         <div class="mine-cloud-top-bar">
           <button type="button" class="mine-top-icon-btn ripple-btn" onclick="openHomeSideDrawer()" title="打开侧边栏菜单">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -274,29 +274,16 @@
           </button>
           <div class="mine-cloud-top-title">我的</div>
           <div class="mine-cloud-top-actions">
-            <button type="button" class="mine-top-icon-btn ripple-btn" onclick="openCreatePlaylistPrompt(event)" title="新建歌单">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
-            </button>
             <button type="button" class="mine-top-icon-btn ripple-btn" onclick="openSearchView()" title="全网搜歌">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="7.2"/>
                 <line x1="16.4" y1="16.4" x2="20.8" y2="20.8"/>
-              </svg>
-            </button>
-            <button type="button" class="mine-top-icon-btn ripple-btn" onclick="openHomeSideDrawer()" title="更多设置">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <circle cx="12" cy="5" r="1" fill="currentColor"/>
-                <circle cx="12" cy="12" r="1" fill="currentColor"/>
-                <circle cx="12" cy="19" r="1" fill="currentColor"/>
               </svg>
             </button>
           </div>
         </div>
 
-        <!-- 2. 居中对称的个人资料卡 (Profile Hero) -->
+        <!-- 2. 居中对称的个人资料区 (Profile Hero) -->
         <div class="mine-cloud-profile">
           <div class="mine-avatar-anchor ripple-btn" id="mineAvatarWrap" onclick="openMineProfileEditModal()" title="点击修改头像与资料">
             <div class="mine-wa-avatar-inner">
@@ -317,7 +304,7 @@
             <span class="mine-cloud-account-badge ripple-btn" id="mineAccountBadge" onclick="handleMineNeteaseEntry()">网易云 待登录</span>
           </div>
 
-          <!-- 精简听歌数据统计（横向居中排列，无中点，用空格区隔） -->
+          <!-- 精简听歌数据统计（横向居中排列，线状轻盈质感，无中点，用空格区隔） -->
           <div class="mine-cloud-stat-bar">
             <div class="mine-stat-chip ripple-btn" onclick="openMineAllSongsPlaylist()">
               <span class="stat-value" id="mineStatAllCount">0</span>
@@ -336,49 +323,7 @@
           </div>
         </div>
 
-        <!-- 3. 核心功能金刚区（4 个轻量圆角方块卡片） -->
-        <div class="mine-cloud-grid">
-          <div class="mine-grid-card ripple-btn" onclick="openMineAllSongsPlaylist()">
-            <div class="grid-icon-wrap">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"/>
-                <polyline points="12 7 12 12 15 15"/>
-              </svg>
-            </div>
-            <span class="grid-label">最近播放</span>
-          </div>
-          <div class="mine-grid-card ripple-btn" onclick="openMineLocalPlaylist()">
-            <div class="grid-icon-wrap">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                <polyline points="9 13 12 16 15 13"/>
-                <line x1="12" y1="9" x2="12" y2="16"/>
-              </svg>
-            </div>
-            <span class="grid-label">本地音乐</span>
-          </div>
-          <div class="mine-grid-card ripple-btn" onclick="handleMineNeteaseEntry()">
-            <div class="grid-icon-wrap">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
-              </svg>
-            </div>
-            <span class="grid-label">云端歌单</span>
-          </div>
-          <div class="mine-grid-card ripple-btn" onclick="openSleepTimerModal()">
-            <div class="grid-icon-wrap">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 22h14"/>
-                <path d="M5 2h14"/>
-                <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/>
-                <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
-              </svg>
-            </div>
-            <span class="grid-label">定时关闭</span>
-          </div>
-        </div>
-
-        <!-- 4. 下半部分大宣纸底色歌单 Sheet 卡片 -->
+        <!-- 3. 下半部分宣纸底色线状感歌单 Sheet -->
         <div class="mine-cloud-sheet" id="mineCloudSheet">
           <!-- Sheet 顶部 Tab 栏 -->
           <div class="mine-sheet-tabs">

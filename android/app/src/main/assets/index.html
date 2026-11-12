@@ -1157,7 +1157,7 @@ flex-shrink: 0;
 body.night .settings-safe-top-bar {
 background: var(--settings-bg, #131312) !important;
 }
-/* 1. 网易云式顶部沉浸导航栏 */
+/* 1. 网易云式顶部沉浸导航栏（标题绝对居中，右侧极简单图标） */
 .mine-cloud-top-bar {
 position: sticky;
 top: var(--safe-top, 38px);
@@ -1165,9 +1165,11 @@ z-index: 45;
 display: flex;
 align-items: center;
 justify-content: space-between;
-padding: 4px 14px 8px;
+padding: 0 14px;
+height: 46px;
 background: var(--settings-bg, #F5F5F2);
 flex-shrink: 0;
+position: relative;
 }
 body.night .mine-cloud-top-bar {
 background: var(--settings-bg, #131312);
@@ -1187,15 +1189,22 @@ flex-shrink: 0;
 padding: 0;
 }
 .mine-cloud-top-title {
-font-size: 16.5px;
+position: absolute;
+left: 50%;
+top: 50%;
+transform: translate(-50%, -50%);
+font-size: 17px;
 font-weight: 600;
 color: var(--ink-black);
 letter-spacing: -0.2px;
+pointer-events: none;
+white-space: nowrap;
 }
 .mine-cloud-top-actions {
 display: flex;
 align-items: center;
-gap: 4px;
+justify-content: flex-end;
+width: 36px;
 }
 /* 2. 居中对称的个人资料区 (Profile Hero) */
 .mine-cloud-profile {
@@ -1203,17 +1212,17 @@ display: flex;
 flex-direction: column;
 align-items: center;
 justify-content: center;
-padding: 8px 16px 12px;
+padding: 12px 16px 16px;
 text-align: center;
 flex-shrink: 0;
 }
 .mine-avatar-anchor {
-width: 72px;
-height: 72px;
+width: 76px;
+height: 76px;
 position: relative;
 flex-shrink: 0;
 cursor: pointer;
-margin-bottom: 9px;
+margin-bottom: 11px;
 }
 .mine-wa-avatar-inner {
 width: 100%;
@@ -1225,25 +1234,31 @@ align-items: center;
 justify-content: center;
 background: #D97757;
 color: #FFFFFF;
+border: 1px solid rgba(0, 0, 0, 0.06);
 box-shadow: none !important;
+}
+body.night .mine-wa-avatar-inner {
+border-color: rgba(255, 255, 255, 0.1);
 }
 .mine-avatar-edit-badge {
 position: absolute;
 right: 0;
 bottom: 0;
-width: 21px;
-height: 21px;
+width: 22px;
+height: 22px;
 border-radius: 50%;
 background: #242527;
 color: #FFFFFF;
 display: flex;
 align-items: center;
 justify-content: center;
+border: 1.5px solid var(--settings-bg, #F5F5F2);
 box-shadow: none !important;
 }
 body.night .mine-avatar-edit-badge {
 background: #FAF9F5;
 color: #161718;
+border-color: var(--settings-bg, #131312);
 }
 .mine-avatar-edit-badge svg {
 width: 11px;
@@ -1272,7 +1287,7 @@ gap: 6px;
 cursor: pointer;
 }
 .mine-cloud-username {
-font-size: 18.5px;
+font-size: 19px;
 font-weight: 600;
 color: var(--ink-black);
 letter-spacing: -0.3px;
@@ -1282,7 +1297,7 @@ display: flex;
 align-items: center;
 justify-content: center;
 gap: 8px;
-margin-top: 4px;
+margin-top: 5px;
 flex-wrap: wrap;
 }
 .mine-cloud-bio {
@@ -1297,24 +1312,26 @@ cursor: pointer;
 .mine-cloud-account-badge {
 font-size: 11px;
 color: var(--ink-gray);
-background: rgba(24, 24, 22, 0.05);
-padding: 2.5px 8.5px;
+border: 1px solid rgba(0, 0, 0, 0.12);
+background: transparent;
+padding: 1.5px 8px;
 border-radius: 999px;
 cursor: pointer;
 }
 body.night .mine-cloud-account-badge {
-background: rgba(255, 255, 255, 0.08);
+border-color: rgba(255, 255, 255, 0.15);
 }
 .mine-cloud-account-badge.linked {
 color: var(--brand-blue);
+border-color: var(--brand-blue);
 }
-/* 听歌统计横条（无中点符号，纯空格与自然分隔排版） */
+/* 听歌统计横条（线状通透感，纯空格与极细分隔线） */
 .mine-cloud-stat-bar {
 display: flex;
 align-items: center;
 justify-content: center;
-gap: 16px;
-margin-top: 12px;
+gap: 18px;
+margin-top: 14px;
 }
 .mine-stat-chip {
 display: flex;
@@ -1322,103 +1339,53 @@ align-items: baseline;
 gap: 4px;
 cursor: pointer;
 padding: 3px 6px;
-border-radius: 6px;
+border-radius: 4px;
 }
 .mine-stat-chip .stat-value {
-font-size: 15.5px;
+font-size: 16px;
 font-weight: 600;
 color: var(--ink-black);
 }
 .mine-stat-chip .stat-name {
-font-size: 11.5px;
+font-size: 12px;
 color: var(--ink-gray);
 }
 .mine-stat-chip-divider {
 width: 1px;
-height: 11px;
-background: rgba(0, 0, 0, 0.07);
+height: 12px;
+background: rgba(0, 0, 0, 0.1);
 }
 body.night .mine-stat-chip-divider {
-background: rgba(255, 255, 255, 0.09);
+background: rgba(255, 255, 255, 0.15);
 }
-/* 3. 核心功能金刚区（轻盈透亮水墨卡片，彻底禁止阴影） */
-.mine-cloud-grid {
-display: grid;
-grid-template-columns: repeat(4, 1fr);
-gap: 8px;
-padding: 0 14px;
-margin-bottom: 14px;
-flex-shrink: 0;
-}
-.mine-grid-card {
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-gap: 5px;
-padding: 10px 4px 9px;
-border-radius: 12px;
-background: rgba(0, 0, 0, 0.026);
-border: none !important;
-box-shadow: none !important;
-cursor: pointer;
-transition: background 0.15s ease, transform 0.12s ease;
-}
-.mine-grid-card:active {
-background: rgba(0, 0, 0, 0.05);
-transform: scale(0.975);
-}
-body.night .mine-grid-card {
-background: rgba(255, 255, 255, 0.04);
-box-shadow: none !important;
-}
-body.night .mine-grid-card:active {
-background: rgba(255, 255, 255, 0.075);
-}
-.grid-icon-wrap {
-width: 28px;
-height: 28px;
-display: flex;
-align-items: center;
-justify-content: center;
-background: transparent;
-color: var(--ink-black);
-}
-body.night .grid-icon-wrap {
-background: transparent;
-color: #FAF9F5;
-}
-.grid-label {
-font-size: 11.5px;
-color: var(--ink-black);
-font-weight: 500;
-white-space: nowrap;
-letter-spacing: -0.1px;
-}
-/* 4. 下半部分宣纸底色歌单 Sheet 卡片（严禁阴影） */
+/* 3. 下半部分宣纸底色线状感歌单 Sheet（严禁灰色色块与胶囊） */
 .mine-cloud-sheet {
 background: var(--card-bg, #FFFFFF);
 border-radius: 20px 20px 0 0;
-padding: 16px 14px 24px;
+padding: 16px 16px 28px;
 margin: 0;
 flex: 1;
 border: none !important;
 box-shadow: none !important;
 display: flex;
 flex-direction: column;
-gap: 11px;
+gap: 4px;
 }
 body.night .mine-cloud-sheet {
 background: #1A1A1C;
 border: none !important;
 box-shadow: none !important;
 }
-/* Sheet 顶部 Tab 栏 */
+/* Sheet 顶部 Tab 栏（线状水墨） */
 .mine-sheet-tabs {
 display: flex;
 align-items: center;
 justify-content: space-between;
-padding-bottom: 3px;
+padding-bottom: 8px;
+border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+body.night .mine-sheet-tabs {
+border-bottom-color: rgba(255, 255, 255, 0.06);
 }
 .mine-sheet-tab {
 position: relative;
@@ -1435,36 +1402,33 @@ letter-spacing: -0.2px;
 }
 .mine-sheet-tab .tab-indicator {
 position: absolute;
-bottom: -4px;
+bottom: -9px;
 width: 16px;
-height: 2.2px;
+height: 2px;
 border-radius: 2px;
 background: var(--brand-blue);
 }
 .mine-sheet-sub-tabs {
 display: flex;
 align-items: center;
-gap: 6px;
-margin-left: 12px;
+gap: 12px;
+margin-left: 14px;
 margin-right: auto;
 }
 .sub-tab-chip {
-font-size: 12px;
-font-weight: 500;
+font-size: 12.5px;
+font-weight: 400;
 color: var(--ink-gray);
-padding: 3px 8.5px;
-border-radius: 999px;
+padding: 2px 0;
+border-radius: 0;
 cursor: pointer;
-background: transparent;
-transition: all 0.15s ease;
+background: transparent !important;
+transition: color 0.15s ease;
 }
 .sub-tab-chip.active {
 color: var(--ink-black);
 font-weight: 600;
-background: rgba(0, 0, 0, 0.045);
-}
-body.night .sub-tab-chip.active {
-background: rgba(255, 255, 255, 0.08);
+background: transparent !important;
 }
 .sheet-tool-btn {
 width: 28px;
@@ -1482,46 +1446,47 @@ padding: 0;
 .sheet-tool-btn:hover {
 color: var(--ink-black);
 }
-/* 4.1 网易云标志性置顶王牌卡：【我喜欢的音乐】（严禁阴影） */
+/* 3.1 标志性置顶：【我喜欢的音乐】（线状感素雅排布，绝无灰底胶囊） */
 .mine-fav-hero-card {
 display: flex;
 align-items: center;
 gap: 12px;
-padding: 9px 10px;
-border-radius: 12px;
-background: rgba(0, 0, 0, 0.02);
+padding: 13px 4px;
+border-radius: 0;
+background: transparent !important;
 border: none !important;
+border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
 box-shadow: none !important;
 cursor: pointer;
 position: relative;
-transition: background 0.15s ease;
+transition: opacity 0.15s ease;
 }
 .mine-fav-hero-card:active {
-background: rgba(0, 0, 0, 0.04);
+opacity: 0.75;
 }
 body.night .mine-fav-hero-card {
-background: rgba(255, 255, 255, 0.035);
-box-shadow: none !important;
-}
-body.night .mine-fav-hero-card:active {
-background: rgba(255, 255, 255, 0.06);
+border-bottom-color: rgba(255, 255, 255, 0.06) !important;
 }
 .fav-hero-cover {
-width: 50px;
-height: 50px;
-border-radius: 10px;
-background: linear-gradient(135deg, #FF6666, #E03333);
+width: 48px;
+height: 48px;
+border-radius: 8px;
+background: rgba(224, 51, 51, 0.08);
+border: 1px solid rgba(224, 51, 51, 0.2);
 display: flex;
 align-items: center;
 justify-content: center;
-color: #FFFFFF;
+color: #E03333;
 flex-shrink: 0;
-border: none !important;
 box-shadow: none !important;
 }
+body.night .fav-hero-cover {
+background: rgba(224, 51, 51, 0.15);
+border-color: rgba(224, 51, 51, 0.3);
+}
 .fav-hero-heart-svg {
-width: 24px;
-height: 24px;
+width: 22px;
+height: 22px;
 }
 .fav-hero-info {
 flex: 1;
@@ -1550,10 +1515,10 @@ white-space: nowrap;
 display: inline-flex;
 align-items: center;
 gap: 4px;
-padding: 5px 11px;
+padding: 4px 10px;
 border-radius: 999px;
-background: rgba(0, 0, 0, 0.035);
-border: none !important;
+background: transparent !important;
+border: 1px solid rgba(0, 0, 0, 0.16) !important;
 box-shadow: none !important;
 color: var(--ink-black);
 font-size: 11.5px;
@@ -1562,48 +1527,49 @@ cursor: pointer;
 flex-shrink: 0;
 }
 body.night .fav-heart-mode-pill {
-background: rgba(255, 255, 255, 0.08);
-border: none !important;
-box-shadow: none !important;
+border-color: rgba(255, 255, 255, 0.2) !important;
 color: #FAF9F5;
 }
-/* 4.2 歌单列表容器与条目 */
+/* 3.2 歌单列表容器与线状条目 */
 .mine-playlists-container {
 display: flex;
 flex-direction: column;
-gap: 2px;
 }
 .mine-playlist-row {
 display: flex;
 align-items: center;
 gap: 12px;
-padding: 8px 8px;
-border-radius: 12px;
+padding: 11px 4px;
+border-radius: 0;
 cursor: pointer;
-transition: background 0.15s ease;
+border-bottom: 1px solid rgba(0, 0, 0, 0.045);
+transition: opacity 0.15s ease;
 }
 .mine-playlist-row:active {
-background: rgba(0, 0, 0, 0.035);
+opacity: 0.75;
 }
-body.night .mine-playlist-row:active {
-background: rgba(255, 255, 255, 0.045);
+body.night .mine-playlist-row {
+border-bottom-color: rgba(255, 255, 255, 0.055);
 }
 .mine-playlist-cover {
-width: 48px;
-height: 48px;
-border-radius: 10px;
+width: 46px;
+height: 46px;
+border-radius: 8px;
 object-fit: cover;
 flex-shrink: 0;
 background: #E8E8E5;
+border: 1px solid rgba(0, 0, 0, 0.06);
 }
 body.night .mine-playlist-cover {
 background: #2A2A2C;
+border-color: rgba(255, 255, 255, 0.08);
 }
 .mine-playlist-cover-placeholder {
-width: 48px;
-height: 48px;
-border-radius: 10px;
-background: rgba(0, 0, 0, 0.04);
+width: 46px;
+height: 46px;
+border-radius: 8px;
+background: transparent;
+border: 1px solid rgba(0, 0, 0, 0.09);
 color: var(--ink-gray);
 display: flex;
 align-items: center;
@@ -1611,7 +1577,7 @@ justify-content: center;
 flex-shrink: 0;
 }
 body.night .mine-playlist-cover-placeholder {
-background: rgba(255, 255, 255, 0.05);
+border-color: rgba(255, 255, 255, 0.12);
 }
 .mine-playlist-meta {
 flex: 1;
@@ -1629,7 +1595,7 @@ text-overflow: ellipsis;
 white-space: nowrap;
 }
 .mine-playlist-details {
-font-size: 12px;
+font-size: 11.5px;
 color: var(--ink-gray);
 overflow: hidden;
 text-overflow: ellipsis;
@@ -1653,51 +1619,49 @@ flex-shrink: 0;
 color: var(--ink-black);
 }
 .mine-empty-state {
-padding: 24px 16px;
+padding: 32px 16px;
 text-align: center;
 color: var(--ink-gray);
 font-size: 13px;
 }
 .mine-empty-create-btn {
-margin-top: 10px;
+margin-top: 12px;
 display: inline-flex;
 align-items: center;
 gap: 6px;
-padding: 6px 14px;
+padding: 5px 14px;
 border-radius: 999px;
-background: rgba(0, 0, 0, 0.05);
+background: transparent;
+border: 1px solid rgba(0, 0, 0, 0.16);
 color: var(--ink-black);
-font-size: 12.5px;
+font-size: 12px;
 font-weight: 500;
-border: none;
 cursor: pointer;
 }
 body.night .mine-empty-create-btn {
-background: rgba(255, 255, 255, 0.08);
+border-color: rgba(255, 255, 255, 0.2);
+color: #FAF9F5;
 }
-/* 4.3 底部系统设置折叠收纳栏 */
+/* 3.3 底部系统设置折叠收纳栏（极细水墨线状排版） */
 .mine-settings-accordion {
-margin-top: 14px;
-border-top: 1px solid rgba(0, 0, 0, 0.05);
-padding-top: 10px;
+margin-top: 16px;
+border-top: 1px solid rgba(0, 0, 0, 0.06);
+padding-top: 8px;
 }
 body.night .mine-settings-accordion {
-border-top-color: rgba(255, 255, 255, 0.06);
+border-top-color: rgba(255, 255, 255, 0.08);
 }
 .mine-settings-toggle {
 display: flex;
 align-items: center;
 justify-content: space-between;
-padding: 10px 8px;
-border-radius: 10px;
+padding: 10px 4px;
+border-radius: 6px;
 cursor: pointer;
 color: var(--ink-gray);
 }
 .mine-settings-toggle:active {
-background: rgba(0, 0, 0, 0.03);
-}
-body.night .mine-settings-toggle:active {
-background: rgba(255, 255, 255, 0.04);
+opacity: 0.7;
 }
 .mine-settings-toggle .toggle-left {
 display: flex;
@@ -5173,7 +5137,7 @@ border-radius: 18px !important;
       <div class="view-settings-page view-mine-cloud" id="paneSettings">
         <div class="settings-safe-top-bar" id="settingsSafeTopBar"></div>
 
-        <!-- 1. 网易云式顶部沉浸导航栏 -->
+        <!-- 1. 网易云式顶部沉浸导航栏（左右严格对称，中间“我的”物理绝对居中，右侧仅留搜歌） -->
         <div class="mine-cloud-top-bar">
           <button type="button" class="mine-top-icon-btn ripple-btn" onclick="openHomeSideDrawer()" title="打开侧边栏菜单">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -5184,29 +5148,16 @@ border-radius: 18px !important;
           </button>
           <div class="mine-cloud-top-title">我的</div>
           <div class="mine-cloud-top-actions">
-            <button type="button" class="mine-top-icon-btn ripple-btn" onclick="openCreatePlaylistPrompt(event)" title="新建歌单">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
-            </button>
             <button type="button" class="mine-top-icon-btn ripple-btn" onclick="openSearchView()" title="全网搜歌">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="7.2"/>
                 <line x1="16.4" y1="16.4" x2="20.8" y2="20.8"/>
-              </svg>
-            </button>
-            <button type="button" class="mine-top-icon-btn ripple-btn" onclick="openHomeSideDrawer()" title="更多设置">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <circle cx="12" cy="5" r="1" fill="currentColor"/>
-                <circle cx="12" cy="12" r="1" fill="currentColor"/>
-                <circle cx="12" cy="19" r="1" fill="currentColor"/>
               </svg>
             </button>
           </div>
         </div>
 
-        <!-- 2. 居中对称的个人资料卡 (Profile Hero) -->
+        <!-- 2. 居中对称的个人资料区 (Profile Hero) -->
         <div class="mine-cloud-profile">
           <div class="mine-avatar-anchor ripple-btn" id="mineAvatarWrap" onclick="openMineProfileEditModal()" title="点击修改头像与资料">
             <div class="mine-wa-avatar-inner">
@@ -5227,7 +5178,7 @@ border-radius: 18px !important;
             <span class="mine-cloud-account-badge ripple-btn" id="mineAccountBadge" onclick="handleMineNeteaseEntry()">网易云 待登录</span>
           </div>
 
-          <!-- 精简听歌数据统计（横向居中排列，无中点，用空格区隔） -->
+          <!-- 精简听歌数据统计（横向居中排列，线状轻盈质感，无中点，用空格区隔） -->
           <div class="mine-cloud-stat-bar">
             <div class="mine-stat-chip ripple-btn" onclick="openMineAllSongsPlaylist()">
               <span class="stat-value" id="mineStatAllCount">0</span>
@@ -5246,49 +5197,7 @@ border-radius: 18px !important;
           </div>
         </div>
 
-        <!-- 3. 核心功能金刚区（4 个轻量圆角方块卡片） -->
-        <div class="mine-cloud-grid">
-          <div class="mine-grid-card ripple-btn" onclick="openMineAllSongsPlaylist()">
-            <div class="grid-icon-wrap">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"/>
-                <polyline points="12 7 12 12 15 15"/>
-              </svg>
-            </div>
-            <span class="grid-label">最近播放</span>
-          </div>
-          <div class="mine-grid-card ripple-btn" onclick="openMineLocalPlaylist()">
-            <div class="grid-icon-wrap">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                <polyline points="9 13 12 16 15 13"/>
-                <line x1="12" y1="9" x2="12" y2="16"/>
-              </svg>
-            </div>
-            <span class="grid-label">本地音乐</span>
-          </div>
-          <div class="mine-grid-card ripple-btn" onclick="handleMineNeteaseEntry()">
-            <div class="grid-icon-wrap">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
-              </svg>
-            </div>
-            <span class="grid-label">云端歌单</span>
-          </div>
-          <div class="mine-grid-card ripple-btn" onclick="openSleepTimerModal()">
-            <div class="grid-icon-wrap">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 22h14"/>
-                <path d="M5 2h14"/>
-                <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/>
-                <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
-              </svg>
-            </div>
-            <span class="grid-label">定时关闭</span>
-          </div>
-        </div>
-
-        <!-- 4. 下半部分大宣纸底色歌单 Sheet 卡片 -->
+        <!-- 3. 下半部分宣纸底色线状感歌单 Sheet -->
         <div class="mine-cloud-sheet" id="mineCloudSheet">
           <!-- Sheet 顶部 Tab 栏 -->
           <div class="mine-sheet-tabs">
