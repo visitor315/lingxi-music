@@ -1476,3 +1476,404 @@ function submitCreatePlaylistModal() {
   }
 }
 
+/* ================== 个人资料头部与统计数据 ================== */
+const LINGXI_PROFILE_STORAGE_KEY = 'lingxi_user_profile_v1';
+const LINGXI_NETEASE_ACCOUNT_KEY = 'lingxi_netease_account_v1';
+
+const DEFAULT_LINGXI_PROFILE = {
+  nickname: '灵犀听友',
+  bio: '净享纯音',
+  avatarUrl: ''
+};
+
+function getDefaultNeteaseAccountState() {
+  return {
+    loggedIn: false,
+    uid: '',
+    nickname: '',
+    avatarUrl: '',
+    signature: '',
+    vipType: 0,
+    playlists: []
+  };
+}
+
+function getLocalUserProfile() {
+  try {
+    const raw = localStorage.getItem(LINGXI_PROFILE_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        return {
+          nickname: (parsed.nickname && String(parsed.nickname).trim()) || DEFAULT_LINGXI_PROFILE.nickname,
+          bio: (parsed.bio && String(parsed.bio).trim()) || DEFAULT_LINGXI_PROFILE.bio,
+          avatarUrl: (parsed.avatarUrl && String(parsed.avatarUrl).trim()) || ''
+        };
+      }
+    }
+  } catch (e) {}
+  return Object.assign({}, DEFAULT_LINGXI_PROFILE);
+}
+
+function saveLocalUserProfile(profile) {
+  try {
+    localStorage.setItem(LINGXI_PROFILE_STORAGE_KEY, JSON.stringify({
+      nickname: (profile && profile.nickname) || DEFAULT_LINGXI_PROFILE.nickname,
+      bio: (profile && profile.bio) || DEFAULT_LINGXI_PROFILE.bio,
+      avatarUrl: (profile && profile.avatarUrl) || ''
+    }));
+  } catch (e) {}
+}
+
+function getNeteaseAccountState() {
+  try {
+    const raw = localStorage.getItem(LINGXI_NETEASE_ACCOUNT_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        return Object.assign(getDefaultNeteaseAccountState(), parsed, {
+          playlists: Array.isArray(parsed.playlists) ? parsed.playlists : []
+        });
+      }
+    }
+  } catch (e) {}
+  return getDefaultNeteaseAccountState();
+}
+
+function saveNeteaseAccountState(accountState) {
+  try {
+    const normalized = Object.assign(getDefaultNeteaseAccountState(), accountState || {});
+    if (!Array.isArray(normalized.playlists)) normalized.playlists = [];
+    localStorage.setItem(LINGXI_NETEASE_ACCOUNT_KEY, JSON.stringify(normalized));
+  } catch (e) {}
+  if (typeof renderMinePage === 'function') renderMinePage();
+}
+
+function getCleanListenerAvatarSvg(size) {
+  const s = size || 34;
+  const sw = s <= 24 ? '1.6' : '1.45';
+  return `<svg width="${s}" height="${s}" viewBox="1.5 4.2 21 16.2" fill="none" stroke="#FFFFFF" stroke-width="${sw}" stroke-linecap="round" style="display:block;"><path d="M19.0993 10.6602C20.2113 11.9744 19.98 13.5815 19.9801 15C19.9801 18.9062 14.7132 20 12 20C9.28677 20 4.01994 18.9062 4.01994 15C4.01995 13.5815 3.78875 11.9744 4.90066 10.6602M19.0993 10.6602C18.9048 10.4303 18.6692 10.2094 18.384 10M19.0993 10.6602C19.7993 11.0634 19.9781 9.55469 19.9801 9.0625V7.18761C19.9801 5.56261 18.8629 5.00011 17.9053 5.00011C16.9477 5.00011 15.0324 6.5625 14.394 6.5625C13.6279 6.5625 13.4804 6.40636 12 6.40636C10.5197 6.40636 10.3721 6.5625 9.60601 6.5625C8.9676 6.5625 7.05236 5 6.09476 5C5.13715 5 4.01995 5.5625 4.01995 7.1875V9.0625C4.02188 9.55469 4.20072 11.0634 4.90066 10.6602M4.90066 10.6602C5.09519 10.4303 5.33082 10.2094 5.61599 10"/><path d="M12.8258 16C12.8258 16.1726 12.4647 16.3125 12.0193 16.3125C11.574 16.3125 11.2129 16.1726 11.2129 16C11.2129 15.8274 11.574 15.6875 12.0193 15.6875C12.4647 15.6875 12.8258 15.8274 12.8258 16Z"/><path d="M15.5 13.5938C15.5 14.0252 15.2834 14.375 15.0161 14.375C14.7489 14.375 14.5323 14.0252 14.5323 13.5938C14.5323 13.1623 14.7489 12.8125 15.0161 12.8125C15.2834 12.8125 15.5 13.1623 15.5 13.5938Z"/><path d="M9.5 13.5938C9.5 14.0252 9.28336 14.375 9.01613 14.375C8.74889 14.375 8.53226 14.0252 8.53226 13.5938C8.53226 13.1623 8.74889 12.8125 9.01613 12.8125C9.28336 12.8125 9.5 13.1623 9.5 13.5938Z"/><path d="M22.0004 15.4688C21.5165 15.1562 19.4197 14.375 18.6133 14.375"/><path d="M20.3871 17.9688C19.9033 17.6562 18.7742 16.875 17.9678 16.875"/><path d="M2 15.4688C2.48387 15.1562 4.58065 14.375 5.3871 14.375"/><path d="M3.61279 17.9688C4.09667 17.6562 5.2257 16.875 6.03215 16.875"/></svg>`;
+}
+
+let currentMinePlaylistSubTab = 'created';
+
+function switchMinePlaylistSubTab(tab) {
+  currentMinePlaylistSubTab = tab;
+  const createdChip = document.getElementById('subTabCreated');
+  const favChip = document.getElementById('subTabFav');
+  if (createdChip) createdChip.classList.toggle('active', tab === 'created');
+  if (favChip) favChip.classList.toggle('active', tab === 'collected');
+  renderMinePlaylists();
+}
+
+function scrollToMinePlaylists() {
+  const sheet = document.getElementById('mineCloudSheet');
+  const scrollContainer = document.getElementById('paneSettings');
+  if (sheet && scrollContainer) {
+    const topOffset = sheet.offsetTop - 50;
+    scrollContainer.scrollTo({ top: Math.max(0, topOffset), behavior: 'smooth' });
+  }
+}
+
+function openMineLocalPlaylist() {
+  const localIdx = (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).findIndex(a => a && a.id === 'alb_local');
+  if (localIdx !== -1 && typeof openPlaylistDetail === 'function') {
+    openPlaylistDetail(localIdx);
+  } else {
+    toast('本地歌曲列表未就绪');
+  }
+}
+
+function playMineFavoriteSongs() {
+  const favAlb = (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).find(a => a && a.id === 'alb_fav');
+  if (!favAlb || !Array.isArray(favAlb.songs) || favAlb.songs.length === 0) {
+    toast('我喜欢的音乐还是空的，先去红心收藏一些好歌吧');
+    return;
+  }
+  const favIdx = VINYL_ALBUMS.indexOf(favAlb);
+  if (typeof isGhostClickBlocked === 'function' && isGhostClickBlocked()) return;
+  isDiscoverRecommendationQueue = false;
+  activeRadioIndex = favIdx;
+  currentPlayingAlbumIndex = favIdx;
+  currentPlaybackQueue = [...favAlb.songs];
+  if (typeof openPlayerFull === 'function') openPlayerFull();
+  if (typeof playSongAtQueue === 'function') playSongAtQueue(0);
+  toast(`开始播放「我喜欢的音乐」共 ${favAlb.songs.length} 首`);
+}
+
+function toggleMineSettingsPanel() {
+  const panel = document.getElementById('mineSettingsPanel');
+  const toggle = document.querySelector('.mine-settings-toggle');
+  if (!panel || !toggle) return;
+  const isOpening = panel.style.display === 'none';
+  panel.style.display = isOpening ? 'block' : 'none';
+  toggle.classList.toggle('open', isOpening);
+}
+
+function openMinePlaylistMenu(albumIdx, e) {
+  if (e) {
+    if (typeof e.stopPropagation === 'function') e.stopPropagation();
+    if (typeof e.preventDefault === 'function') e.preventDefault();
+  }
+  if (albumIdx < 0 || albumIdx >= VINYL_ALBUMS.length) return;
+  activeRadioIndex = albumIdx;
+  renderPlaylistCornerMenu();
+  const menu = document.getElementById('playlistCornerMenu');
+  const backdrop = document.getElementById('playlistMenuBackdrop');
+  if (menu && backdrop) {
+    if (e && e.currentTarget) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      menu.style.top = `${Math.min(window.innerHeight - 200, rect.bottom + 4)}px`;
+      menu.style.right = `${Math.max(12, window.innerWidth - rect.right)}px`;
+    }
+    menu.classList.add('active');
+    backdrop.classList.add('active');
+  }
+}
+
+function renderMinePlaylists() {
+  const container = document.getElementById('minePlaylistsContainer');
+  if (!container) return;
+
+  const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
+  // 自建歌单：排除预置的全部歌曲(alb_all)、我喜欢(alb_fav)、本地歌曲(alb_local)
+  const customList = [];
+  albums.forEach((alb, idx) => {
+    if (alb && alb.id !== 'alb_all' && alb.id !== 'alb_fav' && alb.id !== 'alb_local') {
+      customList.push({ album: alb, originalIndex: idx });
+    }
+  });
+
+  const neteaseState = getNeteaseAccountState();
+  const neteasePlaylists = (neteaseState && Array.isArray(neteaseState.playlists)) ? neteaseState.playlists : [];
+
+  const createdCountEl = document.getElementById('mineCreatedCount');
+  if (createdCountEl) createdCountEl.textContent = String(customList.length);
+
+  const collectedCountEl = document.getElementById('mineCollectedCount');
+  if (collectedCountEl) collectedCountEl.textContent = String(neteasePlaylists.length);
+
+  if (currentMinePlaylistSubTab === 'collected') {
+    if (neteasePlaylists.length === 0) {
+      container.innerHTML = `
+        <div class="mine-empty-state">
+          <div>暂无收藏的云端歌单</div>
+          <button type="button" class="mine-empty-create-btn ripple-btn" onclick="handleMineNeteaseEntry()">
+            <span>连接网易云同步歌单</span>
+          </button>
+        </div>
+      `;
+      return;
+    }
+    // 渲染网易云收藏歌单
+    container.innerHTML = neteasePlaylists.map((pl) => {
+      const cover = pl.coverImgUrl || '';
+      const name = pl.name || '云端歌单';
+      const count = pl.trackCount || 0;
+      return `
+        <div class="mine-playlist-row ripple-btn" onclick="openNeteaseCloudPlaylist('${pl.id || ''}')">
+          ${cover ? `<img class="mine-playlist-cover" src="${cover}" alt="${name}">` : `
+            <div class="mine-playlist-cover-placeholder">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            </div>
+          `}
+          <div class="mine-playlist-meta">
+            <div class="mine-playlist-name">${escapeHtml(name)}</div>
+            <div class="mine-playlist-details">${count}首 云端收藏</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
+  // 渲染自建歌单列表
+  if (customList.length === 0) {
+    container.innerHTML = `
+      <div class="mine-empty-state">
+        <div>暂未创建专属歌单</div>
+        <button type="button" class="mine-empty-create-btn ripple-btn" onclick="openCreatePlaylistPrompt(event)">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>新建歌单</span>
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = customList.map(item => {
+    const alb = item.album;
+    const origIdx = item.originalIndex;
+    const coverUrl = alb.customCover || (alb.songs && alb.songs[0] && alb.songs[0].cover) || '';
+    const songCount = Array.isArray(alb.songs) ? alb.songs.length : 0;
+    const authorText = alb.author ? `${alb.author}` : '灵犀听友';
+
+    return `
+      <div class="mine-playlist-row ripple-btn" onclick="openPlaylistDetail(${origIdx})">
+        ${coverUrl ? `<img class="mine-playlist-cover" src="${coverUrl}" alt="${alb.title}">` : `
+          <div class="mine-playlist-cover-placeholder">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+        `}
+        <div class="mine-playlist-meta">
+          <div class="mine-playlist-name">${escapeHtml(alb.title)}</div>
+          <div class="mine-playlist-details">${songCount}首 ${escapeHtml(authorText)}</div>
+        </div>
+        <button type="button" class="mine-playlist-more-btn ripple-btn" onclick="openMinePlaylistMenu(${origIdx}, event)" title="歌单选项">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="5" r="1" fill="currentColor"/>
+            <circle cx="12" cy="12" r="1" fill="currentColor"/>
+            <circle cx="12" cy="19" r="1" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderMinePage() {
+  const page = document.getElementById('paneSettings');
+  if (!page) return;
+
+  const localProfile = getLocalUserProfile();
+  const neteaseState = getNeteaseAccountState();
+  const isLinked = !!(neteaseState && neteaseState.loggedIn);
+
+  const displayName = (isLinked && neteaseState.nickname) ? neteaseState.nickname : localProfile.nickname;
+  const displayBio = (isLinked && neteaseState.signature)
+    ? neteaseState.signature
+    : (localProfile.bio || DEFAULT_LINGXI_PROFILE.bio);
+  const displayAvatar = (isLinked && neteaseState.avatarUrl) ? neteaseState.avatarUrl : localProfile.avatarUrl;
+
+  const nameEl = document.getElementById('mineProfileName');
+  if (nameEl) nameEl.textContent = displayName;
+
+  const badgeEl = document.getElementById('mineAccountBadge');
+  if (badgeEl) {
+    badgeEl.textContent = isLinked ? `已连接网易云 - ${neteaseState.playlists.length} 个云端歌单` : '网易云 待登录';
+    badgeEl.classList.toggle('linked', isLinked);
+  }
+
+  const bioEl = document.getElementById('mineProfileBio');
+  if (bioEl) bioEl.textContent = displayBio;
+
+  const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
+  const favAlb = albums.find(a => a && a.id === 'alb_fav');
+  const allAlb = albums.find(a => a && a.id === 'alb_all');
+  const favCount = (favAlb && Array.isArray(favAlb.songs)) ? favAlb.songs.length : 0;
+  const allCount = (allAlb && Array.isArray(allAlb.songs)) ? allAlb.songs.length : 0;
+  const customCount = albums.filter(a => a && a.id !== 'alb_all' && a.id !== 'alb_fav' && a.id !== 'alb_local').length;
+
+  const favCountEl = document.getElementById('mineStatFavCount');
+  if (favCountEl) favCountEl.textContent = String(favCount);
+
+  const playlistCountEl = document.getElementById('mineStatPlaylistCount');
+  if (playlistCountEl) playlistCountEl.textContent = String(customCount);
+
+  const allCountEl = document.getElementById('mineStatAllCount');
+  if (allCountEl) allCountEl.textContent = String(allCount);
+
+  // 更新置顶王牌卡【我喜欢的音乐】副标
+  const favSubEl = document.getElementById('mineFavSubText');
+  if (favSubEl) {
+    favSubEl.textContent = `${favCount}首 心选好歌`;
+  }
+
+  const hasValidAvatar = !!(displayAvatar && /^(https?:|data:image\/)/i.test(displayAvatar));
+  const avatarImg = document.getElementById('mineProfileAvatarImg');
+  const avatarFallback = document.getElementById('mineProfileAvatarFallback');
+  if (avatarFallback) avatarFallback.innerHTML = getCleanListenerAvatarSvg(38);
+  if (avatarImg && avatarFallback) {
+    if (hasValidAvatar) {
+      avatarImg.src = displayAvatar;
+      avatarImg.style.display = 'block';
+      avatarFallback.style.display = 'none';
+      avatarImg.onerror = () => {
+        avatarImg.style.display = 'none';
+        avatarFallback.style.display = 'flex';
+      };
+    } else {
+      avatarImg.style.display = 'none';
+      avatarFallback.style.display = 'flex';
+    }
+  }
+
+  // 渲染自建歌单列表
+  renderMinePlaylists();
+}
+
+function openMineLibraryTab() {
+  if (typeof switchBottomTab === 'function') switchBottomTab('listen');
+  if (typeof switchHomeNavTab === 'function') switchHomeNavTab('library');
+}
+
+function openMineAllSongsPlaylist() {
+  const allIdx = (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).findIndex(a => a && a.id === 'alb_all');
+  if (allIdx !== -1 && typeof openPlaylistDetail === 'function') {
+    openPlaylistDetail(allIdx);
+  } else {
+    openMineLibraryTab();
+  }
+}
+
+function openMineProfileEditModal() {
+  const modal = document.getElementById('mineProfileEditModal');
+  if (!modal) return;
+  const profile = getLocalUserProfile();
+  const nameInput = document.getElementById('mineEditNameInput');
+  const bioInput = document.getElementById('mineEditBioInput');
+  const avatarInput = document.getElementById('mineEditAvatarInput');
+  if (nameInput) nameInput.value = profile.nickname || '';
+  if (bioInput) bioInput.value = profile.bio || '';
+  if (avatarInput) avatarInput.value = profile.avatarUrl || '';
+  modal.classList.add('active');
+}
+
+function closeMineProfileEditModal(e) {
+  const modal = document.getElementById('mineProfileEditModal');
+  if (!modal) return;
+  if (e && e.target !== modal && !e.target.closest('.modern-pill-cancel')) return;
+  modal.classList.remove('active');
+}
+
+function saveMineProfileEdit() {
+  const nameInput = document.getElementById('mineEditNameInput');
+  const bioInput = document.getElementById('mineEditBioInput');
+  const avatarInput = document.getElementById('mineEditAvatarInput');
+  const nickname = (nameInput && nameInput.value.trim()) || DEFAULT_LINGXI_PROFILE.nickname;
+  const bio = (bioInput && bioInput.value.trim()) || DEFAULT_LINGXI_PROFILE.bio;
+  const avatarUrl = (avatarInput && avatarInput.value.trim()) || '';
+  if (avatarUrl && !/^(https?:\/\/|data:image\/)/i.test(avatarUrl)) {
+    toast('头像链接需以 http 或 https 开头');
+    return;
+  }
+  saveLocalUserProfile({ nickname, bio, avatarUrl });
+  closeMineProfileEditModal();
+  renderMinePage();
+  toast('个人资料已更新');
+}
+
+function handleMineNeteaseEntry() {
+  openNeteaseLoginModal();
+}
+
+function openNeteaseLoginModal() {
+  const modal = document.getElementById('neteaseLoginModal');
+  if (!modal) return;
+  const state = getNeteaseAccountState();
+  const statusEl = document.getElementById('neteaseModalStatusText');
+  if (statusEl) {
+    statusEl.textContent = state.loggedIn
+      ? `当前已连接：${state.nickname || state.uid}`
+      : '当前状态：未登录（已预留网易云账号接口）';
+  }
+  modal.classList.add('active');
+}
+
+function closeNeteaseLoginModal(e) {
+  const modal = document.getElementById('neteaseLoginModal');
+  if (!modal) return;
+  if (e && e.target !== modal && !e.target.closest('.modern-pill-cancel')) return;
+  modal.classList.remove('active');
+}
+

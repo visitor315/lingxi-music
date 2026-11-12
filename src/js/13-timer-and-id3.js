@@ -271,6 +271,8 @@ function handleSystemBack() {
     closeCommentPreviewDrawer();
     return;
   }
+  const mineProfileM = document.getElementById('mineProfileEditModal');
+  const neteaseLoginM = document.getElementById('neteaseLoginModal');
   const createPlaylistM = document.getElementById('createPlaylistModalOverlay');
   const guideM = document.getElementById('beginnerGuideModal');
   const qualityM = document.getElementById('audioQualityModal');
@@ -289,8 +291,11 @@ function handleSystemBack() {
   const searchP = document.getElementById('viewSearchFull');
   const editP = document.getElementById('viewEditPlaylist');
   const detailP = document.getElementById('viewPlaylistDetail');
+  const paneSettings = document.getElementById('paneSettings');
 
-  if (createPlaylistM && createPlaylistM.classList.contains('active')) closeCreatePlaylistModal();
+  if (mineProfileM && mineProfileM.classList.contains('active')) closeMineProfileEditModal();
+  else if (neteaseLoginM && neteaseLoginM.classList.contains('active')) closeNeteaseLoginModal();
+  else if (createPlaylistM && createPlaylistM.classList.contains('active')) closeCreatePlaylistModal();
   else if (guideM && guideM.classList.contains('active')) closeBeginnerGuideModal();
   else if (qualityM && qualityM.classList.contains('active')) closeQualityModal();
   else if (sourceM && sourceM.classList.contains('active')) closeSourceSwitchModal();
@@ -548,6 +553,7 @@ function switchBottomTab(tab, targetHomeTab) {
     if (typeof updateSleepTimerUI === 'function') updateSleepTimerUI();
     if (typeof updateAudioFocusUI === 'function') updateAudioFocusUI();
     if (typeof updateVideoAutoPauseUI === 'function') updateVideoAutoPauseUI();
+    if (typeof renderMinePage === 'function') renderMinePage();
     if (typeof updateUI === 'function') updateUI();
   }
 }

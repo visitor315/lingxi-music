@@ -236,6 +236,7 @@ function persistData() {
         albums: VINYL_ALBUMS
       }));
     }
+    if (typeof renderMinePage === 'function') renderMinePage();
   } catch(e) {
     console.warn("持久化保存受限:", e);
   }

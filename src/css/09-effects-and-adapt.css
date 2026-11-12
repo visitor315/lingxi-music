@@ -216,7 +216,7 @@ body.in-pip-mode .view-player-full {
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
   padding-top: 0 !important;
-  padding-bottom: calc(84px + var(--safe-bottom, 0px)) !important;
+  padding-bottom: 16px !important;
 }
 
 .view-player-full {
@@ -265,7 +265,7 @@ body.in-pip-mode .view-player-full {
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
   padding-top: 0 !important;
-  padding-bottom: calc(122px + var(--safe-bottom, 0px)) !important;
+  padding-bottom: 16px !important;
 }
 
 /* ================== Material 3 物理水波纹体系 (1:1 移植自 hhznx) ================== */

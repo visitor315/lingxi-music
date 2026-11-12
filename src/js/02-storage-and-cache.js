@@ -193,6 +193,7 @@ function init() {
   renderSongList();
   renderLibraryAlbumPills();
   renderDiscoverPane();
+  if (typeof renderMinePage === 'function') renderMinePage();
 
   setTimeout(() => {
     const initNeedPicSongs = currentDiscoverSongs.filter(s => !s.cover && (s.pic_id || s.url_id));
