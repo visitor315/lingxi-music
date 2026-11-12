@@ -1364,7 +1364,7 @@ background: rgba(255, 255, 255, 0.25);
 .mine-cloud-sheet {
 background: #F5F5F2 !important;
 border-radius: 32px 32px 0 0 !important;
-padding: 22px 0 24px !important;
+padding: 18px 0 24px !important;
 margin: 0 !important;
 flex: 1;
 border: none !important;
@@ -1379,6 +1379,16 @@ background: #141413 !important;
 border: none !important;
 box-shadow: none !important;
 }
+/* 3.0 大圆角卡片内部最顶端分割线 */
+.mine-sheet-divider {
+width: 100%;
+height: 1px;
+background: rgba(0, 0, 0, 0.12);
+margin: 0 0 12px 0;
+}
+body.night .mine-sheet-divider {
+background: rgba(255, 255, 255, 0.12);
+}
 /* 参考图极简功能菜单列表 (Modern Item List) */
 .mine-menu-list {
 display: flex;
@@ -1388,7 +1398,7 @@ gap: 2px;
 .mine-menu-item {
 display: flex;
 align-items: center;
-padding: 13.5px 22px; /* 间距加大：左内边距 22px */
+padding: 15px 34px; /* 间距大幅增加：左内边距 34px 对齐 WhatsApp 留白比例 */
 border-radius: 0;
 cursor: pointer;
 background: transparent;
@@ -1405,14 +1415,14 @@ body.night .mine-menu-item:active {
 background: rgba(255, 255, 255, 0.06);
 }
 .mine-menu-icon-wrap {
-width: 18px;
-height: 18px;
+width: 20px;
+height: 20px;
 display: flex;
 align-items: center;
 justify-content: center;
 color: var(--ink-dark);
 flex-shrink: 0;
-margin-right: 22px; /* 图标右侧留白加大至 22px，保持左右严格对称等距 (22px == 22px) */
+margin-right: 34px; /* 图标右侧留白 34px，与左侧 34px 严格等距 (34px == 34px)，且远大于图标本身 */
 }
 body.night .mine-menu-icon-wrap {
 color: #FAF9F5;
@@ -5003,6 +5013,7 @@ border-radius: 18px !important;
 
         <!-- 3. 下半部分大圆角卡片 Sheet（与底部导航栏同色 #F5F5F2） -->
         <div class="mine-cloud-sheet" id="mineCloudSheet">
+          <div class="mine-sheet-divider"></div>
           <div class="mine-menu-list">
             <!-- 1. 喜欢音乐 -->
             <div class="mine-menu-item ripple-btn" onclick="openDiscoverFavoritePlaylist()">
