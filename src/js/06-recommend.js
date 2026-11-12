@@ -166,8 +166,30 @@ function selectLibraryAlbum(idx) {
 }
 
 let isHomeTabAnimating = false;
+let currentHomeSubTab = 'recommend';
+
+function switchHomeSubTab(subTab) {
+  currentHomeSubTab = (subTab === 'heart') ? 'heart' : 'recommend';
+  const tabHeart = document.getElementById('topTabHeart');
+  const tabRecommend = document.getElementById('topTabRecommend');
+  const hero = document.getElementById('discoverHeroSection');
+  const feed = document.getElementById('discoverFeedBody');
+  const stub = document.getElementById('homeHeartStub');
+
+  const isHeart = currentHomeSubTab === 'heart';
+  if (tabHeart) tabHeart.classList.toggle('active', isHeart);
+  if (tabRecommend) tabRecommend.classList.toggle('active', !isHeart);
+  if (hero) hero.style.display = isHeart ? 'none' : '';
+  if (feed) feed.style.display = isHeart ? 'none' : '';
+  if (stub) stub.style.display = isHeart ? 'flex' : 'none';
+}
 
 function switchHomeNavTab(tab, immediate = false) {
+  const homeNavTitles = document.getElementById('homeNavTitles');
+  const libraryNavTitles = document.getElementById('libraryNavTitles');
+  if (homeNavTitles) homeNavTitles.style.display = (tab === 'library') ? 'none' : 'flex';
+  if (libraryNavTitles) libraryNavTitles.style.display = (tab === 'library') ? 'flex' : 'none';
+
   if (tab === currentHomeTab && !immediate) return;
   currentHomeTab = tab;
 

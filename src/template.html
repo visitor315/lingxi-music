@@ -84,39 +84,27 @@
 
       </button>
 
-      <div class="listen-nav-titles home-search-pill-wrap" id="homeNavTitles">
+      <div class="listen-nav-titles" id="homeNavTitles">
 
-        <button type="button" class="home-top-search-pill ripple-btn" id="homeSearchTrigger" onclick="openSearchView()" title="搜索歌曲、歌手或歌词">
+        <span class="nav-tag-btn" id="topTabHeart" onclick="switchHomeSubTab('heart')">心动</span>
 
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-
-            <circle cx="11" cy="11" r="7.5"/>
-
-            <line x1="16.6" y1="16.6" x2="21" y2="21"/>
-
-          </svg>
-
-          <span class="home-top-search-placeholder">搜索歌曲、歌手或歌词</span>
-
-        </button>
+        <span class="nav-tag-btn active" id="topTabRecommend" onclick="switchHomeSubTab('recommend')">推荐</span>
 
       </div>
 
-      <div class="listen-nav-titles" id="settingsNavTitles" style="display:none;"><span class="nav-tag-btn active" style="cursor:default;">我的</span></div>
+      <div class="listen-nav-titles" id="libraryNavTitles" style="display:none;"><span class="nav-tag-btn active nav-single-title">乐库</span></div>
+
+      <div class="listen-nav-titles" id="settingsNavTitles" style="display:none;"><span class="nav-tag-btn active nav-single-title">我的</span></div>
 
       <div class="listen-header-actions" id="headerRightActions">
 
-        <button type="button" class="icon-btn header-search-btn header-recognize-btn ripple-btn" id="headerRecognizeBtn" onclick="handleAudioRecognizeClick()" title="听歌识曲">
+        <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" id="headerSearchBtn" onclick="openSearchView()" title="全网搜歌">
 
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
 
-            <circle cx="6.6" cy="16.2" r="2.6"/>
+            <circle cx="11" cy="11" r="7.2"/>
 
-            <path d="M9.2 16.2V5.3c1.6 1.25 3.25 1.75 3.8 3.65"/>
-
-            <path d="M15.2 9.3a4.2 4.2 0 0 1 0 5.4"/>
-
-            <path d="M17.9 6.8a7.4 7.4 0 0 1 0 10.4"/>
+            <line x1="16.4" y1="16.4" x2="20.8" y2="20.8"/>
 
           </svg>
 
@@ -168,15 +156,24 @@
 
 
 
-            <div class="discover-hero-section">
+            <div class="discover-hero-section" id="discoverHeroSection">
               <div class="hero-cards-scroll" id="discoverHeroCards">
                 <!-- 顶部竖向推荐大卡由 JS 动态渲染并同步封面 -->
               </div>
             </div>
 
             <!-- 推荐多板块流：宝藏佳作、推荐歌单与私人精选 -->
-            <div class="discover-feed-body">
+            <div class="discover-feed-body" id="discoverFeedBody">
               <div id="discoverSectionsContainer"></div>
+            </div>
+
+            <!-- 顶部「心动」标签轻量预览占位 -->
+            <div class="home-heart-stub" id="homeHeartStub" style="display:none;">
+              <div class="home-heart-stub-card">
+                <div class="home-heart-stub-title">心动频道</div>
+                <div class="home-heart-stub-desc">新页面扩展预留区 确定采用顶部双标签后再编排独立歌单与氛围内容</div>
+                <button type="button" class="home-heart-stub-btn ripple-btn" onclick="switchHomeSubTab('recommend')">返回推荐页</button>
+              </div>
             </div>
 
           </div>
@@ -1927,6 +1924,10 @@
         <div class="side-menu-item ripple-btn" onclick="closeHomeSideDrawer(); openSearchView();">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
           <span>全网搜歌</span>
+        </div>
+        <div class="side-menu-item ripple-btn" onclick="closeHomeSideDrawer(); handleAudioRecognizeClick();">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.6" cy="16.2" r="2.6"/><path d="M9.2 16.2V5.3c1.6 1.25 3.25 1.75 3.8 3.65"/><path d="M15.2 9.3a4.2 4.2 0 0 1 0 5.4"/><path d="M17.9 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+          <span>听歌识曲</span>
         </div>
         <div class="side-menu-item ripple-btn" onclick="closeHomeSideDrawer(); triggerFileImport();">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
