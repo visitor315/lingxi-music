@@ -1773,10 +1773,18 @@ function renderMinePage() {
   const allCountEl = document.getElementById('mineStatAllCount');
   if (allCountEl) allCountEl.textContent = String(allCount);
 
-  // 更新置顶王牌卡【我喜欢的音乐】副标
+  // 更新置顶【我喜欢的音乐】副标与菜单副标
   const favSubEl = document.getElementById('mineFavSubText');
   if (favSubEl) {
-    favSubEl.textContent = `${favCount}首 心选好歌`;
+    favSubEl.textContent = `${favCount}首 心选收藏`;
+  }
+  const sleepTimerSub = document.getElementById('mineSleepTimerSub');
+  if (sleepTimerSub && typeof sleepTimerRemainingSec !== 'undefined') {
+    sleepTimerSub.textContent = sleepTimerRemainingSec > 0 ? `将在 ${Math.ceil(sleepTimerRemainingSec / 60)} 分钟后停止播放` : '未开启';
+  }
+  const appVerSub = document.getElementById('mineAppVerSub');
+  if (appVerSub && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.version) {
+    appVerSub.textContent = `当前版本 v${APP_CONFIG.version}`;
   }
 
   const hasValidAvatar = !!(displayAvatar && /^(https?:|data:image\/)/i.test(displayAvatar));

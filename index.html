@@ -1147,20 +1147,17 @@ background: #141413 !important;
 body.night .view-settings-page {
 background: #14171A !important;
 }
-/* 顶部吸顶沉浸式状态栏防护遮罩（对齐最顶部冷雾青黛色，绝不发黄） */
+/* 顶部吸顶沉浸式状态栏防护遮罩（完全透明直接透出页面背景，彻底消灭色差） */
 .settings-safe-top-bar {
-position: sticky !important;
-top: 0 !important;
-left: 0 !important;
-right: 0 !important;
+position: relative !important;
 width: 100% !important;
 height: var(--safe-top, 38px) !important;
-background: #96A7B3 !important;
+background: transparent !important;
 z-index: 50;
 flex-shrink: 0;
 }
 body.night .settings-safe-top-bar {
-background: #14171A !important;
+background: transparent !important;
 }
 /* 1. 网易云式顶部沉浸导航栏（纯通透，无中间标题，左右双图标，绝不遮挡头像） */
 .mine-cloud-top-bar {
@@ -1352,18 +1349,17 @@ background: rgba(255, 255, 255, 0.35);
 body.night .mine-stat-chip-divider {
 background: rgba(255, 255, 255, 0.25);
 }
-/* 3. 歌单内容区：下半部分网易云大卡片 (Sheet)，与底部导航栏同色 */
+/* 3. 功能中心区：下半部分圆角大卡片 (Sheet)，与底部导航栏同色 */
 .mine-cloud-sheet {
 background: #F5F5F2 !important;
-border-radius: 24px 24px 0 0 !important;
-padding: 18px 16px 20px !important;
+border-radius: 28px 28px 0 0 !important;
+padding: 16px 14px 20px !important;
 margin: 0 !important;
 flex: 1;
 border: none !important;
 box-shadow: none !important;
 display: flex;
 flex-direction: column;
-gap: 4px;
 min-height: 65vh;
 box-sizing: border-box;
 }
@@ -1372,231 +1368,66 @@ background: #141413 !important;
 border: none !important;
 box-shadow: none !important;
 }
-/* 歌单卡片头部：大方清晰，杜绝零碎 */
-.mine-sheet-header-clean {
+/* 参考图极简功能菜单列表 (Modern Item List) */
+.mine-menu-list {
+display: flex;
+flex-direction: column;
+gap: 2px;
+}
+.mine-menu-item {
 display: flex;
 align-items: center;
-justify-content: space-between;
-padding: 4px 2px 14px;
-}
-.mine-sheet-title {
-font-size: 16.5px;
-font-weight: 600;
-color: var(--ink-black);
-letter-spacing: -0.2px;
-}
-.mine-create-pl-btn {
-width: 32px;
-height: 32px;
-border-radius: 50%;
-border: none;
+gap: 16px;
+padding: 14px 10px;
+border-radius: 14px;
+cursor: pointer;
 background: transparent;
+transition: background 0.15s ease, opacity 0.15s ease;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+.mine-menu-item:active {
+background: rgba(0, 0, 0, 0.04);
+opacity: 0.8;
+}
+body.night .mine-menu-item:active {
+background: rgba(255, 255, 255, 0.06);
+}
+.mine-menu-icon-wrap {
+width: 24px;
+height: 24px;
+display: flex;
+align-items: center;
+justify-content: center;
 color: var(--ink-dark);
-display: inline-flex;
-align-items: center;
-justify-content: center;
-cursor: pointer;
-padding: 0;
-}
-.mine-create-pl-btn:active {
-color: var(--ink-black);
-transform: scale(0.92);
-}
-/* 3.1 标志性置顶：【我喜欢的音乐】（线状感素雅排布，绝无灰底胶囊） */
-.mine-fav-hero-card {
-display: flex;
-align-items: center;
-gap: 12px;
-padding: 13px 4px;
-border-radius: 0;
-background: transparent !important;
-border: none !important;
-border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
-box-shadow: none !important;
-cursor: pointer;
-position: relative;
-transition: opacity 0.15s ease;
-}
-.mine-fav-hero-card:active {
-opacity: 0.75;
-}
-body.night .mine-fav-hero-card {
-border-bottom-color: rgba(255, 255, 255, 0.06) !important;
-}
-.fav-hero-cover {
-width: 48px;
-height: 48px;
-border-radius: 8px;
-background: rgba(224, 51, 51, 0.08);
-border: 1px solid rgba(224, 51, 51, 0.2);
-display: flex;
-align-items: center;
-justify-content: center;
-color: #E03333;
 flex-shrink: 0;
-box-shadow: none !important;
 }
-body.night .fav-hero-cover {
-background: rgba(224, 51, 51, 0.15);
-border-color: rgba(224, 51, 51, 0.3);
+body.night .mine-menu-icon-wrap {
+color: #FAF9F5;
 }
-.fav-hero-heart-svg {
-width: 22px;
-height: 22px;
-}
-.fav-hero-info {
+.mine-menu-content {
 flex: 1;
 min-width: 0;
 display: flex;
 flex-direction: column;
 gap: 3px;
 }
-.fav-hero-title {
-font-size: 14.5px;
-font-weight: 600;
+.mine-menu-title {
+font-size: 15.5px;
+font-weight: 500;
 color: var(--ink-black);
 letter-spacing: -0.2px;
-overflow: hidden;
-text-overflow: ellipsis;
-white-space: nowrap;
+line-height: 1.25;
 }
-.fav-hero-sub {
-font-size: 11.5px;
-color: var(--ink-gray);
-overflow: hidden;
-text-overflow: ellipsis;
-white-space: nowrap;
-}
-.fav-heart-mode-pill {
-display: inline-flex;
-align-items: center;
-gap: 4px;
-padding: 4px 10px;
-border-radius: 999px;
-background: transparent !important;
-border: 1px solid rgba(0, 0, 0, 0.16) !important;
-box-shadow: none !important;
-color: var(--ink-black);
-font-size: 11.5px;
-font-weight: 500;
-cursor: pointer;
-flex-shrink: 0;
-}
-body.night .fav-heart-mode-pill {
-border-color: rgba(255, 255, 255, 0.2) !important;
-color: #FAF9F5;
-}
-/* 3.2 歌单列表容器与线状条目 */
-.mine-playlists-container {
-display: flex;
-flex-direction: column;
-}
-.mine-playlist-row {
-display: flex;
-align-items: center;
-gap: 12px;
-padding: 11px 4px;
-border-radius: 0;
-cursor: pointer;
-border-bottom: 1px solid rgba(0, 0, 0, 0.045);
-transition: opacity 0.15s ease;
-}
-.mine-playlist-row:active {
-opacity: 0.75;
-}
-body.night .mine-playlist-row {
-border-bottom-color: rgba(255, 255, 255, 0.055);
-}
-.mine-playlist-cover {
-width: 46px;
-height: 46px;
-border-radius: 8px;
-object-fit: cover;
-flex-shrink: 0;
-background: #E8E8E5;
-border: 1px solid rgba(0, 0, 0, 0.06);
-}
-body.night .mine-playlist-cover {
-background: #2A2A2C;
-border-color: rgba(255, 255, 255, 0.08);
-}
-.mine-playlist-cover-placeholder {
-width: 46px;
-height: 46px;
-border-radius: 8px;
-background: transparent;
-border: 1px solid rgba(0, 0, 0, 0.09);
-color: var(--ink-gray);
-display: flex;
-align-items: center;
-justify-content: center;
-flex-shrink: 0;
-}
-body.night .mine-playlist-cover-placeholder {
-border-color: rgba(255, 255, 255, 0.12);
-}
-.mine-playlist-meta {
-flex: 1;
-min-width: 0;
-display: flex;
-flex-direction: column;
-gap: 3px;
-}
-.mine-playlist-name {
-font-size: 14.5px;
-font-weight: 500;
-color: var(--ink-black);
-overflow: hidden;
-text-overflow: ellipsis;
-white-space: nowrap;
-}
-.mine-playlist-details {
-font-size: 11.5px;
-color: var(--ink-gray);
-overflow: hidden;
-text-overflow: ellipsis;
-white-space: nowrap;
-}
-.mine-playlist-more-btn {
-width: 32px;
-height: 32px;
-border-radius: 50%;
-border: none;
-background: transparent;
-color: var(--ink-gray);
-display: inline-flex;
-align-items: center;
-justify-content: center;
-cursor: pointer;
-padding: 0;
-flex-shrink: 0;
-}
-.mine-playlist-more-btn:active {
-color: var(--ink-black);
-}
-.mine-empty-state {
-padding: 32px 16px;
-text-align: center;
-color: var(--ink-gray);
-font-size: 13px;
-}
-.mine-empty-create-btn {
-margin-top: 12px;
-display: inline-flex;
-align-items: center;
-gap: 6px;
-padding: 5px 14px;
-border-radius: 999px;
-background: transparent;
-border: 1px solid rgba(0, 0, 0, 0.16);
-color: var(--ink-black);
+.mine-menu-subtitle {
 font-size: 12px;
-font-weight: 500;
-cursor: pointer;
+color: var(--ink-gray);
+line-height: 1.2;
 }
-body.night .mine-empty-create-btn {
-border-color: rgba(255, 255, 255, 0.2);
-color: #FAF9F5;
+.mine-menu-arrow {
+color: var(--ink-light);
+flex-shrink: 0;
+opacity: 0.6;
 }
 /* 3.3 底部系统设置折叠收纳栏（极细水墨线状排版） */
 .mine-settings-accordion {
@@ -5144,40 +4975,103 @@ border-radius: 18px !important;
           </div>
         </div>
 
-        <!-- 3. 下半部分白底卡片 Sheet（一路贯通到底部，与底部栏底色 100% 一致） -->
+        <!-- 3. 下半部分大圆角卡片 Sheet（与底部导航栏同色 #F5F5F2） -->
         <div class="mine-cloud-sheet" id="mineCloudSheet">
-          <!-- 歌单卡片头部：大方清晰，杜绝零碎 -->
-          <div class="mine-sheet-header-clean">
-            <span class="mine-sheet-title">我的歌单</span>
-            <button type="button" class="mine-create-pl-btn ripple-btn" onclick="openCreatePlaylistPrompt(event)" title="新建歌单">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
-            </button>
-          </div>
-
-          <!-- 置顶卡：【我喜欢的音乐】 -->
-          <div class="mine-fav-hero-card ripple-btn" onclick="openDiscoverFavoritePlaylist()">
-            <div class="fav-hero-cover">
-              <svg viewBox="0 0 24 24" class="fav-hero-heart-svg" fill="currentColor">
-                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-              </svg>
+          <div class="mine-menu-list">
+            <!-- 1. 我喜欢的音乐 -->
+            <div class="mine-menu-item ripple-btn" onclick="openDiscoverFavoritePlaylist()">
+              <div class="mine-menu-icon-wrap">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+              </div>
+              <div class="mine-menu-content">
+                <div class="mine-menu-title">我喜欢的音乐</div>
+                <div class="mine-menu-subtitle" id="mineFavSubText">0首 心选收藏</div>
+              </div>
+              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </div>
-            <div class="fav-hero-info">
-              <div class="fav-hero-title">我喜欢的音乐</div>
-              <div class="fav-hero-sub" id="mineFavSubText">0首 心选好歌</div>
-            </div>
-            <button type="button" class="fav-heart-mode-pill ripple-btn" onclick="event.stopPropagation(); playMineFavoriteSongs();" title="播放我喜欢的音乐">
-              <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor">
-                <polygon points="6 4 20 12 6 20 6 4"/>
-              </svg>
-              <span>心动模式</span>
-            </button>
-          </div>
 
-          <!-- 自建歌单列表容器 -->
-          <div class="mine-playlists-container" id="minePlaylistsContainer"></div>
+            <!-- 2. 本地与下载歌曲 -->
+            <div class="mine-menu-item ripple-btn" onclick="openMineLocalPlaylist()">
+              <div class="mine-menu-icon-wrap">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18V5l12-2v13"/>
+                  <circle cx="6" cy="18" r="3"/>
+                  <circle cx="18" cy="16" r="3"/>
+                </svg>
+              </div>
+              <div class="mine-menu-content">
+                <div class="mine-menu-title">本地与下载歌曲</div>
+                <div class="mine-menu-subtitle">管理手机本地已下载的音频文件</div>
+              </div>
+              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+
+            <!-- 3. 外观与个性化 -->
+            <div class="mine-menu-item ripple-btn" onclick="openThemeSettingsSubpage()">
+              <div class="mine-menu-icon-wrap">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C22 6.5 17.5 2 12 2z"/>
+                </svg>
+              </div>
+              <div class="mine-menu-content">
+                <div class="mine-menu-title">外观与主题风格</div>
+                <div class="mine-menu-subtitle">古典水墨宣纸、深色模式与界面定制</div>
+              </div>
+              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+
+            <!-- 4. 定时关闭睡眠模式 -->
+            <div class="mine-menu-item ripple-btn" onclick="openSleepTimerModal()">
+              <div class="mine-menu-icon-wrap">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </div>
+              <div class="mine-menu-content">
+                <div class="mine-menu-title">定时关闭睡眠模式</div>
+                <div class="mine-menu-subtitle" id="mineSleepTimerSub">未开启</div>
+              </div>
+              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+
+            <!-- 5. 清理缓存 -->
+            <div class="mine-menu-item ripple-btn" onclick="clearCachedMedia()">
+              <div class="mine-menu-icon-wrap">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+              </div>
+              <div class="mine-menu-content">
+                <div class="mine-menu-title">清理本地播放缓存</div>
+                <div class="mine-menu-subtitle" id="mineCacheSizeSub">释放存储空间</div>
+              </div>
+              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+
+            <!-- 6. 检查版本更新 -->
+            <div class="mine-menu-item ripple-btn" onclick="checkAppUpdate(true)">
+              <div class="mine-menu-icon-wrap">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="16" x2="12" y2="12"/>
+                  <line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+              </div>
+              <div class="mine-menu-content">
+                <div class="mine-menu-title">检查版本更新</div>
+                <div class="mine-menu-subtitle" id="mineAppVerSub">当前版本 v2.6.8</div>
+              </div>
+              <svg class="mine-menu-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -14844,10 +14738,18 @@ function renderMinePage() {
   const allCountEl = document.getElementById('mineStatAllCount');
   if (allCountEl) allCountEl.textContent = String(allCount);
 
-  // 更新置顶王牌卡【我喜欢的音乐】副标
+  // 更新置顶【我喜欢的音乐】副标与菜单副标
   const favSubEl = document.getElementById('mineFavSubText');
   if (favSubEl) {
-    favSubEl.textContent = `${favCount}首 心选好歌`;
+    favSubEl.textContent = `${favCount}首 心选收藏`;
+  }
+  const sleepTimerSub = document.getElementById('mineSleepTimerSub');
+  if (sleepTimerSub && typeof sleepTimerRemainingSec !== 'undefined') {
+    sleepTimerSub.textContent = sleepTimerRemainingSec > 0 ? `将在 ${Math.ceil(sleepTimerRemainingSec / 60)} 分钟后停止播放` : '未开启';
+  }
+  const appVerSub = document.getElementById('mineAppVerSub');
+  if (appVerSub && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.version) {
+    appVerSub.textContent = `当前版本 v${APP_CONFIG.version}`;
   }
 
   const hasValidAvatar = !!(displayAvatar && /^(https?:|data:image\/)/i.test(displayAvatar));
