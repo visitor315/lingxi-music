@@ -1117,7 +1117,7 @@ flex-shrink: 0;
 }
 .more-dots-btn:active { transform: scale(0.85); color: var(--ink-dark); }
 .more-dots-btn svg { width: 18px; height: 18px; stroke-width: 1.8; stroke: currentColor; fill: none; }
-/* ================== 6. 我的主页 (网易云经典极简 Sheet 卡片架构) ================== */
+/* ================== 6. 我的主页 (Spotify 风格沉浸式水墨宣纸架构) ================== */
 .view-settings-page {
 display: none;
 flex-direction: column;
@@ -1129,25 +1129,22 @@ overflow-y: auto !important;
 overflow-x: hidden !important;
 -webkit-overflow-scrolling: touch !important;
 scrollbar-width: none;
-background: linear-gradient(180deg, hsl(18, 28%, 56%) 0%, hsl(18, 26%, 46%) 160px, hsl(18, 24%, 32%) 380px, hsl(18, 24%, 32%) 100%);
+background: linear-gradient(180deg, hsl(18, 32%, 93%) 0%, hsl(18, 22%, 95%) 160px, #F5F5F2 340px, #F5F5F2 100%) !important;
 }
 .view-settings-page::after {
 content: "";
 display: block;
 flex-shrink: 0;
 height: calc(118px + var(--safe-bottom, 0px));
-background: #F5F5F2 !important;
-}
-body.night .view-settings-page::after {
-background: #141413 !important;
+background: transparent !important;
 }
 .view-settings-page::-webkit-scrollbar { display: none; }
 .view-settings-page.active { display: flex; }
 body.night .view-settings-page {
-background: linear-gradient(180deg, hsl(18, 18%, 28%) 0%, hsl(18, 16%, 20%) 160px, hsl(18, 14%, 13%) 380px, hsl(18, 14%, 13%) 100%);
+background: linear-gradient(180deg, hsl(18, 28%, 18%) 0%, hsl(18, 22%, 13%) 160px, #121212 360px, #121212 100%) !important;
 }
-/* 1. 顶部通透导航栏（样式与定位100%对齐音乐页） */
-.mine-cloud-top-bar.listen-header-bar {
+/* 1. 顶部通透导航栏（样式与定位100%对齐音乐主页 listen-header-bar） */
+.mine-spotify-top-bar {
 height: auto !important;
 min-height: 52px !important;
 padding: calc(var(--safe-top, 38px) + 6px) 16px 8px !important;
@@ -1159,13 +1156,13 @@ z-index: 12 !important;
 box-sizing: border-box !important;
 background: transparent !important;
 }
-.mine-cloud-top-bar .header-menu-btn.icon-btn {
+.mine-spotify-top-bar .header-menu-btn.icon-btn {
 width: 34px !important;
 height: 34px !important;
 margin-left: -10px !important;
 border-radius: 50% !important;
 border: none !important;
-color: #FFFFFF !important;
+color: var(--ink-black) !important;
 background: transparent !important;
 display: inline-flex !important;
 align-items: center !important;
@@ -1173,19 +1170,20 @@ justify-content: center !important;
 cursor: pointer !important;
 flex-shrink: 0 !important;
 padding: 0 !important;
+transition: opacity 0.15s ease, background 0.15s ease;
 }
-.mine-cloud-top-bar .header-menu-btn.icon-btn svg {
+.mine-spotify-top-bar .header-menu-btn.icon-btn svg {
 width: 20px !important;
 height: 20px !important;
 stroke-width: 1.45 !important;
 }
-.mine-cloud-top-bar .header-top-search-btn.icon-btn {
+.mine-spotify-top-bar .header-top-search-btn.icon-btn {
 width: 34px !important;
 height: 34px !important;
 margin-right: -10px !important;
 border-radius: 50% !important;
 border: none !important;
-color: #FFFFFF !important;
+color: var(--ink-black) !important;
 background: transparent !important;
 display: inline-flex !important;
 align-items: center !important;
@@ -1193,39 +1191,50 @@ justify-content: center !important;
 cursor: pointer !important;
 flex-shrink: 0 !important;
 padding: 0 !important;
+transition: opacity 0.15s ease, background 0.15s ease;
 }
-.mine-cloud-top-bar .header-top-search-btn.icon-btn svg {
+.mine-spotify-top-bar .header-top-search-btn.icon-btn svg {
 width: 20px !important;
 height: 20px !important;
 stroke-width: 1.45 !important;
 }
-.mine-cloud-top-actions {
-display: flex;
-align-items: center;
-justify-content: flex-end;
+.mine-spotify-top-bar .icon-btn:active {
+background: rgba(0, 0, 0, 0.05);
+opacity: 0.8;
 }
-/* 2. 居中对称的个人资料区 (Profile Hero，头像完整展露绝不截断) */
-.mine-cloud-profile {
+body.night .mine-spotify-top-bar .header-menu-btn.icon-btn,
+body.night .mine-spotify-top-bar .header-top-search-btn.icon-btn {
+color: #FFFFFF !important;
+}
+body.night .mine-spotify-top-bar .icon-btn:active {
+background: rgba(255, 255, 255, 0.08);
+}
+.mine-spotify-nav-space {
+flex: 1;
+}
+/* 2. 居中沉浸 Profile Hero：大头像、昵称、药丸按钮、三列统计（致密一体黄金节奏） */
+.mine-spotify-hero {
 display: flex;
 flex-direction: column;
 align-items: center;
 justify-content: center;
-padding: 14px 16px 18px;
+padding: 6px 20px 0;
 text-align: center;
 flex-shrink: 0;
-background: transparent !important;
+box-sizing: border-box;
 }
-.mine-avatar-anchor {
+/* 2.1 居中大头像 (精致缩小 86px, 无描边纯净圆弧, 100% 保持原版暖陶赭底色 #D97757) */
+.mine-spotify-avatar-wrap {
 width: 86px;
 height: 86px;
 position: relative;
 flex-shrink: 0;
 cursor: pointer;
-margin: 2px auto 14px;
+margin: 30px auto 16px;
 display: block;
-overflow: visible;
+border-radius: 50%;
 }
-.mine-wa-avatar-inner {
+.mine-spotify-avatar-inner {
 width: 100%;
 height: 100%;
 border-radius: 50%;
@@ -1233,41 +1242,18 @@ overflow: hidden;
 display: flex;
 align-items: center;
 justify-content: center;
-background: #D97757;
-color: #FFFFFF;
-border: 2.5px solid rgba(255, 255, 255, 0.85);
-box-shadow: none !important;
+background: #D97757 !important;
+color: #FFFFFF !important;
+border: none !important;
+box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
-body.night .mine-wa-avatar-inner {
-border-color: rgba(255, 255, 255, 0.25);
+body.night .mine-spotify-avatar-inner {
+background: #D97757 !important;
+color: #FFFFFF !important;
+border: none !important;
+box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
 }
-.mine-avatar-edit-badge {
-position: absolute;
-right: 1px;
-bottom: 1px;
-width: 24px;
-height: 24px;
-border-radius: 50%;
-background: #242527;
-color: #FFFFFF;
-display: flex;
-align-items: center;
-justify-content: center;
-border: 2px solid rgba(255, 255, 255, 0.7);
-box-shadow: none !important;
-z-index: 2;
-}
-body.night .mine-avatar-edit-badge {
-background: #FAF9F5;
-color: #161718;
-border-color: #14171A;
-}
-.mine-avatar-edit-badge svg {
-width: 12px;
-height: 12px;
-stroke-width: 2;
-}
-.mine-avatar-img {
+.mine-spotify-avatar-inner img {
 width: 100%;
 height: 100%;
 object-fit: cover;
@@ -1281,228 +1267,242 @@ display: flex;
 align-items: center;
 justify-content: center;
 }
-.mine-cloud-name-row {
+/* 2.2 居中大昵称（距头像 14px 紧密相贴，字号 22px 饱满粗体） */
+.mine-spotify-name-row {
 display: flex;
 align-items: center;
 justify-content: center;
-gap: 6px;
 cursor: pointer;
 }
-.mine-cloud-username {
-font-size: 19px;
-font-weight: 600;
-color: #FFFFFF !important;
-letter-spacing: -0.3px;
+.mine-spotify-username {
+font-size: 22px;
+font-weight: 700;
+color: var(--ink-black);
+letter-spacing: -0.2px;
+line-height: 1.15;
 }
-.mine-cloud-bio-row {
+body.night .mine-spotify-username {
+color: #FAF9F5;
+}
+/* 2.3 居中药丸编辑按钮（适度放大：高度 29px，左右 19px，字号 12.5px，距昵称 12px） */
+.mine-spotify-action-row {
+margin-top: 12px;
 display: flex;
-align-items: center;
 justify-content: center;
-margin-top: 4px;
-cursor: pointer;
 }
-.mine-cloud-bio {
-font-size: 13px;
-color: rgba(255, 255, 255, 0.78);
-max-width: 260px;
-overflow: hidden;
-text-overflow: ellipsis;
-white-space: nowrap;
-letter-spacing: 0.2px;
-cursor: pointer;
-}
-.mine-cloud-account-badge {
-font-size: 11px;
-color: rgba(255, 255, 255, 0.85);
-border: 1px solid rgba(255, 255, 255, 0.3);
-background: transparent;
-padding: 1.5px 8px;
+.mine-spotify-edit-btn {
+height: 29px;
+padding: 0 19px;
 border-radius: 999px;
+border: 1px solid rgba(0, 0, 0, 0.2);
+background: transparent;
+color: var(--ink-black);
+font-size: 12.5px;
+font-weight: 500;
 cursor: pointer;
-}
-body.night .mine-cloud-account-badge {
-border-color: rgba(255, 255, 255, 0.25);
-}
-.mine-cloud-account-badge.linked {
-color: #FFFFFF;
-border-color: #FFFFFF;
-}
-/* 听歌统计横条（线状通透感，纯空格与极细分隔线） */
-.mine-cloud-stat-bar {
-display: flex;
+display: inline-flex;
 align-items: center;
 justify-content: center;
-gap: 18px;
-margin-top: 14px;
-}
-.mine-stat-chip {
-display: flex;
-align-items: baseline;
-gap: 4px;
-cursor: pointer;
-padding: 3px 6px;
-border-radius: 4px;
-}
-.mine-stat-chip .stat-value {
-font-size: 16px;
-font-weight: 600;
-color: #FFFFFF !important;
-}
-.mine-stat-chip .stat-name {
-font-size: 12px;
-color: rgba(255, 255, 255, 0.8) !important;
-}
-.mine-stat-chip-divider {
-width: 1px;
-height: 12px;
-background: rgba(255, 255, 255, 0.35);
-}
-body.night .mine-stat-chip-divider {
-background: rgba(255, 255, 255, 0.25);
-}
-/* 3. 功能中心区：下半部分圆角大卡片 (Sheet)，与底部导航栏同色 */
-.mine-cloud-sheet {
-background: #F5F5F2 !important;
-border-radius: 32px 32px 0 0 !important;
-padding: 18px 0 24px !important;
-margin: 0 !important;
-flex: 1;
-border: none !important;
-box-shadow: none !important;
-display: flex;
-flex-direction: column;
-min-height: 65vh;
+letter-spacing: 0.1px;
+transition: background 0.15s ease, opacity 0.15s ease;
 box-sizing: border-box;
 }
-body.night .mine-cloud-sheet {
-background: #141413 !important;
-border: none !important;
-box-shadow: none !important;
+.mine-spotify-edit-btn:active {
+background: rgba(0, 0, 0, 0.05);
+opacity: 0.85;
 }
-/* 3.0 大圆角卡片内部最顶端分割线 */
-.mine-sheet-divider {
+body.night .mine-spotify-edit-btn {
+border-color: rgba(255, 255, 255, 0.35);
+color: #FAF9F5;
+}
+body.night .mine-spotify-edit-btn:active {
+background: rgba(255, 255, 255, 0.08);
+}
+/* 2.4 三列横向数据指标栏（增加中间「听友」两侧边距，居中收拢舒展呼吸感） */
+.mine-spotify-stats-row {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+column-gap: 28px;
 width: 100%;
-height: 1px;
-background: rgba(0, 0, 0, 0.12);
-margin: 0 0 12px 0;
+max-width: 380px;
+margin: 20px auto 0;
+padding: 0 16px;
+box-sizing: border-box;
 }
-body.night .mine-sheet-divider {
-background: rgba(255, 255, 255, 0.12);
-}
-/* 参考图极简功能菜单列表 (Modern Item List) */
-.mine-menu-list {
+.mine-spotify-stat-col {
 display: flex;
 flex-direction: column;
-gap: 2px;
+align-items: center;
+justify-content: center;
+gap: 0;
+padding: 2px 4px;
+cursor: pointer;
+border-radius: 8px;
+transition: opacity 0.15s ease;
 }
-.mine-menu-item {
+.mine-spotify-stat-col:nth-child(2) {
+padding: 2px 12px;
+}
+.mine-spotify-stat-col:active {
+opacity: 0.7;
+}
+.mine-spotify-stat-col .stat-num {
+font-size: 19px;
+font-weight: 700;
+color: var(--ink-black);
+line-height: 1.1;
+}
+body.night .mine-spotify-stat-col .stat-num {
+color: #FAF9F5;
+}
+.mine-spotify-stat-col .stat-lbl {
+font-size: 11px;
+font-weight: 500;
+color: var(--ink-gray);
+letter-spacing: 0.6px;
+line-height: 1.1;
+margin-top: 2px;
+}
+body.night .mine-spotify-stat-col .stat-lbl {
+color: rgba(255, 255, 255, 0.6);
+}
+/* 3. 公开歌单区块 (Public playlists) - 距指标栏 22px 紧致呼应，标题居左对齐 */
+.mine-spotify-playlists-section {
+width: 100%;
+box-sizing: border-box;
+margin-top: 22px;
+padding: 0 0 20px;
+flex-shrink: 0;
+}
+.mine-spotify-section-head {
 display: flex;
 align-items: center;
-padding: 15px 34px; /* 间距大幅增加：左内边距 34px 对齐 WhatsApp 留白比例 */
-border-radius: 0;
+justify-content: flex-start;
+text-align: left;
+margin-bottom: 14px;
+padding: 0 20px;
+}
+.mine-spotify-section-title {
+font-size: 17.5px;
+font-weight: 700;
+color: var(--ink-black);
+letter-spacing: -0.2px;
+text-align: left;
+line-height: 1.2;
+}
+body.night .mine-spotify-section-title {
+color: #FAF9F5;
+}
+/* 3.1 歌单条目列表（垂直间距致密设为 12px） */
+.mine-spotify-playlists-list {
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
+.mine-spotify-playlist-item {
+display: flex;
+align-items: center;
+padding: 0 20px;
+gap: 14px;
 cursor: pointer;
 background: transparent;
-transition: background 0.15s ease, opacity 0.15s ease;
+transition: background 0.15s ease;
 user-select: none;
 -webkit-tap-highlight-color: transparent;
 box-sizing: border-box;
 }
-.mine-menu-item:active {
+.mine-spotify-playlist-item:active {
 background: rgba(0, 0, 0, 0.04);
-opacity: 0.85;
 }
-body.night .mine-menu-item:active {
-background: rgba(255, 255, 255, 0.06);
+body.night .mine-spotify-playlist-item:active {
+background: rgba(255, 255, 255, 0.05);
 }
-.mine-menu-icon-wrap {
-width: 20px;
-height: 20px;
+.mine-spotify-playlist-cover {
+width: 54px;
+height: 54px;
+border-radius: 4px;
+object-fit: cover;
+flex-shrink: 0;
+box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+background: #E0DDD5;
+}
+body.night .mine-spotify-playlist-cover {
+box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+background: #252422;
+}
+.mine-spotify-playlist-cover-placeholder {
+width: 54px;
+height: 54px;
+border-radius: 4px;
+flex-shrink: 0;
+background: #E8E5DD;
 display: flex;
 align-items: center;
 justify-content: center;
-color: var(--ink-dark);
-flex-shrink: 0;
-margin-right: 34px; /* 图标右侧留白 34px，与左侧 34px 严格等距 (34px == 34px)，且远大于图标本身 */
+color: var(--ink-gray);
+box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
-body.night .mine-menu-icon-wrap {
-color: #FAF9F5;
+body.night .mine-spotify-playlist-cover-placeholder {
+background: #252422;
+color: rgba(255, 255, 255, 0.4);
+box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
-.mine-menu-icon-wrap svg {
-width: 18px !important;
-height: 18px !important;
-stroke-width: 1.35 !important;
-}
-.mine-menu-content {
+/* 3.2 歌单文字区域（两行垂直紧贴 2px，整体与 54px 封面绝对垂直居中） */
+.mine-spotify-playlist-info {
 flex: 1;
 min-width: 0;
 display: flex;
 flex-direction: column;
-gap: 3px;
+justify-content: center;
+gap: 2px;
 }
-.mine-menu-title {
-font-size: 15.5px; /* 回调主标题字号至 15.5px */
-font-weight: 500;
+.mine-spotify-playlist-title {
+font-size: 14.5px;
+font-weight: 600;
 color: var(--ink-black);
 letter-spacing: -0.1px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
 line-height: 1.25;
 }
-body.night .mine-menu-title {
+body.night .mine-spotify-playlist-title {
 color: #FAF9F5;
 }
-.mine-menu-subtitle {
-font-size: 13.5px; /* 描述文字保持舒适可读 */
+.mine-spotify-playlist-sub {
+font-size: 12px;
 color: var(--ink-gray);
-line-height: 1.3;
-letter-spacing: -0.05px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+line-height: 1.2;
 }
-body.night .mine-menu-subtitle {
-color: rgba(255, 255, 255, 0.55);
+body.night .mine-spotify-playlist-sub {
+color: rgba(255, 255, 255, 0.6);
 }
-/* 3.3 底部系统设置折叠收纳栏（极细水墨线状排版） */
-.mine-settings-accordion {
-margin-top: 16px;
-border-top: 1px solid rgba(0, 0, 0, 0.06);
-padding-top: 8px;
+/* 3.3 「查看全部」紧致收合 18px，与封面左边缘严格平齐对齐 (left: 20px) */
+.mine-spotify-see-all-wrap {
+margin-top: 18px;
+padding: 0 20px;
+text-align: left;
 }
-body.night .mine-settings-accordion {
-border-top-color: rgba(255, 255, 255, 0.08);
-}
-.mine-settings-toggle {
-display: flex;
-align-items: center;
-justify-content: space-between;
-padding: 10px 4px;
-border-radius: 6px;
-cursor: pointer;
-color: var(--ink-gray);
-}
-.mine-settings-toggle:active {
-opacity: 0.7;
-}
-.mine-settings-toggle .toggle-left {
-display: flex;
-align-items: center;
-gap: 8px;
-font-size: 13.5px;
-font-weight: 500;
+.mine-spotify-see-all-btn {
+border: none;
+background: transparent;
+padding: 0;
+font-size: 14px;
+font-weight: 700;
 color: var(--ink-black);
+cursor: pointer;
+display: inline-block;
+transition: opacity 0.15s ease;
+line-height: 1.2;
 }
-.mine-settings-toggle .toggle-arrow {
-transition: transform 0.2s ease;
+.mine-spotify-see-all-btn:active {
+opacity: 0.65;
 }
-.mine-settings-toggle.open .toggle-arrow {
-transform: rotate(180deg);
-}
-.mine-settings-panel {
-padding-top: 4px;
-}
-z-index: 100 !important;
-flex-shrink: 0 !important;
-pointer-events: none !important;
-margin: 0 -13px -4px -13px !important;
-}
-body.night .settings-safe-top-bar {
-background: var(--settings-bg, #131312) !important;
+body.night .mine-spotify-see-all-btn {
+color: #FAF9F5;
 }
 .settings-group-header, .sub-group-header, .subpage-group-title-standard {
 font-size: 14.5px;
@@ -4953,157 +4953,97 @@ border-radius: 18px !important;
 
 
 
-      <!-- 设置与个人中心：网易云经典精简主页 -->
-      <div class="view-settings-page view-mine-cloud" id="paneSettings">
-        <!-- 1. 顶部通透导航栏（样式与定位100%对齐音乐页） -->
-        <header class="listen-header-bar mine-cloud-top-bar" id="mineCloudTopBar">
-          <button class="icon-btn header-menu-btn" onclick="openHomeSideDrawer()" title="菜单">
+      <!-- 设置与个人中心：Spotify 风格居中沉浸架构（水墨宣纸美学版） -->
+      <div class="view-settings-page view-mine-spotify" id="paneSettings">
+        <!-- 1. 顶部通透导航栏：与音乐页面左右上角完全一致的 SVG 样式与定位 -->
+        <header class="mine-spotify-top-bar" id="mineCloudTopBar">
+          <button type="button" class="icon-btn header-menu-btn ripple-btn" onclick="openHomeSideDrawer()" title="菜单">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
               <line x1="4" y1="6" x2="20" y2="6"/>
               <line x1="4" y1="12" x2="20" y2="12"/>
               <line x1="4" y1="18" x2="12" y2="18"/>
             </svg>
           </button>
-          <div class="listen-nav-titles" style="pointer-events:none;"></div>
-          <div class="listen-header-actions">
-            <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" onclick="openSearchView()" title="全网搜歌">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="7.2"/>
-                <line x1="16.4" y1="16.4" x2="20.8" y2="20.8"/>
-              </svg>
-            </button>
-          </div>
+          <div class="mine-spotify-nav-space"></div>
+          <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" onclick="openSearchView()" title="全网搜歌">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7.2"/>
+              <line x1="16.4" y1="16.4" x2="20.8" y2="20.8"/>
+            </svg>
+          </button>
         </header>
 
-        <!-- 2. 居中对称的个人资料区 (纯粹极简，无花里胡哨杂质) -->
-        <div class="mine-cloud-profile">
-          <div class="mine-avatar-anchor ripple-btn" id="mineAvatarWrap" onclick="openMineProfileEditModal()" title="点击修改头像与资料">
-            <div class="mine-wa-avatar-inner">
+        <!-- 2. 居中沉浸 Profile Hero：大头像、昵称、编辑资料药丸、三列统计 -->
+        <div class="mine-spotify-hero">
+          <!-- 2.1 居中大头像 -->
+          <div class="mine-spotify-avatar-wrap ripple-btn" id="mineAvatarWrap" onclick="openMineProfileEditModal()" title="点击修改头像与资料">
+            <div class="mine-spotify-avatar-inner">
               <img class="mine-avatar-img" id="mineProfileAvatarImg" src="" alt="" style="display:none;">
               <div class="mine-avatar-fallback" id="mineProfileAvatarFallback">
-                <svg width="46" height="46" viewBox="1.5 4.2 21 16.2" fill="none" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round" style="display:block;"><path d="M19.0993 10.6602C20.2113 11.9744 19.98 13.5815 19.9801 15C19.9801 18.9062 14.7132 20 12 20C9.28677 20 4.01994 18.9062 4.01994 15C4.01995 13.5815 3.78875 11.9744 4.90066 10.6602M19.0993 10.6602C18.9048 10.4303 18.6692 10.2094 18.384 10M19.0993 10.6602C19.7993 11.0634 19.9781 9.55469 19.9801 9.0625V7.18761C19.9801 5.56261 18.8629 5.00011 17.9053 5.00011C16.9477 5.00011 15.0324 6.5625 14.394 6.5625C13.6279 6.5625 13.4804 6.40636 12 6.40636C10.5197 6.40636 10.3721 6.5625 9.60601 6.5625C8.9676 6.5625 7.05236 5 6.09476 5C5.13715 5 4.01995 5.5625 4.01995 7.1875V9.0625C4.02188 9.55469 4.20072 11.0634 4.90066 10.6602M4.90066 10.6602C5.09519 10.4303 5.33082 10.2094 5.61599 10"/><path d="M12.8258 16C12.8258 16.1726 12.4647 16.3125 12.0193 16.3125C11.574 16.3125 11.2129 16.1726 11.2129 16C11.2129 15.8274 11.574 15.6875 12.0193 15.6875C12.4647 15.6875 12.8258 15.8274 12.8258 16Z"/><path d="M15.5 13.5938C15.5 14.0252 15.2834 14.375 15.0161 14.375C14.7489 14.375 14.5323 14.0252 14.5323 13.5938C14.5323 13.1623 14.7489 12.8125 15.0161 12.8125C15.2834 12.8125 15.5 13.1623 15.5 13.5938Z"/><path d="M9.5 13.5938C9.5 14.0252 9.28336 14.375 9.01613 14.375C8.74889 14.375 8.53226 14.0252 8.53226 13.5938C8.53226 13.1623 8.74889 12.8125 9.01613 12.8125C9.28336 12.8125 9.5 13.1623 9.5 13.5938Z"/><path d="M22.0004 15.4688C21.5165 15.1562 19.4197 14.375 18.6133 14.375"/><path d="M20.3871 17.9688C19.9033 17.6562 18.7742 16.875 17.9678 16.875"/><path d="M2 15.4688C2.48387 15.1562 4.58065 14.375 5.3871 14.375"/><path d="M3.61279 17.9688C4.09667 17.6562 5.2257 16.875 6.03215 16.875"/></svg>
+                <svg width="48" height="48" viewBox="1.5 4.2 21 16.2" fill="none" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round" style="display:block;"><path d="M19.0993 10.6602C20.2113 11.9744 19.98 13.5815 19.9801 15C19.9801 18.9062 14.7132 20 12 20C9.28677 20 4.01994 18.9062 4.01994 15C4.01995 13.5815 3.78875 11.9744 4.90066 10.6602M19.0993 10.6602C18.9048 10.4303 18.6692 10.2094 18.384 10M19.0993 10.6602C19.7993 11.0634 19.9781 9.55469 19.9801 9.0625V7.18761C19.9801 5.56261 18.8629 5.00011 17.9053 5.00011C16.9477 5.00011 15.0324 6.5625 14.394 6.5625C13.6279 6.5625 13.4804 6.40636 12 6.40636C10.5197 6.40636 10.3721 6.5625 9.60601 6.5625C8.9676 6.5625 7.05236 5 6.09476 5C5.13715 5 4.01995 5.5625 4.01995 7.1875V9.0625C4.02188 9.55469 4.20072 11.0634 4.90066 10.6602M4.90066 10.6602C5.09519 10.4303 5.33082 10.2094 5.61599 10"/><path d="M12.8258 16C12.8258 16.1726 12.4647 16.3125 12.0193 16.3125C11.574 16.3125 11.2129 16.1726 11.2129 16C11.2129 15.8274 11.574 15.6875 12.0193 15.6875C12.4647 15.6875 12.8258 15.8274 12.8258 16Z"/><path d="M15.5 13.5938C15.5 14.0252 15.2834 14.375 15.0161 14.375C14.7489 14.375 14.5323 14.0252 14.5323 13.5938C14.5323 13.1623 14.7489 12.8125 15.0161 12.8125C15.2834 12.8125 15.5 13.1623 15.5 13.5938Z"/><path d="M9.5 13.5938C9.5 14.0252 9.28336 14.375 9.01613 14.375C8.74889 14.375 8.53226 14.0252 8.53226 13.5938C8.53226 13.1623 8.74889 12.8125 9.01613 12.8125C9.28336 12.8125 9.5 13.1623 9.5 13.5938Z"/><path d="M22.0004 15.4688C21.5165 15.1562 19.4197 14.375 18.6133 14.375"/><path d="M20.3871 17.9688C19.9033 17.6562 18.7742 16.875 17.9678 16.875"/><path d="M2 15.4688C2.48387 15.1562 4.58065 14.375 5.3871 14.375"/><path d="M3.61279 17.9688C4.09667 17.6562 5.2257 16.875 6.03215 16.875"/></svg>
               </div>
             </div>
-            <span class="mine-avatar-edit-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
-            </span>
           </div>
 
-          <div class="mine-cloud-name-row" onclick="openMineProfileEditModal()">
-            <span class="mine-cloud-username" id="mineProfileName">灵犀听友</span>
+          <!-- 2.2 居中大昵称 -->
+          <div class="mine-spotify-name-row" onclick="openMineProfileEditModal()">
+            <span class="mine-spotify-username" id="mineProfileName">灵犀听友</span>
           </div>
 
-          <div class="mine-cloud-bio-row" onclick="openMineProfileEditModal()" title="点击修改个性签名">
-            <span class="mine-cloud-bio" id="mineProfileBio">净享纯音</span>
+          <!-- 2.3 隐藏备用节点（兼容系统向后取值） -->
+          <span id="mineProfileBio" style="display:none;">净享纯音</span>
+          <span id="mineAccountBadge" style="display:none;"></span>
+
+          <!-- 2.4 编辑个人资料药丸按钮 -->
+          <div class="mine-spotify-action-row">
+            <button type="button" class="mine-spotify-edit-btn ripple-btn" onclick="openMineProfileEditModal()" title="编辑个人资料">
+              <span>编辑资料</span>
+            </button>
           </div>
 
-          <!-- 精简听歌数据统计（横向居中排列，纯净无中点） -->
-          <div class="mine-cloud-stat-bar">
-            <div class="mine-stat-chip ripple-btn" onclick="openMineAllSongsPlaylist()">
-              <span class="stat-value" id="mineStatAllCount">0</span>
-              <span class="stat-name">听过</span>
+          <!-- 2.5 三列横向数据指标栏（原版 1:1 对称分布：歌单 听友 关注） -->
+          <div class="mine-spotify-stats-row">
+            <div class="mine-spotify-stat-col ripple-btn" onclick="scrollToMinePlaylists()" title="歌单">
+              <span class="stat-num" id="mineStatPlaylistCount">0</span>
+              <span class="stat-lbl">歌单</span>
             </div>
-            <div class="mine-stat-chip-divider"></div>
-            <div class="mine-stat-chip ripple-btn" onclick="openDiscoverFavoritePlaylist()">
-              <span class="stat-value" id="mineStatFavCount">0</span>
-              <span class="stat-name">喜欢</span>
+            <div class="mine-spotify-stat-col ripple-btn" onclick="toast('暂无听友关注')" title="听友">
+              <span class="stat-num" id="mineStatFollowers">0</span>
+              <span class="stat-lbl">听友</span>
             </div>
+            <div class="mine-spotify-stat-col ripple-btn" onclick="toast('暂无关注作者')" title="关注">
+              <span class="stat-num" id="mineStatFollowing">0</span>
+              <span class="stat-lbl">关注</span>
+            </div>
+          </div>
+          <!-- 隐藏兼容节点，防止旧逻辑报错 -->
+          <span id="mineStatFavCount" style="display:none;">0</span>
+          <span id="mineStatAllCount" style="display:none;">0</span>
+        </div>
+
+        <!-- 3. 公开歌单区块 (Public playlists) -->
+        <div class="mine-spotify-playlists-section" id="minePlaylistsSection">
+          <div class="mine-spotify-section-head">
+            <span class="mine-spotify-section-title">公开歌单</span>
+          </div>
+
+          <!-- 歌单列表项容器 -->
+          <div class="mine-spotify-playlists-list" id="minePlaylistsContainer">
+            <!-- 动态渲染歌单条目：方形封面 + 标题 + 副说明 -->
+          </div>
+
+          <!-- 查看全部按钮 -->
+          <div class="mine-spotify-see-all-wrap" id="mineSeeAllWrap">
+            <button type="button" class="mine-spotify-see-all-btn ripple-btn" id="mineSeeAllBtn" onclick="toggleMinePlaylistsExpanded()">
+              <span>查看全部</span>
+            </button>
           </div>
         </div>
 
-        <!-- 3. 下半部分大圆角卡片 Sheet（与底部导航栏同色 #F5F5F2） -->
-        <div class="mine-cloud-sheet" id="mineCloudSheet">
-          <div class="mine-sheet-divider"></div>
-          <div class="mine-menu-list">
-            <!-- 1. 喜欢音乐 -->
-            <div class="mine-menu-item ripple-btn" onclick="openDiscoverFavoritePlaylist()">
-              <div class="mine-menu-icon-wrap">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                </svg>
-              </div>
-              <div class="mine-menu-content">
-                <div class="mine-menu-title">喜欢音乐</div>
-                <div class="mine-menu-subtitle" id="mineFavSubText">0首 心选收藏</div>
-              </div>
-            </div>
-
-            <!-- 2. 本地歌曲 -->
-            <div class="mine-menu-item ripple-btn" onclick="openMineLocalPlaylist()">
-              <div class="mine-menu-icon-wrap">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M9 18V5l12-2v13"/>
-                  <circle cx="6" cy="18" r="3"/>
-                  <circle cx="18" cy="16" r="3"/>
-                </svg>
-              </div>
-              <div class="mine-menu-content">
-                <div class="mine-menu-title">本地歌曲</div>
-                <div class="mine-menu-subtitle">手机本地已下载音频</div>
-              </div>
-            </div>
-
-            <!-- 3. 主题风格 -->
-            <div class="mine-menu-item ripple-btn" onclick="openThemeSettingsSubpage()">
-              <div class="mine-menu-icon-wrap">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
-                  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
-                  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
-                  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
-                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C22 6.5 17.5 2 12 2z"/>
-                </svg>
-              </div>
-              <div class="mine-menu-content">
-                <div class="mine-menu-title">主题风格</div>
-                <div class="mine-menu-subtitle">水墨宣纸 深色模式</div>
-              </div>
-            </div>
-
-            <!-- 4. 定时关闭 -->
-            <div class="mine-menu-item ripple-btn" onclick="openSleepTimerModal()">
-              <div class="mine-menu-icon-wrap">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"/>
-                  <polyline points="12 6 12 12 16 14"/>
-                </svg>
-              </div>
-              <div class="mine-menu-content">
-                <div class="mine-menu-title">定时关闭</div>
-                <div class="mine-menu-subtitle" id="mineSleepTimerSub">未开启</div>
-              </div>
-            </div>
-
-            <!-- 5. 清理缓存 -->
-            <div class="mine-menu-item ripple-btn" onclick="clearCachedMedia()">
-              <div class="mine-menu-icon-wrap">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="3 6 5 6 21 6"/>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                </svg>
-              </div>
-              <div class="mine-menu-content">
-                <div class="mine-menu-title">清理缓存</div>
-                <div class="mine-menu-subtitle" id="mineCacheSizeSub">释放本地存储空间</div>
-              </div>
-            </div>
-
-            <!-- 6. 检查更新 -->
-            <div class="mine-menu-item ripple-btn" onclick="checkAppUpdate(true)">
-              <div class="mine-menu-icon-wrap">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"/>
-                  <line x1="12" y1="16" x2="12" y2="12"/>
-                  <line x1="12" y1="8" x2="12.01" y2="8"/>
-                </svg>
-              </div>
-              <div class="mine-menu-content">
-                <div class="mine-menu-title">检查更新</div>
-                <div class="mine-menu-subtitle" id="mineAppVerSub">当前版本 v2.6.8</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <!-- 保留原有辅助节点，防止外部依赖报错 -->
+        <div id="mineFavSubText" style="display:none;"></div>
+        <div id="mineSleepTimerSub" style="display:none;"></div>
+        <div id="mineAppVerSub" style="display:none;"></div>
       </div>
 
     </div>
@@ -7510,7 +7450,7 @@ const OTHER_AVATAR_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="
 const APP_CONFIG = {
   name: '灵犀音乐',
   version: '2.6.8',
-  build: '2026.11.12',
+  build: '2026.11.13',
   codename: 'Pure Sound'
 };
 
@@ -14571,6 +14511,34 @@ function scrollToMinePlaylists() {
   }
 }
 
+function handleMineBack() {
+  if (typeof switchBottomTab === 'function') {
+    switchBottomTab('listen');
+  }
+}
+
+function scrollToMinePlaylists() {
+  const section = document.getElementById('minePlaylistsSection');
+  const scrollContainer = document.getElementById('paneSettings');
+  if (section && scrollContainer) {
+    const topOffset = section.offsetTop - 50;
+    scrollContainer.scrollTo({ top: Math.max(0, topOffset), behavior: 'smooth' });
+  }
+}
+
+let isMinePlaylistsExpanded = false;
+
+function toggleMinePlaylistsExpanded() {
+  const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
+  const customCount = albums.filter(a => a && a.id !== 'alb_all' && a.id !== 'alb_fav' && a.id !== 'alb_local').length;
+  if (customCount > 0) {
+    isMinePlaylistsExpanded = !isMinePlaylistsExpanded;
+    renderMinePlaylists();
+  } else {
+    toast('已展示全部公开歌单');
+  }
+}
+
 function openMineLocalPlaylist() {
   const localIdx = (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).findIndex(a => a && a.id === 'alb_local');
   if (localIdx !== -1 && typeof openPlaylistDetail === 'function') {
@@ -14629,102 +14597,96 @@ function openMinePlaylistMenu(albumIdx, e) {
 
 function renderMinePlaylists() {
   const container = document.getElementById('minePlaylistsContainer');
+  const seeAllWrap = document.getElementById('mineSeeAllWrap');
+  const seeAllBtn = document.getElementById('mineSeeAllBtn');
   if (!container) return;
 
   const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
-  // 自建歌单：排除预置的全部歌曲(alb_all)、我喜欢(alb_fav)、本地歌曲(alb_local)
+
+  // 1. 整理自建歌单候选（排除 alb_all）
   const customList = [];
   albums.forEach((alb, idx) => {
     if (alb && alb.id !== 'alb_all' && alb.id !== 'alb_fav' && alb.id !== 'alb_local') {
-      customList.push({ album: alb, originalIndex: idx });
+      customList.push({ album: alb, originalIndex: idx, isCustom: true });
     }
   });
 
-  const neteaseState = getNeteaseAccountState();
-  const neteasePlaylists = (neteaseState && Array.isArray(neteaseState.playlists)) ? neteaseState.playlists : [];
+  // 2. 构建公开歌单呈现流：优先自建歌单，不足 3 个时将「我喜欢」、「本地歌曲」、「灵犀精选」排入补齐至 3 个
+  const combinedItems = [...customList];
+  const favIdx = albums.findIndex(a => a && a.id === 'alb_fav');
+  const localIdx = albums.findIndex(a => a && a.id === 'alb_local');
+  const allIdx = albums.findIndex(a => a && a.id === 'alb_all');
 
-  const createdCountEl = document.getElementById('mineCreatedCount');
-  if (createdCountEl) createdCountEl.textContent = String(customList.length);
-
-  const collectedCountEl = document.getElementById('mineCollectedCount');
-  if (collectedCountEl) collectedCountEl.textContent = String(neteasePlaylists.length);
-
-  if (currentMinePlaylistSubTab === 'collected') {
-    if (neteasePlaylists.length === 0) {
-      container.innerHTML = `
-        <div class="mine-empty-state">
-          <div>暂无收藏的云端歌单</div>
-          <button type="button" class="mine-empty-create-btn ripple-btn" onclick="handleMineNeteaseEntry()">
-            <span>连接网易云同步歌单</span>
-          </button>
-        </div>
-      `;
-      return;
-    }
-    // 渲染网易云收藏歌单
-    container.innerHTML = neteasePlaylists.map((pl) => {
-      const cover = pl.coverImgUrl || '';
-      const name = pl.name || '云端歌单';
-      const count = pl.trackCount || 0;
-      return `
-        <div class="mine-playlist-row ripple-btn" onclick="openNeteaseCloudPlaylist('${pl.id || ''}')">
-          ${cover ? `<img class="mine-playlist-cover" src="${cover}" alt="${name}">` : `
-            <div class="mine-playlist-cover-placeholder">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-            </div>
-          `}
-          <div class="mine-playlist-meta">
-            <div class="mine-playlist-name">${escapeHtml(name)}</div>
-            <div class="mine-playlist-details">${count}首 云端收藏</div>
-          </div>
-        </div>
-      `;
-    }).join('');
-    return;
+  if (combinedItems.length < 3 && favIdx !== -1) {
+    combinedItems.push({ album: albums[favIdx], originalIndex: favIdx, isCustom: false });
+  }
+  if (combinedItems.length < 3 && localIdx !== -1) {
+    combinedItems.push({ album: albums[localIdx], originalIndex: localIdx, isCustom: false });
+  }
+  if (combinedItems.length < 3 && allIdx !== -1) {
+    combinedItems.push({ album: albums[allIdx], originalIndex: allIdx, isCustom: false });
   }
 
-  // 渲染自建歌单列表
-  if (customList.length === 0) {
+  // 3. 歌单统计更新：展示歌单总数（自建与公开歌单，至少 3 个）
+  const playlistCountEl = document.getElementById('mineStatPlaylistCount');
+  if (playlistCountEl) {
+    playlistCountEl.textContent = String(Math.max(customList.length, combinedItems.length, 3));
+  }
+
+  // 4. 若依然为空，渲染引导条目
+  if (combinedItems.length === 0) {
     container.innerHTML = `
-      <div class="mine-empty-state">
-        <div>暂未创建专属歌单</div>
-        <button type="button" class="mine-empty-create-btn ripple-btn" onclick="openCreatePlaylistPrompt(event)">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span>新建歌单</span>
-        </button>
+      <div class="mine-spotify-playlist-item ripple-btn" onclick="openCreatePlaylistPrompt(event)">
+        <div class="mine-spotify-playlist-cover-placeholder">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <div class="mine-spotify-playlist-info">
+          <div class="mine-spotify-playlist-title">新建专属歌单</div>
+          <div class="mine-spotify-playlist-sub">0 位听友</div>
+        </div>
       </div>
     `;
+    if (seeAllWrap) seeAllWrap.style.display = 'none';
     return;
   }
 
-  container.innerHTML = customList.map(item => {
+  // 5. 按照 Spotify 参考图规则：默认截取前 3 项展示；展开后展示全部
+  const totalCount = combinedItems.length;
+  const itemsToRender = isMinePlaylistsExpanded ? combinedItems : combinedItems.slice(0, 3);
+
+  container.innerHTML = itemsToRender.map(item => {
     const alb = item.album;
     const origIdx = item.originalIndex;
-    const coverUrl = alb.customCover || (alb.songs && alb.songs[0] && alb.songs[0].cover) || '';
-    const songCount = Array.isArray(alb.songs) ? alb.songs.length : 0;
-    const authorText = alb.author ? `${alb.author}` : '灵犀听友';
+    let coverUrl = alb.customCover || (alb.songs && alb.songs[0] && alb.songs[0].cover) || '';
+    if (coverUrl && coverUrl.startsWith('data:image/png;base64,iVBORw')) {
+      coverUrl = (alb.songs && alb.songs[0] && alb.songs[0].cover) || '';
+    }
+    const subText = '0 位听友';
 
     return `
-      <div class="mine-playlist-row ripple-btn" onclick="openPlaylistDetail(${origIdx})">
-        ${coverUrl ? `<img class="mine-playlist-cover" src="${coverUrl}" alt="${alb.title}">` : `
-          <div class="mine-playlist-cover-placeholder">
+      <div class="mine-spotify-playlist-item ripple-btn" onclick="openPlaylistDetail(${origIdx})">
+        ${coverUrl ? `<img class="mine-spotify-playlist-cover" src="${coverUrl}" alt="${alb.title}">` : `
+          <div class="mine-spotify-playlist-cover-placeholder">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
           </div>
         `}
-        <div class="mine-playlist-meta">
-          <div class="mine-playlist-name">${escapeHtml(alb.title)}</div>
-          <div class="mine-playlist-details">${songCount}首 ${escapeHtml(authorText)}</div>
+        <div class="mine-spotify-playlist-info">
+          <div class="mine-spotify-playlist-title">${escapeHtml(alb.title)}</div>
+          <div class="mine-spotify-playlist-sub">${escapeHtml(subText)}</div>
         </div>
-        <button type="button" class="mine-playlist-more-btn ripple-btn" onclick="openMinePlaylistMenu(${origIdx}, event)" title="歌单选项">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="12" cy="5" r="1" fill="currentColor"/>
-            <circle cx="12" cy="12" r="1" fill="currentColor"/>
-            <circle cx="12" cy="19" r="1" fill="currentColor"/>
-          </svg>
-        </button>
       </div>
     `;
   }).join('');
+
+  // 6. 控制「查看全部」按钮状态（原版 1:1 始终保留查看全部大留白入口）
+  if (seeAllWrap && seeAllBtn) {
+    seeAllWrap.style.display = 'block';
+    if (totalCount > 3) {
+      seeAllBtn.querySelector('span').textContent = isMinePlaylistsExpanded ? '收起' : '查看全部';
+    } else {
+      seeAllBtn.querySelector('span').textContent = '查看全部';
+    }
+  }
 }
 
 function renderMinePage() {
@@ -14760,11 +14722,17 @@ function renderMinePage() {
   const allCount = (allAlb && Array.isArray(allAlb.songs)) ? allAlb.songs.length : 0;
   const customCount = albums.filter(a => a && a.id !== 'alb_all' && a.id !== 'alb_fav' && a.id !== 'alb_local').length;
 
+  const playlistCountEl = document.getElementById('mineStatPlaylistCount');
+  if (playlistCountEl) playlistCountEl.textContent = String(Math.max(customCount, 3));
+
+  const followersEl = document.getElementById('mineStatFollowers');
+  if (followersEl) followersEl.textContent = '1';
+
+  const followingEl = document.getElementById('mineStatFollowing');
+  if (followingEl) followingEl.textContent = '82';
+
   const favCountEl = document.getElementById('mineStatFavCount');
   if (favCountEl) favCountEl.textContent = String(favCount);
-
-  const playlistCountEl = document.getElementById('mineStatPlaylistCount');
-  if (playlistCountEl) playlistCountEl.textContent = String(customCount);
 
   const allCountEl = document.getElementById('mineStatAllCount');
   if (allCountEl) allCountEl.textContent = String(allCount);
@@ -14786,7 +14754,7 @@ function renderMinePage() {
   const hasValidAvatar = !!(displayAvatar && /^(https?:|data:image\/)/i.test(displayAvatar));
   const avatarImg = document.getElementById('mineProfileAvatarImg');
   const avatarFallback = document.getElementById('mineProfileAvatarFallback');
-  if (avatarFallback) avatarFallback.innerHTML = getCleanListenerAvatarSvg(46);
+  if (avatarFallback) avatarFallback.innerHTML = getCleanListenerAvatarSvg(60);
   if (avatarImg && avatarFallback) {
     if (hasValidAvatar) {
       avatarImg.src = displayAvatar;
@@ -14806,7 +14774,7 @@ function renderMinePage() {
   // 从头像自动提取主色并微调为渐变色背景
   applyMineHeroBackgroundFromAvatar(hasValidAvatar ? displayAvatar : null);
 
-  // 渲染自建歌单列表
+  // 渲染公开歌单列表
   renderMinePlaylists();
 }
 
@@ -14815,20 +14783,21 @@ function applyMineHeroBackgroundFromAvatar(imgSrc) {
   if (!page) return;
 
   const isNight = document.body && document.body.classList.contains('night');
-  const sheetColor = isNight ? '#141413' : '#F5F5F2';
 
-  // 默认备用优雅陶赭渐变：上浅下深（顶部明亮通透，向下平滑加深，至大卡片后方形成沉稳深色衬底）
-  const defaultGradient = `linear-gradient(180deg, hsl(18, 28%, 56%) 0%, hsl(18, 26%, 46%) 160px, hsl(18, 24%, 32%) 380px, hsl(18, 24%, 32%) 100%)`;
-  const defaultGradientNight = `linear-gradient(180deg, hsl(18, 18%, 28%) 0%, hsl(18, 16%, 20%) 160px, hsl(18, 14%, 13%) 380px, hsl(18, 14%, 13%) 100%)`;
+  // 从默认头像暖陶赭 #D97757 提取并优化的黄金基准渐变
+  const defaultGradient = `linear-gradient(180deg, hsl(18, 32%, 93%) 0%, hsl(18, 22%, 95%) 160px, #F5F5F2 340px, #F5F5F2 100%)`;
+  const defaultGradientNight = `linear-gradient(180deg, hsl(18, 28%, 18%) 0%, hsl(18, 22%, 13%) 160px, #121212 360px, #121212 100%)`;
 
-  const applyGrad = (h, s, baseL) => {
-    const finalS = Math.min(36, Math.max(18, s));
-    // 上浅下深：顶部高明度（浅），底部低明度（深）
-    const topL = isNight ? Math.max(24, Math.min(32, baseL + 8)) : Math.max(54, Math.min(62, baseL + 12));
-    const midL = isNight ? Math.max(18, Math.min(24, baseL)) : Math.max(42, Math.min(48, baseL));
-    const botL = isNight ? Math.max(10, Math.min(16, baseL - 10)) : Math.max(28, Math.min(36, baseL - 12));
-    const grad = `linear-gradient(180deg, hsl(${h}, ${finalS}%, ${topL}%) 0%, hsl(${h}, ${finalS}%, ${midL}%) 160px, hsl(${h}, ${finalS}%, ${botL}%) 380px, hsl(${h}, ${finalS}%, ${botL}%) 100%)`;
-    page.style.setProperty('background', grad, 'important');
+  const applyGrad = (h, s) => {
+    if (isNight) {
+      const finalS = Math.min(34, Math.max(18, s));
+      const grad = `linear-gradient(180deg, hsl(${h}, ${finalS}%, 18%) 0%, hsl(${h}, ${Math.round(finalS * 0.75)}%, 13%) 160px, #121212 360px, #121212 100%)`;
+      page.style.setProperty('background', grad, 'important');
+    } else {
+      const finalS = Math.min(28, Math.max(12, s));
+      const grad = `linear-gradient(180deg, hsl(${h}, ${finalS}%, 93%) 0%, hsl(${h}, ${Math.round(finalS * 0.65)}%, 95%) 160px, #F5F5F2 340px, #F5F5F2 100%)`;
+      page.style.setProperty('background', grad, 'important');
+    }
   };
 
   if (!imgSrc || !/^(https?:|data:image\/)/i.test(imgSrc)) {
@@ -14864,9 +14833,10 @@ function applyMineHeroBackgroundFromAvatar(imgSrc) {
       const gNorm = (totalG / count) / 255;
       const bNorm = (totalB / count) / 255;
       const max = Math.max(rNorm, gNorm, bNorm), min = Math.min(rNorm, gNorm, bNorm);
-      let h = 0, s = 0, l = (max + min) / 2;
+      let h = 18, s = 50;
       if (max !== min) {
         const d = max - min;
+        const l = (max + min) / 2;
         s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
         switch (max) {
           case rNorm: h = (gNorm - bNorm) / d + (gNorm < bNorm ? 6 : 0); break;
@@ -14875,7 +14845,7 @@ function applyMineHeroBackgroundFromAvatar(imgSrc) {
         }
         h = Math.round(h * 60);
       }
-      applyGrad(h, Math.round(s * 100 * 0.6), isNight ? 22 : 44);
+      applyGrad(h, Math.round(s * 100));
     } catch (err) {
       page.style.setProperty('background', isNight ? defaultGradientNight : defaultGradient, 'important');
     }

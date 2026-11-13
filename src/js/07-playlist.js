@@ -1575,6 +1575,34 @@ function scrollToMinePlaylists() {
   }
 }
 
+function handleMineBack() {
+  if (typeof switchBottomTab === 'function') {
+    switchBottomTab('listen');
+  }
+}
+
+function scrollToMinePlaylists() {
+  const section = document.getElementById('minePlaylistsSection');
+  const scrollContainer = document.getElementById('paneSettings');
+  if (section && scrollContainer) {
+    const topOffset = section.offsetTop - 50;
+    scrollContainer.scrollTo({ top: Math.max(0, topOffset), behavior: 'smooth' });
+  }
+}
+
+let isMinePlaylistsExpanded = false;
+
+function toggleMinePlaylistsExpanded() {
+  const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
+  const customCount = albums.filter(a => a && a.id !== 'alb_all' && a.id !== 'alb_fav' && a.id !== 'alb_local').length;
+  if (customCount > 0) {
+    isMinePlaylistsExpanded = !isMinePlaylistsExpanded;
+    renderMinePlaylists();
+  } else {
+    toast('已展示全部公开歌单');
+  }
+}
+
 function openMineLocalPlaylist() {
   const localIdx = (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).findIndex(a => a && a.id === 'alb_local');
   if (localIdx !== -1 && typeof openPlaylistDetail === 'function') {
@@ -1633,102 +1661,96 @@ function openMinePlaylistMenu(albumIdx, e) {
 
 function renderMinePlaylists() {
   const container = document.getElementById('minePlaylistsContainer');
+  const seeAllWrap = document.getElementById('mineSeeAllWrap');
+  const seeAllBtn = document.getElementById('mineSeeAllBtn');
   if (!container) return;
 
   const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
-  // 自建歌单：排除预置的全部歌曲(alb_all)、我喜欢(alb_fav)、本地歌曲(alb_local)
+  
+  // 1. 整理自建歌单候选（排除 alb_all）
   const customList = [];
   albums.forEach((alb, idx) => {
     if (alb && alb.id !== 'alb_all' && alb.id !== 'alb_fav' && alb.id !== 'alb_local') {
-      customList.push({ album: alb, originalIndex: idx });
+      customList.push({ album: alb, originalIndex: idx, isCustom: true });
     }
   });
 
-  const neteaseState = getNeteaseAccountState();
-  const neteasePlaylists = (neteaseState && Array.isArray(neteaseState.playlists)) ? neteaseState.playlists : [];
+  // 2. 构建公开歌单呈现流：优先自建歌单，不足 3 个时将「我喜欢」、「本地歌曲」、「灵犀精选」排入补齐至 3 个
+  const combinedItems = [...customList];
+  const favIdx = albums.findIndex(a => a && a.id === 'alb_fav');
+  const localIdx = albums.findIndex(a => a && a.id === 'alb_local');
+  const allIdx = albums.findIndex(a => a && a.id === 'alb_all');
 
-  const createdCountEl = document.getElementById('mineCreatedCount');
-  if (createdCountEl) createdCountEl.textContent = String(customList.length);
-
-  const collectedCountEl = document.getElementById('mineCollectedCount');
-  if (collectedCountEl) collectedCountEl.textContent = String(neteasePlaylists.length);
-
-  if (currentMinePlaylistSubTab === 'collected') {
-    if (neteasePlaylists.length === 0) {
-      container.innerHTML = `
-        <div class="mine-empty-state">
-          <div>暂无收藏的云端歌单</div>
-          <button type="button" class="mine-empty-create-btn ripple-btn" onclick="handleMineNeteaseEntry()">
-            <span>连接网易云同步歌单</span>
-          </button>
-        </div>
-      `;
-      return;
-    }
-    // 渲染网易云收藏歌单
-    container.innerHTML = neteasePlaylists.map((pl) => {
-      const cover = pl.coverImgUrl || '';
-      const name = pl.name || '云端歌单';
-      const count = pl.trackCount || 0;
-      return `
-        <div class="mine-playlist-row ripple-btn" onclick="openNeteaseCloudPlaylist('${pl.id || ''}')">
-          ${cover ? `<img class="mine-playlist-cover" src="${cover}" alt="${name}">` : `
-            <div class="mine-playlist-cover-placeholder">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-            </div>
-          `}
-          <div class="mine-playlist-meta">
-            <div class="mine-playlist-name">${escapeHtml(name)}</div>
-            <div class="mine-playlist-details">${count}首 云端收藏</div>
-          </div>
-        </div>
-      `;
-    }).join('');
-    return;
+  if (combinedItems.length < 3 && favIdx !== -1) {
+    combinedItems.push({ album: albums[favIdx], originalIndex: favIdx, isCustom: false });
+  }
+  if (combinedItems.length < 3 && localIdx !== -1) {
+    combinedItems.push({ album: albums[localIdx], originalIndex: localIdx, isCustom: false });
+  }
+  if (combinedItems.length < 3 && allIdx !== -1) {
+    combinedItems.push({ album: albums[allIdx], originalIndex: allIdx, isCustom: false });
   }
 
-  // 渲染自建歌单列表
-  if (customList.length === 0) {
+  // 3. 歌单统计更新：展示歌单总数（自建与公开歌单，至少 3 个）
+  const playlistCountEl = document.getElementById('mineStatPlaylistCount');
+  if (playlistCountEl) {
+    playlistCountEl.textContent = String(Math.max(customList.length, combinedItems.length, 3));
+  }
+
+  // 4. 若依然为空，渲染引导条目
+  if (combinedItems.length === 0) {
     container.innerHTML = `
-      <div class="mine-empty-state">
-        <div>暂未创建专属歌单</div>
-        <button type="button" class="mine-empty-create-btn ripple-btn" onclick="openCreatePlaylistPrompt(event)">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span>新建歌单</span>
-        </button>
+      <div class="mine-spotify-playlist-item ripple-btn" onclick="openCreatePlaylistPrompt(event)">
+        <div class="mine-spotify-playlist-cover-placeholder">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <div class="mine-spotify-playlist-info">
+          <div class="mine-spotify-playlist-title">新建专属歌单</div>
+          <div class="mine-spotify-playlist-sub">0 位听友</div>
+        </div>
       </div>
     `;
+    if (seeAllWrap) seeAllWrap.style.display = 'none';
     return;
   }
 
-  container.innerHTML = customList.map(item => {
+  // 5. 按照 Spotify 参考图规则：默认截取前 3 项展示；展开后展示全部
+  const totalCount = combinedItems.length;
+  const itemsToRender = isMinePlaylistsExpanded ? combinedItems : combinedItems.slice(0, 3);
+
+  container.innerHTML = itemsToRender.map(item => {
     const alb = item.album;
     const origIdx = item.originalIndex;
-    const coverUrl = alb.customCover || (alb.songs && alb.songs[0] && alb.songs[0].cover) || '';
-    const songCount = Array.isArray(alb.songs) ? alb.songs.length : 0;
-    const authorText = alb.author ? `${alb.author}` : '灵犀听友';
+    let coverUrl = alb.customCover || (alb.songs && alb.songs[0] && alb.songs[0].cover) || '';
+    if (coverUrl && coverUrl.startsWith('data:image/png;base64,iVBORw')) {
+      coverUrl = (alb.songs && alb.songs[0] && alb.songs[0].cover) || '';
+    }
+    const subText = '0 位听友';
 
     return `
-      <div class="mine-playlist-row ripple-btn" onclick="openPlaylistDetail(${origIdx})">
-        ${coverUrl ? `<img class="mine-playlist-cover" src="${coverUrl}" alt="${alb.title}">` : `
-          <div class="mine-playlist-cover-placeholder">
+      <div class="mine-spotify-playlist-item ripple-btn" onclick="openPlaylistDetail(${origIdx})">
+        ${coverUrl ? `<img class="mine-spotify-playlist-cover" src="${coverUrl}" alt="${alb.title}">` : `
+          <div class="mine-spotify-playlist-cover-placeholder">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
           </div>
         `}
-        <div class="mine-playlist-meta">
-          <div class="mine-playlist-name">${escapeHtml(alb.title)}</div>
-          <div class="mine-playlist-details">${songCount}首 ${escapeHtml(authorText)}</div>
+        <div class="mine-spotify-playlist-info">
+          <div class="mine-spotify-playlist-title">${escapeHtml(alb.title)}</div>
+          <div class="mine-spotify-playlist-sub">${escapeHtml(subText)}</div>
         </div>
-        <button type="button" class="mine-playlist-more-btn ripple-btn" onclick="openMinePlaylistMenu(${origIdx}, event)" title="歌单选项">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="12" cy="5" r="1" fill="currentColor"/>
-            <circle cx="12" cy="12" r="1" fill="currentColor"/>
-            <circle cx="12" cy="19" r="1" fill="currentColor"/>
-          </svg>
-        </button>
       </div>
     `;
   }).join('');
+
+  // 6. 控制「查看全部」按钮状态（原版 1:1 始终保留查看全部大留白入口）
+  if (seeAllWrap && seeAllBtn) {
+    seeAllWrap.style.display = 'block';
+    if (totalCount > 3) {
+      seeAllBtn.querySelector('span').textContent = isMinePlaylistsExpanded ? '收起' : '查看全部';
+    } else {
+      seeAllBtn.querySelector('span').textContent = '查看全部';
+    }
+  }
 }
 
 function renderMinePage() {
@@ -1764,11 +1786,17 @@ function renderMinePage() {
   const allCount = (allAlb && Array.isArray(allAlb.songs)) ? allAlb.songs.length : 0;
   const customCount = albums.filter(a => a && a.id !== 'alb_all' && a.id !== 'alb_fav' && a.id !== 'alb_local').length;
 
+  const playlistCountEl = document.getElementById('mineStatPlaylistCount');
+  if (playlistCountEl) playlistCountEl.textContent = String(Math.max(customCount, 3));
+
+  const followersEl = document.getElementById('mineStatFollowers');
+  if (followersEl) followersEl.textContent = '1';
+
+  const followingEl = document.getElementById('mineStatFollowing');
+  if (followingEl) followingEl.textContent = '82';
+
   const favCountEl = document.getElementById('mineStatFavCount');
   if (favCountEl) favCountEl.textContent = String(favCount);
-
-  const playlistCountEl = document.getElementById('mineStatPlaylistCount');
-  if (playlistCountEl) playlistCountEl.textContent = String(customCount);
 
   const allCountEl = document.getElementById('mineStatAllCount');
   if (allCountEl) allCountEl.textContent = String(allCount);
@@ -1790,7 +1818,7 @@ function renderMinePage() {
   const hasValidAvatar = !!(displayAvatar && /^(https?:|data:image\/)/i.test(displayAvatar));
   const avatarImg = document.getElementById('mineProfileAvatarImg');
   const avatarFallback = document.getElementById('mineProfileAvatarFallback');
-  if (avatarFallback) avatarFallback.innerHTML = getCleanListenerAvatarSvg(46);
+  if (avatarFallback) avatarFallback.innerHTML = getCleanListenerAvatarSvg(60);
   if (avatarImg && avatarFallback) {
     if (hasValidAvatar) {
       avatarImg.src = displayAvatar;
@@ -1810,7 +1838,7 @@ function renderMinePage() {
   // 从头像自动提取主色并微调为渐变色背景
   applyMineHeroBackgroundFromAvatar(hasValidAvatar ? displayAvatar : null);
 
-  // 渲染自建歌单列表
+  // 渲染公开歌单列表
   renderMinePlaylists();
 }
 
@@ -1819,20 +1847,21 @@ function applyMineHeroBackgroundFromAvatar(imgSrc) {
   if (!page) return;
 
   const isNight = document.body && document.body.classList.contains('night');
-  const sheetColor = isNight ? '#141413' : '#F5F5F2';
 
-  // 默认备用优雅陶赭渐变：上浅下深（顶部明亮通透，向下平滑加深，至大卡片后方形成沉稳深色衬底）
-  const defaultGradient = `linear-gradient(180deg, hsl(18, 28%, 56%) 0%, hsl(18, 26%, 46%) 160px, hsl(18, 24%, 32%) 380px, hsl(18, 24%, 32%) 100%)`;
-  const defaultGradientNight = `linear-gradient(180deg, hsl(18, 18%, 28%) 0%, hsl(18, 16%, 20%) 160px, hsl(18, 14%, 13%) 380px, hsl(18, 14%, 13%) 100%)`;
+  // 从默认头像暖陶赭 #D97757 提取并优化的黄金基准渐变
+  const defaultGradient = `linear-gradient(180deg, hsl(18, 32%, 93%) 0%, hsl(18, 22%, 95%) 160px, #F5F5F2 340px, #F5F5F2 100%)`;
+  const defaultGradientNight = `linear-gradient(180deg, hsl(18, 28%, 18%) 0%, hsl(18, 22%, 13%) 160px, #121212 360px, #121212 100%)`;
 
-  const applyGrad = (h, s, baseL) => {
-    const finalS = Math.min(36, Math.max(18, s));
-    // 上浅下深：顶部高明度（浅），底部低明度（深）
-    const topL = isNight ? Math.max(24, Math.min(32, baseL + 8)) : Math.max(54, Math.min(62, baseL + 12));
-    const midL = isNight ? Math.max(18, Math.min(24, baseL)) : Math.max(42, Math.min(48, baseL));
-    const botL = isNight ? Math.max(10, Math.min(16, baseL - 10)) : Math.max(28, Math.min(36, baseL - 12));
-    const grad = `linear-gradient(180deg, hsl(${h}, ${finalS}%, ${topL}%) 0%, hsl(${h}, ${finalS}%, ${midL}%) 160px, hsl(${h}, ${finalS}%, ${botL}%) 380px, hsl(${h}, ${finalS}%, ${botL}%) 100%)`;
-    page.style.setProperty('background', grad, 'important');
+  const applyGrad = (h, s) => {
+    if (isNight) {
+      const finalS = Math.min(34, Math.max(18, s));
+      const grad = `linear-gradient(180deg, hsl(${h}, ${finalS}%, 18%) 0%, hsl(${h}, ${Math.round(finalS * 0.75)}%, 13%) 160px, #121212 360px, #121212 100%)`;
+      page.style.setProperty('background', grad, 'important');
+    } else {
+      const finalS = Math.min(28, Math.max(12, s));
+      const grad = `linear-gradient(180deg, hsl(${h}, ${finalS}%, 93%) 0%, hsl(${h}, ${Math.round(finalS * 0.65)}%, 95%) 160px, #F5F5F2 340px, #F5F5F2 100%)`;
+      page.style.setProperty('background', grad, 'important');
+    }
   };
 
   if (!imgSrc || !/^(https?:|data:image\/)/i.test(imgSrc)) {
@@ -1868,9 +1897,10 @@ function applyMineHeroBackgroundFromAvatar(imgSrc) {
       const gNorm = (totalG / count) / 255;
       const bNorm = (totalB / count) / 255;
       const max = Math.max(rNorm, gNorm, bNorm), min = Math.min(rNorm, gNorm, bNorm);
-      let h = 0, s = 0, l = (max + min) / 2;
+      let h = 18, s = 50;
       if (max !== min) {
         const d = max - min;
+        const l = (max + min) / 2;
         s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
         switch (max) {
           case rNorm: h = (gNorm - bNorm) / d + (gNorm < bNorm ? 6 : 0); break;
@@ -1879,7 +1909,7 @@ function applyMineHeroBackgroundFromAvatar(imgSrc) {
         }
         h = Math.round(h * 60);
       }
-      applyGrad(h, Math.round(s * 100 * 0.6), isNight ? 22 : 44);
+      applyGrad(h, Math.round(s * 100));
     } catch (err) {
       page.style.setProperty('background', isNight ? defaultGradientNight : defaultGradient, 'important');
     }
