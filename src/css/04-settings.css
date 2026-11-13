@@ -254,7 +254,7 @@ body.night .mine-spotify-stat-col .stat-lbl {
   color: rgba(255, 255, 255, 0.6);
 }
 
-/* 3. 公开歌单区块 (Public playlists) - 距指标栏 22px 紧致呼应，标题居左对齐 */
+/* 3. 公开歌单区块 (Public playlists) - 距指标栏 22px 紧致呼应，标题居中对齐 */
 .mine-spotify-playlists-section {
   width: 100%;
   box-sizing: border-box;
@@ -265,17 +265,17 @@ body.night .mine-spotify-stat-col .stat-lbl {
 .mine-spotify-section-head {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  text-align: left;
+  justify-content: center;
+  text-align: center;
   margin-bottom: 14px;
   padding: 0 20px;
 }
 .mine-spotify-section-title {
-  font-size: 17.5px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--ink-black);
-  letter-spacing: -0.2px;
-  text-align: left;
+  letter-spacing: -0.1px;
+  text-align: center;
   line-height: 1.2;
 }
 body.night .mine-spotify-section-title {
