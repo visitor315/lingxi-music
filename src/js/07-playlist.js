@@ -1818,7 +1818,7 @@ function renderMinePage() {
   const hasValidAvatar = !!(displayAvatar && /^(https?:|data:image\/)/i.test(displayAvatar));
   const avatarImg = document.getElementById('mineProfileAvatarImg');
   const avatarFallback = document.getElementById('mineProfileAvatarFallback');
-  if (avatarFallback) avatarFallback.innerHTML = getCleanListenerAvatarSvg(60);
+  if (avatarFallback) avatarFallback.innerHTML = getCleanListenerAvatarSvg(42);
   if (avatarImg && avatarFallback) {
     if (hasValidAvatar) {
       avatarImg.src = displayAvatar;
@@ -1844,80 +1844,9 @@ function renderMinePage() {
 
 function applyMineHeroBackgroundFromAvatar(imgSrc) {
   const page = document.getElementById('paneSettings');
-  if (!page) return;
-
-  const isNight = document.body && document.body.classList.contains('night');
-
-  // 从默认头像暖陶赭 #D97757 提取并优化的黄金基准渐变
-  const defaultGradient = `linear-gradient(180deg, hsl(18, 32%, 93%) 0%, hsl(18, 22%, 95%) 160px, #F5F5F2 340px, #F5F5F2 100%)`;
-  const defaultGradientNight = `linear-gradient(180deg, hsl(18, 28%, 18%) 0%, hsl(18, 22%, 13%) 160px, #121212 360px, #121212 100%)`;
-
-  const applyGrad = (h, s) => {
-    if (isNight) {
-      const finalS = Math.min(34, Math.max(18, s));
-      const grad = `linear-gradient(180deg, hsl(${h}, ${finalS}%, 18%) 0%, hsl(${h}, ${Math.round(finalS * 0.75)}%, 13%) 160px, #121212 360px, #121212 100%)`;
-      page.style.setProperty('background', grad, 'important');
-    } else {
-      const finalS = Math.min(28, Math.max(12, s));
-      const grad = `linear-gradient(180deg, hsl(${h}, ${finalS}%, 93%) 0%, hsl(${h}, ${Math.round(finalS * 0.65)}%, 95%) 160px, #F5F5F2 340px, #F5F5F2 100%)`;
-      page.style.setProperty('background', grad, 'important');
-    }
-  };
-
-  if (!imgSrc || !/^(https?:|data:image\/)/i.test(imgSrc)) {
-    page.style.setProperty('background', isNight ? defaultGradientNight : defaultGradient, 'important');
-    return;
+  if (page) {
+    page.style.removeProperty('background');
   }
-
-  const img = new Image();
-  img.crossOrigin = 'Anonymous';
-  img.onload = () => {
-    try {
-      const canvas = document.createElement('canvas');
-      canvas.width = 16;
-      canvas.height = 16;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('No canvas context');
-      ctx.drawImage(img, 0, 0, 16, 16);
-      const data = ctx.getImageData(0, 0, 16, 16).data;
-      let totalR = 0, totalG = 0, totalB = 0, count = 0;
-      for (let i = 0; i < data.length; i += 4) {
-        if (data[i + 3] < 128) continue;
-        const r = data[i], g = data[i + 1], b = data[i + 2];
-        const br = (r * 299 + g * 587 + b * 114) / 1000;
-        if (br < 20 || br > 240) continue;
-        totalR += r; totalG += g; totalB += b;
-        count++;
-      }
-      if (count === 0) {
-        page.style.setProperty('background', isNight ? defaultGradientNight : defaultGradient, 'important');
-        return;
-      }
-      const rNorm = (totalR / count) / 255;
-      const gNorm = (totalG / count) / 255;
-      const bNorm = (totalB / count) / 255;
-      const max = Math.max(rNorm, gNorm, bNorm), min = Math.min(rNorm, gNorm, bNorm);
-      let h = 18, s = 50;
-      if (max !== min) {
-        const d = max - min;
-        const l = (max + min) / 2;
-        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-        switch (max) {
-          case rNorm: h = (gNorm - bNorm) / d + (gNorm < bNorm ? 6 : 0); break;
-          case gNorm: h = (bNorm - rNorm) / d + 2; break;
-          case bNorm: h = (rNorm - gNorm) / d + 4; break;
-        }
-        h = Math.round(h * 60);
-      }
-      applyGrad(h, Math.round(s * 100));
-    } catch (err) {
-      page.style.setProperty('background', isNight ? defaultGradientNight : defaultGradient, 'important');
-    }
-  };
-  img.onerror = () => {
-    page.style.setProperty('background', isNight ? defaultGradientNight : defaultGradient, 'important');
-  };
-  img.src = imgSrc;
 }
 
 function openMineLibraryTab() {

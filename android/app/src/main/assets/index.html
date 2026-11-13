@@ -1129,7 +1129,7 @@ overflow-y: auto !important;
 overflow-x: hidden !important;
 -webkit-overflow-scrolling: touch !important;
 scrollbar-width: none;
-background: linear-gradient(180deg, hsl(18, 32%, 93%) 0%, hsl(18, 22%, 95%) 160px, #F5F5F2 340px, #F5F5F2 100%) !important;
+background: var(--settings-bg, #F5F5F2) !important;
 }
 .view-settings-page::after {
 content: "";
@@ -1141,7 +1141,7 @@ background: transparent !important;
 .view-settings-page::-webkit-scrollbar { display: none; }
 .view-settings-page.active { display: flex; }
 body.night .view-settings-page {
-background: linear-gradient(180deg, hsl(18, 28%, 18%) 0%, hsl(18, 22%, 13%) 160px, #121212 360px, #121212 100%) !important;
+background: #121212 !important;
 }
 /* 1. 顶部通透导航栏（样式与定位100%对齐音乐主页 listen-header-bar） */
 .mine-spotify-top-bar {
@@ -1223,14 +1223,14 @@ text-align: center;
 flex-shrink: 0;
 box-sizing: border-box;
 }
-/* 2.1 居中大头像 (精致缩小 86px, 无描边纯净圆弧, 100% 保持原版暖陶赭底色 #D97757) */
+/* 2.1 居中大头像 (精致缩小 86px, 无描边纯净圆弧, 减小上方间距至 18px) */
 .mine-spotify-avatar-wrap {
 width: 86px;
 height: 86px;
 position: relative;
 flex-shrink: 0;
 cursor: pointer;
-margin: 30px auto 16px;
+margin: 18px auto 16px;
 display: block;
 border-radius: 50%;
 }
@@ -1267,7 +1267,11 @@ display: flex;
 align-items: center;
 justify-content: center;
 }
-/* 2.2 居中大昵称（距头像 14px 紧密相贴，字号 22px 饱满粗体） */
+.mine-avatar-fallback svg {
+width: 42px !important;
+height: 42px !important;
+}
+/* 2.2 居中大昵称（字号缩小至 19px，饱满克制） */
 .mine-spotify-name-row {
 display: flex;
 align-items: center;
@@ -1275,16 +1279,16 @@ justify-content: center;
 cursor: pointer;
 }
 .mine-spotify-username {
-font-size: 22px;
+font-size: 19px;
 font-weight: 700;
 color: var(--ink-black);
-letter-spacing: -0.2px;
+letter-spacing: -0.15px;
 line-height: 1.15;
 }
 body.night .mine-spotify-username {
 color: #FAF9F5;
 }
-/* 2.3 居中药丸编辑按钮（适度放大：高度 29px，左右 19px，字号 12.5px，距昵称 12px） */
+/* 2.3 居中药丸编辑按钮（高度 29px，左右 19px，字号 12.5px，距昵称 12px） */
 .mine-spotify-action-row {
 margin-top: 12px;
 display: flex;
@@ -1318,14 +1322,14 @@ color: #FAF9F5;
 body.night .mine-spotify-edit-btn:active {
 background: rgba(255, 255, 255, 0.08);
 }
-/* 2.4 三列横向数据指标栏（增加中间「听友」两侧边距，居中收拢舒展呼吸感） */
+/* 2.4 三列横向数据指标栏（减小距编辑资料间距至 12px） */
 .mine-spotify-stats-row {
 display: grid;
 grid-template-columns: repeat(3, 1fr);
 column-gap: 28px;
 width: 100%;
 max-width: 380px;
-margin: 20px auto 0;
+margin: 12px auto 0;
 padding: 0 16px;
 box-sizing: border-box;
 }
@@ -1366,11 +1370,11 @@ margin-top: 2px;
 body.night .mine-spotify-stat-col .stat-lbl {
 color: rgba(255, 255, 255, 0.6);
 }
-/* 3. 公开歌单区块 (Public playlists) - 距指标栏 22px 紧致呼应，标题居中对齐 */
+/* 3. 公开歌单区块 (Public playlists) - 水平居中对齐，舒展上下边距 */
 .mine-spotify-playlists-section {
 width: 100%;
 box-sizing: border-box;
-margin-top: 22px;
+margin-top: 26px;
 padding: 0 0 20px;
 flex-shrink: 0;
 }
@@ -1379,14 +1383,14 @@ display: flex;
 align-items: center;
 justify-content: center;
 text-align: center;
-margin-bottom: 14px;
+margin-bottom: 16px;
 padding: 0 20px;
 }
 .mine-spotify-section-title {
-font-size: 15.5px;
+font-size: 16.5px;
 font-weight: 700;
 color: var(--ink-black);
-letter-spacing: -0.1px;
+letter-spacing: -0.15px;
 text-align: center;
 line-height: 1.2;
 }
@@ -1480,7 +1484,7 @@ line-height: 1.2;
 body.night .mine-spotify-playlist-sub {
 color: rgba(255, 255, 255, 0.6);
 }
-/* 3.3 「查看全部」紧致收合 18px，与封面左边缘严格平齐对齐 (left: 20px) */
+/* 3.3 「查看全部」紧凑小巧胶囊水波纹与浅色文字 */
 .mine-spotify-see-all-wrap {
 margin-top: 18px;
 padding: 0 20px;
@@ -1489,20 +1493,38 @@ text-align: left;
 .mine-spotify-see-all-btn {
 border: none;
 background: transparent;
-padding: 0;
+padding: 3px 8px;
+margin-left: -8px;
+border-radius: 999px;
 font-size: 14px;
-font-weight: 700;
-color: var(--ink-black);
+font-weight: 600;
+color: rgba(0, 0, 0, 0.65) !important;
 cursor: pointer;
-display: inline-block;
-transition: opacity 0.15s ease;
+display: inline-flex;
+align-items: center;
+justify-content: center;
 line-height: 1.2;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+transition: background-color 0.15s ease;
 }
-.mine-spotify-see-all-btn:active {
-opacity: 0.65;
+.mine-spotify-see-all-btn span {
+color: inherit !important;
+}
+.mine-spotify-see-all-btn:active,
+.mine-spotify-see-all-btn:focus {
+opacity: 1 !important;
+color: rgba(0, 0, 0, 0.65) !important;
+background: rgba(0, 0, 0, 0.05);
 }
 body.night .mine-spotify-see-all-btn {
-color: #FAF9F5;
+color: rgba(255, 255, 255, 0.72) !important;
+}
+body.night .mine-spotify-see-all-btn:active,
+body.night .mine-spotify-see-all-btn:focus {
+opacity: 1 !important;
+color: rgba(255, 255, 255, 0.72) !important;
+background: rgba(255, 255, 255, 0.08);
 }
 .settings-group-header, .sub-group-header, .subpage-group-title-standard {
 font-size: 14.5px;
@@ -4980,7 +5002,7 @@ border-radius: 18px !important;
             <div class="mine-spotify-avatar-inner">
               <img class="mine-avatar-img" id="mineProfileAvatarImg" src="" alt="" style="display:none;">
               <div class="mine-avatar-fallback" id="mineProfileAvatarFallback">
-                <svg width="48" height="48" viewBox="1.5 4.2 21 16.2" fill="none" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round" style="display:block;"><path d="M19.0993 10.6602C20.2113 11.9744 19.98 13.5815 19.9801 15C19.9801 18.9062 14.7132 20 12 20C9.28677 20 4.01994 18.9062 4.01994 15C4.01995 13.5815 3.78875 11.9744 4.90066 10.6602M19.0993 10.6602C18.9048 10.4303 18.6692 10.2094 18.384 10M19.0993 10.6602C19.7993 11.0634 19.9781 9.55469 19.9801 9.0625V7.18761C19.9801 5.56261 18.8629 5.00011 17.9053 5.00011C16.9477 5.00011 15.0324 6.5625 14.394 6.5625C13.6279 6.5625 13.4804 6.40636 12 6.40636C10.5197 6.40636 10.3721 6.5625 9.60601 6.5625C8.9676 6.5625 7.05236 5 6.09476 5C5.13715 5 4.01995 5.5625 4.01995 7.1875V9.0625C4.02188 9.55469 4.20072 11.0634 4.90066 10.6602M4.90066 10.6602C5.09519 10.4303 5.33082 10.2094 5.61599 10"/><path d="M12.8258 16C12.8258 16.1726 12.4647 16.3125 12.0193 16.3125C11.574 16.3125 11.2129 16.1726 11.2129 16C11.2129 15.8274 11.574 15.6875 12.0193 15.6875C12.4647 15.6875 12.8258 15.8274 12.8258 16Z"/><path d="M15.5 13.5938C15.5 14.0252 15.2834 14.375 15.0161 14.375C14.7489 14.375 14.5323 14.0252 14.5323 13.5938C14.5323 13.1623 14.7489 12.8125 15.0161 12.8125C15.2834 12.8125 15.5 13.1623 15.5 13.5938Z"/><path d="M9.5 13.5938C9.5 14.0252 9.28336 14.375 9.01613 14.375C8.74889 14.375 8.53226 14.0252 8.53226 13.5938C8.53226 13.1623 8.74889 12.8125 9.01613 12.8125C9.28336 12.8125 9.5 13.1623 9.5 13.5938Z"/><path d="M22.0004 15.4688C21.5165 15.1562 19.4197 14.375 18.6133 14.375"/><path d="M20.3871 17.9688C19.9033 17.6562 18.7742 16.875 17.9678 16.875"/><path d="M2 15.4688C2.48387 15.1562 4.58065 14.375 5.3871 14.375"/><path d="M3.61279 17.9688C4.09667 17.6562 5.2257 16.875 6.03215 16.875"/></svg>
+                <svg width="42" height="42" viewBox="1.5 4.2 21 16.2" fill="none" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round" style="display:block;"><path d="M19.0993 10.6602C20.2113 11.9744 19.98 13.5815 19.9801 15C19.9801 18.9062 14.7132 20 12 20C9.28677 20 4.01994 18.9062 4.01994 15C4.01995 13.5815 3.78875 11.9744 4.90066 10.6602M19.0993 10.6602C18.9048 10.4303 18.6692 10.2094 18.384 10M19.0993 10.6602C19.7993 11.0634 19.9781 9.55469 19.9801 9.0625V7.18761C19.9801 5.56261 18.8629 5.00011 17.9053 5.00011C16.9477 5.00011 15.0324 6.5625 14.394 6.5625C13.6279 6.5625 13.4804 6.40636 12 6.40636C10.5197 6.40636 10.3721 6.5625 9.60601 6.5625C8.9676 6.5625 7.05236 5 6.09476 5C5.13715 5 4.01995 5.5625 4.01995 7.1875V9.0625C4.02188 9.55469 4.20072 11.0634 4.90066 10.6602M4.90066 10.6602C5.09519 10.4303 5.33082 10.2094 5.61599 10"/><path d="M12.8258 16C12.8258 16.1726 12.4647 16.3125 12.0193 16.3125C11.574 16.3125 11.2129 16.1726 11.2129 16C11.2129 15.8274 11.574 15.6875 12.0193 15.6875C12.4647 15.6875 12.8258 15.8274 12.8258 16Z"/><path d="M15.5 13.5938C15.5 14.0252 15.2834 14.375 15.0161 14.375C14.7489 14.375 14.5323 14.0252 14.5323 13.5938C14.5323 13.1623 14.7489 12.8125 15.0161 12.8125C15.2834 12.8125 15.5 13.1623 15.5 13.5938Z"/><path d="M9.5 13.5938C9.5 14.0252 9.28336 14.375 9.01613 14.375C8.74889 14.375 8.53226 14.0252 8.53226 13.5938C8.53226 13.1623 8.74889 12.8125 9.01613 12.8125C9.28336 12.8125 9.5 13.1623 9.5 13.5938Z"/><path d="M22.0004 15.4688C21.5165 15.1562 19.4197 14.375 18.6133 14.375"/><path d="M20.3871 17.9688C19.9033 17.6562 18.7742 16.875 17.9678 16.875"/><path d="M2 15.4688C2.48387 15.1562 4.58065 14.375 5.3871 14.375"/><path d="M3.61279 17.9688C4.09667 17.6562 5.2257 16.875 6.03215 16.875"/></svg>
               </div>
             </div>
           </div>
@@ -14754,7 +14776,7 @@ function renderMinePage() {
   const hasValidAvatar = !!(displayAvatar && /^(https?:|data:image\/)/i.test(displayAvatar));
   const avatarImg = document.getElementById('mineProfileAvatarImg');
   const avatarFallback = document.getElementById('mineProfileAvatarFallback');
-  if (avatarFallback) avatarFallback.innerHTML = getCleanListenerAvatarSvg(60);
+  if (avatarFallback) avatarFallback.innerHTML = getCleanListenerAvatarSvg(42);
   if (avatarImg && avatarFallback) {
     if (hasValidAvatar) {
       avatarImg.src = displayAvatar;
@@ -14780,80 +14802,9 @@ function renderMinePage() {
 
 function applyMineHeroBackgroundFromAvatar(imgSrc) {
   const page = document.getElementById('paneSettings');
-  if (!page) return;
-
-  const isNight = document.body && document.body.classList.contains('night');
-
-  // 从默认头像暖陶赭 #D97757 提取并优化的黄金基准渐变
-  const defaultGradient = `linear-gradient(180deg, hsl(18, 32%, 93%) 0%, hsl(18, 22%, 95%) 160px, #F5F5F2 340px, #F5F5F2 100%)`;
-  const defaultGradientNight = `linear-gradient(180deg, hsl(18, 28%, 18%) 0%, hsl(18, 22%, 13%) 160px, #121212 360px, #121212 100%)`;
-
-  const applyGrad = (h, s) => {
-    if (isNight) {
-      const finalS = Math.min(34, Math.max(18, s));
-      const grad = `linear-gradient(180deg, hsl(${h}, ${finalS}%, 18%) 0%, hsl(${h}, ${Math.round(finalS * 0.75)}%, 13%) 160px, #121212 360px, #121212 100%)`;
-      page.style.setProperty('background', grad, 'important');
-    } else {
-      const finalS = Math.min(28, Math.max(12, s));
-      const grad = `linear-gradient(180deg, hsl(${h}, ${finalS}%, 93%) 0%, hsl(${h}, ${Math.round(finalS * 0.65)}%, 95%) 160px, #F5F5F2 340px, #F5F5F2 100%)`;
-      page.style.setProperty('background', grad, 'important');
-    }
-  };
-
-  if (!imgSrc || !/^(https?:|data:image\/)/i.test(imgSrc)) {
-    page.style.setProperty('background', isNight ? defaultGradientNight : defaultGradient, 'important');
-    return;
+  if (page) {
+    page.style.removeProperty('background');
   }
-
-  const img = new Image();
-  img.crossOrigin = 'Anonymous';
-  img.onload = () => {
-    try {
-      const canvas = document.createElement('canvas');
-      canvas.width = 16;
-      canvas.height = 16;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('No canvas context');
-      ctx.drawImage(img, 0, 0, 16, 16);
-      const data = ctx.getImageData(0, 0, 16, 16).data;
-      let totalR = 0, totalG = 0, totalB = 0, count = 0;
-      for (let i = 0; i < data.length; i += 4) {
-        if (data[i + 3] < 128) continue;
-        const r = data[i], g = data[i + 1], b = data[i + 2];
-        const br = (r * 299 + g * 587 + b * 114) / 1000;
-        if (br < 20 || br > 240) continue;
-        totalR += r; totalG += g; totalB += b;
-        count++;
-      }
-      if (count === 0) {
-        page.style.setProperty('background', isNight ? defaultGradientNight : defaultGradient, 'important');
-        return;
-      }
-      const rNorm = (totalR / count) / 255;
-      const gNorm = (totalG / count) / 255;
-      const bNorm = (totalB / count) / 255;
-      const max = Math.max(rNorm, gNorm, bNorm), min = Math.min(rNorm, gNorm, bNorm);
-      let h = 18, s = 50;
-      if (max !== min) {
-        const d = max - min;
-        const l = (max + min) / 2;
-        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-        switch (max) {
-          case rNorm: h = (gNorm - bNorm) / d + (gNorm < bNorm ? 6 : 0); break;
-          case gNorm: h = (bNorm - rNorm) / d + 2; break;
-          case bNorm: h = (rNorm - gNorm) / d + 4; break;
-        }
-        h = Math.round(h * 60);
-      }
-      applyGrad(h, Math.round(s * 100));
-    } catch (err) {
-      page.style.setProperty('background', isNight ? defaultGradientNight : defaultGradient, 'important');
-    }
-  };
-  img.onerror = () => {
-    page.style.setProperty('background', isNight ? defaultGradientNight : defaultGradient, 'important');
-  };
-  img.src = imgSrc;
 }
 
 function openMineLibraryTab() {
