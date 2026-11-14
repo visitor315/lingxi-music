@@ -3733,7 +3733,7 @@ height: calc(62vh + var(--safe-bottom, 14px)) !important;
 max-height: calc(100dvh - var(--safe-top, 38px) - 12px) !important;
 background: var(--settings-bg, #EFEFED) !important;
 border-radius: 36px 36px 0 0 !important;
-padding: 0 0 calc(28px + var(--safe-bottom, 16px)) !important;
+padding: 0 0 calc(20px + var(--safe-bottom, 14px)) !important;
 display: flex !important;
 flex-direction: column !important;
 justify-content: flex-start !important;
@@ -4238,15 +4238,6 @@ padding-bottom: 72px !important;
 /* 播放列表抽屉底部预留充足舒适的宣纸留白，杜绝最后一首歌曲卡片紧贴底边 */
 .playlist-items, #drawerItemsList {
 padding-bottom: calc(76px + var(--safe-bottom, 16px)) !important;
-}
-.playlist-items::after, #drawerItemsList::after {
-content: "" !important;
-display: block !important;
-width: 100% !important;
-height: calc(64px + var(--safe-bottom, 18px)) !important;
-min-height: calc(64px + var(--safe-bottom, 18px)) !important;
-flex-shrink: 0 !important;
-pointer-events: none !important;
 }
 /* 列表项：彻底通栏满幅 edge-to-edge，无圆角、无多余左边距，完全复用物理水波纹 */
 .add-clean-row {
