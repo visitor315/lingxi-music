@@ -47,7 +47,7 @@
   --divider: rgba(24, 26, 28, 0.065);
   --border-line: rgba(24, 26, 28, 0.09);
   --border-input: #E0E0DC;
-  --modal-input-focus: #D97757;
+  --modal-input-focus: #C6613F;
   --card-border: rgba(24, 26, 28, 0.08);
 
   --ink-black: #161718;
@@ -84,7 +84,7 @@ body.night {
   --divider: rgba(255, 255, 255, 0.08);
   --border-line: rgba(255, 255, 255, 0.08);
   --border-input: #383834;
-  --modal-input-focus: #D97757;
+  --modal-input-focus: #C6613F;
   --card-border: rgba(255, 255, 255, 0.08);
 
   --ink-black: #FAF9F5;

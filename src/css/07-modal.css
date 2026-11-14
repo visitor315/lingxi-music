@@ -1211,18 +1211,16 @@ body.night .voice-central-modal-card {
   min-height: 52px;
   box-sizing: border-box;
   background: transparent !important;
-  border: 1.2px solid #D5D5D0 !important;
-  box-shadow: inset 0 0 0 0 transparent !important;
+  border: 1px solid var(--modal-input-focus, #C6613F) !important;
+  box-shadow: 0 0 0 1px var(--modal-input-focus, #C6613F) !important;
   border-radius: 10px;
   padding: 14px 14px;
   font-size: 15.5px;
   letter-spacing: 0.2px;
   color: var(--ink-black, #141416);
-  caret-color: var(--modal-input-focus, #C6613F) !important;
   outline: none !important;
   font-family: inherit;
   -webkit-tap-highlight-color: transparent !important;
-  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 .voice-modal-input::placeholder {
   color: var(--ink-light, #9FA2A5);
@@ -1234,18 +1232,14 @@ body.night .voice-central-modal-card {
 .voice-modal-input:focus {
   background: transparent !important;
   border-color: var(--modal-input-focus, #C6613F) !important;
-  box-shadow: inset 0 0 0 0.85px var(--modal-input-focus, #C6613F) !important;
+  box-shadow: 0 0 0 1px var(--modal-input-focus, #C6613F) !important;
   outline: none !important;
 }
 body.night .voice-modal-input {
   background: transparent !important;
-  border-color: #444440 !important;
-  box-shadow: inset 0 0 0 0 transparent !important;
-  color: var(--ink-black, #FAF9F5);
-}
-body.night .voice-modal-input:focus {
   border-color: var(--modal-input-focus, #C6613F) !important;
-  box-shadow: inset 0 0 0 0.85px var(--modal-input-focus, #C6613F) !important;
+  box-shadow: 0 0 0 1px var(--modal-input-focus, #C6613F) !important;
+  color: var(--ink-black, #FAF9F5);
 }
 .voice-modal-actions {
   display: flex;
