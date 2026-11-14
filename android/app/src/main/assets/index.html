@@ -4312,7 +4312,7 @@ overflow: hidden !important;
 flex: 0 1 auto !important;
 min-width: 0 !important;
 font-size: 16px !important;
-font-weight: 600 !important;
+font-weight: 500 !important;
 color: var(--ink-black) !important;
 line-height: 1.3 !important;
 white-space: nowrap !important;
@@ -4435,11 +4435,11 @@ background: transparent !important;
 }
 .playlist-items .song-row.playing .song-title {
 color: #C6613F !important;
-font-weight: 700 !important;
+font-weight: 600 !important;
 }
 body.night .playlist-items .song-row.playing .song-title {
 color: #C6613F !important;
-font-weight: 700 !important;
+font-weight: 600 !important;
 }
 .add-clean-icon {
 width: 26px !important;
@@ -5114,7 +5114,7 @@ cursor: pointer; padding: 4px 4px; flex-shrink: 0;
 }
 .search-submit-btn:active { opacity: 0.7; }
 .search-scroll-content {
-flex: 1; overflow-y: auto; padding: 12px 18px calc(114px + var(--safe-bottom, 16px));
+flex: 1; overflow-y: auto; padding: 12px 18px calc(160px + var(--safe-bottom, 24px));
 display: flex; flex-direction: column; gap: 20px;
 }
 .search-scroll-content::-webkit-scrollbar { display: none; }
@@ -5160,7 +5160,11 @@ animation: searchBarWave 0.7s ease-in-out infinite alternate;
 .search-wave-bar:nth-child(3) { animation-delay: 0.4s; height: 10px; }
 .search-wave-bar:nth-child(4) { animation-delay: 0.15s; height: 18px; }
 @keyframes searchBarWave { 0% { height: 4px; } 100% { height: 20px; } }
-.search-results-box { display: flex; flex-direction: column; }
+.search-results-box {
+display: flex;
+flex-direction: column;
+padding-bottom: calc(56px + var(--safe-bottom, 20px));
+}
 .search-result-meta-tag {
 font-size: 9.5px; padding: 1px 5px; border-radius: 4px;
 background: var(--brand-blue-soft); color: var(--brand-blue);
@@ -7362,7 +7366,7 @@ border-radius: 18px !important;
 
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('switch_source')">
           <div class="add-clean-icon">
-            <svg viewBox="-3 -3 30 30" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="-3 -3 30 30" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" style="stroke-width: 1.85 !important;">
               <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
             </svg>
           </div>
