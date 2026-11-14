@@ -122,14 +122,18 @@ body.night .hero-circle-icon { box-shadow: none; }
 /* 多选顶部控制栏与方框复选标记（对齐 hhznx 世界书素雅水墨画风） */
 .drawer-multi-header-left { display: flex; align-items: center; gap: 8px; }
 .drawer-select-all-btn {
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--ink-black, #161718);
   cursor: pointer;
   background: var(--claude-pill-bg, #EEEEEB);
-  border: 1px solid rgba(24, 26, 28, 0.08);
-  padding: 3.5px 12px;
-  border-radius: 14px;
+  border: 1px solid rgba(24, 26, 28, 0.09);
+  padding: 5px 14px;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
   box-sizing: border-box;
   transition: opacity 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
   outline: none !important;
@@ -144,7 +148,7 @@ body.night .hero-circle-icon { box-shadow: none; }
 body.night .drawer-select-all-btn {
   color: var(--ink-black, #FAF9F5);
   background: var(--claude-pill-bg, #272724);
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 body.night .drawer-select-all-btn:active {
   background: rgba(255, 255, 255, 0.08);
@@ -252,7 +256,7 @@ body.night .multi-select-check-box {
 .view-playlist-detail.multi-mode .song-actions-cluster,
 .song-list-panel.multi-mode .song-actions-cluster { display: none !important; }
 
-/* 多选底部操作栏：全面重构为古典宣纸水墨悬浮药丸胶囊，彻底消除现代电商TabBar感 */
+/* 多选底部操作栏：全面重构为古典宣纸水墨悬浮药丸胶囊（0阴影纯平素雅质感） */
 .multi-select-action-dock {
   position: absolute;
   bottom: max(16px, env(safe-area-inset-bottom, 16px));
@@ -267,7 +271,7 @@ body.night .multi-select-check-box {
   justify-content: stretch;
   z-index: 75;
   padding: 0 4px;
-  box-shadow: 0 6px 20px rgba(24, 26, 28, 0.08), 0 1px 4px rgba(24, 26, 28, 0.04);
+  box-shadow: none !important;
   transform: translateY(28px) scale(0.96);
   opacity: 0;
   transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
@@ -284,7 +288,7 @@ body.night .multi-select-check-box {
 body.night .multi-select-action-dock {
   background: var(--card-bg, #1E1E1C);
   border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5), 0 1px 4px rgba(0, 0, 0, 0.3);
+  box-shadow: none !important;
 }
 .multi-select-action-dock.active {
   transform: translateY(0) scale(1);
