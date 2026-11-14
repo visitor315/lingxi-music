@@ -1548,9 +1548,9 @@
 
     <div class="playlist-header">
 
-      <button type="button" class="playlist-close-btn ripple-btn" onclick="closePlaylistDrawer()" title="关闭">
+      <button type="button" class="playlist-close-btn ripple-btn" onclick="event.stopPropagation(); closePlaylistDrawer();" title="关闭">
 
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 
       </button>
 
@@ -1714,8 +1714,8 @@
 
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('switch_source')">
           <div class="add-clean-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M7 16h10M17 16l-3.5-3.5M17 16l-3.5 3.5M17 8H7M7 8l3.5-3.5M7 8l3.5 3.5"/>
+            <svg viewBox="-3 -3 30 30" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
             </svg>
           </div>
           <span class="add-clean-label">切换音源</span>

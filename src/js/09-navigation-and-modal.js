@@ -166,36 +166,35 @@ function initPlaylistDrawerGestures() {
   if (playlistDrawerGestureInited) return;
   const drawer = document.getElementById('playlistDrawer');
   const handleZone = document.getElementById('playlistDrawerHandleZone');
-  const header = drawer ? drawer.querySelector('.playlist-header') : null;
-  if (!drawer) return;
+  if (!drawer || !handleZone) return;
   playlistDrawerGestureInited = true;
 
   let startY = 0;
   let moveY = 0;
   let isTouching = false;
 
-  const onTouchStart = (e) => {
+  handleZone.addEventListener('touchstart', (e) => {
     if (!drawer.classList.contains('open')) return;
     const touch = e.touches ? e.touches[0] : e;
     startY = touch.clientY;
     moveY = startY;
     isTouching = true;
-  };
+  }, { passive: true });
 
-  const onTouchMove = (e) => {
+  handleZone.addEventListener('touchmove', (e) => {
     if (!isTouching) return;
     const touch = e.touches ? e.touches[0] : e;
     moveY = touch.clientY;
-  };
+  }, { passive: true });
 
-  const onTouchEnd = () => {
+  handleZone.addEventListener('touchend', () => {
     if (!isTouching) return;
     isTouching = false;
     const diffY = moveY - startY;
-    if (diffY < -38) {
+    if (diffY < -32) {
       // 向上滑动 - 展开为全屏档位
       drawer.classList.add('is-expanded');
-    } else if (diffY > 45) {
+    } else if (diffY > 32) {
       // 向下滑动
       if (drawer.classList.contains('is-expanded')) {
         drawer.classList.remove('is-expanded');
@@ -203,15 +202,7 @@ function initPlaylistDrawerGestures() {
         closePlaylistDrawer();
       }
     }
-  };
-
-  [handleZone, header].forEach(el => {
-    if (el) {
-      el.addEventListener('touchstart', onTouchStart, { passive: true });
-      el.addEventListener('touchmove', onTouchMove, { passive: true });
-      el.addEventListener('touchend', onTouchEnd, { passive: true });
-    }
-  });
+  }, { passive: true });
 }
 
 function openPlaylistDrawer() {
@@ -251,12 +242,12 @@ function closePlaylistDrawer() {
   const backdrop = document.getElementById('playlistDrawerBackdrop');
   if (drawer) {
     drawer.classList.remove('open');
+    drawer.classList.remove('is-expanded');
     setTimeout(() => {
       if (!drawer.classList.contains('open')) {
         drawer.style.visibility = 'hidden';
-        drawer.classList.remove('is-expanded');
       }
-    }, 300);
+    }, 280);
   }
   if (backdrop) backdrop.classList.remove('open');
   if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();

@@ -31,7 +31,7 @@
   flex-direction: column !important;
   justify-content: flex-start !important;
   box-sizing: border-box !important;
-  transform: translate3d(0, 100%, 0);
+  transform: translate3d(0, 100%, 0) !important;
   will-change: transform, height;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), height 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, visibility 0.28s !important;
   box-shadow: none !important;
@@ -122,7 +122,7 @@ body.night .drawer-pill-handle {
   flex-direction: column !important;
   justify-content: flex-start !important;
   box-sizing: border-box !important;
-  transform: translate3d(0, 100%, 0);
+  transform: translate3d(0, 100%, 0) !important;
   will-change: transform;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: none !important;
@@ -173,7 +173,7 @@ body.night .drawer-pill-handle {
   flex-direction: column !important;
   justify-content: flex-start !important;
   box-sizing: border-box !important;
-  transform: translate3d(0, 100%, 0);
+  transform: translate3d(0, 100%, 0) !important;
   will-change: transform;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: none !important;
@@ -223,9 +223,11 @@ body.night .add-sheet-drag-handle, body.night .choose-drag-handle {
   flex-shrink: 0 !important;
 }
 .playlist-close-btn {
-  width: 38px !important;
-  height: 38px !important;
-  margin-left: 2px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  margin-left: -4px !important;
   margin-right: 0 !important;
   justify-self: start !important;
   display: flex !important;
@@ -237,8 +239,9 @@ body.night .add-sheet-drag-handle, body.night .choose-drag-handle {
   cursor: pointer !important;
   border-radius: 50% !important;
   padding: 0 !important;
-  transform: translateY(-1px) !important;
   position: relative !important;
+  z-index: 10 !important;
+  pointer-events: auto !important;
   overflow: hidden !important;
   -webkit-tap-highlight-color: transparent !important;
   box-shadow: none !important;
@@ -252,6 +255,7 @@ body.night .playlist-close-btn {
   width: 24px !important;
   height: 24px !important;
   stroke-width: 1.38 !important;
+  pointer-events: none !important;
 }
 .playlist-title {
   font-family: 'LXGW WenKai Bold', var(--font-serif) !important;

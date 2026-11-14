@@ -749,6 +749,10 @@ body.night .xianyin-bottom-chrome::before {
 }
 body.in-search-full .xianyin-bottom-chrome {
   z-index: 95;
+  padding-bottom: var(--safe-bottom, 8px) !important;
+}
+body.in-search-full .xianyin-bottom-nav {
+  display: none !important;
 }
 .xianyin-bottom-chrome.multi-hidden {
   opacity: 0;
