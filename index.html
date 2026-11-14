@@ -3365,10 +3365,22 @@ transition: opacity 0.15s ease;
 .player-quality-text:active {
 opacity: 0.45;
 }
-/* 手动音源切换入口：居中纯文本，点击弹出音源选择弹窗 */
+/* 手动音源切换入口：精致素雅小胶囊，点击弹出音源选择弹窗 */
 .player-source-text {
-padding-left: 0;
+padding: 1.5px 8px !important;
 white-space: nowrap;
+font-size: 11px !important;
+border-radius: 10px;
+background: rgba(255, 255, 255, 0.08);
+border: 1px solid rgba(255, 255, 255, 0.14);
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+gap: 3px;
+}
+.player-source-text:active {
+opacity: 0.6;
+background: rgba(255, 255, 255, 0.16);
 }
 .main-buttons-row { display: flex; align-items: center; justify-content: space-between; margin: 6px -10px 4px; padding: 14px 0; }
 @media (max-height: 760px) {
@@ -3713,10 +3725,12 @@ right: 0;
 bottom: 0;
 width: 100%;
 max-width: 100%;
-height: 70vh !important;
-max-height: 72vh !important;
+height: calc(100% - var(--safe-top, 38px) - 12px) !important;
+height: calc(100dvh - var(--safe-top, 38px) - 12px) !important;
+max-height: calc(100% - var(--safe-top, 38px) - 12px) !important;
+max-height: calc(100dvh - var(--safe-top, 38px) - 12px) !important;
 background: var(--settings-bg, #EFEFED) !important;
-border-radius: 46px 46px 0 0 !important;
+border-radius: 36px 36px 0 0 !important;
 padding: 0 0 calc(20px + var(--safe-bottom, 14px)) !important;
 display: flex !important;
 flex-direction: column !important;
@@ -7024,7 +7038,7 @@ border-radius: 18px !important;
         </div>
         <div class="progress-time-row">
           <span class="time-label cur" id="curTime">00:00</span>
-          <span class="player-quality-text player-source-text" onclick="openSourceSwitchModal()" title="切换音源" id="playerSourceTag">网易云</span>
+          <span class="player-quality-text player-source-text" onclick="openSourceSwitchModal()" title="点击切换音源" id="playerSourceTag"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:2px; vertical-align:-1px;"><path d="M21 16v5h-5M3 8V3h5M21 3l-7.5 7.5M3 21l7.5-7.5"/></svg><span id="playerSourceLabel">网易云</span></span>
           <span class="time-label total" id="totalTime">03:06</span>
         </div>
       </div>
@@ -7302,6 +7316,15 @@ border-radius: 18px !important;
             </svg>
           </div>
           <span class="add-clean-label">分享歌曲</span>
+        </div>
+
+        <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('switch_source')">
+          <div class="add-clean-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+            </svg>
+          </div>
+          <span class="add-clean-label">切换音源</span>
         </div>
 
         <div class="add-clean-row ripple-btn claude-delete-row" onclick="triggerSheetAction('delete')">
@@ -13754,10 +13777,13 @@ function updateUI() {
     bHeart.classList.toggle('unfav', !song.isFav);
   }
   const pSrcTag = document.getElementById('playerSourceTag');
+  const pSrcLbl = document.getElementById('playerSourceLabel');
   if (pSrcTag) {
     if (song && !song.isLocal && song.title) {
-      pSrcTag.style.display = '';
-      pSrcTag.textContent = (typeof SOURCE_DISPLAY_NAMES !== 'undefined' && SOURCE_DISPLAY_NAMES[song.source]) ? SOURCE_DISPLAY_NAMES[song.source] : '网易云';
+      pSrcTag.style.display = 'inline-flex';
+      const srcTxt = (typeof SOURCE_DISPLAY_NAMES !== 'undefined' && SOURCE_DISPLAY_NAMES[song.source]) ? SOURCE_DISPLAY_NAMES[song.source] : '网易云';
+      if (pSrcLbl) pSrcLbl.textContent = srcTxt;
+      else pSrcTag.textContent = srcTxt;
     } else {
       pSrcTag.style.display = 'none';
     }
@@ -17272,6 +17298,25 @@ window.removeSongFromQueueByIndex = removeSongFromQueueByIndex;
 
   if (action === 'extract_cover') {
     openCoverPreviewModal(s);
+    return;
+  }
+
+  if (action === 'switch_source') {
+    if (s.isLocal) {
+      toast('本地歌曲无需切换在线音源');
+      return;
+    }
+    const curPlayingSong = currentPlaybackQueue[currentIndex];
+    if (!curPlayingSong || curPlayingSong.id !== s.id) {
+      const qIdx = currentPlaybackQueue.findIndex(item => item.id === s.id);
+      if (qIdx !== -1) {
+        playSongAtQueue(qIdx);
+      } else {
+        currentPlaybackQueue.splice(currentIndex + 1, 0, s);
+        playSongAtQueue(currentIndex + 1);
+      }
+    }
+    openSourceSwitchModal();
     return;
   }
 }

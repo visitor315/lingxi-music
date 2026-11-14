@@ -1428,7 +1428,7 @@
         </div>
         <div class="progress-time-row">
           <span class="time-label cur" id="curTime">00:00</span>
-          <span class="player-quality-text player-source-text" onclick="openSourceSwitchModal()" title="切换音源" id="playerSourceTag">网易云</span>
+          <span class="player-quality-text player-source-text" onclick="openSourceSwitchModal()" title="点击切换音源" id="playerSourceTag"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:2px; vertical-align:-1px;"><path d="M21 16v5h-5M3 8V3h5M21 3l-7.5 7.5M3 21l7.5-7.5"/></svg><span id="playerSourceLabel">网易云</span></span>
           <span class="time-label total" id="totalTime">03:06</span>
         </div>
       </div>
@@ -1706,6 +1706,15 @@
             </svg>
           </div>
           <span class="add-clean-label">分享歌曲</span>
+        </div>
+
+        <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('switch_source')">
+          <div class="add-clean-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+            </svg>
+          </div>
+          <span class="add-clean-label">切换音源</span>
         </div>
 
         <div class="add-clean-row ripple-btn claude-delete-row" onclick="triggerSheetAction('delete')">

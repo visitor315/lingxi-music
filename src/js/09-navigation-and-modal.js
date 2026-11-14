@@ -548,6 +548,25 @@ window.removeSongFromQueueByIndex = removeSongFromQueueByIndex;
     openCoverPreviewModal(s);
     return;
   }
+
+  if (action === 'switch_source') {
+    if (s.isLocal) {
+      toast('本地歌曲无需切换在线音源');
+      return;
+    }
+    const curPlayingSong = currentPlaybackQueue[currentIndex];
+    if (!curPlayingSong || curPlayingSong.id !== s.id) {
+      const qIdx = currentPlaybackQueue.findIndex(item => item.id === s.id);
+      if (qIdx !== -1) {
+        playSongAtQueue(qIdx);
+      } else {
+        currentPlaybackQueue.splice(currentIndex + 1, 0, s);
+        playSongAtQueue(currentIndex + 1);
+      }
+    }
+    openSourceSwitchModal();
+    return;
+  }
 }
 
 function openChooseRingtoneModal(song) {

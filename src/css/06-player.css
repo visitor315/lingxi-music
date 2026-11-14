@@ -646,10 +646,22 @@ body.night .view-player-full {
   opacity: 0.45;
 }
 
-/* 手动音源切换入口：居中纯文本，点击弹出音源选择弹窗 */
+/* 手动音源切换入口：精致素雅小胶囊，点击弹出音源选择弹窗 */
 .player-source-text {
-  padding-left: 0;
+  padding: 1.5px 8px !important;
   white-space: nowrap;
+  font-size: 11px !important;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.player-source-text:active {
+  opacity: 0.6;
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .main-buttons-row { display: flex; align-items: center; justify-content: space-between; margin: 6px -10px 4px; padding: 14px 0; }

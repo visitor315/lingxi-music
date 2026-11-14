@@ -2007,10 +2007,13 @@ function updateUI() {
     bHeart.classList.toggle('unfav', !song.isFav);
   }
   const pSrcTag = document.getElementById('playerSourceTag');
+  const pSrcLbl = document.getElementById('playerSourceLabel');
   if (pSrcTag) {
     if (song && !song.isLocal && song.title) {
-      pSrcTag.style.display = '';
-      pSrcTag.textContent = (typeof SOURCE_DISPLAY_NAMES !== 'undefined' && SOURCE_DISPLAY_NAMES[song.source]) ? SOURCE_DISPLAY_NAMES[song.source] : '网易云';
+      pSrcTag.style.display = 'inline-flex';
+      const srcTxt = (typeof SOURCE_DISPLAY_NAMES !== 'undefined' && SOURCE_DISPLAY_NAMES[song.source]) ? SOURCE_DISPLAY_NAMES[song.source] : '网易云';
+      if (pSrcLbl) pSrcLbl.textContent = srcTxt;
+      else pSrcTag.textContent = srcTxt;
     } else {
       pSrcTag.style.display = 'none';
     }
