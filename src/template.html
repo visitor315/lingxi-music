@@ -1577,83 +1577,98 @@
 
 
 
-  <!-- 8. 歌曲操作轻灵弹窗（SVG与文字精确对齐、无分割线、可选择歌单） -->
+  <!-- 8. 歌曲操作轻灵弹窗（对齐网易云原生卡片：左封面右双行标题歌手、无生硬关闭键、通栏纯净选项） -->
   <div class="add-sheet-overlay" id="songMenuOverlay" onclick="closeSongMenu(event)">
-    <div class="add-sheet-card" onclick="event.stopPropagation()">
-      <div class="add-sheet-header">
-        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeSongMenu()" title="关闭">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-        <span class="add-sheet-title" id="sheetSongTitle">歌曲操作</span>
-        <div class="add-sheet-header-spacer"></div>
+    <div class="add-sheet-card song-action-sheet-card" onclick="event.stopPropagation()">
+      <div class="song-sheet-header">
+        <div class="song-sheet-cover-wrap">
+          <img id="sheetSongCover" src="" class="song-sheet-cover" alt="cover" style="display:none;">
+          <div id="sheetSongCoverFallback" class="song-sheet-cover-fallback">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+        </div>
+        <div class="song-sheet-meta">
+          <div class="song-sheet-title-text" id="sheetSongTitleText">歌曲：未知曲目</div>
+          <div class="song-sheet-artist-text" id="sheetSongArtistText">未知歌手</div>
+          <span id="sheetSongTitle" style="display:none;">歌曲操作</span>
+        </div>
       </div>
 
 
 
       <div class="add-clean-list">
-
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('next')">
-
-          <div class="add-clean-icon"><svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke-width="2"/></svg></div>
-
+          <div class="add-clean-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3.5" y1="6" x2="11" y2="6"/>
+              <line x1="17.5" y1="2.5" x2="17.5" y2="9.5"/>
+              <line x1="14" y1="6" x2="21" y2="6"/>
+              <line x1="3.5" y1="12" x2="20.5" y2="12"/>
+              <line x1="3.5" y1="18" x2="20.5" y2="18"/>
+            </svg>
+          </div>
           <span class="add-clean-label">下一首播放</span>
-
         </div>
 
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('playlist')">
-
-          <div class="add-clean-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg></div>
-
+          <div class="add-clean-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="3.5" x2="17" y2="3.5"/>
+              <path d="M5.5 7h13a2.2 2.2 0 0 1 2.2 2l-.8 9.5a2.5 2.5 0 0 1-2.5 2.5H6.6a2.5 2.5 0 0 1-2.5-2.5l-.8-9.5A2.2 2.2 0 0 1 5.5 7z"/>
+              <line x1="12" y1="10.5" x2="12" y2="17.5"/>
+              <line x1="8.5" y1="14" x2="15.5" y2="14"/>
+            </svg>
+          </div>
           <span class="add-clean-label">加入歌单</span>
-
         </div>
 
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('fav')">
-
           <div class="add-clean-icon" id="sheetFavIcon"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
-
           <span class="add-clean-label" id="sheetFavText">收藏歌曲</span>
-
         </div>
 
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('download')">
-
-          <div class="add-clean-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
-
+          <div class="add-clean-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="3.5" x2="12" y2="14"/>
+              <polyline points="8.5 10.5 12 14 15.5 10.5"/>
+              <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
+            </svg>
+          </div>
           <span class="add-clean-label">离线下载</span>
-
         </div>
 
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('ringtone')">
-
           <div class="add-clean-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
-
           <span class="add-clean-label">设为系统铃声</span>
-
         </div>
 
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('extract_cover')">
-
           <div class="add-clean-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
-
           <span class="add-clean-label">提取封面</span>
-
         </div>
 
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('share')">
-
-          <div class="add-clean-icon"><svg viewBox="0 0 24 24"><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></svg></div>
-
+          <div class="add-clean-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.5 12A8.5 8.5 0 1 1 11.5 3.5"/>
+              <path d="M12 12.5c0-3.5 2.8-6.5 8.5-7"/>
+              <polyline points="16 2.5 20.5 5.5 17 9.5"/>
+            </svg>
+          </div>
           <span class="add-clean-label">分享歌曲</span>
-
         </div>
 
-        <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('delete')" style="color:var(--brand-red);">
-
-          <div class="add-clean-icon" style="color:var(--brand-red);"><svg viewBox="0 0 24 24" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
-
-          <span class="add-clean-label" id="sheetDeleteText" style="color:var(--brand-red);">移出此歌曲</span>
-
+        <div class="add-clean-row ripple-btn claude-delete-row" onclick="triggerSheetAction('delete')">
+          <div class="add-clean-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              <line x1="10" y1="11" x2="10" y2="17"/>
+              <line x1="14" y1="11" x2="14" y2="17"/>
+            </svg>
+          </div>
+          <span class="add-clean-label" id="sheetDeleteText">移出此歌曲</span>
         </div>
 
       </div>

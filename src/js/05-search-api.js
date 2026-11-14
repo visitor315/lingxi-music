@@ -1769,7 +1769,12 @@ function openSearchResultMenu(e, idx) {
     itemInLib.isFav
   );
   currentActionSong.isFav = isFav;
-  document.getElementById('sheetSongTitle').textContent = `歌曲：${item.name}`;
+  if (typeof updateSongMenuHeader === 'function') {
+    updateSongMenuHeader(currentActionSong);
+  } else {
+    const legacyEl = document.getElementById('sheetSongTitle');
+    if (legacyEl) legacyEl.textContent = `歌曲：${item.name}`;
+  }
   const favIconEl = document.getElementById('sheetFavIcon');
   const favTextEl = document.getElementById('sheetFavText');
   if (isFav) {

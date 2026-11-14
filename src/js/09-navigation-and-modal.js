@@ -346,6 +346,42 @@ function toggleSongFav(id, triggerBtn, event) {
   toast(newFav ? `已收藏《${target.title}》` : `已取消收藏《${target.title}》`);
 }
 
+function updateSongMenuHeader(s) {
+  if (!s) return;
+  const title = s.title || s.name || '未知曲目';
+  const artist = s.artist || '未知歌手';
+  const rawCover = s.cover || s.pic || '';
+  const coverUrl = (typeof normalizeHighResCoverUrl === 'function' && rawCover)
+    ? normalizeHighResCoverUrl(rawCover)
+    : rawCover;
+
+  const titleEl = document.getElementById('sheetSongTitleText');
+  if (titleEl) titleEl.textContent = `歌曲：${title}`;
+
+  const legacyTitleEl = document.getElementById('sheetSongTitle');
+  if (legacyTitleEl) legacyTitleEl.textContent = `歌曲：${title}`;
+
+  const artistEl = document.getElementById('sheetSongArtistText');
+  if (artistEl) artistEl.textContent = artist;
+
+  const coverImg = document.getElementById('sheetSongCover');
+  const fallbackEl = document.getElementById('sheetSongCoverFallback');
+  if (coverImg && fallbackEl) {
+    if (coverUrl) {
+      coverImg.src = coverUrl;
+      coverImg.style.display = 'block';
+      fallbackEl.style.display = 'none';
+      coverImg.onerror = function() {
+        this.style.display = 'none';
+        fallbackEl.style.display = 'flex';
+      };
+    } else {
+      coverImg.style.display = 'none';
+      fallbackEl.style.display = 'flex';
+    }
+  }
+}
+
 function openSongMenu(e, idx) {
   if (e && e.stopPropagation) e.stopPropagation();
   activeMenuIdx = idx;
@@ -355,7 +391,7 @@ function openSongMenu(e, idx) {
   const s = (activeAlb && activeAlb.songs && activeAlb.songs[idx]) ? activeAlb.songs[idx] : ALL_LIBRARY_SONGS[idx];
   currentActionSong = s;
   if (!s) return;
-  document.getElementById('sheetSongTitle').textContent = `歌曲：${s.title}`;
+  updateSongMenuHeader(s);
   const isFav = !!(s && (s.isFav || ALL_LIBRARY_SONGS.some(item => (item.id === s.id || (item.title === s.title && item.artist === s.artist)) && item.isFav)));
   const favIconEl = document.getElementById('sheetFavIcon');
   const favTextEl = document.getElementById('sheetFavText');
@@ -385,7 +421,7 @@ function openSongMenuById(id, e) {
   const s = currentPlaybackQueue.find(item => item.id === id) || ALL_LIBRARY_SONGS.find(item => item.id === id);
   if (!s) return;
   currentActionSong = s;
-  document.getElementById('sheetSongTitle').textContent = `歌曲：${s.title}`;
+  updateSongMenuHeader(s);
   const isFav = !!(s && (s.isFav || ALL_LIBRARY_SONGS.some(item => (item.id === s.id || (item.title === s.title && item.artist === s.artist)) && item.isFav)));
   const favIconEl = document.getElementById('sheetFavIcon');
   const favTextEl = document.getElementById('sheetFavText');

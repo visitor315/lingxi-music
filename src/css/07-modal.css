@@ -81,7 +81,7 @@
   max-width: 100%;
   max-height: 72vh !important;
   background: var(--settings-bg, #F8F8F6) !important;
-  border-radius: 46px 46px 0 0 !important;
+  border-radius: 28px 28px 0 0 !important;
   padding: 0 0 calc(20px + var(--safe-bottom, 14px)) !important;
   display: flex !important;
   flex-direction: column !important;
@@ -235,6 +235,81 @@ body.night .playlist-title {
   height: 38px !important;
   justify-self: end !important;
   pointer-events: none !important;
+}
+
+/* 歌曲操作弹窗头部（对齐网易云现代音乐卡片：左封面右双行标题歌手） */
+.song-sheet-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 16px 20px 14px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  flex-shrink: 0 !important;
+  border-bottom: 0.5px solid rgba(0, 0, 0, 0.06) !important;
+}
+.song-sheet-cover-wrap {
+  width: 50px !important;
+  height: 50px !important;
+  border-radius: 7px !important;
+  overflow: hidden !important;
+  background: var(--claude-pill-bg, #F0EFEA) !important;
+  flex-shrink: 0 !important;
+  position: relative !important;
+}
+.song-sheet-cover {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 7px !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+.song-sheet-cover-fallback {
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--ink-light, #9E9E9C) !important;
+}
+.song-sheet-meta {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 3.5px !important;
+}
+.song-sheet-title-text {
+  font-size: 15.5px !important;
+  font-weight: 500 !important;
+  color: var(--ink-black, #1D1D1F) !important;
+  line-height: 1.35 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  letter-spacing: -0.15px !important;
+}
+.song-sheet-artist-text {
+  font-size: 12.8px !important;
+  font-weight: 400 !important;
+  color: var(--ink-gray, #8E8E93) !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+body.night .song-sheet-header {
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.08) !important;
+}
+body.night .song-sheet-cover-wrap {
+  background: #252628 !important;
+}
+body.night .song-sheet-title-text {
+  color: #FAF9F5 !important;
+}
+body.night .song-sheet-artist-text {
+  color: #8C8A84 !important;
 }
 
 .add-sheet-header {
@@ -418,8 +493,8 @@ body.night .choose-sheet-confirm-btn {
 .add-clean-row {
   display: flex !important;
   align-items: center !important;
-  gap: 9.5px !important;
-  padding: 14px 24px !important;
+  gap: 14px !important;
+  padding: 13.5px 20px !important;
   border-radius: 0 !important;
   margin: 0 !important;
   cursor: pointer !important;
@@ -605,16 +680,16 @@ body.night .playlist-items .song-row.playing {
   flex-shrink: 0 !important;
 }
 .add-clean-icon svg {
-  width: 20.5px !important;
-  height: 20.5px !important;
-  stroke-width: 1.3 !important;
+  width: 21px !important;
+  height: 21px !important;
+  stroke-width: 1.25 !important;
   stroke: currentColor;
   fill: none;
 }
 .add-clean-label {
-  font-size: 16.2px !important;
-  font-weight: 500 !important;
-  color: var(--ink-black) !important;
+  font-size: 15.2px !important;
+  font-weight: 400 !important;
+  color: var(--ink-black, #2C2C2E) !important;
   line-height: 1.3 !important;
   letter-spacing: -0.1px !important;
   flex: 1;
@@ -632,6 +707,21 @@ body.night .add-clean-label {
 .add-clean-label.is-favorited {
   color: var(--heart-red) !important;
   font-weight: 600;
+}
+
+/* 移出与删除选项：对齐 hhznx 个人资料重置设定专属红色与样式 */
+.add-clean-row.claude-delete-row,
+.add-clean-row.claude-delete-row .add-clean-icon,
+.add-clean-row.claude-delete-row .add-clean-icon svg,
+.add-clean-row.claude-delete-row .add-clean-label {
+  color: var(--brand-red, #BA3B36) !important;
+  stroke: var(--brand-red, #BA3B36) !important;
+}
+.add-clean-row.claude-delete-row .add-clean-icon svg {
+  stroke-width: 1.35 !important;
+}
+.add-clean-row.claude-delete-row:active {
+  background: rgba(186, 59, 54, 0.06) !important;
 }
 
 .choose-item-title {
