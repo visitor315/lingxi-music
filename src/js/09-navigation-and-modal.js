@@ -437,6 +437,36 @@ function triggerSheetAction(action) {
       return;
     }
 
+function removeSongFromQueueByIndex(idx, e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  if (idx < 0 || idx >= currentPlaybackQueue.length) return;
+  const s = currentPlaybackQueue[idx];
+  currentPlaybackQueue.splice(idx, 1);
+  if (currentPlaybackQueue.length === 0) {
+    currentIndex = 0;
+    if (isNativeAudioSupported && window.AndroidBridge && window.AndroidBridge.pauseNativeAudio) {
+      window.AndroidBridge.pauseNativeAudio();
+    } else if (audioPlayer) {
+      audioPlayer.pause();
+    }
+    isPlaying = false;
+    if (typeof stopPlaybackLoop === 'function') stopPlaybackLoop();
+  } else if (idx === currentIndex) {
+    if (currentIndex >= currentPlaybackQueue.length) {
+      currentIndex = 0;
+    }
+    if (typeof playSongAtQueue === 'function') {
+      playSongAtQueue(currentIndex);
+    }
+  } else if (idx < currentIndex) {
+    currentIndex--;
+  }
+  renderDrawerList();
+  if (typeof updateUI === 'function') updateUI();
+  if (s) toast(`已从列表移除《${s.title}》`);
+}
+window.removeSongFromQueueByIndex = removeSongFromQueueByIndex;
+
     if (window._isSearchResultMenu) {
       toast('搜索结果未保存在本地，无需删除');
       return;

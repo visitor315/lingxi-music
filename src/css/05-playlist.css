@@ -148,17 +148,26 @@ body.night .hero-circle-icon { box-shadow: none; }
   justify-content: center !important;
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
-  margin-left: -31px !important;
-  margin-right: 0 !important;
+  margin-left: -27px !important;
+  margin-right: -5px !important;
   opacity: 0 !important;
   pointer-events: none !important;
   transform: none !important;
   transition: margin-left 0.35s cubic-bezier(0.2, 0, 0, 1), opacity 0.35s cubic-bezier(0.2, 0, 0, 1) !important;
+  cursor: pointer !important;
+  position: relative !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.multi-select-check-box::before {
+  content: "";
+  position: absolute;
+  inset: -12px -10px;
 }
 .view-playlist-detail.multi-mode .multi-select-check-box,
 .song-list-panel.multi-mode .multi-select-check-box,
 .multi-mode .multi-select-check-box {
   margin-left: 0 !important;
+  margin-right: -5px !important;
   opacity: 1 !important;
   pointer-events: auto !important;
 }

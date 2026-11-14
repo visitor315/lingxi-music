@@ -529,20 +529,22 @@ function toggleSelectAllSongs() {
 const toggleHomeSelectAllSongs = toggleSelectAllSongs;
 
 function syncMultiSelectRowsUi() {
-  const isDetail = document.getElementById('viewPlaylistDetail') && document.getElementById('viewPlaylistDetail').classList.contains('active');
-  const container = isDetail
-    ? document.getElementById('playlistDetailSongsList')
-    : document.getElementById('songListContainer');
-  if (!container) return;
-  const rows = container.querySelectorAll('.song-row');
-  rows.forEach(row => {
-    const sIdxStr = row.getAttribute('data-song-idx');
-    if (sIdxStr === null) return;
-    const sIdx = parseInt(sIdxStr, 10);
-    const isSelected = selectedSongIndices.has(sIdx);
-    row.classList.toggle('selected', isSelected);
-    const cb = row.querySelector('.multi-select-check-box');
-    if (cb) cb.classList.toggle('checked', isSelected);
+  const containers = [
+    document.getElementById('songsContainer'),
+    document.getElementById('playlistDetailSongsList'),
+    document.getElementById('songListContainer')
+  ].filter(Boolean);
+  containers.forEach(container => {
+    const rows = container.querySelectorAll('.song-row');
+    rows.forEach(row => {
+      const sIdxStr = row.getAttribute('data-song-idx');
+      if (sIdxStr === null) return;
+      const sIdx = parseInt(sIdxStr, 10);
+      const isSelected = selectedSongIndices.has(sIdx);
+      row.classList.toggle('selected', isSelected);
+      const cb = row.querySelector('.multi-select-check-box');
+      if (cb) cb.classList.toggle('checked', isSelected);
+    });
   });
 }
 window.syncMultiSelectRowsUi = syncMultiSelectRowsUi;

@@ -388,8 +388,11 @@ function renderDrawerList() {
         <div class="song-title">${escapeHtml(song.title)}</div>
         <div class="song-artist">${escapeHtml(song.artist || '未知歌手')}</div>
       </div>
-      <div class="drawer-fav-btn fav-btn ${isFav ? 'active' : ''}" data-song-id="${escapeHtml(song.id || '')}" onclick="event.stopPropagation(); toggleSongFav('${escapeHtml(song.id || '')}', this, event)" title="收藏">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <div class="drawer-remove-btn" onclick="event.stopPropagation(); removeSongFromQueueByIndex(${idx}, event)" title="从列表移除">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
       </div>
     </div>
   `;

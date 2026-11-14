@@ -751,24 +751,56 @@ body.night .add-clean-label {
   stroke: var(--heart-red) !important;
   fill: var(--heart-red) !important;
 }
-.add-clean-label.is-favorited {
-  color: var(--heart-red) !important;
-  font-weight: 600;
-}
 
-/* 移出与删除选项：对齐 hhznx 个人资料重置设定专属红色与样式 */
+/* 移出与删除选项：图标与文字均保持纯净中性墨色，坚决不变红 */
 .add-clean-row.claude-delete-row,
 .add-clean-row.claude-delete-row .add-clean-icon,
 .add-clean-row.claude-delete-row .add-clean-icon svg,
 .add-clean-row.claude-delete-row .add-clean-label {
-  color: var(--brand-red, #BA3B36) !important;
-  stroke: var(--brand-red, #BA3B36) !important;
+  color: var(--ink-black) !important;
+  stroke: var(--ink-black) !important;
+}
+body.night .add-clean-row.claude-delete-row,
+body.night .add-clean-row.claude-delete-row .add-clean-icon,
+body.night .add-clean-row.claude-delete-row .add-clean-icon svg,
+body.night .add-clean-row.claude-delete-row .add-clean-label {
+  color: #FAF9F5 !important;
+  stroke: #FAF9F5 !important;
 }
 .add-clean-row.claude-delete-row .add-clean-icon svg {
   stroke-width: 1.35 !important;
 }
 .add-clean-row.claude-delete-row:active {
-  background: rgba(186, 59, 54, 0.06) !important;
+  background: rgba(0, 0, 0, 0.04) !important;
+}
+body.night .add-clean-row.claude-delete-row:active {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* 播放列表抽屉移除单曲按钮 (极简水墨❌号) */
+.drawer-remove-btn {
+  color: var(--ink-light, #9FA2A5);
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: transform 0.12s ease, color 0.15s ease, opacity 0.12s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent !important;
+  flex-shrink: 0;
+}
+.drawer-remove-btn:active {
+  transform: scale(0.88);
+  color: var(--ink-dark);
+  opacity: 0.8;
+}
+body.night .drawer-remove-btn {
+  color: var(--ink-light, #63625C);
+}
+body.night .drawer-remove-btn:active {
+  color: var(--ink-black, #FAF9F5);
 }
 
 .choose-item-title {
@@ -1179,16 +1211,18 @@ body.night .voice-central-modal-card {
   min-height: 52px;
   box-sizing: border-box;
   background: transparent !important;
-  border: 1px solid var(--modal-input-focus, #D97757) !important;
-  box-shadow: 0 0 0 1px var(--modal-input-focus, #D97757) !important;
+  border: 1.2px solid #D5D5D0 !important;
+  box-shadow: inset 0 0 0 0 transparent !important;
   border-radius: 10px;
   padding: 14px 14px;
   font-size: 15.5px;
   letter-spacing: 0.2px;
   color: var(--ink-black, #141416);
+  caret-color: var(--modal-input-focus, #C6613F) !important;
   outline: none !important;
   font-family: inherit;
   -webkit-tap-highlight-color: transparent !important;
+  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 .voice-modal-input::placeholder {
   color: var(--ink-light, #9FA2A5);
@@ -1199,15 +1233,19 @@ body.night .voice-central-modal-card {
 }
 .voice-modal-input:focus {
   background: transparent !important;
-  border-color: var(--modal-input-focus, #D97757) !important;
-  box-shadow: 0 0 0 1px var(--modal-input-focus, #D97757) !important;
+  border-color: var(--modal-input-focus, #C6613F) !important;
+  box-shadow: inset 0 0 0 0.85px var(--modal-input-focus, #C6613F) !important;
   outline: none !important;
 }
 body.night .voice-modal-input {
   background: transparent !important;
-  border-color: var(--modal-input-focus, #D97757) !important;
-  box-shadow: 0 0 0 1px var(--modal-input-focus, #D97757) !important;
+  border-color: #444440 !important;
+  box-shadow: inset 0 0 0 0 transparent !important;
   color: var(--ink-black, #FAF9F5);
+}
+body.night .voice-modal-input:focus {
+  border-color: var(--modal-input-focus, #C6613F) !important;
+  box-shadow: inset 0 0 0 0.85px var(--modal-input-focus, #C6613F) !important;
 }
 .voice-modal-actions {
   display: flex;
