@@ -229,11 +229,17 @@
 
             <!-- 多选状态控制栏 -->
 
-            <div id="homeMultiHeader" style="display:none; align-items:center; justify-content:space-between; width:100%;">
+            <div id="homeMultiHeader" class="multi-select-header-bar" style="display:none;">
 
-              <div style="display:flex; align-items:center; gap:8px;">
+              <div class="drawer-multi-header-left" onclick="toggleHomeSelectAllSongs()">
 
-                <button class="drawer-select-all-btn" id="homeMultiSelectAllToggleBtn" onclick="toggleHomeSelectAllSongs()">全选</button>
+                <div class="multi-select-check-box header-check-box" id="homeHeaderSelectAllBox">
+
+                  <svg class="multi-check-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+
+                </div>
+
+                <span class="drawer-select-all-btn" id="homeMultiSelectAllToggleBtn">全选</span>
 
                 <span class="drawer-selected-count" id="homeMultiSelectedCountText">已选 0 首</span>
 
@@ -670,11 +676,17 @@
 
         <!-- 多选控制栏（方框勾选，绝无圆形选中效果） -->
 
-        <div class="album-drawer-control-bar" id="playlistMultiControlBar" style="display:none;">
+        <div class="album-drawer-control-bar multi-select-header-bar" id="playlistMultiControlBar" style="display:none;">
 
-          <div class="drawer-multi-header-left">
+          <div class="drawer-multi-header-left" onclick="toggleSelectAllSongs()">
 
-            <button class="drawer-select-all-btn" id="multiSelectAllToggleBtn" onclick="toggleSelectAllSongs()">全选</button>
+            <div class="multi-select-check-box header-check-box" id="playlistHeaderSelectAllBox">
+
+              <svg class="multi-check-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+
+            </div>
+
+            <span class="drawer-select-all-btn" id="multiSelectAllToggleBtn">全选</span>
 
             <span class="drawer-selected-count" id="multiSelectedCountText">已选 0 首</span>
 

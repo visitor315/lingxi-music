@@ -583,6 +583,12 @@ function updateMultiSelectUI() {
     }
   }
 
+  const isAllSelected = (alb && alb.songs && alb.songs.length > 0 && count === alb.songs.length);
+  const homeHeaderBox = document.getElementById('homeHeaderSelectAllBox');
+  if (homeHeaderBox) homeHeaderBox.classList.toggle('checked', isAllSelected);
+  const playlistHeaderBox = document.getElementById('playlistHeaderSelectAllBox');
+  if (playlistHeaderBox) playlistHeaderBox.classList.toggle('checked', isAllSelected);
+
   // 1. 歌单详情页内多选控件
   const countEl = document.getElementById('multiSelectedCountText');
   if (countEl) countEl.textContent = `已选 ${count} 首`;

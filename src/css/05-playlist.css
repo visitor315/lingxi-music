@@ -119,69 +119,91 @@ body.night .hero-circle-icon { box-shadow: none; }
 .drawer-play-title { font-size: 14.5px; font-weight: 600; color: var(--ink-black); }
 .drawer-song-count { font-size: 12px; color: var(--ink-light); }
 
-/* 多选顶部控制栏与方框复选标记（对齐 hhznx 世界书素雅水墨画风） */
-.drawer-multi-header-left { display: flex; align-items: center; gap: 8px; }
-.drawer-select-all-btn {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--ink-black, #161718);
-  cursor: pointer;
-  background: var(--claude-pill-bg, #EEEEEB);
-  border: 1px solid rgba(24, 26, 28, 0.09);
-  padding: 5px 14px;
-  min-height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 16px;
-  box-sizing: border-box;
-  transition: opacity 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
-  outline: none !important;
-  user-select: none;
+/* 多选顶部控制栏与方框复选标记（对齐参考图：自然纯净文本排版，点击绝不弹跳） */
+.multi-select-header-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 4px !important;
+  box-sizing: border-box !important;
+}
+.drawer-multi-header-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  cursor: pointer !important;
+  user-select: none !important;
   -webkit-tap-highlight-color: transparent !important;
 }
-.drawer-select-all-btn:active {
-  transform: scale(0.96);
-  opacity: 0.8;
-  background: rgba(24, 26, 28, 0.08);
+.multi-select-check-box.header-check-box {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
 }
-body.night .drawer-select-all-btn {
-  color: var(--ink-black, #FAF9F5);
-  background: var(--claude-pill-bg, #272724);
-  border-color: rgba(255, 255, 255, 0.12);
+.drawer-select-all-btn {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  color: var(--ink-black, #161718) !important;
+  cursor: pointer !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: inline-block !important;
+  outline: none !important;
+  user-select: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transform: none !important;
+  transition: none !important;
 }
+.drawer-select-all-btn:hover,
+.drawer-select-all-btn:active,
+.drawer-select-all-btn:focus {
+  transform: none !important;
+  background: transparent !important;
+  color: var(--ink-black, #161718) !important;
+}
+body.night .drawer-select-all-btn,
 body.night .drawer-select-all-btn:active {
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink-black, #FAF9F5) !important;
+  background: transparent !important;
 }
 .drawer-selected-count {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-gray, #747779);
-  letter-spacing: 0.2px;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: var(--ink-gray, #747779) !important;
+  margin-left: 2px !important;
 }
 body.night .drawer-selected-count {
-  color: var(--ink-gray, #8F8D84);
+  color: var(--ink-gray, #8F8D84) !important;
 }
 .drawer-multi-cancel-btn {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--ink-black, #161718);
-  cursor: pointer;
-  background: transparent;
-  border: none;
-  padding: 4px 8px;
-  border-radius: 6px;
-  transition: opacity 0.15s ease, transform 0.12s ease;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  color: var(--ink-black, #161718) !important;
+  cursor: pointer !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 4px 6px !important;
+  border-radius: 4px !important;
   outline: none !important;
-  user-select: none;
+  user-select: none !important;
   -webkit-tap-highlight-color: transparent !important;
+  transform: none !important;
+  transition: opacity 0.12s ease !important;
 }
 .drawer-multi-cancel-btn:active {
-  transform: scale(0.95);
-  opacity: 0.65;
+  transform: none !important;
+  opacity: 0.6 !important;
 }
 body.night .drawer-multi-cancel-btn {
-  color: var(--ink-black, #FAF9F5);
+  color: var(--ink-black, #FAF9F5) !important;
 }
 
 /* 紧凑精致方框复选：1:1 像素级复刻 hhznx 世界书长按多选动效（同频 0.35s 移速平滑推开内容、17px 陶土色复选框、纯物理瞬间着色、杜绝大面积彩色背景与伪类黏滞灰底） */
@@ -256,85 +278,86 @@ body.night .multi-select-check-box {
 .view-playlist-detail.multi-mode .song-actions-cluster,
 .song-list-panel.multi-mode .song-actions-cluster { display: none !important; }
 
-/* 多选底部操作栏：全面重构为古典宣纸水墨悬浮药丸胶囊（0阴影纯平素雅质感） */
+/* 多选底部操作栏：全面对齐参考图（贴底无阴影、上图下字、点击绝对无弹跳） */
 .multi-select-action-dock {
   position: absolute;
-  bottom: max(16px, env(safe-area-inset-bottom, 16px));
-  left: 18px;
-  right: 18px;
-  height: 48px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: calc(54px + var(--safe-bottom, 0px));
+  padding-bottom: var(--safe-bottom, 0px);
   background: var(--card-bg, #FFFFFF);
-  border: 1px solid rgba(24, 26, 28, 0.09);
-  border-radius: 24px;
+  border-top: 1px solid var(--border-line, rgba(24, 26, 28, 0.08));
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 0 !important;
   display: flex;
   align-items: center;
-  justify-content: stretch;
+  justify-content: space-around;
   z-index: 75;
-  padding: 0 4px;
   box-shadow: none !important;
-  transform: translateY(28px) scale(0.96);
-  opacity: 0;
-  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+  transform: translateY(100%);
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
   pointer-events: none;
   box-sizing: border-box;
 }
 .multi-select-action-dock.home-dock {
-  bottom: max(16px, env(safe-area-inset-bottom, 16px));
-  height: 48px;
+  bottom: 0;
+  height: calc(54px + var(--safe-bottom, 0px));
   z-index: 75;
-  padding-bottom: 0;
+  padding-bottom: var(--safe-bottom, 0px);
   box-sizing: border-box;
 }
 body.night .multi-select-action-dock {
   background: var(--card-bg, #1E1E1C);
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.08);
   box-shadow: none !important;
 }
 .multi-select-action-dock.active {
-  transform: translateY(0) scale(1);
-  opacity: 1;
+  transform: translateY(0);
   pointer-events: auto;
 }
 .multi-dock-action-btn {
   flex: 1;
-  height: 40px;
+  height: 52px;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 500;
+  gap: 3.5px;
+  font-size: 11.5px;
+  font-weight: 400;
   color: var(--ink-black, #161718);
   cursor: pointer;
   border: none;
   background: transparent;
-  padding: 0 6px;
-  border-radius: 20px;
-  transition: opacity 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+  padding: 4px 6px;
+  border-radius: 8px;
   outline: none !important;
   user-select: none;
   -webkit-tap-highlight-color: transparent !important;
+  transform: none !important;
+  transition: opacity 0.12s ease;
 }
 .multi-dock-action-btn svg {
-  width: 15px;
-  height: 15px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
   stroke-width: 1.6;
 }
 .multi-dock-action-btn:active {
-  transform: scale(0.96);
-  background: rgba(24, 26, 28, 0.04);
+  transform: none !important;
+  opacity: 0.6;
 }
 body.night .multi-dock-action-btn {
   color: var(--ink-black, #FAF9F5);
 }
-body.night .multi-dock-action-btn:active {
-  background: rgba(255, 255, 255, 0.05);
-}
 .multi-dock-action-btn.disabled {
-  opacity: 0.3;
+  opacity: 0.32;
   pointer-events: none;
+  color: var(--ink-light, #9FA2A5);
 }
 .multi-dock-action-btn.danger {
   color: var(--brand-red, #BA3B36) !important;
