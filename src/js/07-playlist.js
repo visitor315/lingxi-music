@@ -771,7 +771,13 @@ function renderPlaylistDetailSongsOnly() {
             ` : ''}
             <div class="playing-bars ${isCurSong && !isPlaying ? 'paused' : ''}"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
           </div>
-          <div class="song-info"><div class="song-title">${s.title}</div><div class="song-artist">${s.artist}</div></div>
+          <div class="song-info">
+            <div class="song-title">${escapeHtml(s.title || '未知曲目')}</div>
+            <div class="song-meta-line">
+              <span class="song-quality-tag">超清母带</span>
+              <div class="song-artist">${escapeHtml(s.artist || '未知歌手')}</div>
+            </div>
+          </div>
           <div class="song-actions-cluster">
             ${(alb.id === 'alb_fav' || alb.hasRose) ? '' : `
             <div class="fav-btn ${s.isFav ? 'active' : ''}" data-song-id="${s.id}" onclick="event.stopPropagation(); toggleSongFav('${s.id}', this, event)">
@@ -795,6 +801,38 @@ function openPlaylistDetailInMultiSelect() {
   enterMultiSelectMode();
 }
 
+let currentPlaylistSortMode = 0; // 0: 默认, 1: 歌名, 2: 歌手
+function togglePlaylistSortOrder() {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  if (!alb || !Array.isArray(alb.songs) || alb.songs.length <= 1) {
+    toast('歌曲数量较少，无需排序');
+    return;
+  }
+  currentPlaylistSortMode = (currentPlaylistSortMode + 1) % 3;
+  if (currentPlaylistSortMode === 1) {
+    alb.songs.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'zh-CN'));
+    toast('已按歌名排序');
+  } else if (currentPlaylistSortMode === 2) {
+    alb.songs.sort((a, b) => (a.artist || '').localeCompare(b.artist || '', 'zh-CN'));
+    toast('已按歌手排序');
+  } else {
+    toast('恢复默认排序');
+  }
+  renderPlaylistDetailSongsOnly();
+}
+
+function handlePlaylistThirdAction() {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  if (!alb) return;
+  if (alb.id === 'alb_fav') {
+    downloadCurrentPlaylist();
+  } else if (alb.id === 'alb_local') {
+    scanDeviceLocalMusic();
+  } else {
+    toast('歌单已收藏到我的曲库');
+  }
+}
+
 function openPlaylistDetail(idx) {
   exitMultiSelectMode();
   exitHomeMultiSelectMode();
@@ -803,7 +841,33 @@ function openPlaylistDetail(idx) {
   document.getElementById('heroTitle').textContent = alb.title;
   document.getElementById('heroAuthor').textContent = alb.author;
   document.getElementById('heroTrackCount').textContent = '(' + (alb.songs ? alb.songs.length : 0) + '首)';
+  
+  const metaStatsEl = document.getElementById('heroMetaStats');
+  if (metaStatsEl) {
+    const songCount = (alb.songs ? alb.songs.length : 0);
+    const mockPlays = songCount > 0 ? (songCount * 3 + 7) : 0;
+    metaStatsEl.textContent = mockPlays > 0 ? `${mockPlays}次播放` : '暂无播放';
+  }
+
+  const badgeTextEl = document.getElementById('heroCoverBadgeText');
+  if (badgeTextEl) {
+    if (alb.id === 'alb_fav') badgeTextEl.textContent = '心选';
+    else if (alb.id === 'alb_local') badgeTextEl.textContent = '离线';
+    else badgeTextEl.textContent = '精选';
+  }
+
+  const actionTextEl = document.getElementById('heroPillActionText');
+  if (actionTextEl) {
+    if (alb.id === 'alb_fav') actionTextEl.textContent = '下载';
+    else if (alb.id === 'alb_local') actionTextEl.textContent = '扫描';
+    else actionTextEl.textContent = '收藏';
+  }
+
   const descEl = document.getElementById('heroDesc');
+  if (descEl) {
+    descEl.textContent = alb.desc || '';
+    descEl.style.display = alb.desc ? 'block' : 'none';
+  }
   if (descEl) {
     descEl.textContent = alb.desc || '';
     descEl.style.display = alb.desc ? 'block' : 'none';
