@@ -2520,21 +2520,21 @@ opacity: 0.6 !important;
 body.night .drawer-multi-cancel-btn {
 color: var(--modal-input-focus, #C6613F) !important;
 }
-/* 精致方框复选：1:1 像素级对齐（17.5px 微圆角方形、选中填充深陶土色 #C6613F、纯白精细对勾） */
+/* 精致方框复选：缩小精致方框（15px 微圆角方形、选中填充深陶土色 #C6613F、纯白精细对勾） */
 .multi-select-check-box {
-width: 17.5px !important;
-min-width: 17.5px !important;
-max-width: 17.5px !important;
-height: 17.5px !important;
-border-radius: 4px !important;
-border: 1.5px solid #7D7C78 !important;
+width: 15px !important;
+min-width: 15px !important;
+max-width: 15px !important;
+height: 15px !important;
+border-radius: 3.5px !important;
+border: 1.3px solid #7D7C78 !important;
 background: transparent !important;
 display: flex !important;
 align-items: center !important;
 justify-content: center !important;
 flex-shrink: 0 !important;
 box-sizing: border-box !important;
-margin-left: -29.5px !important;
+margin-left: -27px !important;
 margin-right: 0 !important;
 opacity: 0 !important;
 pointer-events: none !important;
@@ -2566,10 +2566,10 @@ background: var(--modal-input-focus, #C6613F) !important;
 border-color: var(--modal-input-focus, #C6613F) !important;
 }
 .multi-check-svg {
-width: 11.5px !important;
-height: 11.5px !important;
+width: 10px !important;
+height: 10px !important;
 stroke: #FFFFFF !important;
-stroke-width: 2.4 !important;
+stroke-width: 2.2 !important;
 fill: none !important;
 stroke-linecap: round !important;
 stroke-linejoin: round !important;
@@ -2660,10 +2660,10 @@ transform: none !important;
 transition: opacity 0.12s ease;
 }
 .multi-dock-action-btn svg {
-width: 20px;
-height: 20px;
+width: 24px !important;
+height: 24px !important;
 flex-shrink: 0;
-stroke-width: 1.6;
+stroke-width: 1.5;
 }
 .multi-dock-action-btn:active {
 transform: none !important;
@@ -5962,7 +5962,7 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="homeMultiDockPlayNextBtn" onclick="executeBatchPlayNext()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <line x1="3.5" y1="6" x2="11" y2="6"/>
           <line x1="17.5" y1="2.5" x2="17.5" y2="9.5"/>
           <line x1="14" y1="6" x2="21" y2="6"/>
@@ -5976,7 +5976,7 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="homeMultiDockAddPlaylistBtn" onclick="executeBatchAddToPlaylist()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <line x1="7" y1="3.5" x2="17" y2="3.5"/>
           <path d="M5.5 7h13a2.2 2.2 0 0 1 2.2 2l-.8 9.5a2.5 2.5 0 0 1-2.5 2.5H6.6a2.5 2.5 0 0 1-2.5-2.5l-.8-9.5A2.2 2.2 0 0 1 5.5 7z"/>
           <line x1="12" y1="10.5" x2="12" y2="17.5"/>
@@ -5989,7 +5989,7 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="homeMultiDockDownloadBtn" onclick="executeBatchDownload()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <line x1="12" y1="3.5" x2="12" y2="14"/>
           <polyline points="8.5 10.5 12 14 15.5 10.5"/>
           <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
@@ -6001,7 +6001,7 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="homeMultiDockRemoveBtn" onclick="executeBatchRemoveFromPlaylist()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="3 6 5 6 21 6"/>
           <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
           <line x1="10" y1="11" x2="10" y2="17"/>
@@ -6330,7 +6330,7 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="multiDockPlayNextBtn" onclick="executeBatchPlayNext()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <line x1="3.5" y1="6" x2="11" y2="6"/>
           <line x1="17.5" y1="2.5" x2="17.5" y2="9.5"/>
           <line x1="14" y1="6" x2="21" y2="6"/>
@@ -6344,7 +6344,7 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="multiDockAddPlaylistBtn" onclick="executeBatchAddToPlaylist()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <line x1="7" y1="3.5" x2="17" y2="3.5"/>
           <path d="M5.5 7h13a2.2 2.2 0 0 1 2.2 2l-.8 9.5a2.5 2.5 0 0 1-2.5 2.5H6.6a2.5 2.5 0 0 1-2.5-2.5l-.8-9.5A2.2 2.2 0 0 1 5.5 7z"/>
           <line x1="12" y1="10.5" x2="12" y2="17.5"/>
@@ -6357,7 +6357,7 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="multiDockDownloadBtn" onclick="executeBatchDownload()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <line x1="12" y1="3.5" x2="12" y2="14"/>
           <polyline points="8.5 10.5 12 14 15.5 10.5"/>
           <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
@@ -6369,7 +6369,7 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="multiDockRemoveBtn" onclick="executeBatchRemoveFromPlaylist()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="3 6 5 6 21 6"/>
           <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
           <line x1="10" y1="11" x2="10" y2="17"/>

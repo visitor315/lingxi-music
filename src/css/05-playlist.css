@@ -208,21 +208,21 @@ body.night .drawer-multi-cancel-btn {
   color: var(--modal-input-focus, #C6613F) !important;
 }
 
-/* 精致方框复选：1:1 像素级对齐（17.5px 微圆角方形、选中填充深陶土色 #C6613F、纯白精细对勾） */
+/* 精致方框复选：缩小精致方框（15px 微圆角方形、选中填充深陶土色 #C6613F、纯白精细对勾） */
 .multi-select-check-box {
-  width: 17.5px !important;
-  min-width: 17.5px !important;
-  max-width: 17.5px !important;
-  height: 17.5px !important;
-  border-radius: 4px !important;
-  border: 1.5px solid #7D7C78 !important;
+  width: 15px !important;
+  min-width: 15px !important;
+  max-width: 15px !important;
+  height: 15px !important;
+  border-radius: 3.5px !important;
+  border: 1.3px solid #7D7C78 !important;
   background: transparent !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
-  margin-left: -29.5px !important;
+  margin-left: -27px !important;
   margin-right: 0 !important;
   opacity: 0 !important;
   pointer-events: none !important;
@@ -254,10 +254,10 @@ body.night .multi-select-check-box {
   border-color: var(--modal-input-focus, #C6613F) !important;
 }
 .multi-check-svg {
-  width: 11.5px !important;
-  height: 11.5px !important;
+  width: 10px !important;
+  height: 10px !important;
   stroke: #FFFFFF !important;
-  stroke-width: 2.4 !important;
+  stroke-width: 2.2 !important;
   fill: none !important;
   stroke-linecap: round !important;
   stroke-linejoin: round !important;
@@ -349,10 +349,10 @@ body.night .multi-select-action-dock {
   transition: opacity 0.12s ease;
 }
 .multi-dock-action-btn svg {
-  width: 20px;
-  height: 20px;
+  width: 24px !important;
+  height: 24px !important;
   flex-shrink: 0;
-  stroke-width: 1.6;
+  stroke-width: 1.5;
 }
 .multi-dock-action-btn:active {
   transform: none !important;
