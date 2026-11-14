@@ -590,8 +590,6 @@ function updateMultiSelectUI() {
   if (playlistHeaderBox) playlistHeaderBox.classList.toggle('checked', isAllSelected);
 
   // 1. 歌单详情页内多选控件
-  const countEl = document.getElementById('multiSelectedCountText');
-  if (countEl) countEl.textContent = `已选 ${count} 首`;
   const toggleBtn = document.getElementById('multiSelectAllToggleBtn');
   if (toggleBtn) toggleBtn.textContent = selectBtnLabel;
   const removeBtnText = document.getElementById('multiDockRemoveBtnText');
@@ -606,8 +604,6 @@ function updateMultiSelectUI() {
   if (removeBtn) removeBtn.classList.toggle('disabled', !hasSelection);
 
   // 2. 首页私人专属曲目多选控件
-  const homeCountEl = document.getElementById('homeMultiSelectedCountText');
-  if (homeCountEl) homeCountEl.textContent = `已选 ${count} 首`;
   const homeToggleBtn = document.getElementById('homeMultiSelectAllToggleBtn');
   if (homeToggleBtn) homeToggleBtn.textContent = selectBtnLabel;
   const homeRemoveBtnText = document.getElementById('homeMultiDockRemoveBtnText');

@@ -2432,7 +2432,7 @@ display: flex; align-items: center; justify-content: center; color: var(--brand-
 .drawer-play-all-icon svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
 .drawer-play-title { font-size: 14.5px; font-weight: 600; color: var(--ink-black); }
 .drawer-song-count { font-size: 12px; color: var(--ink-light); }
-/* 多选顶部控制栏与圆形复选标记（1:1 对齐网易云参考图：正圆空心复选、陶土色高亮完成、自然纯净文本排版，点击绝不弹跳） */
+/* 多选顶部控制栏与方形复选标记（对齐下方勾选框：水平绝对对齐、微圆角精致方框、陶土色高亮完成、彻底删除计数、点击绝不弹跳） */
 .multi-select-header-bar {
 display: none;
 align-items: center;
@@ -2440,7 +2440,7 @@ justify-content: space-between;
 width: 100%;
 height: 44px;
 min-height: 44px;
-padding: 0 4px;
+padding: 0 !important;
 box-sizing: border-box;
 }
 .drawer-multi-header-left {
@@ -2450,6 +2450,8 @@ gap: 12px !important;
 cursor: pointer !important;
 user-select: none !important;
 -webkit-tap-highlight-color: transparent !important;
+padding: 0 !important;
+margin: 0 !important;
 }
 .multi-select-check-box.header-check-box {
 margin-left: 0 !important;
@@ -2488,13 +2490,7 @@ color: var(--ink-black, #FAF9F5) !important;
 background: transparent !important;
 }
 .drawer-selected-count {
-font-size: 13px !important;
-font-weight: 400 !important;
-color: var(--ink-gray, #747779) !important;
-margin-left: 2px !important;
-}
-body.night .drawer-selected-count {
-color: var(--ink-gray, #8F8D84) !important;
+display: none !important;
 }
 .drawer-multi-cancel-btn {
 font-size: 15.5px !important;
@@ -2503,7 +2499,7 @@ color: var(--modal-input-focus, #C6613F) !important;
 cursor: pointer !important;
 background: transparent !important;
 border: none !important;
-padding: 4px 6px !important;
+padding: 4px 0 !important;
 border-radius: 4px !important;
 outline: none !important;
 user-select: none !important;
@@ -2518,21 +2514,21 @@ opacity: 0.6 !important;
 body.night .drawer-multi-cancel-btn {
 color: var(--modal-input-focus, #C6613F) !important;
 }
-/* 圆形复选框：1:1 对齐网易云参考图（20px 正圆形空心大圆圈、选中时填充深陶土色 #C6613F、纯白精细对勾） */
+/* 精致方框复选：1:1 像素级对齐（17.5px 微圆角方形、选中填充深陶土色 #C6613F、纯白精细对勾） */
 .multi-select-check-box {
-width: 20px !important;
-min-width: 20px !important;
-max-width: 20px !important;
-height: 20px !important;
-border-radius: 50% !important;
-border: 1.5px solid #C7C5BB !important;
+width: 17.5px !important;
+min-width: 17.5px !important;
+max-width: 17.5px !important;
+height: 17.5px !important;
+border-radius: 4px !important;
+border: 1.5px solid #7D7C78 !important;
 background: transparent !important;
 display: flex !important;
 align-items: center !important;
 justify-content: center !important;
 flex-shrink: 0 !important;
 box-sizing: border-box !important;
-margin-left: -32px !important;
+margin-left: -29.5px !important;
 margin-right: 0 !important;
 opacity: 0 !important;
 pointer-events: none !important;
@@ -2548,7 +2544,7 @@ position: absolute;
 inset: -12px -10px;
 }
 body.night .multi-select-check-box {
-border-color: rgba(255, 255, 255, 0.3) !important;
+border-color: rgba(255, 255, 255, 0.4) !important;
 }
 .view-playlist-detail.multi-mode .multi-select-check-box,
 .song-list-panel.multi-mode .multi-select-check-box,
@@ -2564,10 +2560,10 @@ background: var(--modal-input-focus, #C6613F) !important;
 border-color: var(--modal-input-focus, #C6613F) !important;
 }
 .multi-check-svg {
-width: 12px !important;
-height: 12px !important;
+width: 11.5px !important;
+height: 11.5px !important;
 stroke: #FFFFFF !important;
-stroke-width: 2.5 !important;
+stroke-width: 2.4 !important;
 fill: none !important;
 stroke-linecap: round !important;
 stroke-linejoin: round !important;
@@ -2592,23 +2588,24 @@ outline: none !important;
 }
 .view-playlist-detail.multi-mode .song-actions-cluster,
 .song-list-panel.multi-mode .song-actions-cluster { display: none !important; }
-/* 多选底部操作栏：全面对齐参考图（贴底无阴影、上图下字、点击绝对无弹跳） */
+/* 多选底部操作栏：改背景色并抬高（背景色100%对齐宣纸背景var(--bg-page)、按钮显著上抬、贴底无阴影、上图下字、点击绝对无弹跳） */
 .multi-select-action-dock {
 position: absolute;
 bottom: 0;
 left: 0;
 right: 0;
 width: 100%;
-height: calc(54px + var(--safe-bottom, 0px));
-padding-bottom: var(--safe-bottom, 0px);
-background: var(--card-bg, #FFFFFF);
+height: calc(64px + max(var(--safe-bottom, 0px), 16px));
+padding-top: 6px;
+padding-bottom: max(var(--safe-bottom, 0px), 16px);
+background: var(--bg-page, #F7F7F5) !important;
 border-top: 1px solid var(--border-line, rgba(24, 26, 28, 0.08));
 border-left: none;
 border-right: none;
 border-bottom: none;
 border-radius: 0 !important;
 display: flex;
-align-items: center;
+align-items: flex-start;
 justify-content: space-around;
 z-index: 75;
 box-shadow: none !important;
@@ -2619,13 +2616,14 @@ box-sizing: border-box;
 }
 .multi-select-action-dock.home-dock {
 bottom: 0;
-height: calc(54px + var(--safe-bottom, 0px));
+height: calc(64px + max(var(--safe-bottom, 0px), 16px));
 z-index: 75;
-padding-bottom: var(--safe-bottom, 0px);
+padding-top: 6px;
+padding-bottom: max(var(--safe-bottom, 0px), 16px);
 box-sizing: border-box;
 }
 body.night .multi-select-action-dock {
-background: var(--card-bg, #1E1E1C);
+background: var(--bg-page, #141413) !important;
 border-color: rgba(255, 255, 255, 0.08);
 box-shadow: none !important;
 }
@@ -5833,8 +5831,6 @@ border-radius: 18px !important;
 
                 <span class="drawer-select-all-btn" id="homeMultiSelectAllToggleBtn">全选</span>
 
-                <span class="drawer-selected-count" id="homeMultiSelectedCountText">已选 0 首</span>
-
               </div>
 
               <button class="drawer-multi-cancel-btn" onclick="exitHomeMultiSelectMode()">完成</button>
@@ -6287,8 +6283,6 @@ border-radius: 18px !important;
             </div>
 
             <span class="drawer-select-all-btn" id="multiSelectAllToggleBtn">全选</span>
-
-            <span class="drawer-selected-count" id="multiSelectedCountText">已选 0 首</span>
 
           </div>
 
@@ -14371,8 +14365,6 @@ function updateMultiSelectUI() {
   if (playlistHeaderBox) playlistHeaderBox.classList.toggle('checked', isAllSelected);
 
   // 1. 歌单详情页内多选控件
-  const countEl = document.getElementById('multiSelectedCountText');
-  if (countEl) countEl.textContent = `已选 ${count} 首`;
   const toggleBtn = document.getElementById('multiSelectAllToggleBtn');
   if (toggleBtn) toggleBtn.textContent = selectBtnLabel;
   const removeBtnText = document.getElementById('multiDockRemoveBtnText');
@@ -14387,8 +14379,6 @@ function updateMultiSelectUI() {
   if (removeBtn) removeBtn.classList.toggle('disabled', !hasSelection);
 
   // 2. 首页私人专属曲目多选控件
-  const homeCountEl = document.getElementById('homeMultiSelectedCountText');
-  if (homeCountEl) homeCountEl.textContent = `已选 ${count} 首`;
   const homeToggleBtn = document.getElementById('homeMultiSelectAllToggleBtn');
   if (homeToggleBtn) homeToggleBtn.textContent = selectBtnLabel;
   const homeRemoveBtnText = document.getElementById('homeMultiDockRemoveBtnText');
