@@ -532,33 +532,68 @@ const DIVERSE_INITIAL_SONG_POOL = [
   { id: 'pool_30', name: '冬天的秘密', artist: '周传雄', album: '恋人创世纪', source: 'netease', duration: 272, url_id: '189545', cover: 'https://p1.music.126.net/RicH6-Q0z6lSerW1H5yWBw==/109951169200522014.jpg', reason: '深情低语' }
 ];
 
+const DISCOVER_GENRE_TAG_CANDIDATES = [
+  '流行', '治愈', '民谣', '华语', '古风', '经典', '慢调', '轻音', '宝藏', '纯音', '摇滚', '粤语', '深情', '清欢'
+];
+
+function extractGenreTagForSection(songs, usedTags = []) {
+  const genreKeywords = [
+    { tag: '民谣', regex: /(民谣|吉他|民歌|纯朴)/i },
+    { tag: '古风', regex: /(古风|国风|古韵|仙侠|琴瑟|中国风)/i },
+    { tag: '治愈', regex: /(治愈|温润|温暖|阳光|释怀|解忧)/i },
+    { tag: '慢调', regex: /(慢调|慢歌|深夜|静听|夜色|慢品)/i },
+    { tag: '纯音', regex: /(纯音乐|纯音|独奏|钢琴|小提琴|器乐)/i },
+    { tag: '轻音', regex: /(轻音|轻音乐|空灵|清澈|清灵)/i },
+    { tag: '经典', regex: /(经典|岁月|回响|回忆|老歌|金曲)/i },
+    { tag: '深情', regex: /(深情|抒情|吟唱|挚爱|心碎|低语)/i },
+    { tag: '摇滚', regex: /(摇滚|乐队|朋克|金属|热血)/i },
+    { tag: '粤语', regex: /(粤语|港乐)/i },
+    { tag: '爵士', regex: /(爵士|布鲁斯|蓝调)/i },
+    { tag: '欧美', regex: /(欧美|英文|english)/i },
+    { tag: '宝藏', regex: /(宝藏|小众|独立|新锐)/i },
+    { tag: '华语', regex: /(华语|华流)/i },
+    { tag: '流行', regex: /(流行|流行榜|热歌)/i }
+  ];
+
+  if (Array.isArray(songs) && songs.length > 0) {
+    const allText = songs.map(s => `${s.name || s.title || ''} ${s.album || ''} ${s.reason || ''} ${s.artist || ''}`).join(' ');
+    for (const item of genreKeywords) {
+      if (!usedTags.includes(item.tag) && item.regex.test(allText)) {
+        return item.tag;
+      }
+    }
+  }
+
+  const available = DISCOVER_GENRE_TAG_CANDIDATES.filter(t => !usedTags.includes(t));
+  if (available.length > 0) {
+    return available[Math.floor(Math.random() * available.length)];
+  }
+  return '流行';
+}
+
 function generateRandomDiscoverSections() {
   const shuffledPool = [...DIVERSE_INITIAL_SONG_POOL].sort(() => 0.5 - Math.random());
   const selected = shuffledPool.slice(0, 18);
-  const now = new Date();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
 
-  const titlesPool = [
-    ['灵犀新推 - 今日佳作', `灵犀精选 - ${m}.${d}私享`, '随心漫游心选'],
-    ['私人专属好歌', '温润治愈慢调', '深夜私享共鸣'],
-    ['小众宝藏佳作', '独立声动集萃', '慢调时光漫行']
-  ];
+  const sec1Songs = selected.slice(0, 6);
+  const sec2Songs = selected.slice(6, 12);
+  const sec3Songs = selected.slice(12, 18);
 
-  const secTitles = titlesPool.map(options => options[Math.floor(Math.random() * options.length)]);
+  const tag2 = extractGenreTagForSection(sec2Songs, []);
+  const tag3 = extractGenreTagForSection(sec3Songs, [tag2]);
 
   return [
     {
-      title: secTitles[0],
-      songs: selected.slice(0, 6)
+      title: '根据你喜爱的歌曲推荐',
+      songs: sec1Songs
     },
     {
-      title: secTitles[1],
-      songs: selected.slice(6, 12)
+      title: `猜你喜欢${tag2}好歌`,
+      songs: sec2Songs
     },
     {
-      title: secTitles[2],
-      songs: selected.slice(12, 18)
+      title: `猜你喜欢${tag3}好歌`,
+      songs: sec3Songs
     }
   ];
 }
@@ -896,24 +931,20 @@ async function refreshRecommendations(showToast = false) {
     const sec2Songs = merged.slice(6, 12);
     const sec3Songs = merged.slice(12, 18);
 
-    const nowMonthDay = (() => {
-      const now = new Date();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${m}.${d}`;
-    })();
+    const tag2 = extractGenreTagForSection(sec2Songs, []);
+    const tag3 = extractGenreTagForSection(sec3Songs, [tag2]);
 
     currentDiscoverSections = [
       {
-        title: `灵犀新推 - ${nowMonthDay}佳作`,
+        title: '根据你喜爱的歌曲推荐',
         songs: sec1Songs
       },
       {
-        title: '私人专属好歌',
+        title: `猜你喜欢${tag2}好歌`,
         songs: sec2Songs
       },
       {
-        title: '小众宝藏佳作',
+        title: `猜你喜欢${tag3}好歌`,
         songs: sec3Songs
       }
     ];
@@ -1013,7 +1044,7 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
                     </div>
                   </div>
                   <div class="discover-card-play-btn" title="播放">
-                    <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
                   </div>
                 </div>
               `;
@@ -1057,7 +1088,7 @@ function buildDiscoverPlaylistShelfHtml() {
   }
 
   if (Array.isArray(currentDiscoverSections)) {
-    const cleanShelfNames = ['今日精选佳作', '私人专属好歌', '小众宝藏合集'];
+    const cleanShelfNames = ['根据你喜爱的歌曲推荐', '猜你喜欢精选好歌', '猜你喜欢宝藏好歌'];
     currentDiscoverSections.forEach((sec, secIdx) => {
       if (shelfCards.length >= 6) return;
       if (sec && sec.songs && sec.songs.length > 0) {
@@ -1066,7 +1097,7 @@ function buildDiscoverPlaylistShelfHtml() {
         shelfCards.push({
           type: 'section',
           idx: secIdx,
-          title: cleanShelfNames[secIdx] || sec.title,
+          title: sec.title || cleanShelfNames[secIdx],
           countText: `${sec.songs.length}首`,
           cover: picked
         });
@@ -1107,11 +1138,11 @@ function buildDiscoverPlaylistShelfHtml() {
                 <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
               </div>
               <div class="playlist-shelf-count">
-                <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
                 <span>${escapeHtml(item.countText)}</span>
               </div>
               <div class="playlist-shelf-play-dot">
-                <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" stroke="none"><polygon points="8 5 19 12 8 19 8 5"/></svg>
+                <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
               </div>
             </div>
             <div class="playlist-shelf-title">${escapeHtml(item.title)}</div>
@@ -1940,7 +1971,7 @@ function updateUI() {
   const song = currentPlaybackQueue[currentIndex] || ALL_LIBRARY_SONGS[0];
   applySongCoverToUI(song ? (song.cover || '') : '');
   const pauseSvg = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="3.5" height="16" fill="currentColor"/><rect x="14.5" y="4" width="3.5" height="16" fill="currentColor"/></svg>';
-  const playSvg = '<svg viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></svg>';
+  const playSvg = '<svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>';
 
   document.getElementById('bigPlayBtn').innerHTML = isPlaying ? pauseSvg : playSvg;
   document.getElementById('plate').classList.toggle('paused', !isPlaying);

@@ -28,29 +28,50 @@
 
 <style>
 
-/* 本地内置加载霞鹜文楷字体，100% 离线生效，杜绝 Google Fonts 阻塞 */
+/* 本地内置加载霞鹜文楷字体（常规字重 100-550 与高字重真粗体 600-900，与 hhznx 规范完全对齐） */
 @font-face {
 font-family: 'LXGW WenKai';
 src: url('LXGWWenKaiLite-Regular.ttf') format('truetype');
-font-weight: 100 900;
+font-weight: 100 550;
+font-style: normal;
+font-display: swap;
+}
+@font-face {
+font-family: 'LXGW WenKai';
+src: url('LXGWWenKaiTC-Bold.ttf') format('truetype');
+font-weight: 600 900;
 font-style: normal;
 font-display: swap;
 }
 @font-face {
 font-family: 'LXGW WenKai TC';
 src: url('LXGWWenKaiLite-Regular.ttf') format('truetype');
-font-weight: 100 900;
+font-weight: 100 550;
+font-style: normal;
+font-display: swap;
+}
+@font-face {
+font-family: 'LXGW WenKai TC';
+src: url('LXGWWenKaiTC-Bold.ttf') format('truetype');
+font-weight: 600 900;
 font-style: normal;
 font-display: swap;
 }
 @font-face {
 font-family: '霞鹜文楷';
 src: url('LXGWWenKaiLite-Regular.ttf') format('truetype');
-font-weight: 100 900;
+font-weight: 100 550;
 font-style: normal;
 font-display: swap;
 }
-/* 专属真粗体声明（精准供弹窗标题使用真实 Bold 字库，绝不污染全局其它元素） */
+@font-face {
+font-family: '霞鹜文楷';
+src: url('LXGWWenKaiTC-Bold.ttf') format('truetype');
+font-weight: 600 900;
+font-style: normal;
+font-display: swap;
+}
+/* 专属真粗体声明（兼容直接指定 LXGW WenKai Bold 的调用） */
 @font-face {
 font-family: 'LXGW WenKai Bold';
 src: url('LXGWWenKaiTC-Bold.ttf') format('truetype');
@@ -611,7 +632,7 @@ user-select: none;
 }
 .discover-section-title {
 font-size: 15.5px;
-font-weight: 650;
+font-weight: 750;
 color: var(--ink-black);
 letter-spacing: -0.2px;
 }
@@ -2368,11 +2389,13 @@ background: rgba(255, 255, 255, 0.08);
 .playlist-page-scroll {
 flex: 1; overflow-y: auto; display: flex; flex-direction: column;
 position: relative;
+background: var(--playlist-hero-bg, var(--pinned-bg, #EBE8E2));
+transition: background-color 0.25s ease;
 }
 .playlist-page-scroll::-webkit-scrollbar { display: none; }
 /* 沉浸式 Hero 头部展示区：与顶栏共用 --playlist-hero-bg 提取色，浑然一体 */
 .album-hero-presentation {
-padding: 4px 18px 22px; display: flex; flex-direction: column;
+padding: 4px 18px 36px; display: flex; flex-direction: column;
 background: var(--playlist-hero-bg, var(--pinned-bg, #EBE8E2));
 flex-shrink: 0; position: relative;
 transition: background-color 0.25s ease;
@@ -2427,20 +2450,21 @@ word-break: break-word; letter-spacing: 0.2px;
 }
 .album-creator-row { display: flex; align-items: center; gap: 7px; margin: 0; flex-wrap: wrap; }
 .creator-avatar-dot {
-width: 22px; height: 22px; border-radius: 50%;
-background: var(--card-bg, #FFFFFF);
-border: 1px solid var(--border-input, #E0E0DC);
+width: 20px; height: 20px; border-radius: 50%;
+background: #D97757 !important;
+border: none !important;
 display: flex; align-items: center; justify-content: center;
-flex-shrink: 0; color: var(--ink-dark);
+flex-shrink: 0; color: #FFFFFF;
 box-shadow: none !important;
+overflow: hidden;
 }
-.creator-avatar-dot.user { color: var(--brand-terracotta, #C6613F); }
+.creator-avatar-dot img {
+width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;
+}
 body.night .creator-avatar-dot {
-background: var(--card-bg, #1E1E1C);
-border: 1px solid var(--border-input, #383834);
-color: var(--ink-dark); box-shadow: none !important;
+background: #D97757 !important;
+border: none !important;
 }
-body.night .creator-avatar-dot.user { color: var(--brand-terracotta, #C6613F); }
 .creator-name-text { font-size: 12.5px; font-weight: 500; color: var(--ink-dark); }
 .creator-meta-stats { font-size: 12px; color: var(--ink-gray); }
 .album-desc-text {
@@ -2448,39 +2472,46 @@ font-size: 11.5px; color: var(--ink-gray); line-height: 1.45;
 display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
 overflow: hidden; text-align: left;
 }
-/* 三药丸胶囊操作栏：横向三等分胶囊（零阴影，微底色） */
+/* 三药丸胶囊操作栏：1:1 对齐「我的」页面「编辑资料」胶囊规范（透明细线圆角，零阴影） */
 .playlist-hero-pills-row {
 display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+margin-top: 4px;
 }
 .hero-pill-btn {
-flex: 1; height: 38px; border-radius: 9999px;
-background: rgba(0, 0, 0, 0.05);
+flex: 1; height: 30px; border-radius: 9999px;
+background: transparent !important;
+border: 1px solid rgba(0, 0, 0, 0.18) !important;
 box-shadow: none !important;
-border: none; outline: none; cursor: pointer;
-display: flex; align-items: center; justify-content: center; gap: 6px;
-font-size: 13px; font-weight: 500; color: var(--ink-black);
+outline: none; cursor: pointer;
+display: inline-flex; align-items: center; justify-content: center; gap: 5.5px;
+font-size: 12.5px; font-weight: 500; color: var(--ink-black);
+letter-spacing: 0.1px; box-sizing: border-box;
 transition: background-color 0.15s ease, opacity 0.15s ease;
 user-select: none; -webkit-tap-highlight-color: transparent !important;
 }
 .hero-pill-btn:active {
-background: rgba(0, 0, 0, 0.09); opacity: 0.88; transform: none !important;
+background: rgba(0, 0, 0, 0.05) !important; opacity: 0.85; transform: none !important;
 }
 body.night .hero-pill-btn {
-background: rgba(255, 255, 255, 0.08); color: var(--ink-black);
+background: transparent !important;
+border-color: rgba(255, 255, 255, 0.32) !important;
+color: #FAF9F5;
 box-shadow: none !important;
 }
 body.night .hero-pill-btn:active {
-background: rgba(255, 255, 255, 0.13); transform: none !important;
+background: rgba(255, 255, 255, 0.08) !important; transform: none !important;
 }
 .hero-pill-btn svg {
-flex-shrink: 0; color: var(--ink-black);
+flex-shrink: 0; color: inherit;
+stroke: currentColor;
 }
-/* 歌曲列表浮起大圆角卡片：背景使用外界普通背景色 var(--bg-page)，零阴影无突兀贴片 */
+/* 歌曲列表浮起大圆角卡片：向上叠压 20px 覆盖在 Hero 提取色上，饱满呈现 24px 大圆角分割线 */
 .album-songs-drawer-card {
 flex: 1; background: var(--bg-page) !important;
 border-top-left-radius: 24px; border-top-right-radius: 24px;
 border-top: none !important;
-padding: 16px 16px calc(92px + var(--safe-bottom, 20px));
+margin-top: -20px; position: relative; z-index: 2;
+padding: 18px 16px calc(92px + var(--safe-bottom, 20px));
 display: flex; flex-direction: column;
 box-shadow: none !important;
 }
@@ -6000,7 +6031,7 @@ border-radius: 18px !important;
 
                 <div class="discover-section-play-btn" style="width:20px; height:20px; border-radius:50%; background:var(--ink-black); color:#FFFFFF; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
 
-                  <svg viewBox="0 0 24 24" style="width:10px; height:10px; fill:#FFFFFF; stroke:none; margin-left:1px;"><polygon points="7 4 19 12 7 20 7 4"/></svg>
+                  <svg viewBox="0 0 24 24" style="width:10px; height:10px; fill:#FFFFFF; stroke:none; margin-left:1px;"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="#FFFFFF"/></svg>
 
                 </div>
 
@@ -6275,7 +6306,7 @@ border-radius: 18px !important;
 
           <span class="mini-play-glyph" id="miniPlayGlyph">
 
-            <svg viewBox="0 0 24 24"><polygon points="8 5 19 12 8 19 8 5"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
 
           </span>
 
@@ -6412,7 +6443,7 @@ border-radius: 18px !important;
           <div class="hero-cover-container">
             <div class="hero-main-cover-frame" id="heroArtBox"></div>
             <div class="hero-cover-badge" id="heroCoverBadge">
-              <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
               <span id="heroCoverBadgeText">心选</span>
             </div>
           </div>
@@ -6450,25 +6481,30 @@ border-radius: 18px !important;
           </div>
         </div>
 
-        <!-- 三药丸胶囊操作栏：分享、评论、收藏 -->
+        <!-- 三药丸胶囊操作栏：复用歌曲操作菜单与全屏播放器原生SVG，编辑资料胶囊样式 -->
         <div class="playlist-hero-pills-row">
           <button class="hero-pill-btn ripple-btn" onclick="exportCurrentPlaylistText()" title="分享歌单">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
-              <polyline points="16 6 12 2 8 6"/>
-              <line x1="12" y1="2" x2="12" y2="15"/>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.5 12A8.5 8.5 0 1 1 11.5 3.5"/>
+              <path d="M12 12.5c0-3.5 2.8-6.5 8.5-7"/>
+              <polyline points="16 2.5 20.5 5.5 17 9.5"/>
             </svg>
             <span>分享</span>
           </button>
           <button class="hero-pill-btn ripple-btn" onclick="openCommentPreviewDrawer()" title="查看评论">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 12.3 4.4 C 12.0 4.35 11.7 4.3 11.4 4.3 C 7.1 4.3 3.7 7.6 3.7 11.8 C 3.7 13.4 4.2 14.9 5.0 16.1 L 4.0 18.9 Q 3.8 19.4 4.4 19.4 L 8.1 19.0 C 9.1 19.4 10.3 19.6 11.4 19.6 C 15.4 19.6 18.8 16.7 19.2 13.0"/>
+              <line x1="8.4" y1="10.5" x2="12.0" y2="10.5"/>
+              <line x1="8.4" y1="13.8" x2="14.4" y2="13.8"/>
             </svg>
             <span>评论</span>
           </button>
           <button class="hero-pill-btn ripple-btn" id="heroPillActionBtn" onclick="handlePlaylistThirdAction()" title="收藏歌单">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="heroPillActionSvg">
-              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" id="heroPillActionSvg">
+              <line x1="7" y1="3.5" x2="17" y2="3.5"/>
+              <path d="M5.5 7h13a2.2 2.2 0 0 1 2.2 2l-.8 9.5a2.5 2.5 0 0 1-2.5 2.5H6.6a2.5 2.5 0 0 1-2.5-2.5l-.8-9.5A2.2 2.2 0 0 1 5.5 7z"/>
+              <line x1="12" y1="10.5" x2="12" y2="17.5"/>
+              <line x1="8.5" y1="14" x2="15.5" y2="14"/>
             </svg>
             <span id="heroPillActionText">收藏</span>
           </button>
@@ -6480,7 +6516,7 @@ border-radius: 18px !important;
         <div class="album-drawer-control-bar" id="playlistNormalControlBar">
           <div class="drawer-play-all-pill ripple-btn" onclick="playCuratedPlaylist()" title="播放全部">
             <div class="drawer-play-all-circle">
-              <svg viewBox="0 0 24 24" width="14" height="14"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg>
+              <svg viewBox="0 0 24 24" width="14" height="14"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
             </div>
             <div class="drawer-play-all-text-wrap">
               <span class="drawer-play-title">播放全部</span>
@@ -6495,10 +6531,10 @@ border-radius: 18px !important;
               </svg>
             </button>
             <button class="drawer-tool-icon-btn ripple-btn" onclick="downloadCurrentPlaylist()" title="下载歌单">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="3.5" x2="12" y2="14"/>
+                <polyline points="8.5 10.5 12 14 15.5 10.5"/>
+                <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
               </svg>
             </button>
             <button class="drawer-tool-icon-btn ripple-btn" id="playlistMultiSelectBtn" onclick="enterMultiSelectMode()" title="批量多选">
@@ -7187,7 +7223,7 @@ border-radius: 18px !important;
 
           <div class="crossline-play-btn" onclick="playAtTargetLyric(event)" title="从此处播放">
 
-            <svg viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
 
           </div>
 
@@ -7256,19 +7292,19 @@ border-radius: 18px !important;
 
         <button class="ctrl-btn filled" onclick="playPrev()" title="上一首">
 
-          <svg viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5"/></svg>
+          <svg viewBox="0 0 24 24"><polygon points="18.5 19 9.5 12 18.5 5 18.5 19" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
 
         </button>
 
         <button class="ctrl-btn play-pause-big" onclick="togglePlayState()" id="bigPlayBtn" title="播放/暂停">
 
-          <svg id="playIcon" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+          <svg id="playIcon" viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
 
         </button>
 
         <button class="ctrl-btn filled" onclick="playNext()" title="下一首">
 
-          <svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5"/></svg>
+          <svg viewBox="0 0 24 24"><polygon points="5.5 5 14.5 12 5.5 19 5.5 5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
 
         </button>
 
@@ -8542,7 +8578,7 @@ const ROSE_SVG_PATH = "M281.31 21.217L239.997 127.13l76.01 103.673 97.135-7.532-
 /* ================== 歌单作者头像全局矢量定义 ================== */
 const LINGXI_CAT_AVATAR_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M19.0993 10.6602C20.2113 11.9744 19.98 13.5815 19.9801 15C19.9801 18.9062 14.7132 20 12 20C9.28677 20 4.01994 18.9062 4.01994 15C4.01995 13.5815 3.78875 11.9744 4.90066 10.6602M19.0993 10.6602C18.9048 10.4303 18.6692 10.2094 18.384 10M19.0993 10.6602C19.7993 11.0634 19.9781 9.55469 19.9801 9.0625V7.18761C19.9801 5.56261 18.8629 5.00011 17.9053 5.00011C16.9477 5.00011 15.0324 6.5625 14.394 6.5625C13.6279 6.5625 13.4804 6.40636 12 6.40636C10.5197 6.40636 10.3721 6.5625 9.60601 6.5625C8.9676 6.5625 7.05236 5 6.09476 5C5.13715 5 4.01995 5.5625 4.01995 7.1875V9.0625C4.02188 9.55469 4.20072 11.0634 4.90066 10.6602M4.90066 10.6602C5.09519 10.4303 5.33082 10.2094 5.61599 10"/><path d="M12.8258 16C12.8258 16.1726 12.4647 16.3125 12.0193 16.3125C11.574 16.3125 11.2129 16.1726 11.2129 16C11.2129 15.8274 11.574 15.6875 12.0193 15.6875C12.4647 15.6875 12.8258 15.8274 12.8258 16Z" fill="#D97757"/><path d="M15.5 13.5938C15.5 14.0252 15.2834 14.375 15.0161 14.375C14.7489 14.375 14.5323 14.0252 14.5323 13.5938C14.5323 13.1623 14.7489 12.8125 15.0161 12.8125C15.2834 12.8125 15.5 13.1623 15.5 13.5938Z" fill="#D97757"/><path d="M9.5 13.5938C9.5 14.0252 9.28336 14.375 9.01613 14.375C8.74889 14.375 8.53226 14.0252 8.53226 13.5938C8.53226 13.1623 8.74889 12.8125 9.01613 12.8125C9.28336 12.8125 9.5 13.1623 9.5 13.5938Z" fill="#D97757"/><path d="M22.0004 15.4688C21.5165 15.1562 19.4197 14.375 18.6133 14.375"/><path d="M20.3871 17.9688C19.9033 17.6562 18.7742 16.875 17.9678 16.875"/><path d="M2 15.4688C2.48387 15.1562 4.58065 14.375 5.3871 14.375"/><path d="M3.61279 17.9688C4.09667 17.6562 5.2257 16.875 6.03215 16.875"/></svg>`;
 
-const USER_CAT_AVATAR_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+const USER_CAT_AVATAR_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M19.0993 10.6602C20.2113 11.9744 19.98 13.5815 19.9801 15C19.9801 18.9062 14.7132 20 12 20C9.28677 20 4.01994 18.9062 4.01994 15C4.01995 13.5815 3.78875 11.9744 4.90066 10.6602M19.0993 10.6602C18.9048 10.4303 18.6692 10.2094 18.384 10M19.0993 10.6602C19.7993 11.0634 19.9781 9.55469 19.9801 9.0625V7.18761C19.9801 5.56261 18.8629 5.00011 17.9053 5.00011C16.9477 5.00011 15.0324 6.5625 14.394 6.5625C13.6279 6.5625 13.4804 6.40636 12 6.40636C10.5197 6.40636 10.3721 6.5625 9.60601 6.5625C8.9676 6.5625 7.05236 5 6.09476 5C5.13715 5 4.01995 5.5625 4.01995 7.1875V9.0625C4.02188 9.55469 4.20072 11.0634 4.90066 10.6602M4.90066 10.6602C5.09519 10.4303 5.33082 10.2094 5.61599 10"/><path d="M12.8258 16C12.8258 16.1726 12.4647 16.3125 12.0193 16.3125C11.574 16.3125 11.2129 16.1726 11.2129 16C11.2129 15.8274 11.574 15.6875 12.0193 15.6875C12.4647 15.6875 12.8258 15.8274 12.8258 16Z" fill="#FFFFFF"/><path d="M15.5 13.5938C15.5 14.0252 15.2834 14.375 15.0161 14.375C14.7489 14.375 14.5323 14.0252 14.5323 13.5938C14.5323 13.1623 14.7489 12.8125 15.0161 12.8125C15.2834 12.8125 15.5 13.1623 15.5 13.5938Z" fill="#FFFFFF"/><path d="M9.5 13.5938C9.5 14.0252 9.28336 14.375 9.01613 14.375C8.74889 14.375 8.53226 14.0252 8.53226 13.5938C8.53226 13.1623 8.74889 12.8125 9.01613 12.8125C9.28336 12.8125 9.5 13.1623 9.5 13.5938Z" fill="#FFFFFF"/><path d="M22.0004 15.4688C21.5165 15.1562 19.4197 14.375 18.6133 14.375"/><path d="M20.3871 17.9688C19.9033 17.6562 18.7742 16.875 17.9678 16.875"/><path d="M2 15.4688C2.48387 15.1562 4.58065 14.375 5.3871 14.375"/><path d="M3.61279 17.9688C4.09667 17.6562 5.2257 16.875 6.03215 16.875"/></svg>`;
 
 const OTHER_AVATAR_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
 
@@ -12505,33 +12541,68 @@ const DIVERSE_INITIAL_SONG_POOL = [
   { id: 'pool_30', name: '冬天的秘密', artist: '周传雄', album: '恋人创世纪', source: 'netease', duration: 272, url_id: '189545', cover: 'https://p1.music.126.net/RicH6-Q0z6lSerW1H5yWBw==/109951169200522014.jpg', reason: '深情低语' }
 ];
 
+const DISCOVER_GENRE_TAG_CANDIDATES = [
+  '流行', '治愈', '民谣', '华语', '古风', '经典', '慢调', '轻音', '宝藏', '纯音', '摇滚', '粤语', '深情', '清欢'
+];
+
+function extractGenreTagForSection(songs, usedTags = []) {
+  const genreKeywords = [
+    { tag: '民谣', regex: /(民谣|吉他|民歌|纯朴)/i },
+    { tag: '古风', regex: /(古风|国风|古韵|仙侠|琴瑟|中国风)/i },
+    { tag: '治愈', regex: /(治愈|温润|温暖|阳光|释怀|解忧)/i },
+    { tag: '慢调', regex: /(慢调|慢歌|深夜|静听|夜色|慢品)/i },
+    { tag: '纯音', regex: /(纯音乐|纯音|独奏|钢琴|小提琴|器乐)/i },
+    { tag: '轻音', regex: /(轻音|轻音乐|空灵|清澈|清灵)/i },
+    { tag: '经典', regex: /(经典|岁月|回响|回忆|老歌|金曲)/i },
+    { tag: '深情', regex: /(深情|抒情|吟唱|挚爱|心碎|低语)/i },
+    { tag: '摇滚', regex: /(摇滚|乐队|朋克|金属|热血)/i },
+    { tag: '粤语', regex: /(粤语|港乐)/i },
+    { tag: '爵士', regex: /(爵士|布鲁斯|蓝调)/i },
+    { tag: '欧美', regex: /(欧美|英文|english)/i },
+    { tag: '宝藏', regex: /(宝藏|小众|独立|新锐)/i },
+    { tag: '华语', regex: /(华语|华流)/i },
+    { tag: '流行', regex: /(流行|流行榜|热歌)/i }
+  ];
+
+  if (Array.isArray(songs) && songs.length > 0) {
+    const allText = songs.map(s => `${s.name || s.title || ''} ${s.album || ''} ${s.reason || ''} ${s.artist || ''}`).join(' ');
+    for (const item of genreKeywords) {
+      if (!usedTags.includes(item.tag) && item.regex.test(allText)) {
+        return item.tag;
+      }
+    }
+  }
+
+  const available = DISCOVER_GENRE_TAG_CANDIDATES.filter(t => !usedTags.includes(t));
+  if (available.length > 0) {
+    return available[Math.floor(Math.random() * available.length)];
+  }
+  return '流行';
+}
+
 function generateRandomDiscoverSections() {
   const shuffledPool = [...DIVERSE_INITIAL_SONG_POOL].sort(() => 0.5 - Math.random());
   const selected = shuffledPool.slice(0, 18);
-  const now = new Date();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
 
-  const titlesPool = [
-    ['灵犀新推 - 今日佳作', `灵犀精选 - ${m}.${d}私享`, '随心漫游心选'],
-    ['私人专属好歌', '温润治愈慢调', '深夜私享共鸣'],
-    ['小众宝藏佳作', '独立声动集萃', '慢调时光漫行']
-  ];
+  const sec1Songs = selected.slice(0, 6);
+  const sec2Songs = selected.slice(6, 12);
+  const sec3Songs = selected.slice(12, 18);
 
-  const secTitles = titlesPool.map(options => options[Math.floor(Math.random() * options.length)]);
+  const tag2 = extractGenreTagForSection(sec2Songs, []);
+  const tag3 = extractGenreTagForSection(sec3Songs, [tag2]);
 
   return [
     {
-      title: secTitles[0],
-      songs: selected.slice(0, 6)
+      title: '根据你喜爱的歌曲推荐',
+      songs: sec1Songs
     },
     {
-      title: secTitles[1],
-      songs: selected.slice(6, 12)
+      title: `猜你喜欢${tag2}好歌`,
+      songs: sec2Songs
     },
     {
-      title: secTitles[2],
-      songs: selected.slice(12, 18)
+      title: `猜你喜欢${tag3}好歌`,
+      songs: sec3Songs
     }
   ];
 }
@@ -12869,24 +12940,20 @@ async function refreshRecommendations(showToast = false) {
     const sec2Songs = merged.slice(6, 12);
     const sec3Songs = merged.slice(12, 18);
 
-    const nowMonthDay = (() => {
-      const now = new Date();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${m}.${d}`;
-    })();
+    const tag2 = extractGenreTagForSection(sec2Songs, []);
+    const tag3 = extractGenreTagForSection(sec3Songs, [tag2]);
 
     currentDiscoverSections = [
       {
-        title: `灵犀新推 - ${nowMonthDay}佳作`,
+        title: '根据你喜爱的歌曲推荐',
         songs: sec1Songs
       },
       {
-        title: '私人专属好歌',
+        title: `猜你喜欢${tag2}好歌`,
         songs: sec2Songs
       },
       {
-        title: '小众宝藏佳作',
+        title: `猜你喜欢${tag3}好歌`,
         songs: sec3Songs
       }
     ];
@@ -12986,7 +13053,7 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
                     </div>
                   </div>
                   <div class="discover-card-play-btn" title="播放">
-                    <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
                   </div>
                 </div>
               `;
@@ -13030,7 +13097,7 @@ function buildDiscoverPlaylistShelfHtml() {
   }
 
   if (Array.isArray(currentDiscoverSections)) {
-    const cleanShelfNames = ['今日精选佳作', '私人专属好歌', '小众宝藏合集'];
+    const cleanShelfNames = ['根据你喜爱的歌曲推荐', '猜你喜欢精选好歌', '猜你喜欢宝藏好歌'];
     currentDiscoverSections.forEach((sec, secIdx) => {
       if (shelfCards.length >= 6) return;
       if (sec && sec.songs && sec.songs.length > 0) {
@@ -13039,7 +13106,7 @@ function buildDiscoverPlaylistShelfHtml() {
         shelfCards.push({
           type: 'section',
           idx: secIdx,
-          title: cleanShelfNames[secIdx] || sec.title,
+          title: sec.title || cleanShelfNames[secIdx],
           countText: `${sec.songs.length}首`,
           cover: picked
         });
@@ -13080,11 +13147,11 @@ function buildDiscoverPlaylistShelfHtml() {
                 <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
               </div>
               <div class="playlist-shelf-count">
-                <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
                 <span>${escapeHtml(item.countText)}</span>
               </div>
               <div class="playlist-shelf-play-dot">
-                <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" stroke="none"><polygon points="8 5 19 12 8 19 8 5"/></svg>
+                <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
               </div>
             </div>
             <div class="playlist-shelf-title">${escapeHtml(item.title)}</div>
@@ -13913,7 +13980,7 @@ function updateUI() {
   const song = currentPlaybackQueue[currentIndex] || ALL_LIBRARY_SONGS[0];
   applySongCoverToUI(song ? (song.cover || '') : '');
   const pauseSvg = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="3.5" height="16" fill="currentColor"/><rect x="14.5" y="4" width="3.5" height="16" fill="currentColor"/></svg>';
-  const playSvg = '<svg viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></svg>';
+  const playSvg = '<svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>';
 
   document.getElementById('bigPlayBtn').innerHTML = isPlaying ? pauseSvg : playSvg;
   document.getElementById('plate').classList.toggle('paused', !isPlaying);
@@ -14208,7 +14275,7 @@ function renderVinylDiscs() {
     const target = topRecommendedTracks[activeTopTrackIndex];
     const isDailyPlaying = isPlaying && curPlayingSong && target && isSameSongIdentifier(curPlayingSong, target);
     const pauseSvg = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" fill="currentColor"/><rect x="14" y="4" width="4" height="16" fill="currentColor"/></svg>';
-    const playSvg = '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+    const playSvg = '<svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>';
 
     heroContainer.innerHTML = cards.map(c => {
       const showPause = (c.id === 'daily' && isDailyPlaying);
@@ -14974,10 +15041,24 @@ function openPlaylistDetail(idx) {
   }
 
   const actionTextEl = document.getElementById('heroPillActionText');
+  const actionSvgEl = document.getElementById('heroPillActionSvg');
   if (actionTextEl) {
-    if (alb.id === 'alb_fav') actionTextEl.textContent = '下载';
-    else if (alb.id === 'alb_local') actionTextEl.textContent = '扫描';
-    else actionTextEl.textContent = '收藏';
+    if (alb.id === 'alb_fav') {
+      actionTextEl.textContent = '下载';
+      if (actionSvgEl) {
+        actionSvgEl.innerHTML = '<line x1="12" y1="3.5" x2="12" y2="14"/><polyline points="8.5 10.5 12 14 15.5 10.5"/><path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>';
+      }
+    } else if (alb.id === 'alb_local') {
+      actionTextEl.textContent = '扫描';
+      if (actionSvgEl) {
+        actionSvgEl.innerHTML = '<circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="20.5" y2="20.5"/>';
+      }
+    } else {
+      actionTextEl.textContent = '收藏';
+      if (actionSvgEl) {
+        actionSvgEl.innerHTML = '<line x1="7" y1="3.5" x2="17" y2="3.5"/><path d="M5.5 7h13a2.2 2.2 0 0 1 2.2 2l-.8 9.5a2.5 2.5 0 0 1-2.5 2.5H6.6a2.5 2.5 0 0 1-2.5-2.5l-.8-9.5A2.2 2.2 0 0 1 5.5 7z"/><line x1="12" y1="10.5" x2="12" y2="17.5"/><line x1="8.5" y1="14" x2="15.5" y2="14"/>';
+      }
+    }
   }
 
   const descEl = document.getElementById('heroDesc');
@@ -14986,18 +15067,28 @@ function openPlaylistDetail(idx) {
     descEl.style.display = alb.desc ? 'block' : 'none';
   }
 
-  // 动态作者头像 SVG：灵犀音乐专属线条猫咪(452985)，我的歌单专属陶土线条猫咪(524392)
+  // 动态作者头像：100% 与「我的」页面共用（有自定义头像展示图片，默认展示陶土圆底白猫咪）
   const dotEl = document.getElementById('heroCreatorDot');
   if (dotEl) {
-    if (alb.id === 'alb_all' || alb.author === '灵犀音乐' || alb.author === '灵犀') {
-      dotEl.className = 'creator-avatar-dot lingxi';
-      dotEl.innerHTML = LINGXI_CAT_AVATAR_SVG;
-    } else if (alb.id === 'alb_fav' || alb.author === '我' || (alb.id && alb.id.startsWith('alb_user_'))) {
-      dotEl.className = 'creator-avatar-dot user';
-      dotEl.innerHTML = USER_CAT_AVATAR_SVG;
+    let customAvatar = '';
+    try {
+      const stored = localStorage.getItem('user_profile');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed && parsed.avatar && /^(https?:|data:image\/)/i.test(parsed.avatar)) {
+          customAvatar = parsed.avatar;
+        }
+      }
+    } catch (e) {}
+
+    const isUserAlb = (alb.id === 'alb_fav' || alb.id === 'alb_local' || (alb.id && alb.id.startsWith('alb_custom_')) || (alb.id && alb.id.startsWith('alb_user_')) || alb.author === '我' || alb.author === '灵犀听友');
+
+    if (isUserAlb && customAvatar) {
+      dotEl.className = 'creator-avatar-dot user-custom';
+      dotEl.innerHTML = `<img src="${customAvatar}" alt="avatar">`;
     } else {
-      dotEl.className = 'creator-avatar-dot other';
-      dotEl.innerHTML = OTHER_AVATAR_SVG;
+      dotEl.className = 'creator-avatar-dot user';
+      dotEl.innerHTML = getCleanListenerAvatarSvg(14);
     }
   }
 

@@ -158,7 +158,7 @@ function renderVinylDiscs() {
     const target = topRecommendedTracks[activeTopTrackIndex];
     const isDailyPlaying = isPlaying && curPlayingSong && target && isSameSongIdentifier(curPlayingSong, target);
     const pauseSvg = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" fill="currentColor"/><rect x="14" y="4" width="4" height="16" fill="currentColor"/></svg>';
-    const playSvg = '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+    const playSvg = '<svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>';
 
     heroContainer.innerHTML = cards.map(c => {
       const showPause = (c.id === 'daily' && isDailyPlaying);
@@ -924,10 +924,24 @@ function openPlaylistDetail(idx) {
   }
 
   const actionTextEl = document.getElementById('heroPillActionText');
+  const actionSvgEl = document.getElementById('heroPillActionSvg');
   if (actionTextEl) {
-    if (alb.id === 'alb_fav') actionTextEl.textContent = '下载';
-    else if (alb.id === 'alb_local') actionTextEl.textContent = '扫描';
-    else actionTextEl.textContent = '收藏';
+    if (alb.id === 'alb_fav') {
+      actionTextEl.textContent = '下载';
+      if (actionSvgEl) {
+        actionSvgEl.innerHTML = '<line x1="12" y1="3.5" x2="12" y2="14"/><polyline points="8.5 10.5 12 14 15.5 10.5"/><path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>';
+      }
+    } else if (alb.id === 'alb_local') {
+      actionTextEl.textContent = '扫描';
+      if (actionSvgEl) {
+        actionSvgEl.innerHTML = '<circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="20.5" y2="20.5"/>';
+      }
+    } else {
+      actionTextEl.textContent = '收藏';
+      if (actionSvgEl) {
+        actionSvgEl.innerHTML = '<line x1="7" y1="3.5" x2="17" y2="3.5"/><path d="M5.5 7h13a2.2 2.2 0 0 1 2.2 2l-.8 9.5a2.5 2.5 0 0 1-2.5 2.5H6.6a2.5 2.5 0 0 1-2.5-2.5l-.8-9.5A2.2 2.2 0 0 1 5.5 7z"/><line x1="12" y1="10.5" x2="12" y2="17.5"/><line x1="8.5" y1="14" x2="15.5" y2="14"/>';
+      }
+    }
   }
 
   const descEl = document.getElementById('heroDesc');
@@ -936,18 +950,28 @@ function openPlaylistDetail(idx) {
     descEl.style.display = alb.desc ? 'block' : 'none';
   }
 
-  // 动态作者头像 SVG：灵犀音乐专属线条猫咪(452985)，我的歌单专属陶土线条猫咪(524392)
+  // 动态作者头像：100% 与「我的」页面共用（有自定义头像展示图片，默认展示陶土圆底白猫咪）
   const dotEl = document.getElementById('heroCreatorDot');
   if (dotEl) {
-    if (alb.id === 'alb_all' || alb.author === '灵犀音乐' || alb.author === '灵犀') {
-      dotEl.className = 'creator-avatar-dot lingxi';
-      dotEl.innerHTML = LINGXI_CAT_AVATAR_SVG;
-    } else if (alb.id === 'alb_fav' || alb.author === '我' || (alb.id && alb.id.startsWith('alb_user_'))) {
-      dotEl.className = 'creator-avatar-dot user';
-      dotEl.innerHTML = USER_CAT_AVATAR_SVG;
+    let customAvatar = '';
+    try {
+      const stored = localStorage.getItem('user_profile');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed && parsed.avatar && /^(https?:|data:image\/)/i.test(parsed.avatar)) {
+          customAvatar = parsed.avatar;
+        }
+      }
+    } catch (e) {}
+
+    const isUserAlb = (alb.id === 'alb_fav' || alb.id === 'alb_local' || (alb.id && alb.id.startsWith('alb_custom_')) || (alb.id && alb.id.startsWith('alb_user_')) || alb.author === '我' || alb.author === '灵犀听友');
+    
+    if (isUserAlb && customAvatar) {
+      dotEl.className = 'creator-avatar-dot user-custom';
+      dotEl.innerHTML = `<img src="${customAvatar}" alt="avatar">`;
     } else {
-      dotEl.className = 'creator-avatar-dot other';
-      dotEl.innerHTML = OTHER_AVATAR_SVG;
+      dotEl.className = 'creator-avatar-dot user';
+      dotEl.innerHTML = getCleanListenerAvatarSvg(14);
     }
   }
 

@@ -46,12 +46,14 @@ body.night .playlist-nav-action-btn:active {
 .playlist-page-scroll {
   flex: 1; overflow-y: auto; display: flex; flex-direction: column;
   position: relative;
+  background: var(--playlist-hero-bg, var(--pinned-bg, #EBE8E2));
+  transition: background-color 0.25s ease;
 }
 .playlist-page-scroll::-webkit-scrollbar { display: none; }
 
 /* 沉浸式 Hero 头部展示区：与顶栏共用 --playlist-hero-bg 提取色，浑然一体 */
 .album-hero-presentation {
-  padding: 4px 18px 22px; display: flex; flex-direction: column;
+  padding: 4px 18px 36px; display: flex; flex-direction: column;
   background: var(--playlist-hero-bg, var(--pinned-bg, #EBE8E2));
   flex-shrink: 0; position: relative;
   transition: background-color 0.25s ease;
@@ -110,20 +112,21 @@ body.night .hero-main-cover-frame {
 }
 .album-creator-row { display: flex; align-items: center; gap: 7px; margin: 0; flex-wrap: wrap; }
 .creator-avatar-dot {
-  width: 22px; height: 22px; border-radius: 50%;
-  background: var(--card-bg, #FFFFFF);
-  border: 1px solid var(--border-input, #E0E0DC);
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #D97757 !important;
+  border: none !important;
   display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0; color: var(--ink-dark);
+  flex-shrink: 0; color: #FFFFFF;
   box-shadow: none !important;
+  overflow: hidden;
 }
-.creator-avatar-dot.user { color: var(--brand-terracotta, #C6613F); }
+.creator-avatar-dot img {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;
+}
 body.night .creator-avatar-dot {
-  background: var(--card-bg, #1E1E1C);
-  border: 1px solid var(--border-input, #383834);
-  color: var(--ink-dark); box-shadow: none !important;
+  background: #D97757 !important;
+  border: none !important;
 }
-body.night .creator-avatar-dot.user { color: var(--brand-terracotta, #C6613F); }
 .creator-name-text { font-size: 12.5px; font-weight: 500; color: var(--ink-dark); }
 .creator-meta-stats { font-size: 12px; color: var(--ink-gray); }
 .album-desc-text {
@@ -132,40 +135,47 @@ body.night .creator-avatar-dot.user { color: var(--brand-terracotta, #C6613F); }
   overflow: hidden; text-align: left;
 }
 
-/* 三药丸胶囊操作栏：横向三等分胶囊（零阴影，微底色） */
+/* 三药丸胶囊操作栏：1:1 对齐「我的」页面「编辑资料」胶囊规范（透明细线圆角，零阴影） */
 .playlist-hero-pills-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+  margin-top: 4px;
 }
 .hero-pill-btn {
-  flex: 1; height: 38px; border-radius: 9999px;
-  background: rgba(0, 0, 0, 0.05);
+  flex: 1; height: 30px; border-radius: 9999px;
+  background: transparent !important;
+  border: 1px solid rgba(0, 0, 0, 0.18) !important;
   box-shadow: none !important;
-  border: none; outline: none; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  font-size: 13px; font-weight: 500; color: var(--ink-black);
+  outline: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5.5px;
+  font-size: 12.5px; font-weight: 500; color: var(--ink-black);
+  letter-spacing: 0.1px; box-sizing: border-box;
   transition: background-color 0.15s ease, opacity 0.15s ease;
   user-select: none; -webkit-tap-highlight-color: transparent !important;
 }
 .hero-pill-btn:active {
-  background: rgba(0, 0, 0, 0.09); opacity: 0.88; transform: none !important;
+  background: rgba(0, 0, 0, 0.05) !important; opacity: 0.85; transform: none !important;
 }
 body.night .hero-pill-btn {
-  background: rgba(255, 255, 255, 0.08); color: var(--ink-black);
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  color: #FAF9F5;
   box-shadow: none !important;
 }
 body.night .hero-pill-btn:active {
-  background: rgba(255, 255, 255, 0.13); transform: none !important;
+  background: rgba(255, 255, 255, 0.08) !important; transform: none !important;
 }
 .hero-pill-btn svg {
-  flex-shrink: 0; color: var(--ink-black);
+  flex-shrink: 0; color: inherit;
+  stroke: currentColor;
 }
 
-/* 歌曲列表浮起大圆角卡片：背景使用外界普通背景色 var(--bg-page)，零阴影无突兀贴片 */
+/* 歌曲列表浮起大圆角卡片：向上叠压 20px 覆盖在 Hero 提取色上，饱满呈现 24px 大圆角分割线 */
 .album-songs-drawer-card {
   flex: 1; background: var(--bg-page) !important;
   border-top-left-radius: 24px; border-top-right-radius: 24px;
   border-top: none !important;
-  padding: 16px 16px calc(92px + var(--safe-bottom, 20px));
+  margin-top: -20px; position: relative; z-index: 2;
+  padding: 18px 16px calc(92px + var(--safe-bottom, 20px));
   display: flex; flex-direction: column;
   box-shadow: none !important;
 }

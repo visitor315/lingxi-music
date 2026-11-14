@@ -1,26 +1,47 @@
-/* 本地内置加载霞鹜文楷字体，100% 离线生效，杜绝 Google Fonts 阻塞 */
+/* 本地内置加载霞鹜文楷字体（常规字重 100-550 与高字重真粗体 600-900，与 hhznx 规范完全对齐） */
 @font-face {
   font-family: 'LXGW WenKai';
   src: url('LXGWWenKaiLite-Regular.ttf') format('truetype');
-  font-weight: 100 900;
+  font-weight: 100 550;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LXGW WenKai';
+  src: url('LXGWWenKaiTC-Bold.ttf') format('truetype');
+  font-weight: 600 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'LXGW WenKai TC';
   src: url('LXGWWenKaiLite-Regular.ttf') format('truetype');
-  font-weight: 100 900;
+  font-weight: 100 550;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LXGW WenKai TC';
+  src: url('LXGWWenKaiTC-Bold.ttf') format('truetype');
+  font-weight: 600 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: '霞鹜文楷';
   src: url('LXGWWenKaiLite-Regular.ttf') format('truetype');
-  font-weight: 100 900;
+  font-weight: 100 550;
   font-style: normal;
   font-display: swap;
 }
-/* 专属真粗体声明（精准供弹窗标题使用真实 Bold 字库，绝不污染全局其它元素） */
+@font-face {
+  font-family: '霞鹜文楷';
+  src: url('LXGWWenKaiTC-Bold.ttf') format('truetype');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+/* 专属真粗体声明（兼容直接指定 LXGW WenKai Bold 的调用） */
 @font-face {
   font-family: 'LXGW WenKai Bold';
   src: url('LXGWWenKaiTC-Bold.ttf') format('truetype');
