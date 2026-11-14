@@ -598,9 +598,11 @@ function updateMultiSelectUI() {
   if (removeBtnText) removeBtnText.textContent = removeLabel;
   const nextBtn = document.getElementById('multiDockPlayNextBtn');
   const addBtn = document.getElementById('multiDockAddPlaylistBtn');
+  const downloadBtn = document.getElementById('multiDockDownloadBtn');
   const removeBtn = document.getElementById('multiDockRemoveBtn');
   if (nextBtn) nextBtn.classList.toggle('disabled', !hasSelection);
   if (addBtn) addBtn.classList.toggle('disabled', !hasSelection);
+  if (downloadBtn) downloadBtn.classList.toggle('disabled', !hasSelection);
   if (removeBtn) removeBtn.classList.toggle('disabled', !hasSelection);
 
   // 2. 首页私人专属曲目多选控件
@@ -612,9 +614,11 @@ function updateMultiSelectUI() {
   if (homeRemoveBtnText) homeRemoveBtnText.textContent = removeLabel;
   const homeNextBtn = document.getElementById('homeMultiDockPlayNextBtn');
   const homeAddBtn = document.getElementById('homeMultiDockAddPlaylistBtn');
+  const homeDownloadBtn = document.getElementById('homeMultiDockDownloadBtn');
   const homeRemoveBtn = document.getElementById('homeMultiDockRemoveBtn');
   if (homeNextBtn) homeNextBtn.classList.toggle('disabled', !hasSelection);
   if (homeAddBtn) homeAddBtn.classList.toggle('disabled', !hasSelection);
+  if (homeDownloadBtn) homeDownloadBtn.classList.toggle('disabled', !hasSelection);
   if (homeRemoveBtn) homeRemoveBtn.classList.toggle('disabled', !hasSelection);
 }
 
@@ -658,6 +662,26 @@ function executeBatchAddToPlaylist() {
   if (!alb || !alb.songs) return;
   window._batchAddSongs = Array.from(selectedSongIndices).sort((a,b)=>a-b).map(i => alb.songs[i]).filter(Boolean);
   openChoosePlaylistModal();
+}
+
+async function executeBatchDownload() {
+  if (selectedSongIndices.size === 0) {
+    toast('请先选择要操作的歌曲');
+    return;
+  }
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  if (!alb || !alb.songs) return;
+  const selectedSongs = Array.from(selectedSongIndices).sort((a,b)=>a-b).map(i => alb.songs[i]).filter(Boolean);
+  toast(`开始批量下载选中的 ${selectedSongs.length} 首歌曲`);
+  for (const s of selectedSongs) {
+    if (typeof downloadSongFile === 'function') {
+      try {
+        await downloadSongFile(s);
+      } catch(e) {
+        console.warn('Batch download item error:', e);
+      }
+    }
+  }
 }
 
 function executeBatchRemoveFromPlaylist() {

@@ -751,21 +751,36 @@ body.night .add-clean-label {
   stroke: var(--heart-red) !important;
   fill: var(--heart-red) !important;
 }
+/* 已收藏歌曲文字坚决不变红，始终保持中性水墨色 */
+#sheetFavText,
+#sheetFavText.is-favorited,
+.add-clean-label.is-favorited {
+  color: var(--ink-black) !important;
+}
+body.night #sheetFavText,
+body.night #sheetFavText.is-favorited,
+body.night .add-clean-label.is-favorited {
+  color: #FAF9F5 !important;
+}
 
 /* 移出与删除选项：图标与文字均保持纯净中性墨色，坚决不变红 */
 .add-clean-row.claude-delete-row,
 .add-clean-row.claude-delete-row .add-clean-icon,
 .add-clean-row.claude-delete-row .add-clean-icon svg,
-.add-clean-row.claude-delete-row .add-clean-label {
+.add-clean-row.claude-delete-row .add-clean-label,
+#sheetDeleteText {
   color: var(--ink-black) !important;
   stroke: var(--ink-black) !important;
+  fill: none !important;
 }
 body.night .add-clean-row.claude-delete-row,
 body.night .add-clean-row.claude-delete-row .add-clean-icon,
 body.night .add-clean-row.claude-delete-row .add-clean-icon svg,
-body.night .add-clean-row.claude-delete-row .add-clean-label {
+body.night .add-clean-row.claude-delete-row .add-clean-label,
+body.night #sheetDeleteText {
   color: #FAF9F5 !important;
   stroke: #FAF9F5 !important;
+  fill: none !important;
 }
 .add-clean-row.claude-delete-row .add-clean-icon svg {
   stroke-width: 1.35 !important;
@@ -777,7 +792,7 @@ body.night .add-clean-row.claude-delete-row:active {
   background: rgba(255, 255, 255, 0.06) !important;
 }
 
-/* 播放列表抽屉移除单曲按钮 (极简水墨❌号) */
+/* 播放列表抽屉移除单曲按钮 (极简水墨❌号，点击绝不弹跳) */
 .drawer-remove-btn {
   color: var(--ink-light, #9FA2A5);
   cursor: pointer;
@@ -786,21 +801,22 @@ body.night .add-clean-row.claude-delete-row:active {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  transition: transform 0.12s ease, color 0.15s ease, opacity 0.12s ease;
+  transition: opacity 0.12s ease;
   user-select: none;
   -webkit-tap-highlight-color: transparent !important;
   flex-shrink: 0;
+  transform: none !important;
 }
 .drawer-remove-btn:active {
-  transform: scale(0.88);
-  color: var(--ink-dark);
-  opacity: 0.8;
+  transform: none !important;
+  opacity: 0.6;
 }
 body.night .drawer-remove-btn {
   color: var(--ink-light, #63625C);
 }
 body.night .drawer-remove-btn:active {
-  color: var(--ink-black, #FAF9F5);
+  transform: none !important;
+  opacity: 0.6;
 }
 
 .choose-item-title {

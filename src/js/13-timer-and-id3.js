@@ -293,6 +293,12 @@ function handleSystemBack() {
   const detailP = document.getElementById('viewPlaylistDetail');
   const paneSettings = document.getElementById('paneSettings');
 
+  if (typeof isMultiSelectActive !== 'undefined' && isMultiSelectActive) {
+    if (typeof exitMultiSelectMode === 'function') exitMultiSelectMode();
+    if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
+    return;
+  }
+
   if (mineProfileM && mineProfileM.classList.contains('active')) closeMineProfileEditModal();
   else if (neteaseLoginM && neteaseLoginM.classList.contains('active')) closeNeteaseLoginModal();
   else if (createPlaylistM && createPlaylistM.classList.contains('active')) closeCreatePlaylistModal();

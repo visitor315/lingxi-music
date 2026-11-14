@@ -2432,8 +2432,9 @@ display: flex; align-items: center; justify-content: center; color: var(--brand-
 .drawer-play-all-icon svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
 .drawer-play-title { font-size: 14.5px; font-weight: 600; color: var(--ink-black); }
 .drawer-song-count { font-size: 12px; color: var(--ink-light); }
-/* 多选顶部控制栏与方框复选标记（对齐参考图：自然纯净文本排版，点击绝不弹跳） */
+/* 多选顶部控制栏与圆形复选标记（1:1 对齐网易云参考图：正圆空心复选、陶土色高亮完成、自然纯净文本排版，点击绝不弹跳） */
 .multi-select-header-bar {
+display: none;
 align-items: center;
 justify-content: space-between;
 width: 100%;
@@ -2445,7 +2446,7 @@ box-sizing: border-box;
 .drawer-multi-header-left {
 display: inline-flex !important;
 align-items: center !important;
-gap: 10px !important;
+gap: 12px !important;
 cursor: pointer !important;
 user-select: none !important;
 -webkit-tap-highlight-color: transparent !important;
@@ -2457,7 +2458,7 @@ opacity: 1 !important;
 pointer-events: auto !important;
 }
 .drawer-select-all-btn {
-font-size: 15px !important;
+font-size: 15.5px !important;
 font-weight: 500 !important;
 color: var(--ink-black, #161718) !important;
 cursor: pointer !important;
@@ -2496,9 +2497,9 @@ body.night .drawer-selected-count {
 color: var(--ink-gray, #8F8D84) !important;
 }
 .drawer-multi-cancel-btn {
-font-size: 15px !important;
+font-size: 15.5px !important;
 font-weight: 500 !important;
-color: var(--ink-black, #161718) !important;
+color: var(--modal-input-focus, #C6613F) !important;
 cursor: pointer !important;
 background: transparent !important;
 border: none !important;
@@ -2515,24 +2516,24 @@ transform: none !important;
 opacity: 0.6 !important;
 }
 body.night .drawer-multi-cancel-btn {
-color: var(--ink-black, #FAF9F5) !important;
+color: var(--modal-input-focus, #C6613F) !important;
 }
-/* 紧凑精致方框复选：1:1 像素级复刻 hhznx 世界书长按多选动效（同频 0.35s 移速平滑推开内容、17px 陶土色复选框、纯物理瞬间着色、杜绝大面积彩色背景与伪类黏滞灰底） */
+/* 圆形复选框：1:1 对齐网易云参考图（20px 正圆形空心大圆圈、选中时填充深陶土色 #C6613F、纯白精细对勾） */
 .multi-select-check-box {
-width: 17px !important;
-min-width: 17px !important;
-max-width: 17px !important;
-height: 17px !important;
-border-radius: 4.5px !important;
-border: 1.5px solid #7D7C78 !important;
+width: 20px !important;
+min-width: 20px !important;
+max-width: 20px !important;
+height: 20px !important;
+border-radius: 50% !important;
+border: 1.5px solid #C7C5BB !important;
 background: transparent !important;
 display: flex !important;
 align-items: center !important;
 justify-content: center !important;
 flex-shrink: 0 !important;
 box-sizing: border-box !important;
-margin-left: -27px !important;
-margin-right: -5px !important;
+margin-left: -32px !important;
+margin-right: 0 !important;
 opacity: 0 !important;
 pointer-events: none !important;
 transform: none !important;
@@ -2546,11 +2547,14 @@ content: "";
 position: absolute;
 inset: -12px -10px;
 }
+body.night .multi-select-check-box {
+border-color: rgba(255, 255, 255, 0.3) !important;
+}
 .view-playlist-detail.multi-mode .multi-select-check-box,
 .song-list-panel.multi-mode .multi-select-check-box,
 .multi-mode .multi-select-check-box {
 margin-left: 0 !important;
-margin-right: -5px !important;
+margin-right: 0 !important;
 opacity: 1 !important;
 pointer-events: auto !important;
 }
@@ -2670,10 +2674,16 @@ pointer-events: none;
 color: var(--ink-light, #9FA2A5);
 }
 .multi-dock-action-btn.danger {
-color: var(--brand-red, #BA3B36) !important;
+color: var(--ink-black, #161718) !important;
 }
 .multi-dock-action-btn.danger svg {
-stroke: var(--brand-red, #BA3B36) !important;
+stroke: var(--ink-black, #161718) !important;
+}
+body.night .multi-dock-action-btn.danger {
+color: var(--ink-black, #FAF9F5) !important;
+}
+body.night .multi-dock-action-btn.danger svg {
+stroke: var(--ink-black, #FAF9F5) !important;
 }
 /* 下拉菜单：纯文字，绝无 SVG 图标 */
 .menu-backdrop { position: fixed; inset: 0; z-index: 890; display: none; background: transparent; }
@@ -4409,20 +4419,35 @@ color: #FAF9F5 !important;
 stroke: var(--heart-red) !important;
 fill: var(--heart-red) !important;
 }
+/* 已收藏歌曲文字坚决不变红，始终保持中性水墨色 */
+#sheetFavText,
+#sheetFavText.is-favorited,
+.add-clean-label.is-favorited {
+color: var(--ink-black) !important;
+}
+body.night #sheetFavText,
+body.night #sheetFavText.is-favorited,
+body.night .add-clean-label.is-favorited {
+color: #FAF9F5 !important;
+}
 /* 移出与删除选项：图标与文字均保持纯净中性墨色，坚决不变红 */
 .add-clean-row.claude-delete-row,
 .add-clean-row.claude-delete-row .add-clean-icon,
 .add-clean-row.claude-delete-row .add-clean-icon svg,
-.add-clean-row.claude-delete-row .add-clean-label {
+.add-clean-row.claude-delete-row .add-clean-label,
+#sheetDeleteText {
 color: var(--ink-black) !important;
 stroke: var(--ink-black) !important;
+fill: none !important;
 }
 body.night .add-clean-row.claude-delete-row,
 body.night .add-clean-row.claude-delete-row .add-clean-icon,
 body.night .add-clean-row.claude-delete-row .add-clean-icon svg,
-body.night .add-clean-row.claude-delete-row .add-clean-label {
+body.night .add-clean-row.claude-delete-row .add-clean-label,
+body.night #sheetDeleteText {
 color: #FAF9F5 !important;
 stroke: #FAF9F5 !important;
+fill: none !important;
 }
 .add-clean-row.claude-delete-row .add-clean-icon svg {
 stroke-width: 1.35 !important;
@@ -4433,7 +4458,7 @@ background: rgba(0, 0, 0, 0.04) !important;
 body.night .add-clean-row.claude-delete-row:active {
 background: rgba(255, 255, 255, 0.06) !important;
 }
-/* 播放列表抽屉移除单曲按钮 (极简水墨❌号) */
+/* 播放列表抽屉移除单曲按钮 (极简水墨❌号，点击绝不弹跳) */
 .drawer-remove-btn {
 color: var(--ink-light, #9FA2A5);
 cursor: pointer;
@@ -4442,21 +4467,22 @@ display: flex;
 align-items: center;
 justify-content: center;
 border-radius: 50%;
-transition: transform 0.12s ease, color 0.15s ease, opacity 0.12s ease;
+transition: opacity 0.12s ease;
 user-select: none;
 -webkit-tap-highlight-color: transparent !important;
 flex-shrink: 0;
+transform: none !important;
 }
 .drawer-remove-btn:active {
-transform: scale(0.88);
-color: var(--ink-dark);
-opacity: 0.8;
+transform: none !important;
+opacity: 0.6;
 }
 body.night .drawer-remove-btn {
 color: var(--ink-light, #63625C);
 }
 body.night .drawer-remove-btn:active {
-color: var(--ink-black, #FAF9F5);
+transform: none !important;
+opacity: 0.6;
 }
 .choose-item-title {
 font-size: 15.5px !important;
@@ -5928,13 +5954,13 @@ border-radius: 18px !important;
 
 
 
-    <!-- 首页专属曲目多选底部操作底栏 -->
+    <!-- 首页专属曲目多选底部操作底栏 (1:1 对齐网易云参考图：下一首播放、收藏到歌单、下载、删除) -->
 
     <div class="multi-select-action-dock home-dock" id="homeMultiSelectActionDock">
 
       <button class="multi-dock-action-btn disabled" id="homeMultiDockPlayNextBtn" onclick="executeBatchPlayNext()">
 
-        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="13" y2="6"/><line x1="3" y1="12" x2="13" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/><circle cx="17.5" cy="15.5" r="4.5"/><line x1="17.5" y1="13.5" x2="17.5" y2="17.5"/><line x1="15.5" y1="15.5" x2="19.5" y2="15.5"/></svg>
 
         <span>下一首播放</span>
 
@@ -5942,17 +5968,25 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="homeMultiDockAddPlaylistBtn" onclick="executeBatchAddToPlaylist()">
 
-        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
 
-        <span>加入歌单</span>
+        <span>收藏到歌单</span>
 
       </button>
 
-      <button class="multi-dock-action-btn danger disabled" id="homeMultiDockRemoveBtn" onclick="executeBatchRemoveFromPlaylist()">
+      <button class="multi-dock-action-btn disabled" id="homeMultiDockDownloadBtn" onclick="executeBatchDownload()">
 
-        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="14"/><polyline points="8 10 12 14 16 10"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
 
-        <span id="homeMultiDockRemoveBtnText">删除歌曲</span>
+        <span>下载</span>
+
+      </button>
+
+      <button class="multi-dock-action-btn disabled" id="homeMultiDockRemoveBtn" onclick="executeBatchRemoveFromPlaylist()">
+
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+
+        <span id="homeMultiDockRemoveBtnText">删除</span>
 
       </button>
 
@@ -6270,13 +6304,13 @@ border-radius: 18px !important;
 
 
 
-    <!-- 多选底部操作底栏 -->
+    <!-- 多选底部操作底栏 (1:1 对齐网易云参考图：下一首播放、收藏到歌单、下载、删除) -->
 
     <div class="multi-select-action-dock" id="multiSelectActionDock">
 
       <button class="multi-dock-action-btn disabled" id="multiDockPlayNextBtn" onclick="executeBatchPlayNext()">
 
-        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="13" y2="6"/><line x1="3" y1="12" x2="13" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/><circle cx="17.5" cy="15.5" r="4.5"/><line x1="17.5" y1="13.5" x2="17.5" y2="17.5"/><line x1="15.5" y1="15.5" x2="19.5" y2="15.5"/></svg>
 
         <span>下一首播放</span>
 
@@ -6284,15 +6318,23 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="multiDockAddPlaylistBtn" onclick="executeBatchAddToPlaylist()">
 
-        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
 
-        <span>加入歌单</span>
+        <span>收藏到歌单</span>
 
       </button>
 
-      <button class="multi-dock-action-btn danger disabled" id="multiDockRemoveBtn" onclick="executeBatchRemoveFromPlaylist()">
+      <button class="multi-dock-action-btn disabled" id="multiDockDownloadBtn" onclick="executeBatchDownload()">
 
-        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="14"/><polyline points="8 10 12 14 16 10"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+
+        <span>下载</span>
+
+      </button>
+
+      <button class="multi-dock-action-btn disabled" id="multiDockRemoveBtn" onclick="executeBatchRemoveFromPlaylist()">
+
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
 
         <span id="multiDockRemoveBtnText">移出歌单</span>
 
@@ -14337,9 +14379,11 @@ function updateMultiSelectUI() {
   if (removeBtnText) removeBtnText.textContent = removeLabel;
   const nextBtn = document.getElementById('multiDockPlayNextBtn');
   const addBtn = document.getElementById('multiDockAddPlaylistBtn');
+  const downloadBtn = document.getElementById('multiDockDownloadBtn');
   const removeBtn = document.getElementById('multiDockRemoveBtn');
   if (nextBtn) nextBtn.classList.toggle('disabled', !hasSelection);
   if (addBtn) addBtn.classList.toggle('disabled', !hasSelection);
+  if (downloadBtn) downloadBtn.classList.toggle('disabled', !hasSelection);
   if (removeBtn) removeBtn.classList.toggle('disabled', !hasSelection);
 
   // 2. 首页私人专属曲目多选控件
@@ -14351,9 +14395,11 @@ function updateMultiSelectUI() {
   if (homeRemoveBtnText) homeRemoveBtnText.textContent = removeLabel;
   const homeNextBtn = document.getElementById('homeMultiDockPlayNextBtn');
   const homeAddBtn = document.getElementById('homeMultiDockAddPlaylistBtn');
+  const homeDownloadBtn = document.getElementById('homeMultiDockDownloadBtn');
   const homeRemoveBtn = document.getElementById('homeMultiDockRemoveBtn');
   if (homeNextBtn) homeNextBtn.classList.toggle('disabled', !hasSelection);
   if (homeAddBtn) homeAddBtn.classList.toggle('disabled', !hasSelection);
+  if (homeDownloadBtn) homeDownloadBtn.classList.toggle('disabled', !hasSelection);
   if (homeRemoveBtn) homeRemoveBtn.classList.toggle('disabled', !hasSelection);
 }
 
@@ -14397,6 +14443,26 @@ function executeBatchAddToPlaylist() {
   if (!alb || !alb.songs) return;
   window._batchAddSongs = Array.from(selectedSongIndices).sort((a,b)=>a-b).map(i => alb.songs[i]).filter(Boolean);
   openChoosePlaylistModal();
+}
+
+async function executeBatchDownload() {
+  if (selectedSongIndices.size === 0) {
+    toast('请先选择要操作的歌曲');
+    return;
+  }
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  if (!alb || !alb.songs) return;
+  const selectedSongs = Array.from(selectedSongIndices).sort((a,b)=>a-b).map(i => alb.songs[i]).filter(Boolean);
+  toast(`开始批量下载选中的 ${selectedSongs.length} 首歌曲`);
+  for (const s of selectedSongs) {
+    if (typeof downloadSongFile === 'function') {
+      try {
+        await downloadSongFile(s);
+      } catch(e) {
+        console.warn('Batch download item error:', e);
+      }
+    }
+  }
 }
 
 function executeBatchRemoveFromPlaylist() {
@@ -19285,6 +19351,12 @@ function handleSystemBack() {
   const editP = document.getElementById('viewEditPlaylist');
   const detailP = document.getElementById('viewPlaylistDetail');
   const paneSettings = document.getElementById('paneSettings');
+
+  if (typeof isMultiSelectActive !== 'undefined' && isMultiSelectActive) {
+    if (typeof exitMultiSelectMode === 'function') exitMultiSelectMode();
+    if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
+    return;
+  }
 
   if (mineProfileM && mineProfileM.classList.contains('active')) closeMineProfileEditModal();
   else if (neteaseLoginM && neteaseLoginM.classList.contains('active')) closeNeteaseLoginModal();
