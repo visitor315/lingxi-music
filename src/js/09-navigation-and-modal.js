@@ -155,6 +155,65 @@ function handleHeaderBackClick() {
   else closePlayerFull();
 }
 
+function togglePlaylistDrawerExpand() {
+  const drawer = document.getElementById('playlistDrawer');
+  if (!drawer) return;
+  drawer.classList.toggle('is-expanded');
+}
+
+let playlistDrawerGestureInited = false;
+function initPlaylistDrawerGestures() {
+  if (playlistDrawerGestureInited) return;
+  const drawer = document.getElementById('playlistDrawer');
+  const handleZone = document.getElementById('playlistDrawerHandleZone');
+  const header = drawer ? drawer.querySelector('.playlist-header') : null;
+  if (!drawer) return;
+  playlistDrawerGestureInited = true;
+
+  let startY = 0;
+  let moveY = 0;
+  let isTouching = false;
+
+  const onTouchStart = (e) => {
+    if (!drawer.classList.contains('open')) return;
+    const touch = e.touches ? e.touches[0] : e;
+    startY = touch.clientY;
+    moveY = startY;
+    isTouching = true;
+  };
+
+  const onTouchMove = (e) => {
+    if (!isTouching) return;
+    const touch = e.touches ? e.touches[0] : e;
+    moveY = touch.clientY;
+  };
+
+  const onTouchEnd = () => {
+    if (!isTouching) return;
+    isTouching = false;
+    const diffY = moveY - startY;
+    if (diffY < -38) {
+      // 向上滑动 - 展开为全屏档位
+      drawer.classList.add('is-expanded');
+    } else if (diffY > 45) {
+      // 向下滑动
+      if (drawer.classList.contains('is-expanded')) {
+        drawer.classList.remove('is-expanded');
+      } else {
+        closePlaylistDrawer();
+      }
+    }
+  };
+
+  [handleZone, header].forEach(el => {
+    if (el) {
+      el.addEventListener('touchstart', onTouchStart, { passive: true });
+      el.addEventListener('touchmove', onTouchMove, { passive: true });
+      el.addEventListener('touchend', onTouchEnd, { passive: true });
+    }
+  });
+}
+
 function openPlaylistDrawer() {
   if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();
   const drawer = document.getElementById('playlistDrawer');
@@ -163,6 +222,7 @@ function openPlaylistDrawer() {
     drawer.style.visibility = '';
     renderDrawerList();
     drawer.classList.add('open');
+    initPlaylistDrawerGestures();
   }
   if (backdrop) backdrop.classList.add('open');
 
@@ -194,6 +254,7 @@ function closePlaylistDrawer() {
     setTimeout(() => {
       if (!drawer.classList.contains('open')) {
         drawer.style.visibility = 'hidden';
+        drawer.classList.remove('is-expanded');
       }
     }, 300);
   }

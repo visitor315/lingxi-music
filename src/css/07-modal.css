@@ -22,9 +22,7 @@
   bottom: 0;
   width: 100%;
   max-width: 100%;
-  height: calc(100% - var(--safe-top, 38px) - 12px) !important;
-  height: calc(100dvh - var(--safe-top, 38px) - 12px) !important;
-  max-height: calc(100% - var(--safe-top, 38px) - 12px) !important;
+  height: calc(62vh + var(--safe-bottom, 14px)) !important;
   max-height: calc(100dvh - var(--safe-top, 38px) - 12px) !important;
   background: var(--settings-bg, #EFEFED) !important;
   border-radius: 36px 36px 0 0 !important;
@@ -34,11 +32,11 @@
   justify-content: flex-start !important;
   box-sizing: border-box !important;
   transform: translate3d(0, 100%, 0);
-  will-change: transform;
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, visibility 0.28s !important;
+  will-change: transform, height;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), height 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, visibility 0.28s !important;
   box-shadow: none !important;
   border: none !important;
-  touch-action: pan-down;
+  touch-action: pan-y;
   overflow: hidden !important;
   overflow-anchor: none !important;
   overscroll-behavior: none;
@@ -52,6 +50,39 @@
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
+}
+.playlist-drawer.is-expanded {
+  height: calc(100% - var(--safe-top, 38px) - 12px) !important;
+  height: calc(100dvh - var(--safe-top, 38px) - 12px) !important;
+}
+
+/* 顶部拖拽手柄区域（对标 hhznx / RikkaHub 优雅药丸规范） */
+.playlist-drawer-handle-zone {
+  width: 100% !important;
+  padding: 10px 0 2px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  touch-action: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.playlist-drawer-handle-zone:active .drawer-pill-handle {
+  transform: scaleX(1.18) !important;
+}
+.drawer-pill-handle {
+  width: 36px !important;
+  height: 4px !important;
+  border-radius: 2px !important;
+  background: #D0CDC5 !important;
+  transition: background 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  flex-shrink: 0 !important;
+}
+body.night .drawer-pill-handle {
+  background: #3C3B37 !important;
 }
 
 /* 歌曲操作菜单弹窗：层级严格高于播放队列抽屉，彻底解决抽屉内点击操作菜单被遮挡的Bug */
@@ -183,8 +214,8 @@ body.night .add-sheet-drag-handle, body.night .choose-drag-handle {
   display: grid !important;
   grid-template-columns: 48px 1fr 48px !important;
   align-items: center !important;
-  padding: 20px 20px 8px !important;
-  min-height: 48px !important;
+  padding: 8px 20px 8px !important;
+  min-height: 44px !important;
   height: auto !important;
   margin-bottom: 0 !important;
   box-sizing: border-box !important;
@@ -584,7 +615,7 @@ body.night .choose-sheet-confirm-btn {
   flex: 0 1 auto !important;
   min-width: 0 !important;
   font-size: 16px !important;
-  font-weight: 550 !important;
+  font-weight: 600 !important;
   color: var(--ink-black) !important;
   line-height: 1.3 !important;
   white-space: nowrap !important;
@@ -711,11 +742,11 @@ body.night .playlist-items .song-row.playing {
 }
 .playlist-items .song-row.playing .song-title {
   color: #C6613F !important;
-  font-weight: 600 !important;
+  font-weight: 700 !important;
 }
 body.night .playlist-items .song-row.playing .song-title {
   color: #C6613F !important;
-  font-weight: 600 !important;
+  font-weight: 700 !important;
 }
 
 

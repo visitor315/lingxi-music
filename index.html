@@ -3725,9 +3725,7 @@ right: 0;
 bottom: 0;
 width: 100%;
 max-width: 100%;
-height: calc(100% - var(--safe-top, 38px) - 12px) !important;
-height: calc(100dvh - var(--safe-top, 38px) - 12px) !important;
-max-height: calc(100% - var(--safe-top, 38px) - 12px) !important;
+height: calc(62vh + var(--safe-bottom, 14px)) !important;
 max-height: calc(100dvh - var(--safe-top, 38px) - 12px) !important;
 background: var(--settings-bg, #EFEFED) !important;
 border-radius: 36px 36px 0 0 !important;
@@ -3737,11 +3735,11 @@ flex-direction: column !important;
 justify-content: flex-start !important;
 box-sizing: border-box !important;
 transform: translate3d(0, 100%, 0);
-will-change: transform;
-transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, visibility 0.28s !important;
+will-change: transform, height;
+transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), height 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, visibility 0.28s !important;
 box-shadow: none !important;
 border: none !important;
-touch-action: pan-down;
+touch-action: pan-y;
 overflow: hidden !important;
 overflow-anchor: none !important;
 overscroll-behavior: none;
@@ -3755,6 +3753,38 @@ transform: translate3d(0, 0, 0) !important;
 opacity: 1 !important;
 visibility: visible !important;
 pointer-events: auto !important;
+}
+.playlist-drawer.is-expanded {
+height: calc(100% - var(--safe-top, 38px) - 12px) !important;
+height: calc(100dvh - var(--safe-top, 38px) - 12px) !important;
+}
+/* 顶部拖拽手柄区域（对标 hhznx / RikkaHub 优雅药丸规范） */
+.playlist-drawer-handle-zone {
+width: 100% !important;
+padding: 10px 0 2px !important;
+display: flex !important;
+justify-content: center !important;
+align-items: center !important;
+cursor: pointer !important;
+flex-shrink: 0 !important;
+touch-action: none !important;
+user-select: none !important;
+-webkit-user-select: none !important;
+-webkit-tap-highlight-color: transparent !important;
+}
+.playlist-drawer-handle-zone:active .drawer-pill-handle {
+transform: scaleX(1.18) !important;
+}
+.drawer-pill-handle {
+width: 36px !important;
+height: 4px !important;
+border-radius: 2px !important;
+background: #D0CDC5 !important;
+transition: background 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+flex-shrink: 0 !important;
+}
+body.night .drawer-pill-handle {
+background: #3C3B37 !important;
 }
 /* 歌曲操作菜单弹窗：层级严格高于播放队列抽屉，彻底解决抽屉内点击操作菜单被遮挡的Bug */
 .add-sheet-overlay {
@@ -3879,8 +3909,8 @@ background: #2D2D2C !important;
 display: grid !important;
 grid-template-columns: 48px 1fr 48px !important;
 align-items: center !important;
-padding: 20px 20px 8px !important;
-min-height: 48px !important;
+padding: 8px 20px 8px !important;
+min-height: 44px !important;
 height: auto !important;
 margin-bottom: 0 !important;
 box-sizing: border-box !important;
@@ -4274,7 +4304,7 @@ overflow: hidden !important;
 flex: 0 1 auto !important;
 min-width: 0 !important;
 font-size: 16px !important;
-font-weight: 550 !important;
+font-weight: 600 !important;
 color: var(--ink-black) !important;
 line-height: 1.3 !important;
 white-space: nowrap !important;
@@ -4397,11 +4427,11 @@ background: transparent !important;
 }
 .playlist-items .song-row.playing .song-title {
 color: #C6613F !important;
-font-weight: 600 !important;
+font-weight: 700 !important;
 }
 body.night .playlist-items .song-row.playing .song-title {
 color: #C6613F !important;
-font-weight: 600 !important;
+font-weight: 700 !important;
 }
 .add-clean-icon {
 width: 26px !important;
@@ -7152,6 +7182,10 @@ border-radius: 18px !important;
 
   <div class="playlist-drawer" id="playlistDrawer">
 
+    <div class="playlist-drawer-handle-zone" id="playlistDrawerHandleZone" onclick="togglePlaylistDrawerExpand()" title="展开或收缩播放列表">
+      <div class="drawer-pill-handle"></div>
+    </div>
+
     <div class="playlist-header">
 
       <button type="button" class="playlist-close-btn ripple-btn" onclick="closePlaylistDrawer()" title="关闭">
@@ -7321,7 +7355,7 @@ border-radius: 18px !important;
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('switch_source')">
           <div class="add-clean-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+              <path d="M7 16h10M17 16l-3.5-3.5M17 16l-3.5 3.5M17 8H7M7 8l3.5-3.5M7 8l3.5 3.5"/>
             </svg>
           </div>
           <span class="add-clean-label">切换音源</span>
@@ -16907,6 +16941,65 @@ function handleHeaderBackClick() {
   else closePlayerFull();
 }
 
+function togglePlaylistDrawerExpand() {
+  const drawer = document.getElementById('playlistDrawer');
+  if (!drawer) return;
+  drawer.classList.toggle('is-expanded');
+}
+
+let playlistDrawerGestureInited = false;
+function initPlaylistDrawerGestures() {
+  if (playlistDrawerGestureInited) return;
+  const drawer = document.getElementById('playlistDrawer');
+  const handleZone = document.getElementById('playlistDrawerHandleZone');
+  const header = drawer ? drawer.querySelector('.playlist-header') : null;
+  if (!drawer) return;
+  playlistDrawerGestureInited = true;
+
+  let startY = 0;
+  let moveY = 0;
+  let isTouching = false;
+
+  const onTouchStart = (e) => {
+    if (!drawer.classList.contains('open')) return;
+    const touch = e.touches ? e.touches[0] : e;
+    startY = touch.clientY;
+    moveY = startY;
+    isTouching = true;
+  };
+
+  const onTouchMove = (e) => {
+    if (!isTouching) return;
+    const touch = e.touches ? e.touches[0] : e;
+    moveY = touch.clientY;
+  };
+
+  const onTouchEnd = () => {
+    if (!isTouching) return;
+    isTouching = false;
+    const diffY = moveY - startY;
+    if (diffY < -38) {
+      // 向上滑动 - 展开为全屏档位
+      drawer.classList.add('is-expanded');
+    } else if (diffY > 45) {
+      // 向下滑动
+      if (drawer.classList.contains('is-expanded')) {
+        drawer.classList.remove('is-expanded');
+      } else {
+        closePlaylistDrawer();
+      }
+    }
+  };
+
+  [handleZone, header].forEach(el => {
+    if (el) {
+      el.addEventListener('touchstart', onTouchStart, { passive: true });
+      el.addEventListener('touchmove', onTouchMove, { passive: true });
+      el.addEventListener('touchend', onTouchEnd, { passive: true });
+    }
+  });
+}
+
 function openPlaylistDrawer() {
   if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();
   const drawer = document.getElementById('playlistDrawer');
@@ -16915,6 +17008,7 @@ function openPlaylistDrawer() {
     drawer.style.visibility = '';
     renderDrawerList();
     drawer.classList.add('open');
+    initPlaylistDrawerGestures();
   }
   if (backdrop) backdrop.classList.add('open');
 
@@ -16946,6 +17040,7 @@ function closePlaylistDrawer() {
     setTimeout(() => {
       if (!drawer.classList.contains('open')) {
         drawer.style.visibility = 'hidden';
+        drawer.classList.remove('is-expanded');
       }
     }, 300);
   }
