@@ -749,7 +749,7 @@ body.night .xianyin-bottom-chrome::before {
 }
 body.in-search-full .xianyin-bottom-chrome {
   z-index: 95;
-  padding-bottom: var(--safe-bottom, 8px) !important;
+  padding-bottom: calc(20px + var(--safe-bottom, 14px)) !important;
 }
 body.in-search-full .xianyin-bottom-nav {
   display: none !important;
