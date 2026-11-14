@@ -202,7 +202,7 @@ body.night .modern-pill-danger {
   background: #E34948 !important; color: #FFFFFF !important; border: none !important;
 }
 .modern-pill-primary {
-  background: var(--brand-blue, #D97757) !important; color: #FFFFFF !important; border: none !important;
+  background: var(--brand-blue, #C6613F) !important; color: #FFFFFF !important; border: none !important;
 }
 
 /* 全站极简纯文字横线输入框（无圆形外框、纯文字底、单条底横线） */

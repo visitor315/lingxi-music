@@ -55,15 +55,15 @@
   --ink-gray: #747779;
   --ink-light: #9FA2A5;
 
-  --brand-terracotta: #D97757;
+  --brand-terracotta: #C6613F;
   --sound-wave-color: #C6613F;
   --brand-red: #BA3B36;
   --heart-red: #BA3B36;
   --brand-rose: #BA3B36;
   --brand-red-shadow: rgba(186, 59, 54, 0.35);
-  --brand-blue: #D97757;
-  --brand-blue-press: #C6613F;
-  --brand-blue-soft: rgba(217, 119, 87, 0.12);
+  --brand-blue: #C6613F;
+  --brand-blue-press: #A94E30;
+  --brand-blue-soft: rgba(198, 97, 63, 0.12);
   --lyric-inactive: #9A9DA0;
 
   --dark-cold-btn: #2E3034;
@@ -92,15 +92,15 @@ body.night {
   --ink-gray: #8F8D84;
   --ink-light: #63625C;
 
-  --brand-terracotta: #D97757;
+  --brand-terracotta: #C6613F;
   --sound-wave-color: #C6613F;
   --brand-red: #BA3B36;
   --heart-red: #BA3B36;
   --brand-rose: #BA3B36;
   --brand-red-shadow: rgba(186, 59, 54, 0.4);
-  --brand-blue: #D97757;
-  --brand-blue-press: #C6613F;
-  --brand-blue-soft: rgba(217, 119, 87, 0.18);
+  --brand-blue: #C6613F;
+  --brand-blue-press: #A94E30;
+  --brand-blue-soft: rgba(198, 97, 63, 0.18);
   --lyric-inactive: #76797D;
       
   --dark-cold-btn: #FAF9F5;

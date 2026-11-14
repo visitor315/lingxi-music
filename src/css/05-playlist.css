@@ -64,7 +64,7 @@ body.night .hero-main-cover-frame {
   transition: all 0.2s ease;
 }
 .creator-avatar-dot.user {
-  color: var(--brand-terracotta, #D97757);
+  color: var(--brand-terracotta, #C6613F);
 }
 body.night .creator-avatar-dot {
   background: var(--card-bg, #1E1E1C);
@@ -73,7 +73,7 @@ body.night .creator-avatar-dot {
   box-shadow: none;
 }
 body.night .creator-avatar-dot.user {
-  color: var(--brand-terracotta, #E08769);
+  color: var(--brand-terracotta, #C6613F);
 }
 .creator-name-text { font-size: 12px; color: var(--ink-gray); }
 

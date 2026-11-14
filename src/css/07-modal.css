@@ -708,11 +708,11 @@ body.night .playlist-items .song-row.playing {
   background: transparent !important;
 }
 .playlist-items .song-row.playing .song-title {
-  color: #D97757 !important;
+  color: #C6613F !important;
   font-weight: 600 !important;
 }
 body.night .playlist-items .song-row.playing .song-title {
-  color: #D97757 !important;
+  color: #C6613F !important;
   font-weight: 600 !important;
 }
 

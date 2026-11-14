@@ -839,7 +839,7 @@ function playSongFromAlbum(sIdx) {
 
 /* ================== 外观与主题弹窗管理（严格对齐新UI规范） ================== */
 const PRESET_THEME_COLORS = [
-  { id: 'terracotta', name: '陶土色',   desc: '默认经典', color: '#D97757', nightColor: '#D97757', light: 'rgba(217, 119, 87, 0.12)', shadow: 'rgba(217, 119, 87, 0.35)' },
+  { id: 'terracotta', name: '陶土色',   desc: '默认经典', color: '#C6613F', nightColor: '#C6613F', light: 'rgba(198, 97, 63, 0.12)', shadow: 'rgba(198, 97, 63, 0.35)' },
   { id: 'blue',       name: '克莱因蓝', desc: '深海纯澈', color: '#234BB8', nightColor: '#4A76ED', light: 'rgba(35, 75, 184, 0.12)',  shadow: 'rgba(35, 75, 184, 0.35)' },
   { id: 'green',      name: '青翠绿',   desc: '自然清新', color: '#2E6B4F', nightColor: '#3FA375', light: 'rgba(46, 107, 79, 0.12)',  shadow: 'rgba(46, 107, 79, 0.35)' },
   { id: 'purple',     name: '深邃紫',   desc: '典雅华丽', color: '#6A1B9A', nightColor: '#A242E6', light: 'rgba(106, 27, 154, 0.12)', shadow: 'rgba(106, 27, 154, 0.35)' },
