@@ -757,6 +757,7 @@ function renderPlaylistDetailSongsOnly() {
       const isCurSong = curPlayingSong && (s.id === curPlayingSong.id);
       const isSelected = selectedSongIndices.has(sIdx);
       const coverUrl = s.cover || '';
+      const safeArtist = escapeHtml(String(s.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' '));
       return `
         <div class="song-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''} ${isSelected ? 'selected' : ''}" data-song-id="${escapeHtml(s.id || '')}" data-song-idx="${sIdx}" onclick="handlePlaylistSongClick(${sIdx})">
           <div class="multi-select-check-box" onclick="event.stopPropagation(); toggleSongSelection(${sIdx})">
@@ -775,7 +776,7 @@ function renderPlaylistDetailSongsOnly() {
             <div class="song-title">${escapeHtml(s.title || '未知曲目')}</div>
             <div class="song-meta-line">
               <span class="song-quality-tag">超清母带</span>
-              <div class="song-artist">${escapeHtml(s.artist || '未知歌手')}</div>
+              <div class="song-artist">${safeArtist}</div>
             </div>
           </div>
           <div class="song-actions-cluster">
@@ -833,6 +834,72 @@ function handlePlaylistThirdAction() {
   }
 }
 
+const playlistHeroThemeCache = new Map();
+
+function applyPlaylistCoverTheme(coverUrl) {
+  const detailEl = document.getElementById('viewPlaylistDetail');
+  if (!detailEl) return;
+
+  const isNight = document.body.classList.contains('night');
+  const cacheKey = (coverUrl || '') + (isNight ? '_night' : '_day');
+
+  const setDefaultTheme = () => {
+    const curNight = document.body.classList.contains('night');
+    detailEl.style.setProperty('--playlist-hero-bg', curNight ? '#1C1C1A' : '#EBE8E2');
+  };
+
+  if (!coverUrl) {
+    setDefaultTheme();
+    return;
+  }
+
+  if (playlistHeroThemeCache.has(cacheKey)) {
+    detailEl.style.setProperty('--playlist-hero-bg', playlistHeroThemeCache.get(cacheKey));
+    return;
+  }
+
+  setDefaultTheme();
+
+  const probe = new Image();
+  probe.crossOrigin = 'Anonymous';
+  probe.onload = function() {
+    try {
+      const cvs = document.createElement('canvas');
+      const size = 16;
+      cvs.width = size; cvs.height = size;
+      const ctx = cvs.getContext('2d');
+      ctx.drawImage(probe, 0, 0, size, size);
+      const imgData = ctx.getImageData(0, 0, size, size).data;
+      let rSum = 0, gSum = 0, bSum = 0, count = 0;
+      for (let i = 0; i < imgData.length; i += 4) {
+        if (imgData[i + 3] < 128) continue;
+        const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
+        if ((r > 245 && g > 245 && b > 245) || (r < 10 && g < 10 && b < 10)) continue;
+        rSum += r; gSum += g; bSum += b; count++;
+      }
+      if (count > 0) {
+        const avgR = rSum / count;
+        const avgG = gSum / count;
+        const avgB = bSum / count;
+        const { h, s } = rgbToHslNormalized(avgR, avgG, avgB);
+        const sat = Math.round(Math.min(24, Math.max(8, s * 45)));
+        const dayColor = `hsl(${h}, ${sat}%, 85%)`;
+        const nightColor = `hsl(${h}, ${sat}%, 16%)`;
+        
+        playlistHeroThemeCache.set((coverUrl || '') + '_day', dayColor);
+        playlistHeroThemeCache.set((coverUrl || '') + '_night', nightColor);
+
+        const curNight = document.body.classList.contains('night');
+        detailEl.style.setProperty('--playlist-hero-bg', curNight ? nightColor : dayColor);
+      }
+    } catch(e) {
+      // 保持默认
+    }
+  };
+  probe.onerror = setDefaultTheme;
+  probe.src = coverUrl;
+}
+
 function openPlaylistDetail(idx) {
   exitMultiSelectMode();
   exitHomeMultiSelectMode();
@@ -868,10 +935,6 @@ function openPlaylistDetail(idx) {
     descEl.textContent = alb.desc || '';
     descEl.style.display = alb.desc ? 'block' : 'none';
   }
-  if (descEl) {
-    descEl.textContent = alb.desc || '';
-    descEl.style.display = alb.desc ? 'block' : 'none';
-  }
 
   // 动态作者头像 SVG：灵犀音乐专属线条猫咪(452985)，我的歌单专属陶土线条猫咪(524392)
   const dotEl = document.getElementById('heroCreatorDot');
@@ -890,6 +953,7 @@ function openPlaylistDetail(idx) {
 
   const artBox = document.getElementById('heroArtBox');
   const albumCover = getAlbumCover(alb);
+  applyPlaylistCoverTheme(albumCover);
   if (albumCover) {
     artBox.style.backgroundImage = `url("${albumCover}")`;
     artBox.style.backgroundSize = 'cover';
