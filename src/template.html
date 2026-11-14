@@ -1764,60 +1764,30 @@
 
 
 
-  <!-- 8.56 应用内版本更新升级弹窗（底部滑出、高级卡片、下载进度平滑展示） -->
-
-  <div class="choose-playlist-modal" id="appUpdateModal" onclick="closeAppUpdateModal(event)">
-
-    <div class="choose-playlist-card" onclick="event.stopPropagation()" style="max-height:85vh; padding: 0 0 calc(20px + var(--safe-bottom, 14px)) !important; max-width: 440px; margin: 0 auto;">
-
-      <div class="add-sheet-header">
-
-        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeAppUpdateModalDirect()" title="关闭">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-
+  <!-- 8.56 应用内版本更新升级中央弹窗（对齐 hhznx 中央弹窗体系：12px 圆角、中央居中、温润宣纸实底、39px 胶囊按钮） -->
+  <div class="app-update-modal-overlay" id="appUpdateModal" onclick="closeAppUpdateModal(event)">
+    <div class="app-update-card" onclick="event.stopPropagation()">
+      <div class="app-update-header">
+        <span class="app-update-title" id="updateVersionTitle">发现新版本</span>
+        <button type="button" class="app-update-close-btn ripple-btn" onclick="closeAppUpdateModalDirect()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
-
-        <span class="add-sheet-title" id="updateVersionTitle">发现新版本</span>
-
-        <div class="add-sheet-header-spacer"></div>
-
       </div>
-
-      <div style="display:flex; flex-direction:column; padding:6px 22px 18px; width:100%; box-sizing:border-box;">
-
-        <div id="updateChangelogBox" style="width:100%; box-sizing:border-box; background:transparent; border:none; padding:0; font-size:14.5px; line-height:1.75; color:var(--ink-black); white-space:pre-line; max-height:42vh; overflow-y:auto; -webkit-overflow-scrolling:touch;"></div>
-
-      </div>
-
-      <div style="display:flex; flex-direction:column; width:100%; padding:0 20px 4px; box-sizing:border-box;">
-
-        <button id="btnStartAppUpdate" class="claude-action-btn-adaptive ripple-btn" onclick="executeAppUpdate()">立即升级</button>
-
+      <div id="updateChangelogBox" class="app-update-changelog"></div>
+      <div class="app-update-actions">
+        <button id="btnStartAppUpdate" class="app-update-btn-primary ripple-btn" onclick="executeAppUpdate()">立即升级</button>
         <button id="btnCancelAppUpdate" style="display:none;" onclick="closeAppUpdateModalDirect()">稍后再说</button>
-
-        <div id="updateProgressWrap" style="display:none; width:100%; flex-direction:column; gap:6px;">
-
-          <div style="width:100%; height:6px; background:var(--claude-pill-bg); border-radius:999px; overflow:hidden;">
-
-            <div id="updateProgressBar" style="width:0%; height:100%; background:var(--ink-black); border-radius:999px; transition:width 0.15s ease;"></div>
-
+        <div id="updateProgressWrap" class="app-update-progress-wrap" style="display:none;">
+          <div class="app-update-progress-track">
+            <div id="updateProgressBar" class="app-update-progress-bar"></div>
           </div>
-
-          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--ink-light);">
-
+          <div class="app-update-progress-info">
             <span id="updateProgressPercent">下载中 0%</span>
-
             <span id="updateProgressBytes">正在连接...</span>
-
           </div>
-
         </div>
-
       </div>
-
     </div>
-
   </div>
 
 
@@ -2530,18 +2500,12 @@
 
       
 
-      <div class="color-option-row ripple-btn" data-color-id="blue" onclick="selectThemeColor('blue', '#234BB8', '克莱因蓝', this)">
-
-        <span class="pure-theme-name">克莱因蓝 (默认经典)</span>
-
+      <div class="color-option-row ripple-btn" data-color-id="terracotta" onclick="selectThemeColor('terracotta', '#D97757', '陶土色', this)">
+        <span class="pure-theme-name">陶土色 (默认经典)</span>
       </div>
 
-
-
-      <div class="color-option-row ripple-btn" data-color-id="terracotta" onclick="selectThemeColor('terracotta', '#D97757', '陶土橙', this)">
-
-        <span class="pure-theme-name">陶土橙 (剧情本色)</span>
-
+      <div class="color-option-row ripple-btn" data-color-id="blue" onclick="selectThemeColor('blue', '#234BB8', '克莱因蓝', this)">
+        <span class="pure-theme-name">克莱因蓝 (深海纯澈)</span>
       </div>
 
 
@@ -2620,40 +2584,20 @@
 
 
 
-  <!-- 新建歌单底部滑出抽屉 (1:1 对齐 hhznx 个人资料页输入框风格与底部抽屉交互) -->
-
-  <div class="create-playlist-sheet-overlay" id="createPlaylistModalOverlay" onclick="closeCreatePlaylistModal(event)">
-
-    <div class="create-playlist-sheet-card" onclick="event.stopPropagation()">
-
-      <div class="add-sheet-header">
-
-        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeCreatePlaylistModal(event)" title="关闭">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-
-        </button>
-
-        <span class="add-sheet-title">新建歌单</span>
-
-        <div class="add-sheet-header-spacer"></div>
-
+  <!-- 新建歌单中央弹窗 (1:1 像素级对齐 hhznx 新建服务商中央弹窗：12px 圆角 + 单输入框 + 满宽平分双药丸) -->
+  <div class="voice-central-modal-overlay" id="createPlaylistModalOverlay" onclick="closeCreatePlaylistModal(event)">
+    <div class="voice-central-modal-card" onclick="event.stopPropagation()">
+      <div class="voice-modal-title">新建歌单</div>
+      <div class="voice-modal-input-wrap">
+        <div class="voice-input-card-box">
+          <input type="text" class="voice-modal-input no-eye" id="createPlaylistInput" placeholder="输入歌单名称..." maxlength="24" autocomplete="off" oninput="onPlaylistNameInputChanged(this)" onkeydown="if(event.key==='Enter')submitCreatePlaylistModal()" onblur="if(typeof forceResetViewportScroll==='function')forceResetViewportScroll()">
+        </div>
       </div>
-
-      <div class="create-playlist-input-wrap">
-
-        <input type="text" class="create-playlist-input" id="createPlaylistInput" placeholder="输入歌单名称..." maxlength="24" onkeydown="if(event.key==='Enter')submitCreatePlaylistModal()" onblur="if(typeof forceResetViewportScroll==='function')forceResetViewportScroll()">
-
+      <div class="voice-modal-actions">
+        <button type="button" class="voice-modal-btn ripple-btn" onclick="closeCreatePlaylistModal(event)">取消</button>
+        <button type="button" class="voice-modal-btn voice-modal-btn-primary ripple-btn" id="btnConfirmCreatePlaylist" onclick="submitCreatePlaylistModal()">确定</button>
       </div>
-
-      <div class="create-playlist-sheet-actions">
-
-        <button type="button" class="create-playlist-sheet-confirm ripple-btn" onclick="submitCreatePlaylistModal()">确定</button>
-
-      </div>
-
     </div>
-
   </div>
 
 

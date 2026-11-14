@@ -396,7 +396,7 @@ function enterMultiSelectMode() {
   const dock = document.getElementById('multiSelectActionDock');
   if (dock) dock.classList.add('active');
   updateMultiSelectUI();
-  renderPlaylistDetailSongsOnly();
+  syncMultiSelectRowsUi();
 }
 
 function exitMultiSelectMode() {
@@ -411,7 +411,7 @@ function exitMultiSelectMode() {
   if (multiBar) multiBar.style.display = 'none';
   const dock = document.getElementById('multiSelectActionDock');
   if (dock) dock.classList.remove('active');
-  renderPlaylistDetailSongsOnly();
+  syncMultiSelectRowsUi();
 }
 
 function enterHomeMultiSelectMode() {
@@ -433,7 +433,7 @@ function enterHomeMultiSelectMode() {
   const bottomChrome = document.getElementById('xianyinBottomChrome');
   if (bottomChrome) bottomChrome.classList.add('multi-hidden');
   updateMultiSelectUI();
-  renderSongList();
+  syncMultiSelectRowsUi();
 }
 
 function exitHomeMultiSelectMode() {
@@ -450,7 +450,7 @@ function exitHomeMultiSelectMode() {
   if (dock) dock.classList.remove('active');
   const bottomChrome = document.getElementById('xianyinBottomChrome');
   if (bottomChrome) bottomChrome.classList.remove('multi-hidden');
-  renderSongList();
+  syncMultiSelectRowsUi();
 }
 
 function isSongUnorganized(song) {
@@ -523,14 +523,29 @@ function toggleSelectAllSongs() {
   }
 
   updateMultiSelectUI();
-  if (document.getElementById('viewPlaylistDetail').classList.contains('active')) {
-    renderPlaylistDetailSongsOnly();
-  } else {
-    renderSongList();
-  }
+  syncMultiSelectRowsUi();
 }
 
 const toggleHomeSelectAllSongs = toggleSelectAllSongs;
+
+function syncMultiSelectRowsUi() {
+  const isDetail = document.getElementById('viewPlaylistDetail') && document.getElementById('viewPlaylistDetail').classList.contains('active');
+  const container = isDetail
+    ? document.getElementById('playlistDetailSongsList')
+    : document.getElementById('songListContainer');
+  if (!container) return;
+  const rows = container.querySelectorAll('.song-row');
+  rows.forEach(row => {
+    const sIdxStr = row.getAttribute('data-song-idx');
+    if (sIdxStr === null) return;
+    const sIdx = parseInt(sIdxStr, 10);
+    const isSelected = selectedSongIndices.has(sIdx);
+    row.classList.toggle('selected', isSelected);
+    const cb = row.querySelector('.multi-select-check-box');
+    if (cb) cb.classList.toggle('checked', isSelected);
+  });
+}
+window.syncMultiSelectRowsUi = syncMultiSelectRowsUi;
 
 function toggleSongSelection(sIdx) {
   if (selectedSongIndices.has(sIdx)) {
@@ -539,11 +554,7 @@ function toggleSongSelection(sIdx) {
     selectedSongIndices.add(sIdx);
   }
   updateMultiSelectUI();
-  if (document.getElementById('viewPlaylistDetail').classList.contains('active')) {
-    renderPlaylistDetailSongsOnly();
-  } else {
-    renderSongList();
-  }
+  syncMultiSelectRowsUi();
 }
 
 function updateMultiSelectUI() {
@@ -826,14 +837,14 @@ function playSongFromAlbum(sIdx) {
 
 /* ================== 外观与主题弹窗管理（严格对齐新UI规范） ================== */
 const PRESET_THEME_COLORS = [
-  { id: 'blue',       name: '克莱因蓝', desc: '默认经典', color: '#234BB8', nightColor: '#4A76ED', light: 'rgba(35, 75, 184, 0.12)',  shadow: 'rgba(35, 75, 184, 0.35)' },
-  { id: 'terracotta', name: '陶土橙',   desc: '剧情本色', color: '#D97757', nightColor: '#E88A68', light: 'rgba(217, 119, 87, 0.12)', shadow: 'rgba(217, 119, 87, 0.35)' },
+  { id: 'terracotta', name: '陶土色',   desc: '默认经典', color: '#D97757', nightColor: '#D97757', light: 'rgba(217, 119, 87, 0.12)', shadow: 'rgba(217, 119, 87, 0.35)' },
+  { id: 'blue',       name: '克莱因蓝', desc: '深海纯澈', color: '#234BB8', nightColor: '#4A76ED', light: 'rgba(35, 75, 184, 0.12)',  shadow: 'rgba(35, 75, 184, 0.35)' },
   { id: 'green',      name: '青翠绿',   desc: '自然清新', color: '#2E6B4F', nightColor: '#3FA375', light: 'rgba(46, 107, 79, 0.12)',  shadow: 'rgba(46, 107, 79, 0.35)' },
   { id: 'purple',     name: '深邃紫',   desc: '典雅华丽', color: '#6A1B9A', nightColor: '#A242E6', light: 'rgba(106, 27, 154, 0.12)', shadow: 'rgba(106, 27, 154, 0.35)' },
   { id: 'black',      name: '水墨黑',   desc: '纯粹极简', color: '#171715', nightColor: '#E8E7E3', light: 'rgba(23, 23, 21, 0.12)',   shadow: 'rgba(23, 23, 21, 0.35)' }
 ];
-let currentThemeColorId = localStorage.getItem('yyrc_theme_color_id') || 'blue';
-if (currentThemeColorId === 'cinnabar') currentThemeColorId = 'blue';
+let currentThemeColorId = localStorage.getItem('yyrc_theme_color_id') || 'terracotta';
+if (currentThemeColorId === 'cinnabar' || currentThemeColorId === 'blue') currentThemeColorId = 'terracotta';
 
 function getActiveThemeColorHex() {
   const isNight = document.body && document.body.classList.contains('night');
@@ -1414,11 +1425,24 @@ function openCreatePlaylistPrompt(e) {
   }
   const overlay = document.getElementById('createPlaylistModalOverlay');
   const input = document.getElementById('createPlaylistInput');
+  const confirmBtn = document.getElementById('btnConfirmCreatePlaylist');
   if (!overlay || !input) return;
   input.value = '';
+  if (confirmBtn) confirmBtn.classList.remove('ready');
   overlay.classList.add('active');
   setTimeout(() => input.focus(), 80);
 }
+
+function onPlaylistNameInputChanged(input) {
+  const confirmBtn = document.getElementById('btnConfirmCreatePlaylist');
+  if (!confirmBtn) return;
+  if (input && input.value && input.value.trim().length > 0) {
+    confirmBtn.classList.add('ready');
+  } else {
+    confirmBtn.classList.remove('ready');
+  }
+}
+window.onPlaylistNameInputChanged = onPlaylistNameInputChanged;
 
 function closeCreatePlaylistModal(e) {
   if (e) {

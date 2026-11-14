@@ -667,7 +667,7 @@ body.night .library-album-pill.active {
 .song-row.playing .static-icon { display: none !important; }
 .song-row.playing .song-cover-thumb { opacity: 0.55; }
 .song-row.playing .playing-bars, .discover-card-row.playing .playing-bars { display: flex !important; }
-.bar { width: 2.2px; background: var(--brand-blue); border-radius: 1.2px; animation: barPlay 0.8s ease-in-out infinite alternate; }
+.bar { width: 2.2px; background: var(--sound-wave-color, #C6613F); border-radius: 1.2px; animation: barPlay 0.8s ease-in-out infinite alternate; }
 .bar:nth-child(1) { height: 4px; animation-delay: 0.1s; }
 .bar:nth-child(2) { height: 10px; animation-delay: 0.3s; }
 .bar:nth-child(3) { height: 6.5px; animation-delay: 0.2s; }
@@ -682,7 +682,18 @@ body.night .library-album-pill.active {
 
 .song-info { flex: 1; min-width: 0; }
 .song-title { font-size: 14.5px; color: var(--ink-black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
-.song-row.playing .song-title { color: var(--brand-blue); font-weight: 600; }
+.song-row.playing .song-title,
+.song-row[data-playing="true"] .song-title,
+.discover-card-row.playing .discover-card-title {
+  color: #D97757 !important;
+  font-weight: 600 !important;
+}
+body.night .song-row.playing .song-title,
+body.night .song-row[data-playing="true"] .song-title,
+body.night .discover-card-row.playing .discover-card-title {
+  color: #D97757 !important;
+  font-weight: 600 !important;
+}
 .song-artist { font-size: 11.5px; color: var(--ink-gray); margin-top: 2px; }
 
 /* 专属曲目两个空心点：严格匹配 stroke-width: 1.8 与 r: 2.2 */

@@ -124,7 +124,7 @@ body.night .search-chip-tag.hot {
 .search-loading-state.active, .search-empty-state.active { display: flex; }
 .search-wave-bars { display: flex; align-items: center; gap: 2.2px; height: 20px; }
 .search-wave-bar {
-  width: 1.8px; height: 6px; background: var(--brand-blue); border-radius: 1px;
+  width: 1.8px; height: 6px; background: var(--sound-wave-color, #C6613F); border-radius: 1px;
   animation: searchBarWave 0.7s ease-in-out infinite alternate;
 }
 .search-wave-bar:nth-child(1) { animation-delay: 0.1s; }
@@ -140,50 +140,69 @@ body.night .search-chip-tag.hot {
   margin-left: 6px; font-weight: 500;
 }
 
-/* ================== 参考设计图：高质感现代双药丸圆角弹窗 ================== */
+/* ================== 全站统一现代双药丸确认弹窗（1:1 像素级复刻 hhznx 退出世界弹窗规范） ================== */
 .modern-dialog-backdrop, .config-modal-backdrop {
-  position: absolute; inset: 0; background: rgba(0, 0, 0, 0.46); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-  z-index: 2200; display: none; align-items: center; justify-content: center; padding: 24px;
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.60);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 0;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.22s cubic-bezier(0.2, 0, 0, 1);
+  will-change: opacity;
 }
-.modern-dialog-backdrop.active, .config-modal-backdrop.active { display: flex; animation: overlayFadeIn 0.22s cubic-bezier(0.2, 0, 0, 1); }
-#customApiModal { z-index: 2300 !important; }
-@keyframes dialogFadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes dialogCardScaleIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+.modern-dialog-backdrop.active, .config-modal-backdrop.active {
+  opacity: 1; pointer-events: auto;
+}
+#customApiModal { z-index: 100000 !important; }
 
 .modern-dialog-card, .config-modal-card {
-  width: 100%; max-width: 320px; background: #FFFFFF; border-radius: 22px;
-  padding: 20px 20px 17px; display: flex; flex-direction: column; gap: 6px;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2); border: 1px solid rgba(24, 26, 28, 0.06);
-  animation: dialogCardScaleIn 0.22s cubic-bezier(0.2, 0, 0, 1);
+  width: calc(100% - 40px); max-width: 420px; background: #FFFFFF; border-radius: 16px;
+  padding: 24px 24px 20px; display: flex; flex-direction: column; gap: 8px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.08); border: none;
+  transform: scale(0.92);
+  opacity: 0;
+  transition: transform 0.24s cubic-bezier(0.2, 0, 0, 1), opacity 0.22s cubic-bezier(0.2, 0, 0, 1);
+  will-change: transform, opacity;
+  box-sizing: border-box;
+}
+.modern-dialog-backdrop.active .modern-dialog-card,
+.config-modal-backdrop.active .config-modal-card {
+  transform: scale(1);
+  opacity: 1;
 }
 body.night .modern-dialog-card, body.night .config-modal-card {
-  background: #1E1E1C; border-color: rgba(255, 255, 255, 0.08); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+  background: #20201F; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
 }
 .modern-dialog-title, .config-modal-title {
-  font-size: 17px; font-weight: 700; color: var(--ink-black); line-height: 1.3;
+  font-size: 20px; font-weight: 600; color: var(--ink-black); line-height: 1.3; letter-spacing: -0.3px;
 }
 .modern-dialog-desc, .config-modal-desc {
-  font-size: 13px; color: var(--ink-gray); line-height: 1.45; margin-bottom: 12px;
+  font-size: 14.5px; color: var(--ink-gray); line-height: 1.45; margin-bottom: 12px;
 }
 .config-modal-desc {
-  margin-bottom: 8px; font-size: 12.5px;
+  margin-bottom: 8px; font-size: 13.5px;
 }
 
-.modern-dialog-actions { display: flex; align-items: center; gap: 10px; }
+.modern-dialog-actions { display: flex; align-items: center; gap: 12px; width: 100%; }
 .modern-pill-btn {
-  flex: 1; height: 42px; min-height: 42px; border-radius: 21px; display: flex; align-items: center; justify-content: center;
-  font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 0.12s ease, opacity 0.12s ease;
-  border: none;
+  flex: 1; height: 40px; min-height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 500; cursor: pointer; transition: transform 0.12s ease, opacity 0.12s ease;
+  border: none; user-select: none; outline: none;
 }
-.modern-pill-btn:active { transform: scale(0.95); opacity: 0.85; }
+.modern-pill-btn:active { transform: scale(0.96); opacity: 0.85; }
 .modern-pill-cancel {
-  background: var(--card-bg); border: 1px solid var(--border-input); color: var(--ink-black);
+  background: transparent; border: 1px solid rgba(24, 26, 28, 0.18); color: var(--ink-black);
+}
+body.night .modern-pill-cancel {
+  background: transparent; border: 1px solid rgba(255, 255, 255, 0.18); color: #FAF9F5;
 }
 .modern-pill-danger {
-  background: var(--brand-red); color: #FFFFFF; border: none;
+  background: #D03B3B !important; color: #FFFFFF !important; border: none !important;
+}
+body.night .modern-pill-danger {
+  background: #E34948 !important; color: #FFFFFF !important; border: none !important;
 }
 .modern-pill-primary {
-  background: var(--brand-blue); color: #FFFFFF; border: none;
+  background: var(--brand-blue, #D97757) !important; color: #FFFFFF !important; border: none !important;
 }
 
 /* 全站极简纯文字横线输入框（无圆形外框、纯文字底、单条底横线） */

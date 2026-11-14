@@ -134,24 +134,66 @@ body.night .hero-circle-icon { box-shadow: none; }
 }
 .drawer-multi-cancel-btn:active { opacity: 0.7; }
 
-/* 紧凑精致方框复选：彻底废除整行大面积选中框，微缩左侧方块尺寸至 15px */
+/* 紧凑精致方框复选：1:1 像素级复刻 hhznx 世界书长按多选动效（同频 0.35s 移速平滑推开内容、17px 陶土色复选框、纯物理瞬间着色、杜绝大面积彩色背景与伪类黏滞灰底） */
 .multi-select-check-box {
-  width: 15px; height: 15px; border-radius: 3px; border: 1.4px solid var(--border-input);
-  display: none; align-items: center; justify-content: center; flex-shrink: 0;
-  transition: all 0.12s ease; background: var(--card-bg); margin-right: -2px;
+  width: 17px !important;
+  min-width: 17px !important;
+  max-width: 17px !important;
+  height: 17px !important;
+  border-radius: 4.5px !important;
+  border: 1.5px solid #7D7C78 !important;
+  background: transparent !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  margin-left: -31px !important;
+  margin-right: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: none !important;
+  transition: margin-left 0.35s cubic-bezier(0.2, 0, 0, 1), opacity 0.35s cubic-bezier(0.2, 0, 0, 1) !important;
 }
 .view-playlist-detail.multi-mode .multi-select-check-box,
-.song-list-panel.multi-mode .multi-select-check-box { display: flex; }
+.song-list-panel.multi-mode .multi-select-check-box,
+.multi-mode .multi-select-check-box {
+  margin-left: 0 !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
 .song-row.selected .multi-select-check-box,
 .multi-select-check-box.checked {
-  background: var(--brand-blue); border-color: var(--brand-blue);
+  background: var(--modal-input-focus, #C6613F) !important;
+  border-color: var(--modal-input-focus, #C6613F) !important;
 }
 .multi-check-svg {
-  width: 9.5px; height: 9.5px; stroke: #FFFFFF; stroke-width: 2.5; fill: none;
-  stroke-linecap: round; stroke-linejoin: round; display: none;
+  width: 12px !important;
+  height: 12px !important;
+  stroke: #FFFFFF !important;
+  stroke-width: 2.5 !important;
+  fill: none !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  opacity: 0 !important;
+  display: block !important;
+  transform: none !important;
+  transition: none !important;
 }
 .song-row.selected .multi-check-svg,
-.multi-select-check-box.checked .multi-check-svg { display: block; }
+.multi-select-check-box.checked .multi-check-svg {
+  opacity: 1 !important;
+  stroke: #FFFFFF !important;
+}
+body.night .multi-select-check-box {
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+.song-row:not(.selected),
+.song-row.selected {
+  background: transparent !important;
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
 .view-playlist-detail.multi-mode .song-actions-cluster,
 .song-list-panel.multi-mode .song-actions-cluster { display: none !important; }
 
