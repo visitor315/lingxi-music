@@ -1132,18 +1132,49 @@ font-weight: 600 !important;
 .fav-btn.active svg { fill: var(--heart-red) !important; stroke: var(--heart-red) !important; }
 .island-ctrl-btn.fav.active { color: var(--heart-red) !important; }
 .more-dots-btn {
-color: var(--ink-light); cursor: pointer; padding: 0;
-width: 36px; height: 36px;
+color: var(--ink-light) !important;
+cursor: pointer;
+padding: 0;
+width: 36px;
+height: 36px;
 border-radius: 50% !important;
 overflow: hidden !important;
 position: relative;
-display: inline-flex; align-items: center; justify-content: center;
-transition: transform 0.12s, color 0.12s;
+display: inline-flex;
+align-items: center;
+justify-content: center;
 flex-shrink: 0;
+transform: none !important;
+transition: none !important;
+user-select: none;
+outline: none !important;
 -webkit-tap-highlight-color: transparent !important;
 }
-.more-dots-btn:active { transform: scale(0.85); color: var(--ink-dark); }
-.more-dots-btn svg { width: 18px; height: 18px; stroke-width: 1.8; stroke: currentColor; fill: none; }
+.more-dots-btn:hover,
+.more-dots-btn:active,
+.more-dots-btn:focus {
+transform: none !important;
+color: var(--ink-light) !important;
+background: transparent !important;
+}
+.more-dots-btn svg {
+width: 18px;
+height: 18px;
+stroke-width: 1.8;
+stroke: var(--ink-light) !important;
+fill: none !important;
+transform: none !important;
+transition: none !important;
+}
+body.night .more-dots-btn,
+body.night .more-dots-btn:hover,
+body.night .more-dots-btn:active,
+body.night .more-dots-btn:focus {
+color: var(--ink-light) !important;
+}
+body.night .more-dots-btn svg {
+stroke: var(--ink-light) !important;
+}
 /* ================== 6. 我的主页 (Spotify 风格沉浸式水墨宣纸架构) ================== */
 .view-settings-page {
 display: none;
