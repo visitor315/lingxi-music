@@ -1423,24 +1423,15 @@
 
   <div class="comment-drawer" id="commentPreviewDrawer">
 
-    <div class="comment-sheet-handle"></div>
-
-    <div class="comment-drawer-header">
-
-      <div class="comment-header-title">
-
-        <span>精彩评论</span>
-
-        <span class="comment-count-chip" id="commentDrawerCount">-</span>
-
-      </div>
-
-      <button class="comment-close-btn" onclick="closeCommentPreviewDrawer()" title="关闭评论">
-
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-
+    <div class="add-sheet-header">
+      <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeCommentPreviewDrawer()" title="关闭评论">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
-
+      <div class="add-sheet-title" style="display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+        <span>精彩评论</span>
+        <span class="comment-count-chip" id="commentDrawerCount">-</span>
+      </div>
+      <div class="add-sheet-header-spacer"></div>
     </div>
 
 
@@ -1577,21 +1568,15 @@
 
 
 
-  <!-- 8. 歌曲操作轻灵弹窗（对齐网易云原生卡片：左封面右双行标题歌手、无生硬关闭键、通栏纯净选项） -->
+  <!-- 8. 歌曲操作轻灵弹窗（对齐播放列表顶部规范：左侧❌、居中歌名、右侧占位、无歌曲预览图） -->
   <div class="add-sheet-overlay" id="songMenuOverlay" onclick="closeSongMenu(event)">
     <div class="add-sheet-card song-action-sheet-card" onclick="event.stopPropagation()">
-      <div class="song-sheet-header">
-        <div class="song-sheet-cover-wrap">
-          <img id="sheetSongCover" src="" class="song-sheet-cover" alt="cover" style="display:none;">
-          <div id="sheetSongCoverFallback" class="song-sheet-cover-fallback">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          </div>
-        </div>
-        <div class="song-sheet-meta">
-          <div class="song-sheet-title-text" id="sheetSongTitleText">歌曲：未知曲目</div>
-          <div class="song-sheet-artist-text" id="sheetSongArtistText">未知歌手</div>
-          <span id="sheetSongTitle" style="display:none;">歌曲操作</span>
-        </div>
+      <div class="add-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeSongMenu()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <span class="add-sheet-title" id="sheetSongTitle">歌曲操作</span>
+        <div class="add-sheet-header-spacer"></div>
       </div>
 
 
@@ -1679,35 +1664,27 @@
 
 
 
-  <!-- 8.5 加入歌单专属选择子弹窗（底部滑出、无分割线极简高级质感） -->
+  <!-- 8.5 加入歌单专属选择子弹窗（底部滑出、类似歌曲编辑的纯列表即点即加） -->
 
   <div class="choose-playlist-modal" id="choosePlaylistModal" onclick="closeChoosePlaylistModal(event)">
 
     <div class="choose-playlist-card" onclick="event.stopPropagation()">
 
-      <div class="add-sheet-drag-handle"></div>
+      <div class="add-sheet-header">
 
-      <div class="choose-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeChoosePlaylistModalDirect()" title="关闭">
 
-        <button class="choose-sheet-close-btn" onclick="closeChoosePlaylistModalDirect()" title="关闭">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 
         </button>
 
-        <div class="choose-sheet-title">加入歌单</div>
+        <span class="add-sheet-title">加入歌单</span>
 
-        <button class="choose-sheet-header-action-btn ripple-btn" onclick="openCreatePlaylistFromChoose()">新建歌单</button>
-
-      </div>
-
-      <div id="choosePlaylistItems" class="choose-playlist-list" style="max-height:48vh; overflow-y:auto;"></div>
-
-      <div class="choose-capsule-wrap">
-
-        <button class="choose-sheet-confirm-btn ripple-btn" onclick="confirmBatchAddToPlaylists()">完成</button>
+        <div class="add-sheet-header-spacer"></div>
 
       </div>
+
+      <div id="choosePlaylistItems" class="add-clean-list" style="flex:1 1 auto; min-height:0; overflow-y:auto;"></div>
 
     </div>
 
@@ -1721,19 +1698,17 @@
 
     <div class="choose-playlist-card" onclick="event.stopPropagation()">
 
-      <div class="add-sheet-drag-handle"></div>
+      <div class="add-sheet-header">
 
-      <div class="choose-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="document.getElementById('chooseRingtoneModal').classList.remove('active')" title="关闭">
 
-        <button class="choose-sheet-close-btn" onclick="document.getElementById('chooseRingtoneModal').classList.remove('active')" title="关闭">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 
         </button>
 
-        <div class="choose-sheet-title" id="chooseRingtoneSongTitle">设为系统铃声</div>
+        <span class="add-sheet-title" id="chooseRingtoneSongTitle">设为系统铃声</span>
 
-        <div style="width:36px;"></div>
+        <div class="add-sheet-header-spacer"></div>
 
       </div>
 
@@ -1793,43 +1768,33 @@
 
   <div class="choose-playlist-modal" id="appUpdateModal" onclick="closeAppUpdateModal(event)">
 
-    <div class="choose-playlist-card" onclick="event.stopPropagation()" style="max-height:85vh; padding: 0 22px calc(20px + var(--safe-bottom, 14px)) !important; max-width: 440px; margin: 0 auto;">
+    <div class="choose-playlist-card" onclick="event.stopPropagation()" style="max-height:85vh; padding: 0 0 calc(20px + var(--safe-bottom, 14px)) !important; max-width: 440px; margin: 0 auto;">
 
-      <div class="add-sheet-drag-handle"></div>
+      <div class="add-sheet-header">
 
-      <div class="choose-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeAppUpdateModalDirect()" title="关闭">
 
-        <button class="choose-sheet-close-btn" onclick="closeAppUpdateModalDirect()" title="关闭">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 
         </button>
 
-        <div class="choose-sheet-title">发现新版本</div>
+        <span class="add-sheet-title" id="updateVersionTitle">发现新版本</span>
 
-        <div style="width:32px;"></div>
-
-      </div>
-
-      <div style="display:flex; flex-direction:column; align-items:center; padding:4px 0 14px;">
-
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
-
-          <span style="font-size:18px; font-weight:700; color:var(--ink-black);" id="updateVersionTitle">v2.5.8</span>
-
-          <span style="font-size:11px; font-weight:600; background:rgba(35,75,184,0.08); color:var(--brand-blue); padding:2px 8px; border-radius:10px;" id="updateVersionBadge">最新版本</span>
-
-        </div>
-
-        <div id="updateChangelogBox" style="width:100%; box-sizing:border-box; background:var(--claude-pill-bg, rgba(20,20,19,0.03)); border:none; border-radius:14px; padding:14px 16px; font-size:13.5px; line-height:1.65; color:var(--ink-gray); white-space:pre-line; max-height:36vh; overflow-y:auto;"></div>
+        <div class="add-sheet-header-spacer"></div>
 
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:8px; width:100%; padding-bottom:4px;">
+      <div style="display:flex; flex-direction:column; padding:6px 22px 18px; width:100%; box-sizing:border-box;">
 
-        <button id="btnStartAppUpdate" class="create-playlist-sheet-confirm ripple-btn" onclick="executeAppUpdate()">立即升级</button>
+        <div id="updateChangelogBox" style="width:100%; box-sizing:border-box; background:transparent; border:none; padding:0; font-size:14.5px; line-height:1.75; color:var(--ink-black); white-space:pre-line; max-height:42vh; overflow-y:auto; -webkit-overflow-scrolling:touch;"></div>
 
-        <button id="btnCancelAppUpdate" class="update-sheet-cancel-btn" onclick="closeAppUpdateModalDirect()" style="background:transparent; border:none; box-shadow:none; color:var(--ink-light); font-size:13px; height:36px; cursor:pointer;">稍后再说</button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; width:100%; padding:0 20px 4px; box-sizing:border-box;">
+
+        <button id="btnStartAppUpdate" class="claude-action-btn-adaptive ripple-btn" onclick="executeAppUpdate()">立即升级</button>
+
+        <button id="btnCancelAppUpdate" style="display:none;" onclick="closeAppUpdateModalDirect()">稍后再说</button>
 
         <div id="updateProgressWrap" style="display:none; width:100%; flex-direction:column; gap:6px;">
 
@@ -2661,19 +2626,17 @@
 
     <div class="create-playlist-sheet-card" onclick="event.stopPropagation()">
 
-      <div class="create-playlist-drag-handle"></div>
+      <div class="add-sheet-header">
 
-      <div class="create-playlist-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeCreatePlaylistModal(event)" title="关闭">
 
-        <button class="choose-sheet-close-btn" onclick="closeCreatePlaylistModal(event)" title="关闭">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 
         </button>
 
-        <div class="create-playlist-sheet-title">新建歌单</div>
+        <span class="add-sheet-title">新建歌单</span>
 
-        <div style="width: 32px;"></div>
+        <div class="add-sheet-header-spacer"></div>
 
       </div>
 

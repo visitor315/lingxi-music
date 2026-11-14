@@ -22,8 +22,8 @@
   bottom: 0;
   width: 100%;
   max-width: 100%;
-  height: 58vh !important;
-  max-height: 60vh !important;
+  height: 70vh !important;
+  max-height: 72vh !important;
   background: var(--settings-bg, #F8F8F6) !important;
   border-radius: 46px 46px 0 0 !important;
   padding: 0 0 calc(20px + var(--safe-bottom, 14px)) !important;
@@ -81,7 +81,7 @@
   max-width: 100%;
   max-height: 72vh !important;
   background: var(--settings-bg, #F8F8F6) !important;
-  border-radius: 28px 28px 0 0 !important;
+  border-radius: 46px 46px 0 0 !important;
   padding: 0 0 calc(20px + var(--safe-bottom, 14px)) !important;
   display: flex !important;
   flex-direction: column !important;
@@ -149,12 +149,17 @@
   z-index: 2350;
   pointer-events: none;
 }
+/* 加入歌单专属底抽：高度加高，开阔舒展，对齐播放列表抽屉规格 */
+#choosePlaylistModal .choose-playlist-card {
+  height: 70vh !important;
+  max-height: 75vh !important;
+}
 .choose-playlist-modal.active .choose-playlist-card {
   transform: translate3d(0, 0, 0) !important;
   pointer-events: auto;
 }
 
-body.night .playlist-drawer, body.night .add-sheet-card, body.night .choose-playlist-card {
+body.night .playlist-drawer, body.night .add-sheet-card, body.night .choose-playlist-card, body.night .comment-drawer {
   background: var(--settings-bg, #131312) !important;
 }
 
@@ -214,6 +219,7 @@ body.night .playlist-close-btn {
   stroke-width: 1.38 !important;
 }
 .playlist-title {
+  font-family: 'LXGW WenKai Bold', var(--font-serif) !important;
   font-size: 17px !important;
   font-weight: 650 !important;
   letter-spacing: -0.15px !important;
@@ -318,6 +324,8 @@ body.night .song-sheet-artist-text {
   align-items: center !important;
   padding: 20px 20px 7px !important;
   min-height: 42px !important;
+  height: auto !important;
+  margin-bottom: 0 !important;
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
   width: 100% !important;
@@ -332,6 +340,7 @@ body.night .song-sheet-artist-text {
   width: 100% !important;
 }
 .add-sheet-title {
+  font-family: 'LXGW WenKai Bold', var(--font-serif) !important;
   text-align: center !important;
   font-size: 17px !important;
   font-weight: 650 !important;
@@ -344,7 +353,7 @@ body.night .song-sheet-artist-text {
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
-  max-width: 100% !important;
+  max-width: calc(100vw - 140px) !important;
 }
 .choose-sheet-title {
   text-align: center !important;
@@ -493,8 +502,8 @@ body.night .choose-sheet-confirm-btn {
 .add-clean-row {
   display: flex !important;
   align-items: center !important;
-  gap: 14px !important;
-  padding: 13.5px 20px !important;
+  gap: 9.5px !important;
+  padding: 14px 24px !important;
   border-radius: 0 !important;
   margin: 0 !important;
   cursor: pointer !important;
@@ -535,8 +544,8 @@ body.night .choose-sheet-confirm-btn {
 .playlist-items .song-row {
   display: flex !important;
   align-items: center !important;
-  gap: 6px !important;
-  padding: 13px 20px !important;
+  gap: 12px !important;
+  padding: 12px 20px !important;
   min-height: 52px !important;
   border-radius: 0 !important;
   margin: 0 !important;
@@ -554,10 +563,18 @@ body.night .choose-sheet-confirm-btn {
   overflow: hidden !important;
   transition: background 0.15s ease !important;
 }
-.playlist-items .song-row .song-title {
+.playlist-items .song-row .drawer-song-meta {
   flex: 1 1 auto !important;
   min-width: 0 !important;
-  font-size: 16.5px !important;
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 8px !important;
+  overflow: hidden !important;
+}
+.playlist-items .song-row .song-title {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  font-size: 16px !important;
   font-weight: 550 !important;
   color: var(--ink-black) !important;
   line-height: 1.3 !important;
@@ -567,16 +584,39 @@ body.night .choose-sheet-confirm-btn {
   text-align: left !important;
 }
 .playlist-items .song-row .song-artist {
-  flex: 0 0 auto !important;
-  max-width: 44% !important;
-  margin-left: auto !important;
-  font-size: 14px !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  font-size: 13px !important;
   color: var(--ink-light) !important;
   line-height: 1.25 !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
-  text-align: right !important;
+  text-align: left !important;
+}
+.playlist-items .song-row .drawer-fav-btn {
+  width: 36px !important;
+  height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-left: auto !important;
+  margin-right: -4px !important;
+  flex-shrink: 0 !important;
+  cursor: pointer !important;
+  color: var(--ink-light) !important;
+  border-radius: 50% !important;
+  transition: transform 0.12s ease, color 0.12s ease !important;
+}
+.playlist-items .song-row .drawer-fav-btn:active {
+  transform: scale(0.88) !important;
+}
+.playlist-items .song-row .drawer-fav-btn.active {
+  color: var(--heart-red) !important;
+}
+.playlist-items .song-row .drawer-fav-btn.active svg {
+  fill: var(--heart-red) !important;
+  stroke: var(--heart-red) !important;
 }
 body.night .playlist-items .song-row .song-title {
   color: #FAF9F5 !important;
@@ -664,15 +704,11 @@ body.night .playlist-items .song-row.playing {
   color: var(--brand-blue) !important;
   font-weight: 600 !important;
 }
-.playlist-items .song-row.playing .song-artist {
-  color: var(--brand-blue) !important;
-  opacity: 0.85 !important;
-}
 
 
 .add-clean-icon {
-  width: 24px !important;
-  height: 24px !important;
+  width: 26px !important;
+  height: 26px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -682,13 +718,13 @@ body.night .playlist-items .song-row.playing {
 .add-clean-icon svg {
   width: 21px !important;
   height: 21px !important;
-  stroke-width: 1.25 !important;
+  stroke-width: 1.3 !important;
   stroke: currentColor;
   fill: none;
 }
 .add-clean-label {
-  font-size: 15.2px !important;
-  font-weight: 400 !important;
+  font-size: 16.2px !important;
+  font-weight: 500 !important;
   color: var(--ink-black, #2C2C2E) !important;
   line-height: 1.3 !important;
   letter-spacing: -0.1px !important;
@@ -800,6 +836,49 @@ body.night .choose-capsule-btn {
   background: #1E1E1C !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
   color: #FAF9F5 !important;
+}
+
+/* 底部全胶囊操作按钮（1:1 严格对齐 hhznx 更新名字与保存按钮实测标准：高度精确锁定 39px，圆角 20px） */
+.claude-action-btn-black,
+.claude-action-btn-adaptive {
+  overflow: hidden !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: opacity 0.15s ease, transform 0.1s ease !important;
+  width: 100% !important;
+  height: 39px !important;
+  min-height: 39px !important;
+  line-height: normal !important;
+  border: none !important;
+  border-radius: 20px !important;
+  padding: 11.5px 0 !important;
+  font-size: 14.5px !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  background: var(--dark-cold-btn, #131313) !important;
+  color: #FFFFFF !important;
+}
+.claude-action-btn-black:active,
+.claude-action-btn-adaptive:active {
+  opacity: 0.88 !important;
+  transform: scale(0.985) !important;
+}
+body.night .claude-action-btn-black,
+body.night .claude-action-btn-adaptive {
+  background: #FAF9F5 !important;
+  color: #141413 !important;
+}
+body.night .claude-action-btn-black:active,
+body.night .claude-action-btn-adaptive:active {
+  background-color: #FAF9F5 !important;
+  opacity: 0.88 !important;
 }
 
 /* 系统虚拟三键与 Toast */

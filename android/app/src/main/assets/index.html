@@ -50,6 +50,14 @@ font-weight: 100 900;
 font-style: normal;
 font-display: swap;
 }
+/* 专属真粗体声明（精准供弹窗标题使用真实 Bold 字库，绝不污染全局其它元素） */
+@font-face {
+font-family: 'LXGW WenKai Bold';
+src: url('LXGWWenKaiTC-Bold.ttf') format('truetype');
+font-weight: 100 900;
+font-style: normal;
+font-display: swap;
+}
 /* ================= 1. 色彩体系（YYRC 统一标准规范） ================= */
 :root {
 --status-bar-height: 38px;
@@ -3168,9 +3176,9 @@ right: 0;
 bottom: 0;
 max-height: 72vh;
 height: 72vh;
-background: var(--paper-warm, #FAF9F7);
-border-radius: 20px 20px 0 0;
-box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.16);
+background: var(--settings-bg, #F8F8F6) !important;
+border-radius: 46px 46px 0 0 !important;
+box-shadow: none !important;
 z-index: 610;
 display: flex;
 flex-direction: column;
@@ -3471,8 +3479,8 @@ right: 0;
 bottom: 0;
 width: 100%;
 max-width: 100%;
-height: 58vh !important;
-max-height: 60vh !important;
+height: 70vh !important;
+max-height: 72vh !important;
 background: var(--settings-bg, #F8F8F6) !important;
 border-radius: 46px 46px 0 0 !important;
 padding: 0 0 calc(20px + var(--safe-bottom, 14px)) !important;
@@ -3528,7 +3536,7 @@ width: 100%;
 max-width: 100%;
 max-height: 72vh !important;
 background: var(--settings-bg, #F8F8F6) !important;
-border-radius: 28px 28px 0 0 !important;
+border-radius: 46px 46px 0 0 !important;
 padding: 0 0 calc(20px + var(--safe-bottom, 14px)) !important;
 display: flex !important;
 flex-direction: column !important;
@@ -3594,11 +3602,16 @@ overscroll-behavior: none;
 z-index: 2350;
 pointer-events: none;
 }
+/* 加入歌单专属底抽：高度加高，开阔舒展，对齐播放列表抽屉规格 */
+#choosePlaylistModal .choose-playlist-card {
+height: 70vh !important;
+max-height: 75vh !important;
+}
 .choose-playlist-modal.active .choose-playlist-card {
 transform: translate3d(0, 0, 0) !important;
 pointer-events: auto;
 }
-body.night .playlist-drawer, body.night .add-sheet-card, body.night .choose-playlist-card {
+body.night .playlist-drawer, body.night .add-sheet-card, body.night .choose-playlist-card, body.night .comment-drawer {
 background: var(--settings-bg, #131312) !important;
 }
 .add-sheet-drag-handle, .choose-drag-handle {
@@ -3656,6 +3669,7 @@ height: 24px !important;
 stroke-width: 1.38 !important;
 }
 .playlist-title {
+font-family: 'LXGW WenKai Bold', var(--font-serif) !important;
 font-size: 17px !important;
 font-weight: 650 !important;
 letter-spacing: -0.15px !important;
@@ -3758,6 +3772,8 @@ grid-template-columns: 48px 1fr 48px !important;
 align-items: center !important;
 padding: 20px 20px 7px !important;
 min-height: 42px !important;
+height: auto !important;
+margin-bottom: 0 !important;
 flex-shrink: 0 !important;
 box-sizing: border-box !important;
 width: 100% !important;
@@ -3772,6 +3788,7 @@ box-sizing: border-box !important;
 width: 100% !important;
 }
 .add-sheet-title {
+font-family: 'LXGW WenKai Bold', var(--font-serif) !important;
 text-align: center !important;
 font-size: 17px !important;
 font-weight: 650 !important;
@@ -3784,7 +3801,7 @@ justify-self: center !important;
 white-space: nowrap !important;
 overflow: hidden !important;
 text-overflow: ellipsis !important;
-max-width: 100% !important;
+max-width: calc(100vw - 140px) !important;
 }
 .choose-sheet-title {
 text-align: center !important;
@@ -3930,8 +3947,8 @@ min-height: 0 !important;
 .add-clean-row {
 display: flex !important;
 align-items: center !important;
-gap: 14px !important;
-padding: 13.5px 20px !important;
+gap: 9.5px !important;
+padding: 14px 24px !important;
 border-radius: 0 !important;
 margin: 0 !important;
 cursor: pointer !important;
@@ -3972,8 +3989,8 @@ transition: none !important;
 .playlist-items .song-row {
 display: flex !important;
 align-items: center !important;
-gap: 6px !important;
-padding: 13px 20px !important;
+gap: 12px !important;
+padding: 12px 20px !important;
 min-height: 52px !important;
 border-radius: 0 !important;
 margin: 0 !important;
@@ -3991,10 +4008,18 @@ position: relative !important;
 overflow: hidden !important;
 transition: background 0.15s ease !important;
 }
-.playlist-items .song-row .song-title {
+.playlist-items .song-row .drawer-song-meta {
 flex: 1 1 auto !important;
 min-width: 0 !important;
-font-size: 16.5px !important;
+display: flex !important;
+align-items: baseline !important;
+gap: 8px !important;
+overflow: hidden !important;
+}
+.playlist-items .song-row .song-title {
+flex: 0 1 auto !important;
+min-width: 0 !important;
+font-size: 16px !important;
 font-weight: 550 !important;
 color: var(--ink-black) !important;
 line-height: 1.3 !important;
@@ -4004,16 +4029,39 @@ text-overflow: ellipsis !important;
 text-align: left !important;
 }
 .playlist-items .song-row .song-artist {
-flex: 0 0 auto !important;
-max-width: 44% !important;
-margin-left: auto !important;
-font-size: 14px !important;
+flex: 0 1 auto !important;
+min-width: 0 !important;
+font-size: 13px !important;
 color: var(--ink-light) !important;
 line-height: 1.25 !important;
 white-space: nowrap !important;
 overflow: hidden !important;
 text-overflow: ellipsis !important;
-text-align: right !important;
+text-align: left !important;
+}
+.playlist-items .song-row .drawer-fav-btn {
+width: 36px !important;
+height: 36px !important;
+display: flex !important;
+align-items: center !important;
+justify-content: center !important;
+margin-left: auto !important;
+margin-right: -4px !important;
+flex-shrink: 0 !important;
+cursor: pointer !important;
+color: var(--ink-light) !important;
+border-radius: 50% !important;
+transition: transform 0.12s ease, color 0.12s ease !important;
+}
+.playlist-items .song-row .drawer-fav-btn:active {
+transform: scale(0.88) !important;
+}
+.playlist-items .song-row .drawer-fav-btn.active {
+color: var(--heart-red) !important;
+}
+.playlist-items .song-row .drawer-fav-btn.active svg {
+fill: var(--heart-red) !important;
+stroke: var(--heart-red) !important;
 }
 body.night .playlist-items .song-row .song-title {
 color: #FAF9F5 !important;
@@ -4097,13 +4145,9 @@ background: transparent !important;
 color: var(--brand-blue) !important;
 font-weight: 600 !important;
 }
-.playlist-items .song-row.playing .song-artist {
-color: var(--brand-blue) !important;
-opacity: 0.85 !important;
-}
 .add-clean-icon {
-width: 24px !important;
-height: 24px !important;
+width: 26px !important;
+height: 26px !important;
 display: flex !important;
 align-items: center !important;
 justify-content: center !important;
@@ -4113,13 +4157,13 @@ flex-shrink: 0 !important;
 .add-clean-icon svg {
 width: 21px !important;
 height: 21px !important;
-stroke-width: 1.25 !important;
+stroke-width: 1.3 !important;
 stroke: currentColor;
 fill: none;
 }
 .add-clean-label {
-font-size: 15.2px !important;
-font-weight: 400 !important;
+font-size: 16.2px !important;
+font-weight: 500 !important;
 color: var(--ink-black, #2C2C2E) !important;
 line-height: 1.3 !important;
 letter-spacing: -0.1px !important;
@@ -4227,6 +4271,48 @@ body.night .choose-capsule-btn {
 background: #1E1E1C !important;
 border-color: rgba(255, 255, 255, 0.12) !important;
 color: #FAF9F5 !important;
+}
+/* 底部全胶囊操作按钮（1:1 严格对齐 hhznx 更新名字与保存按钮实测标准：高度精确锁定 39px，圆角 20px） */
+.claude-action-btn-black,
+.claude-action-btn-adaptive {
+overflow: hidden !important;
+user-select: none !important;
+-webkit-user-select: none !important;
+-webkit-tap-highlight-color: transparent !important;
+transition: opacity 0.15s ease, transform 0.1s ease !important;
+width: 100% !important;
+height: 39px !important;
+min-height: 39px !important;
+line-height: normal !important;
+border: none !important;
+border-radius: 20px !important;
+padding: 11.5px 0 !important;
+font-size: 14.5px !important;
+font-weight: 500 !important;
+cursor: pointer !important;
+flex-shrink: 0 !important;
+position: relative !important;
+display: flex !important;
+align-items: center !important;
+justify-content: center !important;
+box-sizing: border-box !important;
+background: var(--dark-cold-btn, #131313) !important;
+color: #FFFFFF !important;
+}
+.claude-action-btn-black:active,
+.claude-action-btn-adaptive:active {
+opacity: 0.88 !important;
+transform: scale(0.985) !important;
+}
+body.night .claude-action-btn-black,
+body.night .claude-action-btn-adaptive {
+background: #FAF9F5 !important;
+color: #141413 !important;
+}
+body.night .claude-action-btn-black:active,
+body.night .claude-action-btn-adaptive:active {
+background-color: #FAF9F5 !important;
+opacity: 0.88 !important;
 }
 /* 系统虚拟三键与 Toast */
 .nav-bar {
@@ -6390,24 +6476,15 @@ border-radius: 18px !important;
 
   <div class="comment-drawer" id="commentPreviewDrawer">
 
-    <div class="comment-sheet-handle"></div>
-
-    <div class="comment-drawer-header">
-
-      <div class="comment-header-title">
-
-        <span>精彩评论</span>
-
-        <span class="comment-count-chip" id="commentDrawerCount">-</span>
-
-      </div>
-
-      <button class="comment-close-btn" onclick="closeCommentPreviewDrawer()" title="关闭评论">
-
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-
+    <div class="add-sheet-header">
+      <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeCommentPreviewDrawer()" title="关闭评论">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
-
+      <div class="add-sheet-title" style="display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+        <span>精彩评论</span>
+        <span class="comment-count-chip" id="commentDrawerCount">-</span>
+      </div>
+      <div class="add-sheet-header-spacer"></div>
     </div>
 
 
@@ -6544,21 +6621,15 @@ border-radius: 18px !important;
 
 
 
-  <!-- 8. 歌曲操作轻灵弹窗（对齐网易云原生卡片：左封面右双行标题歌手、无生硬关闭键、通栏纯净选项） -->
+  <!-- 8. 歌曲操作轻灵弹窗（对齐播放列表顶部规范：左侧❌、居中歌名、右侧占位、无歌曲预览图） -->
   <div class="add-sheet-overlay" id="songMenuOverlay" onclick="closeSongMenu(event)">
     <div class="add-sheet-card song-action-sheet-card" onclick="event.stopPropagation()">
-      <div class="song-sheet-header">
-        <div class="song-sheet-cover-wrap">
-          <img id="sheetSongCover" src="" class="song-sheet-cover" alt="cover" style="display:none;">
-          <div id="sheetSongCoverFallback" class="song-sheet-cover-fallback">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          </div>
-        </div>
-        <div class="song-sheet-meta">
-          <div class="song-sheet-title-text" id="sheetSongTitleText">歌曲：未知曲目</div>
-          <div class="song-sheet-artist-text" id="sheetSongArtistText">未知歌手</div>
-          <span id="sheetSongTitle" style="display:none;">歌曲操作</span>
-        </div>
+      <div class="add-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeSongMenu()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <span class="add-sheet-title" id="sheetSongTitle">歌曲操作</span>
+        <div class="add-sheet-header-spacer"></div>
       </div>
 
 
@@ -6646,35 +6717,27 @@ border-radius: 18px !important;
 
 
 
-  <!-- 8.5 加入歌单专属选择子弹窗（底部滑出、无分割线极简高级质感） -->
+  <!-- 8.5 加入歌单专属选择子弹窗（底部滑出、类似歌曲编辑的纯列表即点即加） -->
 
   <div class="choose-playlist-modal" id="choosePlaylistModal" onclick="closeChoosePlaylistModal(event)">
 
     <div class="choose-playlist-card" onclick="event.stopPropagation()">
 
-      <div class="add-sheet-drag-handle"></div>
+      <div class="add-sheet-header">
 
-      <div class="choose-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeChoosePlaylistModalDirect()" title="关闭">
 
-        <button class="choose-sheet-close-btn" onclick="closeChoosePlaylistModalDirect()" title="关闭">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 
         </button>
 
-        <div class="choose-sheet-title">加入歌单</div>
+        <span class="add-sheet-title">加入歌单</span>
 
-        <button class="choose-sheet-header-action-btn ripple-btn" onclick="openCreatePlaylistFromChoose()">新建歌单</button>
-
-      </div>
-
-      <div id="choosePlaylistItems" class="choose-playlist-list" style="max-height:48vh; overflow-y:auto;"></div>
-
-      <div class="choose-capsule-wrap">
-
-        <button class="choose-sheet-confirm-btn ripple-btn" onclick="confirmBatchAddToPlaylists()">完成</button>
+        <div class="add-sheet-header-spacer"></div>
 
       </div>
+
+      <div id="choosePlaylistItems" class="add-clean-list" style="flex:1 1 auto; min-height:0; overflow-y:auto;"></div>
 
     </div>
 
@@ -6688,19 +6751,17 @@ border-radius: 18px !important;
 
     <div class="choose-playlist-card" onclick="event.stopPropagation()">
 
-      <div class="add-sheet-drag-handle"></div>
+      <div class="add-sheet-header">
 
-      <div class="choose-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="document.getElementById('chooseRingtoneModal').classList.remove('active')" title="关闭">
 
-        <button class="choose-sheet-close-btn" onclick="document.getElementById('chooseRingtoneModal').classList.remove('active')" title="关闭">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 
         </button>
 
-        <div class="choose-sheet-title" id="chooseRingtoneSongTitle">设为系统铃声</div>
+        <span class="add-sheet-title" id="chooseRingtoneSongTitle">设为系统铃声</span>
 
-        <div style="width:36px;"></div>
+        <div class="add-sheet-header-spacer"></div>
 
       </div>
 
@@ -6760,43 +6821,33 @@ border-radius: 18px !important;
 
   <div class="choose-playlist-modal" id="appUpdateModal" onclick="closeAppUpdateModal(event)">
 
-    <div class="choose-playlist-card" onclick="event.stopPropagation()" style="max-height:85vh; padding: 0 22px calc(20px + var(--safe-bottom, 14px)) !important; max-width: 440px; margin: 0 auto;">
+    <div class="choose-playlist-card" onclick="event.stopPropagation()" style="max-height:85vh; padding: 0 0 calc(20px + var(--safe-bottom, 14px)) !important; max-width: 440px; margin: 0 auto;">
 
-      <div class="add-sheet-drag-handle"></div>
+      <div class="add-sheet-header">
 
-      <div class="choose-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeAppUpdateModalDirect()" title="关闭">
 
-        <button class="choose-sheet-close-btn" onclick="closeAppUpdateModalDirect()" title="关闭">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 
         </button>
 
-        <div class="choose-sheet-title">发现新版本</div>
+        <span class="add-sheet-title" id="updateVersionTitle">发现新版本</span>
 
-        <div style="width:32px;"></div>
-
-      </div>
-
-      <div style="display:flex; flex-direction:column; align-items:center; padding:4px 0 14px;">
-
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
-
-          <span style="font-size:18px; font-weight:700; color:var(--ink-black);" id="updateVersionTitle">v2.5.8</span>
-
-          <span style="font-size:11px; font-weight:600; background:rgba(35,75,184,0.08); color:var(--brand-blue); padding:2px 8px; border-radius:10px;" id="updateVersionBadge">最新版本</span>
-
-        </div>
-
-        <div id="updateChangelogBox" style="width:100%; box-sizing:border-box; background:var(--claude-pill-bg, rgba(20,20,19,0.03)); border:none; border-radius:14px; padding:14px 16px; font-size:13.5px; line-height:1.65; color:var(--ink-gray); white-space:pre-line; max-height:36vh; overflow-y:auto;"></div>
+        <div class="add-sheet-header-spacer"></div>
 
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:8px; width:100%; padding-bottom:4px;">
+      <div style="display:flex; flex-direction:column; padding:6px 22px 18px; width:100%; box-sizing:border-box;">
 
-        <button id="btnStartAppUpdate" class="create-playlist-sheet-confirm ripple-btn" onclick="executeAppUpdate()">立即升级</button>
+        <div id="updateChangelogBox" style="width:100%; box-sizing:border-box; background:transparent; border:none; padding:0; font-size:14.5px; line-height:1.75; color:var(--ink-black); white-space:pre-line; max-height:42vh; overflow-y:auto; -webkit-overflow-scrolling:touch;"></div>
 
-        <button id="btnCancelAppUpdate" class="update-sheet-cancel-btn" onclick="closeAppUpdateModalDirect()" style="background:transparent; border:none; box-shadow:none; color:var(--ink-light); font-size:13px; height:36px; cursor:pointer;">稍后再说</button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; width:100%; padding:0 20px 4px; box-sizing:border-box;">
+
+        <button id="btnStartAppUpdate" class="claude-action-btn-adaptive ripple-btn" onclick="executeAppUpdate()">立即升级</button>
+
+        <button id="btnCancelAppUpdate" style="display:none;" onclick="closeAppUpdateModalDirect()">稍后再说</button>
 
         <div id="updateProgressWrap" style="display:none; width:100%; flex-direction:column; gap:6px;">
 
@@ -7628,19 +7679,17 @@ border-radius: 18px !important;
 
     <div class="create-playlist-sheet-card" onclick="event.stopPropagation()">
 
-      <div class="create-playlist-drag-handle"></div>
+      <div class="add-sheet-header">
 
-      <div class="create-playlist-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeCreatePlaylistModal(event)" title="关闭">
 
-        <button class="choose-sheet-close-btn" onclick="closeCreatePlaylistModal(event)" title="关闭">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 
         </button>
 
-        <div class="create-playlist-sheet-title">新建歌单</div>
+        <span class="add-sheet-title">新建歌单</span>
 
-        <div style="width: 32px;"></div>
+        <div class="add-sheet-header-spacer"></div>
 
       </div>
 
@@ -8397,6 +8446,7 @@ function renderDrawerList() {
   document.getElementById('drawerCountText').textContent = currentPlaybackQueue.length;
   c.innerHTML = currentPlaybackQueue.map((song, idx) => {
     const isCurrent = (idx === currentIndex);
+    const isFav = !!(song.isFav || (typeof ALL_LIBRARY_SONGS !== 'undefined' && ALL_LIBRARY_SONGS.some(s => s && s.id === song.id && s.isFav)));
     return `
     <div class="song-row ${isCurrent ? 'playing' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="playSongAtQueue(${idx})">
       <div class="song-index-col">
@@ -8410,8 +8460,13 @@ function renderDrawerList() {
           <span class="drawer-song-index">${idx + 1}</span>
         `}
       </div>
-      <div class="song-title">${escapeHtml(song.title)}</div>
-      <div class="song-artist">${escapeHtml(song.artist)}</div>
+      <div class="drawer-song-meta">
+        <div class="song-title">${escapeHtml(song.title)}</div>
+        <div class="song-artist">${escapeHtml(song.artist || '未知歌手')}</div>
+      </div>
+      <div class="drawer-fav-btn fav-btn ${isFav ? 'active' : ''}" data-song-id="${escapeHtml(song.id || '')}" onclick="event.stopPropagation(); toggleSongFav('${escapeHtml(song.id || '')}', this, event)" title="收藏">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </div>
     </div>
   `;
   }).join('');
@@ -14677,11 +14732,10 @@ function submitCreatePlaylistModal() {
 
   const chooseModal = document.getElementById('choosePlaylistModal');
   if (chooseModal && chooseModal.classList.contains('active')) {
-    if (typeof selectedPlaylistIndices !== 'undefined') {
-      selectedPlaylistIndices.add(newIdx);
-    }
-    if (typeof renderChoosePlaylistItems === 'function') {
-      renderChoosePlaylistItems();
+    if (typeof addSongToSpecificPlaylist === 'function') {
+      addSongToSpecificPlaylist(newIdx);
+    } else {
+      closeChoosePlaylistModalDirect();
     }
   } else {
     openPlaylistDetail(newIdx);
@@ -16415,36 +16469,9 @@ function toggleSongFav(id, triggerBtn, event) {
 function updateSongMenuHeader(s) {
   if (!s) return;
   const title = s.title || s.name || '未知曲目';
-  const artist = s.artist || '未知歌手';
-  const rawCover = s.cover || s.pic || '';
-  const coverUrl = (typeof normalizeHighResCoverUrl === 'function' && rawCover)
-    ? normalizeHighResCoverUrl(rawCover)
-    : rawCover;
-
-  const titleEl = document.getElementById('sheetSongTitleText');
-  if (titleEl) titleEl.textContent = `歌曲：${title}`;
-
-  const legacyTitleEl = document.getElementById('sheetSongTitle');
-  if (legacyTitleEl) legacyTitleEl.textContent = `歌曲：${title}`;
-
-  const artistEl = document.getElementById('sheetSongArtistText');
-  if (artistEl) artistEl.textContent = artist;
-
-  const coverImg = document.getElementById('sheetSongCover');
-  const fallbackEl = document.getElementById('sheetSongCoverFallback');
-  if (coverImg && fallbackEl) {
-    if (coverUrl) {
-      coverImg.src = coverUrl;
-      coverImg.style.display = 'block';
-      fallbackEl.style.display = 'none';
-      coverImg.onerror = function() {
-        this.style.display = 'none';
-        fallbackEl.style.display = 'flex';
-      };
-    } else {
-      coverImg.style.display = 'none';
-      fallbackEl.style.display = 'flex';
-    }
+  const titleEl = document.getElementById('sheetSongTitle');
+  if (titleEl) {
+    titleEl.textContent = title;
   }
 }
 
@@ -17892,29 +17919,10 @@ function deleteSong(songId, albumId = null) {
 let selectedPlaylistIndices = new Set();
 let choosePlaylistInitialState = new Map();
 
-/* 动态选择加入歌单功能（多选勾选框、无SVG、纯净胶囊新建按钮） */
+/* 动态选择加入歌单功能（类似歌曲编辑纯列表，点击即加入并关闭，末尾项为新建歌单） */
 function openChoosePlaylistModal() {
   const modal = document.getElementById('choosePlaylistModal');
-  selectedPlaylistIndices.clear();
-  choosePlaylistInitialState.clear();
-
-  const targetAlbums = VINYL_ALBUMS.map((alb, aIdx) => ({ alb, aIdx })).filter(item => item.alb.id !== 'alb_all');
-  const song = currentActionSong;
-  const batch = window._batchAddSongs;
-
-  targetAlbums.forEach(({ alb, aIdx }) => {
-    let initiallyIn = false;
-    if (batch && batch.length > 0) {
-      initiallyIn = batch.every(s => alb.songs.some(as => as.id === s.id));
-    } else if (song) {
-      initiallyIn = alb.songs.some(as => as.id === song.id);
-    }
-    choosePlaylistInitialState.set(aIdx, initiallyIn);
-    if (initiallyIn) {
-      selectedPlaylistIndices.add(aIdx);
-    }
-  });
-
+  if (!modal) return;
   renderChoosePlaylistItems();
   modal.classList.add('active');
 }
@@ -17925,111 +17933,104 @@ function renderChoosePlaylistItems() {
 
   const targetAlbums = VINYL_ALBUMS.map((alb, aIdx) => ({ alb, aIdx })).filter(item => item.alb.id !== 'alb_all');
 
-  itemsBox.innerHTML = targetAlbums.map(({ alb, aIdx }) => {
-    const isChecked = selectedPlaylistIndices.has(aIdx);
+  const playlistRowsHtml = targetAlbums.map(({ alb, aIdx }) => {
     return `
-      <div class="choose-item-row" onclick="togglePlaylistSelection(${aIdx})">
-        <span class="choose-item-title">${escapeHtml(alb.title)}</span>
-        <div class="choose-checkbox ${isChecked ? 'checked' : ''}" id="chk_alb_${aIdx}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
+      <div class="add-clean-row ripple-btn" onclick="addSongToSpecificPlaylist(${aIdx})">
+        <span class="add-clean-label">${escapeHtml(alb.title)}</span>
       </div>
     `;
   }).join('');
+
+  const createRowHtml = `
+    <div class="add-clean-row ripple-btn" onclick="openCreatePlaylistFromChoose()">
+      <span class="add-clean-label">新建歌单</span>
+    </div>
+  `;
+
+  itemsBox.innerHTML = playlistRowsHtml + createRowHtml;
 }
 
-function togglePlaylistSelection(aIdx) {
-  if (selectedPlaylistIndices.has(aIdx)) {
-    selectedPlaylistIndices.delete(aIdx);
-  } else {
-    selectedPlaylistIndices.add(aIdx);
-  }
-  const chk = document.getElementById(`chk_alb_${aIdx}`);
-  if (chk) {
-    if (selectedPlaylistIndices.has(aIdx)) {
-      chk.classList.add('checked');
-    } else {
-      chk.classList.remove('checked');
-    }
-  }
-}
+function addSongToSpecificPlaylist(aIdx) {
+  const alb = VINYL_ALBUMS[aIdx];
+  if (!alb) return;
 
-function confirmBatchAddToPlaylists() {
-  const targetAlbums = VINYL_ALBUMS.map((alb, aIdx) => ({ alb, aIdx })).filter(item => item.alb.id !== 'alb_all');
-  const song = currentActionSong;
   const batch = window._batchAddSongs;
-
   if (batch && batch.length > 0) {
-    targetAlbums.forEach(({ alb, aIdx }) => {
-      const isSelected = selectedPlaylistIndices.has(aIdx);
-      const wasSelected = choosePlaylistInitialState.get(aIdx);
-      if (isSelected && !wasSelected) {
-        batch.forEach(s => {
-          if (!alb.songs.some(as => as.id === s.id)) {
-            alb.songs.push(s);
-            if (alb.id === 'alb_fav') {
-              s.isFav = true;
-              const libS = ALL_LIBRARY_SONGS.find(ls => ls.id === s.id);
-              if (libS) libS.isFav = true;
-            }
-          }
-        });
-      } else if (!isSelected && wasSelected) {
-        batch.forEach(s => {
-          const idx = alb.songs.findIndex(as => as.id === s.id);
-          if (idx !== -1) {
-            alb.songs.splice(idx, 1);
-            if (alb.id === 'alb_fav') {
-              s.isFav = false;
-              const libS = ALL_LIBRARY_SONGS.find(ls => ls.id === s.id);
-              if (libS) libS.isFav = false;
-            }
-          }
-        });
+    let addedCount = 0;
+    if (!alb.songs) alb.songs = [];
+
+    batch.forEach(s => {
+      if (!alb.songs.some(as => as.id === s.id)) {
+        alb.songs.push(s);
+        addedCount++;
+        if (alb.id === 'alb_fav') {
+          s.isFav = true;
+          const libS = ALL_LIBRARY_SONGS.find(ls => ls.id === s.id);
+          if (libS) libS.isFav = true;
+        }
       }
     });
+
     window._batchAddSongs = null;
     persistData();
     renderSongList();
     updateUI();
-    exitMultiSelectMode();
-    exitHomeMultiSelectMode();
+    if (typeof exitMultiSelectMode === 'function') exitMultiSelectMode();
+    if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
     closeChoosePlaylistModalDirect();
-    toast('歌单设置已更新');
+
+    if (addedCount > 0) {
+      toast(`已将 ${addedCount} 首歌曲加入「${alb.title}」`);
+    } else {
+      toast(`所选歌曲已全部在「${alb.title}」中`);
+    }
     return;
   }
 
+  const song = currentActionSong;
   if (song) {
-    targetAlbums.forEach(({ alb, aIdx }) => {
-      const isSelected = selectedPlaylistIndices.has(aIdx);
-      const wasSelected = choosePlaylistInitialState.get(aIdx);
-      if (isSelected && !wasSelected) {
-        if (!alb.songs.some(as => as.id === song.id)) {
-          alb.songs.push(song);
-          if (alb.id === 'alb_fav') {
-            song.isFav = true;
-            const libS = ALL_LIBRARY_SONGS.find(ls => ls.id === song.id);
-            if (libS) libS.isFav = true;
-          }
-        }
-      } else if (!isSelected && wasSelected) {
-        const idx = alb.songs.findIndex(as => as.id === song.id);
-        if (idx !== -1) {
-          alb.songs.splice(idx, 1);
-          if (alb.id === 'alb_fav') {
-            song.isFav = false;
-            const libS = ALL_LIBRARY_SONGS.find(ls => ls.id === song.id);
-            if (libS) libS.isFav = false;
-          }
-        }
-      }
-    });
+    if (!ALL_LIBRARY_SONGS.some(item => item.id === song.id)) {
+      ALL_LIBRARY_SONGS.unshift(song);
+    }
+
+    if (!alb.songs) alb.songs = [];
+    const alreadyIn = alb.songs.some(as => as.id === song.id);
+
+    if (alreadyIn) {
+      closeChoosePlaylistModalDirect();
+      toast(`歌曲已在歌单「${alb.title}」中`);
+      return;
+    }
+
+    alb.songs.push(song);
+    if (alb.id === 'alb_fav') {
+      song.isFav = true;
+      const libS = ALL_LIBRARY_SONGS.find(ls => ls.id === song.id);
+      if (libS) libS.isFav = true;
+    }
+
     persistData();
     renderSongList();
     updateUI();
     closeChoosePlaylistModalDirect();
-    toast('歌单设置已更新');
+    toast(`已加入歌单「${alb.title}」`);
   }
+}
+
+function openCreatePlaylistFromChoose() {
+  if (typeof openCreatePlaylistPrompt === 'function') {
+    openCreatePlaylistPrompt();
+  } else if (typeof openCreatePlaylistModal === 'function') {
+    openCreatePlaylistModal();
+  }
+}
+
+function togglePlaylistSelection(aIdx) {
+  // 保持兼容兜底
+}
+
+function confirmBatchAddToPlaylists() {
+  // 保持兼容兜底
 }
 
 function closeChoosePlaylistModalDirect() {
@@ -18208,15 +18209,15 @@ function openAppUpdateModal(data) {
   const cancelBtn = document.getElementById('btnCancelAppUpdate');
   const progressWrap = document.getElementById('updateProgressWrap');
 
-  if (titleEl) titleEl.textContent = data.versionName ? (data.versionName.startsWith('v') ? data.versionName : 'v' + data.versionName) : '新版本';
-  if (badgeEl) badgeEl.textContent = `发现新版 (Build ${data.versionCode})`;
+  const vName = data.versionName ? (data.versionName.startsWith('v') ? data.versionName : 'v' + data.versionName) : '';
+  if (titleEl) titleEl.textContent = vName ? `发现新版本 (${vName})` : '发现新版本';
   if (logEl) logEl.textContent = data.changelog || '功能优化与体验改进';
   if (btn) {
-    btn.style.display = 'block';
+    btn.style.display = 'flex';
     btn.textContent = '立即升级';
     btn.disabled = false;
   }
-  if (cancelBtn) cancelBtn.style.display = 'block';
+  if (cancelBtn) cancelBtn.style.display = 'none';
   if (progressWrap) progressWrap.style.display = 'none';
 
   if (modal) modal.classList.add('active');
@@ -18294,11 +18295,11 @@ window.onAppUpdateFailed = function(err) {
   const cancelBtn = document.getElementById('btnCancelAppUpdate');
   const progressWrap = document.getElementById('updateProgressWrap');
   if (btn) {
-    btn.style.display = 'block';
+    btn.style.display = 'flex';
     btn.textContent = '重试升级';
     btn.disabled = false;
   }
-  if (cancelBtn) cancelBtn.style.display = 'block';
+  if (cancelBtn) cancelBtn.style.display = 'none';
   if (progressWrap) progressWrap.style.display = 'none';
   toast('更新失败: ' + (err || '网络节点连接超时'));
 };

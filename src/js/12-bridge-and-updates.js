@@ -137,15 +137,15 @@ function openAppUpdateModal(data) {
   const cancelBtn = document.getElementById('btnCancelAppUpdate');
   const progressWrap = document.getElementById('updateProgressWrap');
 
-  if (titleEl) titleEl.textContent = data.versionName ? (data.versionName.startsWith('v') ? data.versionName : 'v' + data.versionName) : '新版本';
-  if (badgeEl) badgeEl.textContent = `发现新版 (Build ${data.versionCode})`;
+  const vName = data.versionName ? (data.versionName.startsWith('v') ? data.versionName : 'v' + data.versionName) : '';
+  if (titleEl) titleEl.textContent = vName ? `发现新版本 (${vName})` : '发现新版本';
   if (logEl) logEl.textContent = data.changelog || '功能优化与体验改进';
   if (btn) {
-    btn.style.display = 'block';
+    btn.style.display = 'flex';
     btn.textContent = '立即升级';
     btn.disabled = false;
   }
-  if (cancelBtn) cancelBtn.style.display = 'block';
+  if (cancelBtn) cancelBtn.style.display = 'none';
   if (progressWrap) progressWrap.style.display = 'none';
 
   if (modal) modal.classList.add('active');
@@ -223,11 +223,11 @@ window.onAppUpdateFailed = function(err) {
   const cancelBtn = document.getElementById('btnCancelAppUpdate');
   const progressWrap = document.getElementById('updateProgressWrap');
   if (btn) {
-    btn.style.display = 'block';
+    btn.style.display = 'flex';
     btn.textContent = '重试升级';
     btn.disabled = false;
   }
-  if (cancelBtn) cancelBtn.style.display = 'block';
+  if (cancelBtn) cancelBtn.style.display = 'none';
   if (progressWrap) progressWrap.style.display = 'none';
   toast('更新失败: ' + (err || '网络节点连接超时'));
 };

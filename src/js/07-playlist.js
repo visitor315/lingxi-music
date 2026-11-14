@@ -1465,11 +1465,10 @@ function submitCreatePlaylistModal() {
 
   const chooseModal = document.getElementById('choosePlaylistModal');
   if (chooseModal && chooseModal.classList.contains('active')) {
-    if (typeof selectedPlaylistIndices !== 'undefined') {
-      selectedPlaylistIndices.add(newIdx);
-    }
-    if (typeof renderChoosePlaylistItems === 'function') {
-      renderChoosePlaylistItems();
+    if (typeof addSongToSpecificPlaylist === 'function') {
+      addSongToSpecificPlaylist(newIdx);
+    } else {
+      closeChoosePlaylistModalDirect();
     }
   } else {
     openPlaylistDetail(newIdx);

@@ -729,11 +729,11 @@ body.night .view-player-full {
 
   height: 72vh;
 
-  background: var(--paper-warm, #FAF9F7);
+  background: var(--settings-bg, #F8F8F6) !important;
 
-  border-radius: 20px 20px 0 0;
+  border-radius: 46px 46px 0 0 !important;
 
-  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.16);
+  box-shadow: none !important;
 
   z-index: 610;
 

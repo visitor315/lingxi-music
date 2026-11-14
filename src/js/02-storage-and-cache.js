@@ -370,6 +370,7 @@ function renderDrawerList() {
   document.getElementById('drawerCountText').textContent = currentPlaybackQueue.length;
   c.innerHTML = currentPlaybackQueue.map((song, idx) => {
     const isCurrent = (idx === currentIndex);
+    const isFav = !!(song.isFav || (typeof ALL_LIBRARY_SONGS !== 'undefined' && ALL_LIBRARY_SONGS.some(s => s && s.id === song.id && s.isFav)));
     return `
     <div class="song-row ${isCurrent ? 'playing' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="playSongAtQueue(${idx})">
       <div class="song-index-col">
@@ -383,8 +384,13 @@ function renderDrawerList() {
           <span class="drawer-song-index">${idx + 1}</span>
         `}
       </div>
-      <div class="song-title">${escapeHtml(song.title)}</div>
-      <div class="song-artist">${escapeHtml(song.artist)}</div>
+      <div class="drawer-song-meta">
+        <div class="song-title">${escapeHtml(song.title)}</div>
+        <div class="song-artist">${escapeHtml(song.artist || '未知歌手')}</div>
+      </div>
+      <div class="drawer-fav-btn fav-btn ${isFav ? 'active' : ''}" data-song-id="${escapeHtml(song.id || '')}" onclick="event.stopPropagation(); toggleSongFav('${escapeHtml(song.id || '')}', this, event)" title="收藏">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </div>
     </div>
   `;
   }).join('');

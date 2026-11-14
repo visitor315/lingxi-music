@@ -20,6 +20,14 @@
   font-style: normal;
   font-display: swap;
 }
+/* 专属真粗体声明（精准供弹窗标题使用真实 Bold 字库，绝不污染全局其它元素） */
+@font-face {
+  font-family: 'LXGW WenKai Bold';
+  src: url('LXGWWenKaiTC-Bold.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* ================= 1. 色彩体系（YYRC 统一标准规范） ================= */
 :root {

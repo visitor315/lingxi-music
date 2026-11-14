@@ -349,36 +349,9 @@ function toggleSongFav(id, triggerBtn, event) {
 function updateSongMenuHeader(s) {
   if (!s) return;
   const title = s.title || s.name || '未知曲目';
-  const artist = s.artist || '未知歌手';
-  const rawCover = s.cover || s.pic || '';
-  const coverUrl = (typeof normalizeHighResCoverUrl === 'function' && rawCover)
-    ? normalizeHighResCoverUrl(rawCover)
-    : rawCover;
-
-  const titleEl = document.getElementById('sheetSongTitleText');
-  if (titleEl) titleEl.textContent = `歌曲：${title}`;
-
-  const legacyTitleEl = document.getElementById('sheetSongTitle');
-  if (legacyTitleEl) legacyTitleEl.textContent = `歌曲：${title}`;
-
-  const artistEl = document.getElementById('sheetSongArtistText');
-  if (artistEl) artistEl.textContent = artist;
-
-  const coverImg = document.getElementById('sheetSongCover');
-  const fallbackEl = document.getElementById('sheetSongCoverFallback');
-  if (coverImg && fallbackEl) {
-    if (coverUrl) {
-      coverImg.src = coverUrl;
-      coverImg.style.display = 'block';
-      fallbackEl.style.display = 'none';
-      coverImg.onerror = function() {
-        this.style.display = 'none';
-        fallbackEl.style.display = 'flex';
-      };
-    } else {
-      coverImg.style.display = 'none';
-      fallbackEl.style.display = 'flex';
-    }
+  const titleEl = document.getElementById('sheetSongTitle');
+  if (titleEl) {
+    titleEl.textContent = title;
   }
 }
 

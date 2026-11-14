@@ -436,29 +436,10 @@ function deleteSong(songId, albumId = null) {
 let selectedPlaylistIndices = new Set();
 let choosePlaylistInitialState = new Map();
 
-/* 动态选择加入歌单功能（多选勾选框、无SVG、纯净胶囊新建按钮） */
+/* 动态选择加入歌单功能（类似歌曲编辑纯列表，点击即加入并关闭，末尾项为新建歌单） */
 function openChoosePlaylistModal() {
   const modal = document.getElementById('choosePlaylistModal');
-  selectedPlaylistIndices.clear();
-  choosePlaylistInitialState.clear();
-
-  const targetAlbums = VINYL_ALBUMS.map((alb, aIdx) => ({ alb, aIdx })).filter(item => item.alb.id !== 'alb_all');
-  const song = currentActionSong;
-  const batch = window._batchAddSongs;
-
-  targetAlbums.forEach(({ alb, aIdx }) => {
-    let initiallyIn = false;
-    if (batch && batch.length > 0) {
-      initiallyIn = batch.every(s => alb.songs.some(as => as.id === s.id));
-    } else if (song) {
-      initiallyIn = alb.songs.some(as => as.id === song.id);
-    }
-    choosePlaylistInitialState.set(aIdx, initiallyIn);
-    if (initiallyIn) {
-      selectedPlaylistIndices.add(aIdx);
-    }
-  });
-
+  if (!modal) return;
   renderChoosePlaylistItems();
   modal.classList.add('active');
 }
@@ -469,111 +450,104 @@ function renderChoosePlaylistItems() {
 
   const targetAlbums = VINYL_ALBUMS.map((alb, aIdx) => ({ alb, aIdx })).filter(item => item.alb.id !== 'alb_all');
 
-  itemsBox.innerHTML = targetAlbums.map(({ alb, aIdx }) => {
-    const isChecked = selectedPlaylistIndices.has(aIdx);
+  const playlistRowsHtml = targetAlbums.map(({ alb, aIdx }) => {
     return `
-      <div class="choose-item-row" onclick="togglePlaylistSelection(${aIdx})">
-        <span class="choose-item-title">${escapeHtml(alb.title)}</span>
-        <div class="choose-checkbox ${isChecked ? 'checked' : ''}" id="chk_alb_${aIdx}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
+      <div class="add-clean-row ripple-btn" onclick="addSongToSpecificPlaylist(${aIdx})">
+        <span class="add-clean-label">${escapeHtml(alb.title)}</span>
       </div>
     `;
   }).join('');
+
+  const createRowHtml = `
+    <div class="add-clean-row ripple-btn" onclick="openCreatePlaylistFromChoose()">
+      <span class="add-clean-label">新建歌单</span>
+    </div>
+  `;
+
+  itemsBox.innerHTML = playlistRowsHtml + createRowHtml;
 }
 
-function togglePlaylistSelection(aIdx) {
-  if (selectedPlaylistIndices.has(aIdx)) {
-    selectedPlaylistIndices.delete(aIdx);
-  } else {
-    selectedPlaylistIndices.add(aIdx);
-  }
-  const chk = document.getElementById(`chk_alb_${aIdx}`);
-  if (chk) {
-    if (selectedPlaylistIndices.has(aIdx)) {
-      chk.classList.add('checked');
-    } else {
-      chk.classList.remove('checked');
-    }
-  }
-}
+function addSongToSpecificPlaylist(aIdx) {
+  const alb = VINYL_ALBUMS[aIdx];
+  if (!alb) return;
 
-function confirmBatchAddToPlaylists() {
-  const targetAlbums = VINYL_ALBUMS.map((alb, aIdx) => ({ alb, aIdx })).filter(item => item.alb.id !== 'alb_all');
-  const song = currentActionSong;
   const batch = window._batchAddSongs;
-
   if (batch && batch.length > 0) {
-    targetAlbums.forEach(({ alb, aIdx }) => {
-      const isSelected = selectedPlaylistIndices.has(aIdx);
-      const wasSelected = choosePlaylistInitialState.get(aIdx);
-      if (isSelected && !wasSelected) {
-        batch.forEach(s => {
-          if (!alb.songs.some(as => as.id === s.id)) {
-            alb.songs.push(s);
-            if (alb.id === 'alb_fav') {
-              s.isFav = true;
-              const libS = ALL_LIBRARY_SONGS.find(ls => ls.id === s.id);
-              if (libS) libS.isFav = true;
-            }
-          }
-        });
-      } else if (!isSelected && wasSelected) {
-        batch.forEach(s => {
-          const idx = alb.songs.findIndex(as => as.id === s.id);
-          if (idx !== -1) {
-            alb.songs.splice(idx, 1);
-            if (alb.id === 'alb_fav') {
-              s.isFav = false;
-              const libS = ALL_LIBRARY_SONGS.find(ls => ls.id === s.id);
-              if (libS) libS.isFav = false;
-            }
-          }
-        });
+    let addedCount = 0;
+    if (!alb.songs) alb.songs = [];
+
+    batch.forEach(s => {
+      if (!alb.songs.some(as => as.id === s.id)) {
+        alb.songs.push(s);
+        addedCount++;
+        if (alb.id === 'alb_fav') {
+          s.isFav = true;
+          const libS = ALL_LIBRARY_SONGS.find(ls => ls.id === s.id);
+          if (libS) libS.isFav = true;
+        }
       }
     });
+
     window._batchAddSongs = null;
     persistData();
     renderSongList();
     updateUI();
-    exitMultiSelectMode();
-    exitHomeMultiSelectMode();
+    if (typeof exitMultiSelectMode === 'function') exitMultiSelectMode();
+    if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
     closeChoosePlaylistModalDirect();
-    toast('歌单设置已更新');
+
+    if (addedCount > 0) {
+      toast(`已将 ${addedCount} 首歌曲加入「${alb.title}」`);
+    } else {
+      toast(`所选歌曲已全部在「${alb.title}」中`);
+    }
     return;
   }
 
+  const song = currentActionSong;
   if (song) {
-    targetAlbums.forEach(({ alb, aIdx }) => {
-      const isSelected = selectedPlaylistIndices.has(aIdx);
-      const wasSelected = choosePlaylistInitialState.get(aIdx);
-      if (isSelected && !wasSelected) {
-        if (!alb.songs.some(as => as.id === song.id)) {
-          alb.songs.push(song);
-          if (alb.id === 'alb_fav') {
-            song.isFav = true;
-            const libS = ALL_LIBRARY_SONGS.find(ls => ls.id === song.id);
-            if (libS) libS.isFav = true;
-          }
-        }
-      } else if (!isSelected && wasSelected) {
-        const idx = alb.songs.findIndex(as => as.id === song.id);
-        if (idx !== -1) {
-          alb.songs.splice(idx, 1);
-          if (alb.id === 'alb_fav') {
-            song.isFav = false;
-            const libS = ALL_LIBRARY_SONGS.find(ls => ls.id === song.id);
-            if (libS) libS.isFav = false;
-          }
-        }
-      }
-    });
+    if (!ALL_LIBRARY_SONGS.some(item => item.id === song.id)) {
+      ALL_LIBRARY_SONGS.unshift(song);
+    }
+
+    if (!alb.songs) alb.songs = [];
+    const alreadyIn = alb.songs.some(as => as.id === song.id);
+
+    if (alreadyIn) {
+      closeChoosePlaylistModalDirect();
+      toast(`歌曲已在歌单「${alb.title}」中`);
+      return;
+    }
+
+    alb.songs.push(song);
+    if (alb.id === 'alb_fav') {
+      song.isFav = true;
+      const libS = ALL_LIBRARY_SONGS.find(ls => ls.id === song.id);
+      if (libS) libS.isFav = true;
+    }
+
     persistData();
     renderSongList();
     updateUI();
     closeChoosePlaylistModalDirect();
-    toast('歌单设置已更新');
+    toast(`已加入歌单「${alb.title}」`);
   }
+}
+
+function openCreatePlaylistFromChoose() {
+  if (typeof openCreatePlaylistPrompt === 'function') {
+    openCreatePlaylistPrompt();
+  } else if (typeof openCreatePlaylistModal === 'function') {
+    openCreatePlaylistModal();
+  }
+}
+
+function togglePlaylistSelection(aIdx) {
+  // 保持兼容兜底
+}
+
+function confirmBatchAddToPlaylists() {
+  // 保持兼容兜底
 }
 
 function closeChoosePlaylistModalDirect() {
