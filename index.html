@@ -4235,6 +4235,10 @@ min-height: 0 !important;
 #songMenuOverlay .add-clean-list {
 padding-bottom: 72px !important;
 }
+/* 播放列表抽屉底部预留充足舒适的宣纸留白，杜绝最后一首歌曲卡片紧贴底边 */
+.playlist-items, #drawerItemsList {
+padding-bottom: calc(76px + var(--safe-bottom, 16px)) !important;
+}
 /* 列表项：彻底通栏满幅 edge-to-edge，无圆角、无多余左边距，完全复用物理水波纹 */
 .add-clean-row {
 display: flex !important;
@@ -4282,8 +4286,8 @@ transition: none !important;
 display: flex !important;
 align-items: center !important;
 gap: 12px !important;
-padding: 12px 20px !important;
-min-height: 52px !important;
+padding: 14px 24px !important;
+min-height: 56px !important;
 border-radius: 0 !important;
 margin: 0 !important;
 cursor: pointer !important;
@@ -5163,7 +5167,7 @@ animation: searchBarWave 0.7s ease-in-out infinite alternate;
 .search-results-box {
 display: flex;
 flex-direction: column;
-padding-bottom: calc(56px + var(--safe-bottom, 20px));
+padding-bottom: calc(88px + var(--safe-bottom, 24px));
 }
 .search-result-meta-tag {
 font-size: 9.5px; padding: 1px 5px; border-radius: 4px;

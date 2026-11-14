@@ -136,7 +136,7 @@ body.night .search-chip-tag.hot {
 .search-results-box {
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(56px + var(--safe-bottom, 20px));
+  padding-bottom: calc(88px + var(--safe-bottom, 24px));
 }
 .search-result-meta-tag {
   font-size: 9.5px; padding: 1px 5px; border-radius: 4px;
