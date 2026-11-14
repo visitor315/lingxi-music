@@ -122,9 +122,9 @@ body.night .search-chip-tag.hot {
   padding: 50px 20px; gap: 14px; color: var(--ink-gray); text-align: center;
 }
 .search-loading-state.active, .search-empty-state.active { display: flex; }
-.search-wave-bars { display: flex; align-items: center; gap: 3.5px; height: 20px; }
+.search-wave-bars { display: flex; align-items: center; gap: 2.2px; height: 20px; }
 .search-wave-bar {
-  width: 3px; height: 6px; background: var(--brand-blue); border-radius: 2px;
+  width: 1.8px; height: 6px; background: var(--brand-blue); border-radius: 1px;
   animation: searchBarWave 0.7s ease-in-out infinite alternate;
 }
 .search-wave-bar:nth-child(1) { animation-delay: 0.1s; }

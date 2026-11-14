@@ -715,11 +715,11 @@ function renderPlaylistDetailSongsOnly() {
     }
   } else {
     pSongsBox.innerHTML = alb.songs.map((s, sIdx) => {
-      const isCurPlaying = curPlayingSong && (s.id === curPlayingSong.id) && isPlaying;
+      const isCurSong = curPlayingSong && (s.id === curPlayingSong.id);
       const isSelected = selectedSongIndices.has(sIdx);
       const coverUrl = s.cover || '';
       return `
-        <div class="song-row ${isCurPlaying ? 'playing' : ''} ${isSelected ? 'selected' : ''}" data-song-id="${escapeHtml(s.id || '')}" data-song-idx="${sIdx}" onclick="handlePlaylistSongClick(${sIdx})">
+        <div class="song-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''} ${isSelected ? 'selected' : ''}" data-song-id="${escapeHtml(s.id || '')}" data-song-idx="${sIdx}" onclick="handlePlaylistSongClick(${sIdx})">
           <div class="multi-select-check-box" onclick="event.stopPropagation(); toggleSongSelection(${sIdx})">
             <svg viewBox="0 0 24 24" class="multi-check-svg"><polyline points="20 6 9 17 4 12"/></svg>
           </div>
@@ -730,7 +730,7 @@ function renderPlaylistDetailSongsOnly() {
             ${(useExtractedCover && coverUrl) ? `
               <img src="${coverUrl}" class="song-cover-thumb" alt="cover" onerror="this.remove()">
             ` : ''}
-            <div class="playing-bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+            <div class="playing-bars ${isCurSong && !isPlaying ? 'paused' : ''}"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
           </div>
           <div class="song-info"><div class="song-title">${s.title}</div><div class="song-artist">${s.artist}</div></div>
           <div class="song-actions-cluster">

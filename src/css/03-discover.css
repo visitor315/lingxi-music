@@ -663,15 +663,22 @@ body.night .library-album-pill.active {
   fill: none !important; margin: 0 !important; display: block !important;
 }
 
-.playing-bars { display: none; width: 20px; height: 14px; align-items: flex-end; justify-content: center; gap: 2.5px; position: absolute; inset: 0; margin: auto; z-index: 3; pointer-events: none; }
+.playing-bars { display: none; width: 18px; height: 10px; align-items: flex-end; justify-content: center; gap: 2.5px; position: absolute; inset: 0; margin: auto; z-index: 3; pointer-events: none; }
 .song-row.playing .static-icon { display: none !important; }
 .song-row.playing .song-cover-thumb { opacity: 0.55; }
-.song-row.playing .playing-bars { display: flex !important; }
-.bar { width: 2.5px; background: var(--brand-blue); border-radius: 1px; animation: barPlay 0.8s ease-in-out infinite alternate; }
-.bar:nth-child(1) { height: 5px; animation-delay: 0.1s; }
-.bar:nth-child(2) { height: 13px; animation-delay: 0.3s; }
-.bar:nth-child(3) { height: 8px; animation-delay: 0.2s; }
-@keyframes barPlay { 0% { height: 4px; } 100% { height: 14px; } }
+.song-row.playing .playing-bars, .discover-card-row.playing .playing-bars { display: flex !important; }
+.bar { width: 2.2px; background: var(--brand-blue); border-radius: 1.2px; animation: barPlay 0.8s ease-in-out infinite alternate; }
+.bar:nth-child(1) { height: 4px; animation-delay: 0.1s; }
+.bar:nth-child(2) { height: 10px; animation-delay: 0.3s; }
+.bar:nth-child(3) { height: 6.5px; animation-delay: 0.2s; }
+@keyframes barPlay { 0% { height: 3px; } 100% { height: 10px; } }
+
+/* 暂停时音波保持常驻封面，仅动画定格静止 */
+.playing-bars.paused .bar,
+.song-row.is-paused .playing-bars .bar,
+.discover-card-row.is-paused .playing-bars .bar {
+  animation-play-state: paused !important;
+}
 
 .song-info { flex: 1; min-width: 0; }
 .song-title { font-size: 14.5px; color: var(--ink-black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }

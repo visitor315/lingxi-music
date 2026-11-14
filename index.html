@@ -205,13 +205,13 @@ border: 1px solid rgba(255,255,255,0.18);
 display: flex; align-items: center; justify-content: center;
 }
 .island-cover-mini svg { width: 12px; height: 12px; stroke: var(--brand-terracotta); }
-.island-bars { display: flex; align-items: flex-end; gap: 2.5px; height: 14px; }
-.island-bar { width: 2.2px; border-radius: 1px; background: #50E3C2; animation: islandWave 0.8s ease-in-out infinite alternate; }
-.island-bar:nth-child(1) { height: 5px; animation-delay: 0.1s; }
-.island-bar:nth-child(2) { height: 13px; animation-delay: 0.35s; background: #4A90E2; }
-.island-bar:nth-child(3) { height: 8px; animation-delay: 0.2s; background: #6CE5A8; }
-.island-bar:nth-child(4) { height: 11px; animation-delay: 0.4s; }
-@keyframes islandWave { 0% { height: 3px; } 100% { height: 13px; } }
+.island-bars { display: flex; align-items: flex-end; gap: 2.4px; height: 10px; }
+.island-bar { width: 2px; border-radius: 1.2px; background: #50E3C2; animation: islandWave 0.8s ease-in-out infinite alternate; }
+.island-bar:nth-child(1) { height: 4px; animation-delay: 0.1s; }
+.island-bar:nth-child(2) { height: 10px; animation-delay: 0.35s; background: #4A90E2; }
+.island-bar:nth-child(3) { height: 6px; animation-delay: 0.2s; background: #6CE5A8; }
+.island-bar:nth-child(4) { height: 8px; animation-delay: 0.4s; }
+@keyframes islandWave { 0% { height: 3px; } 100% { height: 10px; } }
 .island-backdrop {
 position: absolute; top: 0; left: 0; right: 0; bottom: 0;
 z-index: 118; background: transparent; display: none;
@@ -1084,15 +1084,21 @@ width: 19px !important; height: 19px !important;
 stroke: currentColor !important; stroke-width: 1.4px !important;
 fill: none !important; margin: 0 !important; display: block !important;
 }
-.playing-bars { display: none; width: 20px; height: 14px; align-items: flex-end; justify-content: center; gap: 2.5px; position: absolute; inset: 0; margin: auto; z-index: 3; pointer-events: none; }
+.playing-bars { display: none; width: 18px; height: 10px; align-items: flex-end; justify-content: center; gap: 2.5px; position: absolute; inset: 0; margin: auto; z-index: 3; pointer-events: none; }
 .song-row.playing .static-icon { display: none !important; }
 .song-row.playing .song-cover-thumb { opacity: 0.55; }
-.song-row.playing .playing-bars { display: flex !important; }
-.bar { width: 2.5px; background: var(--brand-blue); border-radius: 1px; animation: barPlay 0.8s ease-in-out infinite alternate; }
-.bar:nth-child(1) { height: 5px; animation-delay: 0.1s; }
-.bar:nth-child(2) { height: 13px; animation-delay: 0.3s; }
-.bar:nth-child(3) { height: 8px; animation-delay: 0.2s; }
-@keyframes barPlay { 0% { height: 4px; } 100% { height: 14px; } }
+.song-row.playing .playing-bars, .discover-card-row.playing .playing-bars { display: flex !important; }
+.bar { width: 2.2px; background: var(--brand-blue); border-radius: 1.2px; animation: barPlay 0.8s ease-in-out infinite alternate; }
+.bar:nth-child(1) { height: 4px; animation-delay: 0.1s; }
+.bar:nth-child(2) { height: 10px; animation-delay: 0.3s; }
+.bar:nth-child(3) { height: 6.5px; animation-delay: 0.2s; }
+@keyframes barPlay { 0% { height: 3px; } 100% { height: 10px; } }
+/* 暂停时音波保持常驻封面，仅动画定格静止 */
+.playing-bars.paused .bar,
+.song-row.is-paused .playing-bars .bar,
+.discover-card-row.is-paused .playing-bars .bar {
+animation-play-state: paused !important;
+}
 .song-info { flex: 1; min-width: 0; }
 .song-title { font-size: 14.5px; color: var(--ink-black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
 .song-row.playing .song-title { color: var(--brand-blue); font-weight: 600; }
@@ -1872,11 +1878,11 @@ cursor: pointer;
 position: relative;
 z-index: 3;
 border: none;
-transition: transform 0.16s ease, opacity 0.2s ease;
+transition: opacity 0.2s ease;
 -webkit-tap-highlight-color: transparent;
 }
 .mini-player-float:active {
-transform: scale(0.988);
+transform: none !important;
 }
 body.night .mini-player-float {
 background: #232320;
@@ -1979,7 +1985,7 @@ justify-content: center;
 color: var(--ink-black);
 cursor: pointer;
 }
-.mini-ctrl-play-btn:active { transform: scale(0.9); }
+.mini-ctrl-play-btn:active { opacity: 0.75; }
 .mini-progress-svg {
 position: absolute;
 inset: 0;
@@ -2033,7 +2039,7 @@ justify-content: center;
 color: var(--ink-dark);
 cursor: pointer;
 }
-.mini-ctrl-queue-btn:active { transform: scale(0.9); opacity: 0.7; }
+.mini-ctrl-queue-btn:active { opacity: 0.7; }
 .xianyin-bottom-nav {
 pointer-events: auto;
 position: relative;
@@ -2086,7 +2092,7 @@ height: 21px;
 display: flex;
 align-items: center;
 justify-content: center;
-gap: 2.5px;
+gap: 2.2px;
 color: inherit;
 }
 .nav-wave-bar {
@@ -3465,7 +3471,8 @@ right: 0;
 bottom: 0;
 width: 100%;
 max-width: 100%;
-max-height: 72vh !important;
+height: 58vh !important;
+max-height: 60vh !important;
 background: var(--settings-bg, #F8F8F6) !important;
 border-radius: 46px 46px 0 0 !important;
 padding: 0 0 calc(20px + var(--safe-bottom, 14px)) !important;
@@ -3605,11 +3612,78 @@ flex-shrink: 0;
 body.night .add-sheet-drag-handle, body.night .choose-drag-handle {
 background: #2D2D2C !important;
 }
-.playlist-header, .add-sheet-header {
+.playlist-header {
 display: grid !important;
-grid-template-columns: 36px 1fr 36px !important;
+grid-template-columns: 48px 1fr 48px !important;
 align-items: center !important;
-padding: 14px 20px 14px !important;
+padding: 20px 20px 8px !important;
+min-height: 48px !important;
+height: auto !important;
+margin-bottom: 0 !important;
+box-sizing: border-box !important;
+width: 100% !important;
+flex-shrink: 0 !important;
+}
+.playlist-close-btn {
+width: 38px !important;
+height: 38px !important;
+margin-left: 2px !important;
+margin-right: 0 !important;
+justify-self: start !important;
+display: flex !important;
+align-items: center !important;
+justify-content: center !important;
+background: transparent !important;
+border: none !important;
+color: var(--ink-black) !important;
+cursor: pointer !important;
+border-radius: 50% !important;
+padding: 0 !important;
+transform: translateY(-1px) !important;
+position: relative !important;
+overflow: hidden !important;
+-webkit-tap-highlight-color: transparent !important;
+box-shadow: none !important;
+flex-shrink: 0 !important;
+transition: opacity 0.15s ease !important;
+}
+body.night .playlist-close-btn {
+color: #FAF9F5 !important;
+}
+.playlist-close-btn svg {
+width: 24px !important;
+height: 24px !important;
+stroke-width: 1.38 !important;
+}
+.playlist-title {
+font-size: 17px !important;
+font-weight: 650 !important;
+letter-spacing: -0.15px !important;
+color: var(--ink-black) !important;
+text-align: center !important;
+line-height: 1.25 !important;
+margin: 0 !important;
+grid-column: 2 !important;
+justify-self: center !important;
+white-space: nowrap !important;
+overflow: hidden !important;
+text-overflow: ellipsis !important;
+}
+body.night .playlist-title {
+color: #FAF9F5 !important;
+}
+.playlist-header-spacer {
+width: 48px !important;
+height: 38px !important;
+justify-self: end !important;
+pointer-events: none !important;
+}
+.add-sheet-header {
+display: grid !important;
+grid-template-columns: 48px 1fr 48px !important;
+align-items: center !important;
+padding: 20px 20px 7px !important;
+min-height: 42px !important;
 flex-shrink: 0 !important;
 box-sizing: border-box !important;
 width: 100% !important;
@@ -3623,7 +3697,22 @@ flex-shrink: 0 !important;
 box-sizing: border-box !important;
 width: 100% !important;
 }
-.playlist-title, .add-sheet-title, .choose-sheet-title {
+.add-sheet-title {
+text-align: center !important;
+font-size: 17px !important;
+font-weight: 650 !important;
+color: var(--ink-black) !important;
+letter-spacing: -0.15px !important;
+line-height: 1.25 !important;
+margin: 0 !important;
+grid-column: 2 !important;
+justify-self: center !important;
+white-space: nowrap !important;
+overflow: hidden !important;
+text-overflow: ellipsis !important;
+max-width: 100% !important;
+}
+.choose-sheet-title {
 text-align: center !important;
 font-size: 16.5px !important;
 font-weight: 600 !important;
@@ -3636,7 +3725,30 @@ overflow: hidden !important;
 text-overflow: ellipsis !important;
 line-height: 1.25 !important;
 }
-.add-sheet-close-btn, .choose-sheet-close-btn {
+.add-sheet-close-btn {
+width: 38px !important;
+height: 38px !important;
+margin-left: 3px !important;
+margin-right: 0 !important;
+justify-self: start !important;
+display: flex !important;
+align-items: center !important;
+justify-content: center !important;
+background: transparent !important;
+border: none !important;
+color: var(--ink-black) !important;
+cursor: pointer !important;
+border-radius: 50% !important;
+padding: 0 !important;
+transform: translateY(-1px) !important;
+position: relative !important;
+overflow: hidden !important;
+-webkit-tap-highlight-color: transparent !important;
+box-shadow: none !important;
+flex-shrink: 0 !important;
+transition: opacity 0.15s ease;
+}
+.choose-sheet-close-btn {
 width: 32px !important;
 height: 32px !important;
 display: flex !important;
@@ -3651,10 +3763,27 @@ border-radius: 50% !important;
 transition: opacity 0.15s ease;
 -webkit-tap-highlight-color: transparent !important;
 }
-.add-sheet-close-btn svg, .choose-sheet-close-btn svg {
+.add-sheet-close-btn svg {
+width: 24px !important;
+height: 24px !important;
+stroke-width: 1.38 !important;
+}
+.choose-sheet-close-btn svg {
 width: 20px !important;
 height: 20px !important;
 stroke-width: 1.5 !important;
+}
+.add-sheet-header-spacer {
+width: 48px !important;
+height: 38px !important;
+justify-self: end !important;
+pointer-events: none !important;
+}
+body.night .add-sheet-title {
+color: #FAF9F5 !important;
+}
+body.night .add-sheet-close-btn {
+color: #FAF9F5 !important;
 }
 .choose-sheet-header-action-btn {
 background: transparent !important;
@@ -3724,7 +3853,28 @@ flex: 1 1 auto !important;
 min-height: 0 !important;
 }
 /* 列表项：彻底通栏满幅 edge-to-edge，无圆角、无多余左边距，完全复用物理水波纹 */
-.add-clean-row, .choose-item-row {
+.add-clean-row {
+display: flex !important;
+align-items: center !important;
+gap: 9.5px !important;
+padding: 14px 24px !important;
+border-radius: 0 !important;
+margin: 0 !important;
+cursor: pointer !important;
+background: transparent !important;
+border: none !important;
+border-bottom: none !important;
+width: 100% !important;
+box-sizing: border-box !important;
+text-align: left !important;
+user-select: none !important;
+-webkit-user-select: none !important;
+-webkit-tap-highlight-color: transparent !important;
+position: relative !important;
+overflow: hidden !important;
+transition: none !important;
+}
+.choose-item-row {
 display: flex !important;
 align-items: center !important;
 gap: 12px !important;
@@ -3748,8 +3898,8 @@ transition: none !important;
 .playlist-items .song-row {
 display: flex !important;
 align-items: center !important;
-gap: 12px !important;
-padding: 11px 20px !important;
+gap: 6px !important;
+padding: 13px 20px !important;
 min-height: 52px !important;
 border-radius: 0 !important;
 margin: 0 !important;
@@ -3765,31 +3915,37 @@ user-select: none !important;
 -webkit-tap-highlight-color: transparent !important;
 position: relative !important;
 overflow: hidden !important;
-transition: none !important;
-}
-.playlist-items .song-row .song-info {
-display: flex !important;
-flex-direction: column !important;
-gap: 3px !important;
-flex: 1 !important;
-min-width: 0 !important;
+transition: background 0.15s ease !important;
 }
 .playlist-items .song-row .song-title {
-font-size: 15.5px !important;
-font-weight: 500 !important;
+flex: 1 1 auto !important;
+min-width: 0 !important;
+font-size: 16.5px !important;
+font-weight: 550 !important;
 color: var(--ink-black) !important;
 line-height: 1.3 !important;
 white-space: nowrap !important;
 overflow: hidden !important;
 text-overflow: ellipsis !important;
+text-align: left !important;
 }
 .playlist-items .song-row .song-artist {
-font-size: 12.5px !important;
+flex: 0 0 auto !important;
+max-width: 44% !important;
+margin-left: auto !important;
+font-size: 14px !important;
 color: var(--ink-light) !important;
 line-height: 1.25 !important;
 white-space: nowrap !important;
 overflow: hidden !important;
 text-overflow: ellipsis !important;
+text-align: right !important;
+}
+body.night .playlist-items .song-row .song-title {
+color: #FAF9F5 !important;
+}
+body.night .playlist-items .song-row .song-artist {
+color: #8C8A84 !important;
 }
 .add-clean-row:active, .choose-item-row:active, .playlist-items .song-row:active {
 background: transparent !important;
@@ -3799,7 +3955,7 @@ background: transparent !important;
 }
 /* 播放列表行左侧序号与音波容器 */
 .song-index-col {
-width: 26px !important;
+width: 20px !important;
 height: 20px !important;
 display: flex !important;
 align-items: center !important;
@@ -3817,15 +3973,15 @@ text-align: center !important;
 display: flex !important;
 align-items: flex-end !important;
 justify-content: center !important;
-gap: 2.5px !important;
-width: 18px !important;
-height: 14px !important;
+gap: 2.4px !important;
+width: 15px !important;
+height: 10px !important;
 }
 .playing-equalizer-bars .eq-bar {
-width: 2.5px !important;
+width: 2px !important;
 background: var(--brand-blue) !important;
-border-radius: 1.5px !important;
-height: 14px !important;
+border-radius: 1px !important;
+height: 10px !important;
 transform-origin: bottom !important;
 display: block !important;
 }
@@ -3846,7 +4002,7 @@ animation: none !important;
 .playing-equalizer-bars.paused .bar-3 { transform: scaleY(0.35) !important; }
 @keyframes drawerEqScale1 {
 0% { transform: scaleY(0.25); }
-100% { transform: scaleY(0.95); }
+100% { transform: scaleY(0.8); }
 }
 @keyframes drawerEqScale2 {
 0% { transform: scaleY(0.35); }
@@ -3854,7 +4010,7 @@ animation: none !important;
 }
 @keyframes drawerEqScale3 {
 0% { transform: scaleY(0.2); }
-100% { transform: scaleY(0.75); }
+100% { transform: scaleY(0.65); }
 }
 /* 当前播放列表正在播放歌曲纯净水墨差异化状态（遵循素雅留白美学，杜绝大面积彩色背景色块） */
 .playlist-items .song-row.playing {
@@ -3881,18 +4037,25 @@ color: var(--ink-black) !important;
 flex-shrink: 0 !important;
 }
 .add-clean-icon svg {
-width: 20px !important;
-height: 20px !important;
-stroke-width: 1.5 !important;
+width: 20.5px !important;
+height: 20.5px !important;
+stroke-width: 1.3 !important;
 stroke: currentColor;
 fill: none;
 }
 .add-clean-label {
-font-size: 15.5px !important;
+font-size: 16.2px !important;
 font-weight: 500 !important;
 color: var(--ink-black) !important;
 line-height: 1.3 !important;
+letter-spacing: -0.1px !important;
 flex: 1;
+}
+body.night .add-clean-icon {
+color: #FAF9F5 !important;
+}
+body.night .add-clean-label {
+color: #FAF9F5 !important;
 }
 .add-clean-icon.is-favorited svg {
 stroke: var(--heart-red) !important;
@@ -4110,9 +4273,9 @@ display: none; flex-direction: column; align-items: center; justify-content: cen
 padding: 50px 20px; gap: 14px; color: var(--ink-gray); text-align: center;
 }
 .search-loading-state.active, .search-empty-state.active { display: flex; }
-.search-wave-bars { display: flex; align-items: center; gap: 3.5px; height: 20px; }
+.search-wave-bars { display: flex; align-items: center; gap: 2.2px; height: 20px; }
 .search-wave-bar {
-width: 3px; height: 6px; background: var(--brand-blue); border-radius: 2px;
+width: 1.8px; height: 6px; background: var(--brand-blue); border-radius: 1px;
 animation: searchBarWave 0.7s ease-in-out infinite alternate;
 }
 .search-wave-bar:nth-child(1) { animation-delay: 0.1s; }
@@ -6115,7 +6278,7 @@ border-radius: 18px !important;
 
         </button>
 
-        <button class="ctrl-btn" onclick="openPlaylistDrawer()" title="当前播放列表">
+        <button class="ctrl-btn" onclick="openPlaylistDrawer()" title="播放列表">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
             <path d="M16 5H3"/>
             <path d="M11 12H3"/>
@@ -6203,19 +6366,17 @@ border-radius: 18px !important;
 
   <div class="playlist-drawer" id="playlistDrawer">
 
-    <div class="add-sheet-drag-handle"></div>
-
     <div class="playlist-header">
 
-      <button class="add-sheet-close-btn" onclick="closePlaylistDrawer()" title="关闭">
+      <button type="button" class="playlist-close-btn ripple-btn" onclick="closePlaylistDrawer()" title="关闭">
 
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 
       </button>
 
-      <div class="playlist-title">当前播放列表 (<span id="drawerCountText">0</span>)</div>
+      <div class="playlist-title">播放列表 (<span id="drawerCountText">0</span>)</div>
 
-      <div style="width:32px;"></div>
+      <div class="playlist-header-spacer"></div>
 
     </div>
 
@@ -6296,27 +6457,14 @@ border-radius: 18px !important;
 
 
   <!-- 8. 歌曲操作轻灵弹窗（SVG与文字精确对齐、无分割线、可选择歌单） -->
-
   <div class="add-sheet-overlay" id="songMenuOverlay" onclick="closeSongMenu(event)">
-
     <div class="add-sheet-card" onclick="event.stopPropagation()">
-
-      <div class="add-sheet-drag-handle"></div>
-
-      
-
       <div class="add-sheet-header">
-
-        <button class="add-sheet-close-btn" onclick="closeSongMenu()">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeSongMenu()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
-
         <span class="add-sheet-title" id="sheetSongTitle">歌曲操作</span>
-
-        <div style="width:32px;"></div>
-
+        <div class="add-sheet-header-spacer"></div>
       </div>
 
 
@@ -8087,11 +8235,11 @@ function renderSongList() {
   }
 
   container.innerHTML = songs.map((song, idx) => {
-    const isCurPlaying = curPlayingSong && (song.id === curPlayingSong.id) && isPlaying;
+    const isCurSong = curPlayingSong && (song.id === curPlayingSong.id);
     const isSelected = selectedSongIndices.has(idx);
     const coverUrl = song.cover || '';
     return `
-      <div class="song-row ${isCurPlaying ? 'playing' : ''} ${isSelected ? 'selected' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="handleHomeSongClick(${idx})">
+      <div class="song-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''} ${isSelected ? 'selected' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="handleHomeSongClick(${idx})">
         <div class="multi-select-check-box" onclick="event.stopPropagation(); toggleSongSelection(${idx})">
           <svg viewBox="0 0 24 24" class="multi-check-svg"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
@@ -8102,7 +8250,7 @@ function renderSongList() {
           ${(useExtractedCover && coverUrl) ? `
             <img src="${coverUrl}" class="song-cover-thumb" alt="cover" onerror="this.remove()">
           ` : ''}
-          <div class="playing-bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+          <div class="playing-bars ${isCurSong && !isPlaying ? 'paused' : ''}"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
         </div>
         <div class="song-info">
           <div class="song-title">${escapeHtml(song.title)}</div>
@@ -8159,21 +8307,8 @@ function renderDrawerList() {
           <span class="drawer-song-index">${idx + 1}</span>
         `}
       </div>
-      <div class="song-info">
-        <div class="song-title">${escapeHtml(song.title)}</div>
-        <div class="song-artist">${escapeHtml(song.artist)}</div>
-      </div>
-      <div class="song-actions-cluster">
-        <div class="fav-btn ${song.isFav ? 'active' : ''}" data-song-id="${escapeHtml(song.id || '')}" onclick="event.stopPropagation(); toggleSongFav('${escapeHtml(song.id || '')}', this, event)" title="收藏歌曲">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="${song.isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        </div>
-        <div class="more-dots-btn" onclick="event.stopPropagation(); openSongMenuById('${escapeHtml(song.id || '')}', event)" title="更多操作">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="7" r="2.2"></circle>
-            <circle cx="12" cy="17" r="2.2"></circle>
-          </svg>
-        </div>
-      </div>
+      <div class="song-title">${escapeHtml(song.title)}</div>
+      <div class="song-artist">${escapeHtml(song.artist)}</div>
     </div>
   `;
   }).join('');
@@ -11882,14 +12017,13 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
           <div class="discover-column">
             ${colSongs.map((song, rowIdx) => {
               const globalIdx = song._globalIdx;
-              const isCurPlaying = curPlayingSong &&
-                (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist)) &&
-                isPlaying;
+              const isCurSong = curPlayingSong &&
+                (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist));
               const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
               const tagText = formatCompactDiscoverTag(song.reason, colIdx * 3 + rowIdx + secIdx * 2);
 
               return `
-                <div class="discover-card-row ${isCurPlaying ? 'playing' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
+                <div class="discover-card-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
                   <div class="discover-card-cover-wrap">
                     ${coverUrl ? `
                       <img src="${coverUrl}" class="discover-card-cover" alt="cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -11897,8 +12031,8 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
                     <div style="display:${coverUrl ? 'none' : 'flex'}; width:100%; height:100%; align-items:center; justify-content:center; color:var(--ink-light); background:var(--claude-pill-bg);">
                       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                     </div>
-                    ${isCurPlaying ? `
-                      <div class="playing-bars" style="z-index:4;"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+                    ${isCurSong ? `
+                      <div class="playing-bars ${!isPlaying ? 'paused' : ''}" style="z-index:4;"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
                     ` : ''}
                   </div>
                   <div class="discover-card-info">
@@ -12058,23 +12192,26 @@ function updateDiscoverCardPlayingStates() {
   const rows = document.querySelectorAll('.discover-card-row');
   rows.forEach(row => {
     const sId = row.getAttribute('data-song-id');
-    const isThisPlaying = isPlaying && curPlayingSong && sId && (
+    const isThisTrack = curPlayingSong && sId && (
       curPlayingSong.id === 'online_' + sId ||
       String(curPlayingSong.onlineId) === sId ||
       String(curPlayingSong.id).replace('online_', '') === sId
     );
-    row.classList.toggle('playing', !!isThisPlaying);
+    row.classList.toggle('playing', !!isThisTrack);
+    row.classList.toggle('is-paused', !!(isThisTrack && !isPlaying));
     let bars = row.querySelector('.playing-bars');
-    if (isThisPlaying) {
+    if (isThisTrack) {
       if (!bars) {
         const coverWrap = row.querySelector('.discover-card-cover-wrap');
         if (coverWrap) {
           bars = document.createElement('div');
-          bars.className = 'playing-bars';
+          bars.className = 'playing-bars' + (!isPlaying ? ' paused' : '');
           bars.style.zIndex = '4';
           bars.innerHTML = '<div class="bar"></div><div class="bar"></div><div class="bar"></div>';
           coverWrap.appendChild(bars);
         }
+      } else {
+        bars.classList.toggle('paused', !isPlaying);
       }
     } else {
       if (bars) bars.remove();
@@ -12112,12 +12249,16 @@ function updateAllPlayingRowStates() {
         }
       }
     } else {
-      if (isPlaying && curPlayingSong) {
-        if (sId && curId && (sId === curId || (curOnlineId && (sId === curOnlineId || sId === 'online_' + curOnlineId)))) {
-          isThisPlaying = true;
-        }
+      let isCurSong = false;
+      if (curPlayingSong && sId && curId && (sId === curId || (curOnlineId && (sId === curOnlineId || sId === 'online_' + curOnlineId)))) {
+        isCurSong = true;
       }
-      row.classList.toggle('playing', isThisPlaying);
+      row.classList.toggle('playing', isCurSong);
+      row.classList.toggle('is-paused', isCurSong && !isPlaying);
+      const bars = row.querySelector('.playing-bars');
+      if (bars) {
+        bars.classList.toggle('paused', isCurSong && !isPlaying);
+      }
     }
   });
 }
@@ -13673,11 +13814,11 @@ function renderPlaylistDetailSongsOnly() {
     }
   } else {
     pSongsBox.innerHTML = alb.songs.map((s, sIdx) => {
-      const isCurPlaying = curPlayingSong && (s.id === curPlayingSong.id) && isPlaying;
+      const isCurSong = curPlayingSong && (s.id === curPlayingSong.id);
       const isSelected = selectedSongIndices.has(sIdx);
       const coverUrl = s.cover || '';
       return `
-        <div class="song-row ${isCurPlaying ? 'playing' : ''} ${isSelected ? 'selected' : ''}" data-song-id="${escapeHtml(s.id || '')}" data-song-idx="${sIdx}" onclick="handlePlaylistSongClick(${sIdx})">
+        <div class="song-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''} ${isSelected ? 'selected' : ''}" data-song-id="${escapeHtml(s.id || '')}" data-song-idx="${sIdx}" onclick="handlePlaylistSongClick(${sIdx})">
           <div class="multi-select-check-box" onclick="event.stopPropagation(); toggleSongSelection(${sIdx})">
             <svg viewBox="0 0 24 24" class="multi-check-svg"><polyline points="20 6 9 17 4 12"/></svg>
           </div>
@@ -13688,7 +13829,7 @@ function renderPlaylistDetailSongsOnly() {
             ${(useExtractedCover && coverUrl) ? `
               <img src="${coverUrl}" class="song-cover-thumb" alt="cover" onerror="this.remove()">
             ` : ''}
-            <div class="playing-bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+            <div class="playing-bars ${isCurSong && !isPlaying ? 'paused' : ''}"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
           </div>
           <div class="song-info"><div class="song-title">${s.title}</div><div class="song-artist">${s.artist}</div></div>
           <div class="song-actions-cluster">

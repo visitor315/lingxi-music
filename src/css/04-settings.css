@@ -777,11 +777,11 @@ body.in-search-full .xianyin-bottom-chrome {
   position: relative;
   z-index: 3;
   border: none;
-  transition: transform 0.16s ease, opacity 0.2s ease;
+  transition: opacity 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 .mini-player-float:active {
-  transform: scale(0.988);
+  transform: none !important;
 }
 body.night .mini-player-float {
   background: #232320;
@@ -887,7 +887,7 @@ body.night .mini-player-float {
   color: var(--ink-black);
   cursor: pointer;
 }
-.mini-ctrl-play-btn:active { transform: scale(0.9); }
+.mini-ctrl-play-btn:active { opacity: 0.75; }
 .mini-progress-svg {
   position: absolute;
   inset: 0;
@@ -941,7 +941,7 @@ body.night .mini-progress-track {
   color: var(--ink-dark);
   cursor: pointer;
 }
-.mini-ctrl-queue-btn:active { transform: scale(0.9); opacity: 0.7; }
+.mini-ctrl-queue-btn:active { opacity: 0.7; }
 
 .xianyin-bottom-nav {
   pointer-events: auto;
@@ -997,7 +997,7 @@ body.night .xianyin-bottom-nav {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2.5px;
+  gap: 2.2px;
   color: inherit;
 }
 .nav-wave-bar {

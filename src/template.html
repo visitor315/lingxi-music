@@ -1399,7 +1399,7 @@
 
         </button>
 
-        <button class="ctrl-btn" onclick="openPlaylistDrawer()" title="当前播放列表">
+        <button class="ctrl-btn" onclick="openPlaylistDrawer()" title="播放列表">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
             <path d="M16 5H3"/>
             <path d="M11 12H3"/>
@@ -1487,19 +1487,17 @@
 
   <div class="playlist-drawer" id="playlistDrawer">
 
-    <div class="add-sheet-drag-handle"></div>
-
     <div class="playlist-header">
 
-      <button class="add-sheet-close-btn" onclick="closePlaylistDrawer()" title="关闭">
+      <button type="button" class="playlist-close-btn ripple-btn" onclick="closePlaylistDrawer()" title="关闭">
 
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 
       </button>
 
-      <div class="playlist-title">当前播放列表 (<span id="drawerCountText">0</span>)</div>
+      <div class="playlist-title">播放列表 (<span id="drawerCountText">0</span>)</div>
 
-      <div style="width:32px;"></div>
+      <div class="playlist-header-spacer"></div>
 
     </div>
 
@@ -1580,27 +1578,14 @@
 
 
   <!-- 8. 歌曲操作轻灵弹窗（SVG与文字精确对齐、无分割线、可选择歌单） -->
-
   <div class="add-sheet-overlay" id="songMenuOverlay" onclick="closeSongMenu(event)">
-
     <div class="add-sheet-card" onclick="event.stopPropagation()">
-
-      <div class="add-sheet-drag-handle"></div>
-
-      
-
       <div class="add-sheet-header">
-
-        <button class="add-sheet-close-btn" onclick="closeSongMenu()">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeSongMenu()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
-
         <span class="add-sheet-title" id="sheetSongTitle">歌曲操作</span>
-
-        <div style="width:32px;"></div>
-
+        <div class="add-sheet-header-spacer"></div>
       </div>
 
 

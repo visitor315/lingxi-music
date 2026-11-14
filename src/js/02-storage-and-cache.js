@@ -311,11 +311,11 @@ function renderSongList() {
   }
 
   container.innerHTML = songs.map((song, idx) => {
-    const isCurPlaying = curPlayingSong && (song.id === curPlayingSong.id) && isPlaying;
+    const isCurSong = curPlayingSong && (song.id === curPlayingSong.id);
     const isSelected = selectedSongIndices.has(idx);
     const coverUrl = song.cover || '';
     return `
-      <div class="song-row ${isCurPlaying ? 'playing' : ''} ${isSelected ? 'selected' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="handleHomeSongClick(${idx})">
+      <div class="song-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''} ${isSelected ? 'selected' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="handleHomeSongClick(${idx})">
         <div class="multi-select-check-box" onclick="event.stopPropagation(); toggleSongSelection(${idx})">
           <svg viewBox="0 0 24 24" class="multi-check-svg"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
@@ -326,7 +326,7 @@ function renderSongList() {
           ${(useExtractedCover && coverUrl) ? `
             <img src="${coverUrl}" class="song-cover-thumb" alt="cover" onerror="this.remove()">
           ` : ''}
-          <div class="playing-bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+          <div class="playing-bars ${isCurSong && !isPlaying ? 'paused' : ''}"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
         </div>
         <div class="song-info">
           <div class="song-title">${escapeHtml(song.title)}</div>
@@ -383,21 +383,8 @@ function renderDrawerList() {
           <span class="drawer-song-index">${idx + 1}</span>
         `}
       </div>
-      <div class="song-info">
-        <div class="song-title">${escapeHtml(song.title)}</div>
-        <div class="song-artist">${escapeHtml(song.artist)}</div>
-      </div>
-      <div class="song-actions-cluster">
-        <div class="fav-btn ${song.isFav ? 'active' : ''}" data-song-id="${escapeHtml(song.id || '')}" onclick="event.stopPropagation(); toggleSongFav('${escapeHtml(song.id || '')}', this, event)" title="收藏歌曲">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="${song.isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        </div>
-        <div class="more-dots-btn" onclick="event.stopPropagation(); openSongMenuById('${escapeHtml(song.id || '')}', event)" title="更多操作">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="7" r="2.2"></circle>
-            <circle cx="12" cy="17" r="2.2"></circle>
-          </svg>
-        </div>
-      </div>
+      <div class="song-title">${escapeHtml(song.title)}</div>
+      <div class="song-artist">${escapeHtml(song.artist)}</div>
     </div>
   `;
   }).join('');

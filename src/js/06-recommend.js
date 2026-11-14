@@ -987,14 +987,13 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
           <div class="discover-column">
             ${colSongs.map((song, rowIdx) => {
               const globalIdx = song._globalIdx;
-              const isCurPlaying = curPlayingSong &&
-                (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist)) &&
-                isPlaying;
+              const isCurSong = curPlayingSong &&
+                (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist));
               const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
               const tagText = formatCompactDiscoverTag(song.reason, colIdx * 3 + rowIdx + secIdx * 2);
 
               return `
-                <div class="discover-card-row ${isCurPlaying ? 'playing' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
+                <div class="discover-card-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
                   <div class="discover-card-cover-wrap">
                     ${coverUrl ? `
                       <img src="${coverUrl}" class="discover-card-cover" alt="cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -1002,8 +1001,8 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
                     <div style="display:${coverUrl ? 'none' : 'flex'}; width:100%; height:100%; align-items:center; justify-content:center; color:var(--ink-light); background:var(--claude-pill-bg);">
                       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                     </div>
-                    ${isCurPlaying ? `
-                      <div class="playing-bars" style="z-index:4;"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+                    ${isCurSong ? `
+                      <div class="playing-bars ${!isPlaying ? 'paused' : ''}" style="z-index:4;"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
                     ` : ''}
                   </div>
                   <div class="discover-card-info">
@@ -1163,23 +1162,26 @@ function updateDiscoverCardPlayingStates() {
   const rows = document.querySelectorAll('.discover-card-row');
   rows.forEach(row => {
     const sId = row.getAttribute('data-song-id');
-    const isThisPlaying = isPlaying && curPlayingSong && sId && (
+    const isThisTrack = curPlayingSong && sId && (
       curPlayingSong.id === 'online_' + sId ||
       String(curPlayingSong.onlineId) === sId ||
       String(curPlayingSong.id).replace('online_', '') === sId
     );
-    row.classList.toggle('playing', !!isThisPlaying);
+    row.classList.toggle('playing', !!isThisTrack);
+    row.classList.toggle('is-paused', !!(isThisTrack && !isPlaying));
     let bars = row.querySelector('.playing-bars');
-    if (isThisPlaying) {
+    if (isThisTrack) {
       if (!bars) {
         const coverWrap = row.querySelector('.discover-card-cover-wrap');
         if (coverWrap) {
           bars = document.createElement('div');
-          bars.className = 'playing-bars';
+          bars.className = 'playing-bars' + (!isPlaying ? ' paused' : '');
           bars.style.zIndex = '4';
           bars.innerHTML = '<div class="bar"></div><div class="bar"></div><div class="bar"></div>';
           coverWrap.appendChild(bars);
         }
+      } else {
+        bars.classList.toggle('paused', !isPlaying);
       }
     } else {
       if (bars) bars.remove();
@@ -1217,12 +1219,16 @@ function updateAllPlayingRowStates() {
         }
       }
     } else {
-      if (isPlaying && curPlayingSong) {
-        if (sId && curId && (sId === curId || (curOnlineId && (sId === curOnlineId || sId === 'online_' + curOnlineId)))) {
-          isThisPlaying = true;
-        }
+      let isCurSong = false;
+      if (curPlayingSong && sId && curId && (sId === curId || (curOnlineId && (sId === curOnlineId || sId === 'online_' + curOnlineId)))) {
+        isCurSong = true;
       }
-      row.classList.toggle('playing', isThisPlaying);
+      row.classList.toggle('playing', isCurSong);
+      row.classList.toggle('is-paused', isCurSong && !isPlaying);
+      const bars = row.querySelector('.playing-bars');
+      if (bars) {
+        bars.classList.toggle('paused', isCurSong && !isPlaying);
+      }
     }
   });
 }
