@@ -119,20 +119,21 @@ body.night .hero-circle-icon { box-shadow: none; }
 .drawer-play-title { font-size: 14.5px; font-weight: 600; color: var(--ink-black); }
 .drawer-song-count { font-size: 12px; color: var(--ink-light); }
 
-/* 多选顶部控制栏与方形复选标记（对齐下方勾选框：水平绝对对齐、微圆角精致方框、陶土色高亮完成、彻底删除计数、点击绝不弹跳） */
+/* 多选顶部控制栏与方形复选标记（严格对齐常规标头24px高度杜绝列表下沉、水平绝对对齐下方勾选框、微圆角精致方框、陶土色高亮完成、彻底删除计数、点击绝不弹跳） */
 .multi-select-header-bar {
   display: none;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  height: 44px;
-  min-height: 44px;
+  height: 24px;
+  min-height: 24px;
   padding: 0 !important;
   box-sizing: border-box;
 }
 .drawer-multi-header-left {
   display: inline-flex !important;
   align-items: center !important;
+  height: 24px !important;
   gap: 12px !important;
   cursor: pointer !important;
   user-select: none !important;
@@ -150,6 +151,7 @@ body.night .hero-circle-icon { box-shadow: none; }
   font-size: 15.5px !important;
   font-weight: 500 !important;
   color: var(--ink-black, #161718) !important;
+  line-height: 24px !important;
   cursor: pointer !important;
   background: transparent !important;
   border: none !important;
@@ -186,7 +188,11 @@ body.night .drawer-select-all-btn:active {
   cursor: pointer !important;
   background: transparent !important;
   border: none !important;
-  padding: 4px 0 !important;
+  padding: 0 !important;
+  height: 24px !important;
+  line-height: 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
   border-radius: 4px !important;
   outline: none !important;
   user-select: none !important;

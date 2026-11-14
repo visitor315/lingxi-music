@@ -2432,20 +2432,21 @@ display: flex; align-items: center; justify-content: center; color: var(--brand-
 .drawer-play-all-icon svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
 .drawer-play-title { font-size: 14.5px; font-weight: 600; color: var(--ink-black); }
 .drawer-song-count { font-size: 12px; color: var(--ink-light); }
-/* 多选顶部控制栏与方形复选标记（对齐下方勾选框：水平绝对对齐、微圆角精致方框、陶土色高亮完成、彻底删除计数、点击绝不弹跳） */
+/* 多选顶部控制栏与方形复选标记（严格对齐常规标头24px高度杜绝列表下沉、水平绝对对齐下方勾选框、微圆角精致方框、陶土色高亮完成、彻底删除计数、点击绝不弹跳） */
 .multi-select-header-bar {
 display: none;
 align-items: center;
 justify-content: space-between;
 width: 100%;
-height: 44px;
-min-height: 44px;
+height: 24px;
+min-height: 24px;
 padding: 0 !important;
 box-sizing: border-box;
 }
 .drawer-multi-header-left {
 display: inline-flex !important;
 align-items: center !important;
+height: 24px !important;
 gap: 12px !important;
 cursor: pointer !important;
 user-select: none !important;
@@ -2463,6 +2464,7 @@ pointer-events: auto !important;
 font-size: 15.5px !important;
 font-weight: 500 !important;
 color: var(--ink-black, #161718) !important;
+line-height: 24px !important;
 cursor: pointer !important;
 background: transparent !important;
 border: none !important;
@@ -2499,7 +2501,11 @@ color: var(--modal-input-focus, #C6613F) !important;
 cursor: pointer !important;
 background: transparent !important;
 border: none !important;
-padding: 4px 0 !important;
+padding: 0 !important;
+height: 24px !important;
+line-height: 24px !important;
+display: inline-flex !important;
+align-items: center !important;
 border-radius: 4px !important;
 outline: none !important;
 user-select: none !important;
@@ -5950,13 +5956,19 @@ border-radius: 18px !important;
 
 
 
-    <!-- 首页专属曲目多选底部操作底栏 (1:1 对齐网易云参考图：下一首播放、收藏到歌单、下载、删除) -->
+    <!-- 首页专属曲目多选底部操作底栏 (复用歌曲编辑弹窗原生SVG：下一首播放、收藏到歌单、下载、删除) -->
 
     <div class="multi-select-action-dock home-dock" id="homeMultiSelectActionDock">
 
       <button class="multi-dock-action-btn disabled" id="homeMultiDockPlayNextBtn" onclick="executeBatchPlayNext()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="13" y2="6"/><line x1="3" y1="12" x2="13" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/><circle cx="17.5" cy="15.5" r="4.5"/><line x1="17.5" y1="13.5" x2="17.5" y2="17.5"/><line x1="15.5" y1="15.5" x2="19.5" y2="15.5"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3.5" y1="6" x2="11" y2="6"/>
+          <line x1="17.5" y1="2.5" x2="17.5" y2="9.5"/>
+          <line x1="14" y1="6" x2="21" y2="6"/>
+          <line x1="3.5" y1="12" x2="20.5" y2="12"/>
+          <line x1="3.5" y1="18" x2="20.5" y2="18"/>
+        </svg>
 
         <span>下一首播放</span>
 
@@ -5964,7 +5976,12 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="homeMultiDockAddPlaylistBtn" onclick="executeBatchAddToPlaylist()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="7" y1="3.5" x2="17" y2="3.5"/>
+          <path d="M5.5 7h13a2.2 2.2 0 0 1 2.2 2l-.8 9.5a2.5 2.5 0 0 1-2.5 2.5H6.6a2.5 2.5 0 0 1-2.5-2.5l-.8-9.5A2.2 2.2 0 0 1 5.5 7z"/>
+          <line x1="12" y1="10.5" x2="12" y2="17.5"/>
+          <line x1="8.5" y1="14" x2="15.5" y2="14"/>
+        </svg>
 
         <span>收藏到歌单</span>
 
@@ -5972,7 +5989,11 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="homeMultiDockDownloadBtn" onclick="executeBatchDownload()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="14"/><polyline points="8 10 12 14 16 10"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="3.5" x2="12" y2="14"/>
+          <polyline points="8.5 10.5 12 14 15.5 10.5"/>
+          <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
+        </svg>
 
         <span>下载</span>
 
@@ -5980,7 +6001,12 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="homeMultiDockRemoveBtn" onclick="executeBatchRemoveFromPlaylist()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          <line x1="10" y1="11" x2="10" y2="17"/>
+          <line x1="14" y1="11" x2="14" y2="17"/>
+        </svg>
 
         <span id="homeMultiDockRemoveBtnText">删除</span>
 
@@ -6298,13 +6324,19 @@ border-radius: 18px !important;
 
 
 
-    <!-- 多选底部操作底栏 (1:1 对齐网易云参考图：下一首播放、收藏到歌单、下载、删除) -->
+    <!-- 多选底部操作底栏 (复用歌曲编辑弹窗原生SVG：下一首播放、收藏到歌单、下载、删除) -->
 
     <div class="multi-select-action-dock" id="multiSelectActionDock">
 
       <button class="multi-dock-action-btn disabled" id="multiDockPlayNextBtn" onclick="executeBatchPlayNext()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="13" y2="6"/><line x1="3" y1="12" x2="13" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/><circle cx="17.5" cy="15.5" r="4.5"/><line x1="17.5" y1="13.5" x2="17.5" y2="17.5"/><line x1="15.5" y1="15.5" x2="19.5" y2="15.5"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3.5" y1="6" x2="11" y2="6"/>
+          <line x1="17.5" y1="2.5" x2="17.5" y2="9.5"/>
+          <line x1="14" y1="6" x2="21" y2="6"/>
+          <line x1="3.5" y1="12" x2="20.5" y2="12"/>
+          <line x1="3.5" y1="18" x2="20.5" y2="18"/>
+        </svg>
 
         <span>下一首播放</span>
 
@@ -6312,7 +6344,12 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="multiDockAddPlaylistBtn" onclick="executeBatchAddToPlaylist()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="7" y1="3.5" x2="17" y2="3.5"/>
+          <path d="M5.5 7h13a2.2 2.2 0 0 1 2.2 2l-.8 9.5a2.5 2.5 0 0 1-2.5 2.5H6.6a2.5 2.5 0 0 1-2.5-2.5l-.8-9.5A2.2 2.2 0 0 1 5.5 7z"/>
+          <line x1="12" y1="10.5" x2="12" y2="17.5"/>
+          <line x1="8.5" y1="14" x2="15.5" y2="14"/>
+        </svg>
 
         <span>收藏到歌单</span>
 
@@ -6320,7 +6357,11 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="multiDockDownloadBtn" onclick="executeBatchDownload()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="14"/><polyline points="8 10 12 14 16 10"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="3.5" x2="12" y2="14"/>
+          <polyline points="8.5 10.5 12 14 15.5 10.5"/>
+          <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
+        </svg>
 
         <span>下载</span>
 
@@ -6328,7 +6369,12 @@ border-radius: 18px !important;
 
       <button class="multi-dock-action-btn disabled" id="multiDockRemoveBtn" onclick="executeBatchRemoveFromPlaylist()">
 
-        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          <line x1="10" y1="11" x2="10" y2="17"/>
+          <line x1="14" y1="11" x2="14" y2="17"/>
+        </svg>
 
         <span id="multiDockRemoveBtnText">移出歌单</span>
 
