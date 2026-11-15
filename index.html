@@ -4646,10 +4646,18 @@ min-height: 0 !important;
 #songMenuOverlay .add-clean-list {
 padding-bottom: 72px !important;
 }
-/* 播放列表抽屉底部预留充足舒适的宣纸留白，顶部预留自然过渡 */
+/* 播放列表抽屉：顶部预留自然过渡，滚动底部轻量缓冲 */
 .playlist-items, #drawerItemsList {
 padding-top: 6px !important;
-padding-bottom: calc(76px + var(--safe-bottom, 16px)) !important;
+padding-bottom: 20px !important;
+}
+/* 弹窗固定底部宣纸留白：常驻于滚动列表下方，完全垫起手势条与物理底边 */
+.drawer-fixed-bottom-spacer {
+height: calc(32px + var(--safe-bottom, 16px)) !important;
+width: 100% !important;
+flex-shrink: 0 !important;
+pointer-events: none !important;
+background: transparent !important;
 }
 /* 列表项：彻底通栏满幅 edge-to-edge，无圆角、无多余左边距，完全复用物理水波纹 */
 .add-clean-row {
@@ -4712,7 +4720,7 @@ transition: none !important;
 user-select: none !important;
 -webkit-user-select: none !important;
 }
-/* 歌曲序号列：对标居中 26px 方块，右间距舒展为 10px 独立呼吸，告别粘连 */
+/* 歌曲序号列：对标居中 26px 方块，右间距收敛为 6px，紧凑自然 */
 .drawer-song-index-col {
 width: 26px !important;
 height: 26px !important;
@@ -4725,7 +4733,7 @@ font-size: 17px !important;
 font-weight: 500 !important;
 color: var(--ink-light) !important;
 flex-shrink: 0 !important;
-margin-right: 10px !important;
+margin-right: 6px !important;
 user-select: none !important;
 line-height: 1 !important;
 }
@@ -4758,13 +4766,13 @@ flex-shrink: 0 !important;
 max-width: 68% !important;
 }
 .drawer-song-divider {
-font-size: 14.5px !important;
+font-size: 16px !important;
 font-weight: 400 !important;
 color: var(--ink-dark) !important;
 flex-shrink: 0 !important;
 }
 .drawer-song-artist {
-font-size: 14.5px !important;
+font-size: 16px !important;
 font-weight: 400 !important;
 color: var(--ink-dark) !important;
 overflow: hidden !important;
@@ -7915,6 +7923,9 @@ border-radius: 18px !important;
 
     <!-- 歌曲列表滚动区 -->
     <div class="playlist-items" id="drawerItemsList"></div>
+
+    <!-- 弹窗固定底部宣纸留白：常驻托底，彻底隔离手势条与物理底边 -->
+    <div class="drawer-fixed-bottom-spacer"></div>
 
   </div>
 
