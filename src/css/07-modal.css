@@ -572,12 +572,12 @@ body.night .choose-sheet-confirm-btn {
 }
 
 
-/* 播放列表行：歌名 - 歌手 + 音波律动 + 爱心与删除（1:1 对标参考图 2） */
+/* 播放列表行：对标歌曲操作菜单左侧 24px 内边距，放置 1234 序号列 */
 .drawer-song-row {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 13px 20px !important;
+  padding: 13px 20px 13px 24px !important;
   cursor: pointer !important;
   -webkit-tap-highlight-color: transparent !important;
   transition: background-color 0.12s ease !important;
@@ -589,6 +589,33 @@ body.night .choose-sheet-confirm-btn {
 }
 body.night .drawer-song-row:active {
   background: rgba(255, 255, 255, 0.05) !important;
+}
+/* 歌曲序号列：1:1 对标歌曲操作菜单 add-clean-icon 的物理宽度与位置 (26px 居中, 右间距 9.5px) */
+.drawer-song-index-col {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-family: var(--font-serif) !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  color: var(--ink-light) !important;
+  flex-shrink: 0 !important;
+  margin-right: 9.5px !important;
+  user-select: none !important;
+  line-height: 1 !important;
+}
+body.night .drawer-song-index-col {
+  color: #63625C !important;
+}
+.drawer-song-row.playing .drawer-song-index-col {
+  color: var(--brand-red, #BA3B36) !important;
+  font-weight: 600 !important;
+}
+body.night .drawer-song-row.playing .drawer-song-index-col {
+  color: #E06C66 !important;
 }
 .drawer-song-text-wrap {
   flex: 1 1 auto !important;

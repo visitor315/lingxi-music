@@ -1559,14 +1559,12 @@
 
   <div class="playlist-drawer" id="playlistDrawer">
 
-    <div class="add-sheet-drag-handle"></div>
-
-    <!-- 原生项目标准标头：直接复用 add-sheet-header 规范，居中标题与优雅留白，彻底移除删除键 -->
+    <!-- 原生项目标准标头：1:1 严格对齐歌曲操作菜单，无小横条，居中标题，左右标准留白 -->
     <div class="add-sheet-header">
       <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closePlaylistDrawer()" title="关闭">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
-      <div class="add-sheet-title">当前播放 (<span id="drawerCountText">0</span>)</div>
+      <span class="add-sheet-title">当前播放 (<span id="drawerCountText">0</span>)</span>
       <div class="add-sheet-header-spacer"></div>
     </div>
 

@@ -388,6 +388,7 @@ function renderDrawerList() {
     const safeArtist = escapeHtml(String(song.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' '));
     return `
       <div class="drawer-song-row ${isCurrent ? 'playing' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="playSongAtQueue(${idx})">
+        <div class="drawer-song-index-col">${idx + 1}</div>
         <div class="drawer-song-text-wrap">
           <span class="drawer-song-title">${escapeHtml(song.title || '未知曲目')}</span>
           <span class="drawer-song-divider">-</span>
