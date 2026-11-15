@@ -15,8 +15,9 @@
   padding-left: 16px;
   padding-right: 16px;
   display: flex; align-items: center; gap: 6px;
-  flex-shrink: 0; z-index: 10;
-  position: relative !important;
+  flex-shrink: 0 !important; z-index: 50 !important;
+  position: sticky !important; top: 0 !important;
+  background: var(--bg-page) !important;
 }
 .search-back-btn {
   width: 32px !important;
@@ -115,7 +116,7 @@ body.night .search-section-head {
   color: #F0EFEA;
 }
 .search-action-icon-btn {
-  width: 28px; height: 28px; border-radius: 50%; border: none; background: transparent;
+  width: 22px; height: 22px; border-radius: 50%; border: none; background: transparent;
   display: flex; align-items: center; justify-content: center;
   color: var(--ink-gray); cursor: pointer; padding: 0; flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;

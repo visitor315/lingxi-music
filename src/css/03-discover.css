@@ -492,21 +492,36 @@ body.night .square-cover-wrap {
   text-overflow: ellipsis;
 }
 
-/* ================== 独立乐库页面视图 ================== */
+/* ================== 独立乐库页面视图（顶部栏严格钉死在最上方，绝不随列表滚动被划掉） ================== */
 .view-library-page {
   display: none;
   width: 100%;
   height: 100%;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--bg-page);
   box-sizing: border-box;
-  padding-bottom: calc(76px + var(--safe-bottom, 0px));
 }
 .view-library-page.active {
-  display: block;
+  display: flex;
 }
 .view-library-page::-webkit-scrollbar { display: none; }
+
+.library-header-bar {
+  flex-shrink: 0 !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 50 !important;
+  background: var(--bg-page) !important;
+}
+
+.view-library-page .song-list-panel {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(76px + var(--safe-bottom, 0px));
+}
+.view-library-page .song-list-panel::-webkit-scrollbar { display: none; }
 
 .library-top-bar {
   height: auto;
