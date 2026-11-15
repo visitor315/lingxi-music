@@ -624,19 +624,22 @@ body.night .drawer-mode-text {
   color: #FAF9F5 !important;
 }
 .drawer-count-bracket {
-  font-size: 14px !important;
-  font-weight: 400 !important;
-  color: var(--ink-gray) !important;
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  color: var(--ink-black) !important;
   margin-left: 2px !important;
+}
+body.night .drawer-count-bracket {
+  color: #FAF9F5 !important;
 }
 .drawer-top-actions {
   display: flex !important;
   align-items: center !important;
-  gap: 14px !important;
+  gap: 16px !important;
 }
 .drawer-action-btn {
-  width: 32px !important;
-  height: 32px !important;
+  width: 36px !important;
+  height: 36px !important;
   border-radius: 50% !important;
   background: transparent !important;
   border: none !important;
@@ -690,30 +693,29 @@ body.night .drawer-song-row:active {
   white-space: nowrap !important;
   flex-shrink: 1 !important;
 }
-.drawer-song-row.playing .drawer-song-title {
-  font-weight: 600 !important;
-  color: var(--brand-red, #BA3B36) !important;
-}
-body.night .drawer-song-row.playing .drawer-song-title {
-  color: #E06C66 !important;
-}
 .drawer-song-divider {
-  font-size: 13px !important;
-  color: var(--ink-light) !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  color: var(--ink-dark) !important;
   flex-shrink: 0 !important;
 }
 .drawer-song-artist {
-  font-size: 13.5px !important;
-  color: var(--ink-gray) !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  color: var(--ink-dark) !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
   flex-shrink: 2 !important;
 }
+.drawer-song-row.playing .drawer-song-title,
+.drawer-song-row.playing .drawer-song-divider,
 .drawer-song-row.playing .drawer-song-artist {
+  font-weight: 500 !important;
   color: var(--brand-red, #BA3B36) !important;
-  opacity: 0.85 !important;
 }
+body.night .drawer-song-row.playing .drawer-song-title,
+body.night .drawer-song-row.playing .drawer-song-divider,
 body.night .drawer-song-row.playing .drawer-song-artist {
   color: #E06C66 !important;
 }
@@ -759,8 +761,8 @@ body.night .drawer-song-row.playing .drawer-song-artist {
   color: var(--brand-red, #BA3B36) !important;
 }
 .drawer-remove-btn {
-  width: 24px !important;
-  height: 24px !important;
+  width: 28px !important;
+  height: 28px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -768,21 +770,26 @@ body.night .drawer-song-row.playing .drawer-song-artist {
   cursor: pointer !important;
   -webkit-tap-highlight-color: transparent !important;
 }
+.drawer-remove-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 1.8 !important;
+}
 .drawer-remove-btn:active, .drawer-fav-btn:active {
   opacity: 0.6 !important;
 }
 
 /* 抽屉底部居中纯文字关闭条（1:1 对标参考图 2） */
 .drawer-bottom-close-bar {
-  padding: 10px 20px 4px 20px !important;
+  padding: 12px 20px 8px 20px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   flex-shrink: 0 !important;
-  border-top: 1px solid rgba(0, 0, 0, 0.05) !important;
+  border-top: none !important;
 }
 body.night .drawer-bottom-close-bar {
-  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  border-top: none !important;
 }
 .drawer-close-text-btn {
   background: transparent !important;

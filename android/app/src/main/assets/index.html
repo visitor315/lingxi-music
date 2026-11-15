@@ -4747,19 +4747,22 @@ body.night .drawer-mode-text {
 color: #FAF9F5 !important;
 }
 .drawer-count-bracket {
-font-size: 14px !important;
-font-weight: 400 !important;
-color: var(--ink-gray) !important;
+font-size: 15.5px !important;
+font-weight: 600 !important;
+color: var(--ink-black) !important;
 margin-left: 2px !important;
+}
+body.night .drawer-count-bracket {
+color: #FAF9F5 !important;
 }
 .drawer-top-actions {
 display: flex !important;
 align-items: center !important;
-gap: 14px !important;
+gap: 16px !important;
 }
 .drawer-action-btn {
-width: 32px !important;
-height: 32px !important;
+width: 36px !important;
+height: 36px !important;
 border-radius: 50% !important;
 background: transparent !important;
 border: none !important;
@@ -4812,30 +4815,29 @@ text-overflow: ellipsis !important;
 white-space: nowrap !important;
 flex-shrink: 1 !important;
 }
-.drawer-song-row.playing .drawer-song-title {
-font-weight: 600 !important;
-color: var(--brand-red, #BA3B36) !important;
-}
-body.night .drawer-song-row.playing .drawer-song-title {
-color: #E06C66 !important;
-}
 .drawer-song-divider {
-font-size: 13px !important;
-color: var(--ink-light) !important;
+font-size: 15px !important;
+font-weight: 400 !important;
+color: var(--ink-dark) !important;
 flex-shrink: 0 !important;
 }
 .drawer-song-artist {
-font-size: 13.5px !important;
-color: var(--ink-gray) !important;
+font-size: 15px !important;
+font-weight: 400 !important;
+color: var(--ink-dark) !important;
 overflow: hidden !important;
 text-overflow: ellipsis !important;
 white-space: nowrap !important;
 flex-shrink: 2 !important;
 }
+.drawer-song-row.playing .drawer-song-title,
+.drawer-song-row.playing .drawer-song-divider,
 .drawer-song-row.playing .drawer-song-artist {
+font-weight: 500 !important;
 color: var(--brand-red, #BA3B36) !important;
-opacity: 0.85 !important;
 }
+body.night .drawer-song-row.playing .drawer-song-title,
+body.night .drawer-song-row.playing .drawer-song-divider,
 body.night .drawer-song-row.playing .drawer-song-artist {
 color: #E06C66 !important;
 }
@@ -4881,8 +4883,8 @@ cursor: pointer !important;
 color: var(--brand-red, #BA3B36) !important;
 }
 .drawer-remove-btn {
-width: 24px !important;
-height: 24px !important;
+width: 28px !important;
+height: 28px !important;
 display: flex !important;
 align-items: center !important;
 justify-content: center !important;
@@ -4890,20 +4892,25 @@ color: var(--ink-gray) !important;
 cursor: pointer !important;
 -webkit-tap-highlight-color: transparent !important;
 }
+.drawer-remove-btn svg {
+width: 20px !important;
+height: 20px !important;
+stroke-width: 1.8 !important;
+}
 .drawer-remove-btn:active, .drawer-fav-btn:active {
 opacity: 0.6 !important;
 }
 /* 抽屉底部居中纯文字关闭条（1:1 对标参考图 2） */
 .drawer-bottom-close-bar {
-padding: 10px 20px 4px 20px !important;
+padding: 12px 20px 8px 20px !important;
 display: flex !important;
 align-items: center !important;
 justify-content: center !important;
 flex-shrink: 0 !important;
-border-top: 1px solid rgba(0, 0, 0, 0.05) !important;
+border-top: none !important;
 }
 body.night .drawer-bottom-close-bar {
-border-top-color: rgba(255, 255, 255, 0.08) !important;
+border-top: none !important;
 }
 .drawer-close-text-btn {
 background: transparent !important;
@@ -7897,13 +7904,13 @@ border-radius: 18px !important;
 
       <div class="drawer-top-actions">
         <button type="button" class="drawer-action-btn ripple-btn" onclick="openAddToPlaylistFromDrawer()" title="添加到歌单">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"/>
             <line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
         </button>
         <button type="button" class="drawer-action-btn ripple-btn" onclick="promptClearPlaybackQueue()" title="清空播放列表">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 7h16"/>
             <path d="M10 11v6"/>
             <path d="M14 11v6"/>
@@ -9805,11 +9812,13 @@ function renderDrawerList() {
           ` : ''}
         </div>
         <div class="drawer-song-actions-right">
-          <div class="drawer-fav-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleQueueSongFav(${idx}, this)" title="${isFav ? '已收藏' : '收藏'}">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-          </div>
+          ${isCurrent ? `
+            <div class="drawer-fav-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleQueueSongFav(${idx}, this)" title="${isFav ? '已收藏' : '收藏'}">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+          ` : ''}
           <div class="drawer-remove-btn" onclick="event.stopPropagation(); removeSongFromQueueByIndex(${idx}, event)" title="移除">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </div>
         </div>
       </div>
