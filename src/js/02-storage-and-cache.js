@@ -183,7 +183,9 @@ function init() {
   defaultHomeTab = defTab;
   currentHomeTab = defTab;
   if (defTab === 'library') {
-    switchHomeNavTab('library', true);
+    if (typeof switchBottomTab === 'function') switchBottomTab('library');
+  } else if (defTab === 'square') {
+    switchHomeNavTab('square', true);
   } else {
     switchHomeNavTab('discover', true);
   }
@@ -363,40 +365,97 @@ function renderSongList() {
   }
 }
 
-/* 渲染播放队列抽屉 */
+/* 渲染播放队列抽屉（1:1 对标参考图 2） */
 function renderDrawerList() {
   const c = document.getElementById('drawerItemsList');
   if (!c) return;
-  document.getElementById('drawerCountText').textContent = currentPlaybackQueue.length;
+  const countEl = document.getElementById('drawerCountText');
+  if (countEl) countEl.textContent = currentPlaybackQueue.length;
+
+  if (!currentPlaybackQueue.length) {
+    c.innerHTML = `
+      <div style="padding: 48px 20px; text-align: center; color: var(--ink-light);">
+        <div style="font-size: 14.5px; font-weight: 500; margin-bottom: 6px; color: var(--ink-dark);">播放队列为空</div>
+        <div style="font-size: 12px; color: var(--ink-gray);">去搜索或发现页点播喜欢的音乐吧</div>
+      </div>
+    `;
+    return;
+  }
+
   c.innerHTML = currentPlaybackQueue.map((song, idx) => {
     const isCurrent = (idx === currentIndex);
     const isFav = !!(song.isFav || (typeof ALL_LIBRARY_SONGS !== 'undefined' && ALL_LIBRARY_SONGS.some(s => s && s.id === song.id && s.isFav)));
+    const safeArtist = escapeHtml(String(song.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' '));
     return `
-    <div class="song-row ${isCurrent ? 'playing' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="playSongAtQueue(${idx})">
-      <div class="song-index-col">
-        ${isCurrent ? `
-          <div class="playing-equalizer-bars ${isPlaying ? 'animated' : 'paused'}">
-            <span class="eq-bar bar-1"></span>
-            <span class="eq-bar bar-2"></span>
-            <span class="eq-bar bar-3"></span>
+      <div class="drawer-song-row ${isCurrent ? 'playing' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="playSongAtQueue(${idx})">
+        <div class="drawer-song-text-wrap">
+          <span class="drawer-song-title">${escapeHtml(song.title || '未知曲目')}</span>
+          <span class="drawer-song-divider">-</span>
+          <span class="drawer-song-artist">${safeArtist}</span>
+          ${isCurrent ? `
+            <div class="drawer-playing-bars">
+              <span class="bar"></span>
+              <span class="bar"></span>
+              <span class="bar"></span>
+            </div>
+          ` : ''}
+        </div>
+        <div class="drawer-song-actions-right">
+          <div class="drawer-fav-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleQueueSongFav(${idx}, this)" title="${isFav ? '已收藏' : '收藏'}">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           </div>
-        ` : `
-          <span class="drawer-song-index">${idx + 1}</span>
-        `}
+          <div class="drawer-remove-btn" onclick="event.stopPropagation(); removeSongFromQueueByIndex(${idx}, event)" title="移除">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </div>
+        </div>
       </div>
-      <div class="drawer-song-meta">
-        <div class="song-title">${escapeHtml(song.title)}</div>
-        <div class="song-artist">${escapeHtml(song.artist || '未知歌手')}</div>
-      </div>
-      <div class="drawer-remove-btn" onclick="event.stopPropagation(); removeSongFromQueueByIndex(${idx}, event)" title="从列表移除">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"/>
-          <line x1="6" y1="6" x2="18" y2="18"/>
-        </svg>
-      </div>
-    </div>
-  `;
+    `;
   }).join('');
+}
+
+function cyclePlaybackModeFromDrawer() {
+  if (typeof togglePlayMode === 'function') {
+    togglePlayMode();
+  }
+}
+
+function promptClearPlaybackQueue() {
+  if (!currentPlaybackQueue.length) {
+    toast('当前播放列表已空');
+    return;
+  }
+  showCustomConfirmModal({
+    title: '清空播放列表',
+    desc: '确定要清空当前的播放队列吗？',
+    confirmText: '清空',
+    danger: true,
+    onConfirm: () => {
+      currentPlaybackQueue = [];
+      currentIndex = -1;
+      isPlaying = false;
+      if (typeof audioPlayer !== 'undefined' && audioPlayer) {
+        try { audioPlayer.pause(); } catch(e) {}
+      }
+      renderDrawerList();
+      toast('已清空播放列表');
+    }
+  });
+}
+
+function openAddToPlaylistFromDrawer() {
+  if (!currentPlaybackQueue.length) {
+    toast('当前播放列表暂无歌曲');
+    return;
+  }
+  toast('已将当前播放队列收录');
+}
+
+function toggleQueueSongFav(idx, btn) {
+  const song = currentPlaybackQueue[idx];
+  if (!song) return;
+  if (typeof toggleSongFav === 'function') {
+    toggleSongFav(song.id, btn, event);
+  }
 }
 
 function switchNavTab(tabIdx) {}

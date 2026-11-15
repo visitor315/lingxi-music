@@ -88,7 +88,7 @@
 
         <span class="nav-tag-btn active" id="tabNavDiscover" onclick="switchHomeNavTab('discover')">发现</span>
 
-        <span class="nav-tag-btn" id="tabNavLibrary" onclick="switchHomeNavTab('library')">乐库</span>
+        <span class="nav-tag-btn" id="tabNavPlaylistSquare" onclick="switchHomeNavTab('square')">歌单</span>
 
       </div>
 
@@ -169,13 +169,47 @@
 
 
 
-          <!-- 第二页：乐库与歌曲列表（独立自滚动容器） -->
+          <!-- 第二页：歌单广场（原乐库位置，独立自滚动容器） -->
 
-          <div id="paneListen" class="home-page-pane">
+          <div id="panePlaylistSquare" class="home-page-pane">
 
-        <div class="library-album-pills-bar" id="libraryAlbumPills"></div>
+            <!-- 歌单广场网格卡片瀑布流 -->
+            <div class="square-grid-container" id="squareGridContainer"></div>
+
+          </div>
+
+        </div>
+
+      </div>
 
 
+
+      <!-- 独立乐库页面（在首页和我的中间的乐库视图） -->
+      <div class="view-library-page" id="paneLibrary">
+
+        <!-- 乐库顶部导航栏：与首页tab同一个位置，文字精简为：全部 收藏 本地 -->
+        <header class="listen-header-bar library-header-bar" id="libraryHeaderBar">
+          <button type="button" class="icon-btn header-menu-btn ripple-btn" onclick="openHomeSideDrawer()" title="菜单">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="18" x2="12" y2="18"/>
+            </svg>
+          </button>
+          <div class="listen-nav-titles" id="libraryAlbumPills">
+            <span class="nav-tag-btn active" id="libTabAll" onclick="selectLibraryTab('all')">全部</span>
+            <span class="nav-tag-btn" id="libTabFav" onclick="selectLibraryTab('fav')">收藏</span>
+            <span class="nav-tag-btn" id="libTabLocal" onclick="selectLibraryTab('local')">本地</span>
+          </div>
+          <div class="listen-header-actions">
+            <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" onclick="openSearchView()" title="全网搜歌">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7.2"/>
+                <line x1="16.4" y1="16.4" x2="20.8" y2="20.8"/>
+              </svg>
+            </button>
+          </div>
+        </header>
 
         <div class="song-list-panel">
 
@@ -252,10 +286,6 @@
           <!-- 此处始终显示完整的私人专属曲目库，永不丢失截断 -->
 
           <div id="songsContainer"></div>
-
-        </div>
-
-      </div>
 
         </div>
 
@@ -488,9 +518,15 @@
 
     <nav class="xianyin-bottom-nav">
 
-      <div class="bottom-tab-item active" id="tabBtnListen" onclick="handleListenNavClick();">
+      <div class="bottom-tab-item active" id="tabBtnDiscover" onclick="handleDiscoverNavClick();">
 
-        <span class="bottom-tab-title">音乐</span>
+        <span class="bottom-tab-title">首页</span>
+
+      </div>
+
+      <div class="bottom-tab-item" id="tabBtnLibrary" onclick="handleLibraryNavClick();">
+
+        <span class="bottom-tab-title">乐库</span>
 
       </div>
 
@@ -517,6 +553,7 @@
           <polyline points="12 19 5 12 12 5"/>
         </svg>
       </button>
+      <div class="playlist-nav-center-title" id="playlistNavCenterTitle">歌单详情</div>
       <div class="playlist-nav-actions">
         <button class="icon-btn playlist-nav-action-btn ripple-btn" onclick="openSearchView()" title="搜索歌曲">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -599,107 +636,62 @@
       <div class="album-hero-presentation">
         <div class="playlist-hero-bg-backdrop" id="playlistHeroBgBackdrop"></div>
         <div class="playlist-hero-main-row">
-          <!-- 封面：左侧正方形大封面 -->
-          <div class="hero-cover-container">
+          <!-- 封面：左侧正方形大封面，右下角内嵌播放角标 -->
+          <div class="hero-cover-container" onclick="playCuratedPlaylist()" title="播放歌单">
             <div class="hero-main-cover-frame" id="heroArtBox"></div>
-            <div class="hero-cover-badge" id="heroCoverBadge">
-              <svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
-              <span id="heroCoverBadgeText">心选</span>
+            <div class="hero-cover-play-badge" title="播放">
+              <svg viewBox="0 0 24 24" width="14" height="14"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="#FFFFFF"/></svg>
             </div>
           </div>
 
           <!-- 右侧歌单信息 -->
           <div class="playlist-hero-meta-col">
             <div class="album-headline-wrap">
-              <span class="album-headline-title" id="heroTitle">灵犀精选</span>
+              <span class="album-headline-title" id="heroTitle">自建歌单</span>
             </div>
             <div class="album-creator-row">
-              <div class="creator-avatar-dot lingxi" id="heroCreatorDot">
-                <svg width="17" height="13" viewBox="50 85 300 220" fill="none" style="display:block;">
-                  <g stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M104.613 165C62.4895 136.517 97.2059 92.081 125 137.46"/>
-                    <path d="M259 133.798C279.706 100.527 328.781 104.891 298.253 150"/>
-                    <path d="M161.153 159C160.362 154.1 162.845 149.364 164 145"/>
-                    <path d="M194 165C194.409 156.616 194.948 148.211 196 140"/>
-                    <path d="M228 159C228 154.661 228 150.329 228 146"/>
-                    <path d="M153 223C160.473 220.915 168.386 220.023 176 219"/>
-                    <path d="M225 219C232.895 217.426 240.281 217.931 248 219"/>
-                    <path d="M188 256.005C221.5 238.742 217.338 264.602 191.479 260.565"/>
-                    <path d="M201 267C199.054 288.306 181.973 290.175 167 283.734"/>
-                    <path d="M200.041 267C198.864 295.299 223.581 291.006 237 277.407"/>
-                    <path d="M111 243C96.3264 238.228 80.8117 237.965 66 236"/>
-                    <path d="M116 267C99.8675 270.808 83.7433 273.752 68 279"/>
-                    <path d="M293 233C304.501 229.96 315.688 225.62 327 222"/>
-                    <path d="M297 261C308.857 259.497 322.138 260.027 333 260.429"/>
-                  </g>
-                </svg>
-              </div>
-              <span class="creator-name-text" id="heroAuthor">灵犀音乐</span>
-              <span class="creator-meta-stats" id="heroMetaStats"></span>
+              <div class="creator-avatar-dot lingxi" id="heroCreatorDot"></div>
+              <span class="creator-name-text" id="heroAuthor">灵犀听友</span>
             </div>
-            <div class="album-desc-text" id="heroDesc" style="display:none;"></div>
+            <div class="playlist-edit-link-row" onclick="handleEditPlaylistMenu()" title="编辑歌单信息">
+              <span>编辑歌单信息</span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
           </div>
         </div>
 
-        <!-- 三药丸胶囊操作栏：复用歌曲操作菜单与全屏播放器原生SVG，编辑资料胶囊样式 -->
-        <div class="playlist-hero-pills-row">
-          <button class="hero-pill-btn ripple-btn" onclick="exportCurrentPlaylistText()" title="分享歌单">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.5 12A8.5 8.5 0 1 1 11.5 3.5"/>
-              <path d="M12 12.5c0-3.5 2.8-6.5 8.5-7"/>
-              <polyline points="16 2.5 20.5 5.5 17 9.5"/>
-            </svg>
-            <span>分享</span>
+        <!-- 双大药丸操作栏：【▶ 播放】 与 【+ 添加歌曲】（1:1 对标参考图 1） -->
+        <div class="playlist-hero-actions-row">
+          <button type="button" class="playlist-action-pill-card ripple-btn" onclick="playCuratedPlaylist()" title="播放歌单">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
+            <span>播放</span>
           </button>
-          <button class="hero-pill-btn ripple-btn" onclick="openCommentPreviewDrawer()" title="查看评论">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M 12.3 4.4 C 12.0 4.35 11.7 4.3 11.4 4.3 C 7.1 4.3 3.7 7.6 3.7 11.8 C 3.7 13.4 4.2 14.9 5.0 16.1 L 4.0 18.9 Q 3.8 19.4 4.4 19.4 L 8.1 19.0 C 9.1 19.4 10.3 19.6 11.4 19.6 C 15.4 19.6 18.8 16.7 19.2 13.0"/>
-              <line x1="8.4" y1="10.5" x2="12.0" y2="10.5"/>
-              <line x1="8.4" y1="13.8" x2="14.4" y2="13.8"/>
-            </svg>
-            <span>评论</span>
-          </button>
-          <button class="hero-pill-btn ripple-btn" id="heroPillActionBtn" onclick="handlePlaylistThirdAction()" title="收藏歌单">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" id="heroPillActionSvg">
-              <line x1="7" y1="3.5" x2="17" y2="3.5"/>
-              <path d="M5.5 7h13a2.2 2.2 0 0 1 2.2 2l-.8 9.5a2.5 2.5 0 0 1-2.5 2.5H6.6a2.5 2.5 0 0 1-2.5-2.5l-.8-9.5A2.2 2.2 0 0 1 5.5 7z"/>
-              <line x1="12" y1="10.5" x2="12" y2="17.5"/>
-              <line x1="8.5" y1="14" x2="15.5" y2="14"/>
-            </svg>
-            <span id="heroPillActionText">收藏</span>
+          <button type="button" class="playlist-action-pill-card ripple-btn" onclick="openSearchView()" title="添加歌曲到歌单">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>添加歌曲</span>
           </button>
         </div>
       </div>
 
       <div class="album-songs-drawer-card">
-        <!-- 默认控制栏 -->
+        <!-- 默认控制栏：左侧共X首，右侧排序、下载、多选 -->
         <div class="album-drawer-control-bar" id="playlistNormalControlBar">
-          <div class="drawer-play-all-pill ripple-btn" onclick="playCuratedPlaylist()" title="播放全部">
-            <div class="drawer-play-all-circle">
-              <svg viewBox="0 0 24 24" width="14" height="14"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
-            </div>
-            <div class="drawer-play-all-text-wrap">
-              <span class="drawer-play-title">播放全部</span>
-              <span class="drawer-song-count" id="heroTrackCount">(0首)</span>
-            </div>
-          </div>
+          <div class="playlist-total-count-label" id="playlistTotalCountLabel">共0首</div>
 
           <div class="drawer-toolbar-right">
             <button class="drawer-tool-icon-btn ripple-btn" onclick="togglePlaylistSortOrder()" title="排序">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                <line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="11" y2="14"/><polyline points="3 14 7 18 11 14"/>
               </svg>
             </button>
             <button class="drawer-tool-icon-btn ripple-btn" onclick="downloadCurrentPlaylist()" title="下载歌单">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="3.5" x2="12" y2="14"/>
-                <polyline points="8.5 10.5 12 14 15.5 10.5"/>
-                <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
             </button>
-            <button class="drawer-tool-icon-btn ripple-btn" id="playlistMultiSelectBtn" onclick="enterMultiSelectMode()" title="批量多选">
+            <button class="drawer-tool-icon-btn ripple-btn" onclick="enterMultiSelectMode()" title="批量管理">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 6h11M9 12h11M9 18h11M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>
+                <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
               </svg>
             </button>
           </div>
@@ -1137,7 +1129,7 @@
 
       <button class="search-back-btn ripple-btn" onclick="closeSearchView()" title="返回">
 
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 
           <polyline points="15.5 19.5 8.5 12 15.5 4.5"/>
 
@@ -1147,15 +1139,21 @@
 
       <div class="search-input-pill">
 
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        <div class="search-input-left">
 
-        <input type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" class="search-real-input" id="searchKeywordInput" placeholder="搜索歌曲、歌手、歌词..." oninput="handleSearchInputChange(this)" onkeydown="if(event.key==='Enter') triggerExecuteSearch()">
+          <svg class="search-input-lens" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
 
-        <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearchInput()" title="清空"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+          <input type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" class="search-real-input" id="searchKeywordInput" placeholder="搜索歌曲、歌手、歌词..." oninput="handleSearchInputChange(this)" onkeydown="if(event.key==='Enter') triggerExecuteSearch()">
+
+          <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearchInput()" title="清空"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+
+        </div>
+
+        <div class="search-input-divider"></div>
+
+        <button type="button" class="search-inner-submit-btn" onclick="triggerExecuteSearch()">搜索</button>
 
       </div>
-
-      <button class="search-submit-btn" onclick="triggerExecuteSearch()">搜索</button>
 
     </header>
 
@@ -1173,7 +1171,14 @@
 
             <span>搜索历史</span>
 
-            <span class="search-clear-history-link" onclick="clearSearchHistory()">清空</span>
+            <button type="button" class="search-action-icon-btn ripple-btn" onclick="clearSearchHistory()" title="清空搜索历史">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <line x1="10" y1="11" x2="10" y2="17"/>
+                <line x1="14" y1="11" x2="14" y2="17"/>
+              </svg>
+            </button>
 
           </div>
 
@@ -1189,9 +1194,15 @@
 
             <span>热门推荐</span>
 
+            <button type="button" class="search-action-icon-btn ripple-btn" onclick="refreshHotSearchKeywords()" title="换一批推荐">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/>
+              </svg>
+            </button>
+
           </div>
 
-          <div class="search-tags-cluster">
+          <div class="search-tags-cluster" id="hotSearchTagsContainer">
 
             <span class="search-chip-tag" onclick="quickSearch('周杰伦')">周杰伦</span>
 
@@ -1433,7 +1444,7 @@
         </div>
         <div class="progress-time-row">
           <span class="time-label cur" id="curTime">00:00</span>
-          <span class="player-quality-text player-source-text" onclick="openSourceSwitchModal()" title="点击切换音源" id="playerSourceTag"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:2px; vertical-align:-1px;"><path d="M21 16v5h-5M3 8V3h5M21 3l-7.5 7.5M3 21l7.5-7.5"/></svg><span id="playerSourceLabel">网易云</span></span>
+          <span class="player-quality-text player-source-text" onclick="openSourceSwitchModal()" title="点击切换音源" id="playerSourceTag"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.35" style="margin-right:2px; vertical-align:-1px;"><path d="M21 16v5h-5M3 8V3h5M21 3l-7.5 7.5M3 21l7.5-7.5"/></svg><span id="playerSourceLabel">网易云</span></span>
           <span class="time-label total" id="totalTime">03:06</span>
         </div>
       </div>
@@ -1551,21 +1562,41 @@
       <div class="drawer-pill-handle"></div>
     </div>
 
-    <div class="playlist-header">
+    <!-- 标头：左侧模式切换与曲目数，右侧添加到歌单与清空列表（1:1 对标参考图 2） -->
+    <div class="playlist-drawer-top-bar">
+      <div class="drawer-mode-trigger" onclick="cyclePlaybackModeFromDrawer()" title="切换播放模式">
+        <span class="drawer-mode-icon-wrap" id="drawerModeIconWrap">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>
+          </svg>
+        </span>
+        <span class="drawer-mode-text" id="drawerPlayModeText">随机播放</span>
+        <span class="drawer-count-bracket">( <span id="drawerCountText">0</span>首 )</span>
+      </div>
 
-      <button type="button" class="playlist-close-btn ripple-btn" onclick="event.stopPropagation(); closePlaylistDrawer();" title="关闭">
-
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-
-      </button>
-
-      <div class="playlist-title">播放列表 (<span id="drawerCountText">0</span>)</div>
-
-      <div class="playlist-header-spacer"></div>
-
+      <div class="drawer-top-actions">
+        <button type="button" class="drawer-action-btn ripple-btn" onclick="openAddToPlaylistFromDrawer()" title="添加到歌单">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+        <button type="button" class="drawer-action-btn ripple-btn" onclick="promptClearPlaybackQueue()" title="清空播放列表">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
+    <!-- 歌曲列表滚动区 -->
     <div class="playlist-items" id="drawerItemsList"></div>
+
+    <!-- 底部居中大字纯文字关闭按钮（1:1 对标参考图 2） -->
+    <div class="drawer-bottom-close-bar">
+      <button type="button" class="drawer-close-text-btn" onclick="closePlaylistDrawer()">关闭</button>
+    </div>
 
   </div>
 
@@ -2192,7 +2223,7 @@
 
         <div class="color-option-left">
 
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13.046 9.388a3.919 3.919 0 0 0-.66.19c-.809.312-1.447.991-1.666 1.775a2.269 2.269 0 0 0-.074.81c.048.546.333 1.05.764 1.35a1.483 1.483 0 0 0 2.01-.286c.406-.531.355-1.183.24-1.636-.098-.387-.22-.816-.345-1.249a64.76 64.76 0 0 1-.269-.954zm-.82 10.07c-3.984 0-7.224-3.24-7.224-7.223 0-.98.226-3.02 1.884-4.822A7.188 7.188 0 0 1 9.502 5.6a.792.792 0 1 1 .587 1.472 5.619 5.619 0 0 0-2.795 2.462 5.538 5.538 0 0 0-.707 2.7 5.545 5.545 0 0 0 5.638 5.638c1.844 0 3.627-.953 4.542-2.428 1.042-1.68.772-3.931-.627-5.238a3.299 3.299 0 0 0-1.437-.777c.172.589.334 1.18.494 1.772.284 1.12.1 2.181-.519 2.989-.39.51-.956.888-1.592 1.064a3.038 3.038 0 0 1-2.58-.44 3.45 3.45 0 0 1-1.44-2.514c-.04-.467.002-.93.128-1.376.35-1.256 1.356-2.339 2.622-2.826a5.5 5.5 0 0 1 .823-.246l-.134-.505c-.37-1.371.25-2.579 1.547-3.007.329-.109.68-.145 1.025-.105.792.09 1.476.592 1.709 1.023.258.507-.096 1.153-.706 1.153a.788.788 0 0 1-.54-.213c-.088-.08-.163-.174-.259-.247a.825.825 0 0 0-.632-.166.807.807 0 0 0-.634.551c-.056.191-.031.406.02.595.07.256.159.597.217.82 1.11.098 2.162.54 2.97 1.296 1.974 1.844 2.35 4.886.892 7.233-1.197 1.93-3.509 3.177-5.889 3.177zM0 12c0 6.627 5.373 12 12 12s12-5.373 12-12S18.627 0 12 0 0 5.373 0 12Z"/></svg>
 
           <span>网易云音源</span>
 
@@ -2208,7 +2239,7 @@
 
         <div class="color-option-left">
 
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3a9 9 0 0 1 9 9h-9z"/><circle cx="12" cy="12" r="2.4"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm4.55 17.05c-1.11.02-2.19-.34-3.05-1.01-.4-.31-.8-.68-1.25-1.07-.45.39-.85.76-1.25 1.07-.86.67-1.94 1.03-3.05 1.01-1.63-.03-3.04-1.17-3.41-2.76-.37-1.59.43-3.21 1.86-3.9 1.1-.53 2.34-.61 3.5-.22v-3.79c-1.12-.3-2.3-.22-3.37.22-1.43.69-2.23 2.31-1.86 3.9.37 1.59 1.78 2.73 3.41 2.76 1.11.02 2.19-.34 3.05-1.01.4-.31.8-.68 1.25-1.07.45.39.85.76 1.25 1.07.86.67 1.94 1.03 3.05 1.01 1.63-.03 3.04-1.17 3.41-2.76.37-1.59-.43-3.21-1.86-3.9-1.1-.53-2.34-.61-3.5-.22V6.26c2.53-.39 5.09 1.13 5.86 3.58.77 2.44-.39 5.12-2.67 6.17-1.04.48-2.19.68-3.32.71z"/></svg>
 
           <span>QQ 音乐音源</span>
 
@@ -2224,7 +2255,7 @@
 
         <div class="color-option-left">
 
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 15v-4M12 15v-6M16 15v-3"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm-1.5 14.5c0 .55-.45 1-1 1s-1-.45-1-1V7.5c0-.55.45-1 1-1s1 .45 1 1v4.1l3.35-3.65c.38-.41 1.02-.44 1.43-.06.41.38.44 1.02.06 1.43L12.1 12.5l3.4 4.3c.34.43.27 1.06-.16 1.4-.43.34-1.06.27-1.4-.16l-3.14-3.94v2.4z"/></svg>
 
           <span>酷狗音源</span>
 

@@ -30,8 +30,8 @@ function checkFirstLaunchTutorial() {
 window.addEventListener('load', () => {
   checkFirstLaunchTutorial();
   if (typeof initProgressBarDrag === 'function') initProgressBarDrag();
-  if (defaultHomeTab === 'library' && typeof switchHomeNavTab === 'function') {
-    switchHomeNavTab('library');
+  if (defaultHomeTab === 'library' && typeof switchBottomTab === 'function') {
+    switchBottomTab('library');
   }
   if (typeof updateDefaultHomeTabUI === 'function') updateDefaultHomeTabUI();
   if (typeof updateLyricOffsetSettingUI === 'function') updateLyricOffsetSettingUI();
@@ -176,8 +176,8 @@ window.addEventListener('load', () => {
       // 横向滑动意图判定：水平距离大于 45px 且横向位移明显大于纵向位移（有效防止上下浏览时误触切页）
       if (absX > 45 && absX > absY * 1.3) {
         if (currentHomeTab === 'discover' && diffX < -45) {
-          switchHomeNavTab('library');
-        } else if (currentHomeTab === 'library' && diffX > 45) {
+          switchHomeNavTab('square');
+        } else if (currentHomeTab === 'square' && diffX > 45) {
           switchHomeNavTab('discover');
         }
       }

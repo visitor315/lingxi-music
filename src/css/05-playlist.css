@@ -22,6 +22,13 @@
   background: var(--playlist-hero-bg, var(--pinned-bg, #EBE8E2));
   transition: background-color 0.25s ease;
 }
+.playlist-nav-center-title {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  font-size: 16.5px; font-weight: 600; color: var(--ink-black);
+  max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none;
+}
+body.night .playlist-nav-center-title { color: #FAF9F5; }
 .playlist-header-nav .fine-back {
   width: 40px; height: 40px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
@@ -89,7 +96,17 @@ body.night .hero-main-cover-frame {
   width: 50px !important; height: 50px !important; fill: var(--brand-red) !important;
 }
 
-/* 封面右下角播放量/心选标签 */
+/* 封面右下角小圆形播放角标 */
+.hero-cover-play-badge {
+  position: absolute; bottom: 7px; right: 7px;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.48); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; z-index: 3;
+}
+.hero-cover-play-badge svg { margin-left: 1.5px; fill: #FFFFFF; }
+
+/* 封面右下角播放量/心选标签（兼容） */
 .hero-cover-badge {
   position: absolute; bottom: 6px; right: 6px;
   background: rgba(0, 0, 0, 0.58); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
@@ -102,11 +119,11 @@ body.night .hero-main-cover-frame {
 
 /* 右侧元信息列 */
 .playlist-hero-meta-col {
-  flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px;
+  flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px;
 }
-.album-headline-wrap { text-align: left; margin: 0; line-height: 1.35; }
+.album-headline-wrap { text-align: left; margin: 0; line-height: 1.3; }
 .album-headline-title {
-  font-size: 17.5px; font-weight: 650; color: var(--ink-black);
+  font-size: 18px; font-weight: 650; color: var(--ink-black);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   word-break: break-word; letter-spacing: 0.2px;
 }
@@ -127,46 +144,61 @@ body.night .creator-avatar-dot {
   background: #D97757 !important;
   border: none !important;
 }
-.creator-name-text { font-size: 12.5px; font-weight: 500; color: var(--ink-dark); }
+.creator-name-text { font-size: 13px; font-weight: 500; color: var(--ink-dark); }
 .creator-meta-stats { font-size: 12px; color: var(--ink-gray); }
+
+/* 编辑歌单信息文字入口（对标参考图 1） */
+.playlist-edit-link-row {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 12.5px; color: var(--ink-gray); cursor: pointer;
+  margin-top: 2px; width: fit-content;
+  user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.playlist-edit-link-row:active { opacity: 0.6; }
+.playlist-edit-link-row svg { stroke: var(--ink-gray); }
+body.night .playlist-edit-link-row { color: #A09E96; }
+body.night .playlist-edit-link-row svg { stroke: #A09E96; }
+
 .album-desc-text {
   font-size: 11.5px; color: var(--ink-gray); line-height: 1.45;
   display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
   overflow: hidden; text-align: left;
 }
 
-/* 三药丸胶囊操作栏：1:1 对齐「我的」页面「编辑资料」胶囊规范（透明细线圆角，零阴影） */
-.playlist-hero-pills-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
-  margin-top: 4px;
+/* 双大药丸操作栏：【▶ 播放】 与 【+ 添加歌曲】（1:1 对标参考图 1，大圆角白卡，零彩色） */
+.playlist-hero-actions-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  margin-top: 14px;
 }
-.hero-pill-btn {
-  flex: 1; height: 30px; border-radius: 9999px;
-  background: transparent !important;
-  border: 1px solid rgba(0, 0, 0, 0.18) !important;
-  box-shadow: none !important;
-  outline: none; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; gap: 5.5px;
-  font-size: 12.5px; font-weight: 500; color: var(--ink-black);
-  letter-spacing: 0.1px; box-sizing: border-box;
+.playlist-action-pill-card {
+  flex: 1; height: 42px; border-radius: 9999px;
+  background: #FFFFFF !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: none !important; outline: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 14.5px; font-weight: 500; color: var(--ink-black);
+  cursor: pointer; -webkit-tap-highlight-color: transparent !important;
   transition: background-color 0.15s ease, opacity 0.15s ease;
-  user-select: none; -webkit-tap-highlight-color: transparent !important;
 }
-.hero-pill-btn:active {
-  background: rgba(0, 0, 0, 0.05) !important; opacity: 0.85; transform: none !important;
-}
-body.night .hero-pill-btn {
-  background: transparent !important;
-  border-color: rgba(255, 255, 255, 0.32) !important;
+body.night .playlist-action-pill-card {
+  background: #232220 !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
   color: #FAF9F5;
-  box-shadow: none !important;
 }
-body.night .hero-pill-btn:active {
-  background: rgba(255, 255, 255, 0.08) !important; transform: none !important;
+.playlist-action-pill-card:active {
+  background: rgba(0, 0, 0, 0.04) !important; opacity: 0.85;
 }
-.hero-pill-btn svg {
-  flex-shrink: 0; color: inherit;
-  stroke: currentColor;
+body.night .playlist-action-pill-card:active {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+.playlist-action-pill-card svg { flex-shrink: 0; color: inherit; }
+
+/* 歌曲列表总数标头：共X首（对标参考图 1） */
+.playlist-total-count-label {
+  font-size: 15.5px; font-weight: 600; color: var(--ink-black);
+}
+body.night .playlist-total-count-label {
+  color: #FAF9F5;
 }
 
 /* 歌曲列表浮起大圆角卡片：向上叠压 20px 覆盖在 Hero 提取色上，饱满呈现 24px 大圆角分割线 */

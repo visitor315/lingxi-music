@@ -145,8 +145,8 @@ function openDiscoverFavoritePlaylist() {
   const favIdx = VINYL_ALBUMS.findIndex(a => a.id === 'alb_fav');
   if (favIdx !== -1) {
     openPlaylistDetail(favIdx);
-  } else {
-    switchHomeNavTab('library');
+  } else if (typeof switchBottomTab === 'function') {
+    switchBottomTab('library');
   }
 }
 
@@ -905,9 +905,14 @@ function openPlaylistDetail(idx) {
   exitHomeMultiSelectMode();
   activeRadioIndex = idx;
   const alb = VINYL_ALBUMS[idx];
+  const navTitleEl = document.getElementById('playlistNavCenterTitle');
+  if (navTitleEl) navTitleEl.textContent = alb.title || '歌单详情';
   document.getElementById('heroTitle').textContent = alb.title;
   document.getElementById('heroAuthor').textContent = alb.author;
-  document.getElementById('heroTrackCount').textContent = '(' + (alb.songs ? alb.songs.length : 0) + '首)';
+  const trackCountEl = document.getElementById('heroTrackCount');
+  if (trackCountEl) trackCountEl.textContent = '(' + (alb.songs ? alb.songs.length : 0) + '首)';
+  const totalCountEl = document.getElementById('playlistTotalCountLabel');
+  if (totalCountEl) totalCountEl.textContent = '共' + (alb.songs ? alb.songs.length : 0) + '首';
   
   const metaStatsEl = document.getElementById('heroMetaStats');
   if (metaStatsEl) {
@@ -2053,8 +2058,7 @@ function applyMineHeroBackgroundFromAvatar(imgSrc) {
 }
 
 function openMineLibraryTab() {
-  if (typeof switchBottomTab === 'function') switchBottomTab('listen');
-  if (typeof switchHomeNavTab === 'function') switchHomeNavTab('library');
+  if (typeof switchBottomTab === 'function') switchBottomTab('library');
 }
 
 function openMineAllSongsPlaylist() {

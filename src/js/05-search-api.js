@@ -110,6 +110,32 @@ function clearSearchHistory() {
   toast('已清空搜索历史');
 }
 
+/* 热门搜索推荐词库与一键换一批 */
+const HOT_SEARCH_POOL = [
+  '周杰伦', '林俊杰', '陈奕迅', '起风了', '晴天', '七里香',
+  '陶喆', '王菲', '邓紫棋', '薛之谦', '单车', '稻香',
+  '超燃古风', '牵丝戏', '匆匆那年', '天下有情人', '夜曲', '告白气球',
+  '富士山下', '如愿', '花海', '青花瓷', '爱在西元前', '光年之外'
+];
+
+function refreshHotSearchKeywords() {
+  const container = document.getElementById('hotSearchTagsContainer');
+  const btn = (typeof event !== 'undefined' && event && event.currentTarget) ? event.currentTarget : document.querySelector('.search-action-icon-btn[title="换一批推荐"]');
+  if (btn) {
+    btn.style.transition = 'transform 0.4s ease';
+    btn.style.transform = 'rotate(360deg)';
+    setTimeout(() => {
+      btn.style.transition = 'none';
+      btn.style.transform = 'none';
+    }, 420);
+  }
+  if (!container) return;
+  const shuffled = [...HOT_SEARCH_POOL].sort(() => 0.5 - Math.random()).slice(0, 7);
+  container.innerHTML = shuffled.map(kw => `
+    <span class="search-chip-tag" onclick="quickSearch('${escapeHtml(kw)}')">${escapeHtml(kw)}</span>
+  `).join('');
+}
+
 function escapeHtml(str) {
   if (!str) return '';
   return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
