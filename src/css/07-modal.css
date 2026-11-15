@@ -522,8 +522,9 @@ body.night .choose-sheet-confirm-btn {
   padding-bottom: 72px !important;
 }
 
-/* 播放列表抽屉底部预留充足舒适的宣纸留白，杜绝最后一首歌曲卡片紧贴底边 */
+/* 播放列表抽屉底部预留充足舒适的宣纸留白，顶部预留自然过渡 */
 .playlist-items, #drawerItemsList {
+  padding-top: 6px !important;
   padding-bottom: calc(76px + var(--safe-bottom, 16px)) !important;
 }
 
@@ -572,12 +573,13 @@ body.night .choose-sheet-confirm-btn {
 }
 
 
-/* 播放列表行：左右内边距适度收敛 (左18px 右16px)，为歌名提供更充足舒展空间，复用全局物理水波纹 */
+/* 播放列表行：上下舒适舒展留白 (上下16px 左右20px，min-height 54px)，呼吸感充足，复用全局物理水波纹 */
 .drawer-song-row {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 13px 16px 13px 18px !important;
+  padding: 16px 20px !important;
+  min-height: 54px !important;
   cursor: pointer !important;
   -webkit-tap-highlight-color: transparent !important;
   background: transparent !important;
@@ -589,7 +591,7 @@ body.night .choose-sheet-confirm-btn {
   user-select: none !important;
   -webkit-user-select: none !important;
 }
-/* 歌曲序号列：对标歌曲操作菜单左侧位置，居中 26px 方块，右间距收敛为 2px */
+/* 歌曲序号列：对标居中 26px 方块，右间距舒展为 10px 独立呼吸，告别粘连 */
 .drawer-song-index-col {
   width: 26px !important;
   height: 26px !important;
@@ -602,7 +604,7 @@ body.night .choose-sheet-confirm-btn {
   font-weight: 500 !important;
   color: var(--ink-light) !important;
   flex-shrink: 0 !important;
-  margin-right: 2px !important;
+  margin-right: 10px !important;
   user-select: none !important;
   line-height: 1 !important;
 }
@@ -621,7 +623,7 @@ body.night .drawer-song-row.playing .drawer-song-index-col {
   min-width: 0 !important;
   display: flex !important;
   align-items: center !important;
-  gap: 6px !important;
+  gap: 8px !important;
   overflow: hidden !important;
 }
 .drawer-song-title {
@@ -730,8 +732,8 @@ body.night .drawer-playing-bars .bar {
 .drawer-song-actions-right {
   display: flex !important;
   align-items: center !important;
-  gap: 16px !important;
-  margin-left: 14px !important;
+  gap: 14px !important;
+  margin-left: 16px !important;
   flex-shrink: 0 !important;
 }
 .drawer-fav-btn {
