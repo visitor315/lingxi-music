@@ -4196,33 +4196,9 @@ pointer-events: auto !important;
 height: calc(100% - var(--safe-top, 38px) - 12px) !important;
 height: calc(100dvh - var(--safe-top, 38px) - 12px) !important;
 }
-/* 顶部拖拽手柄区域（对标 hhznx / RikkaHub 优雅药丸规范） */
+/* 顶部拖拽手柄区域已按参考图彻底移除 */
 .playlist-drawer-handle-zone {
-width: 100% !important;
-padding: 10px 0 2px !important;
-display: flex !important;
-justify-content: center !important;
-align-items: center !important;
-cursor: pointer !important;
-flex-shrink: 0 !important;
-touch-action: none !important;
-user-select: none !important;
--webkit-user-select: none !important;
--webkit-tap-highlight-color: transparent !important;
-}
-.playlist-drawer-handle-zone:active .drawer-pill-handle {
-transform: scaleX(1.18) !important;
-}
-.drawer-pill-handle {
-width: 36px !important;
-height: 4px !important;
-border-radius: 2px !important;
-background: #D0CDC5 !important;
-transition: background 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-flex-shrink: 0 !important;
-}
-body.night .drawer-pill-handle {
-background: #3C3B37 !important;
+display: none !important;
 }
 /* 歌曲操作菜单弹窗：层级严格高于播放队列抽屉，彻底解决抽屉内点击操作菜单被遮挡的Bug */
 .add-sheet-overlay {
@@ -4721,7 +4697,7 @@ transition: none !important;
 display: flex !important;
 align-items: center !important;
 justify-content: space-between !important;
-padding: 8px 20px 12px 20px !important;
+padding: 22px 20px 10px 20px !important;
 flex-shrink: 0 !important;
 user-select: none !important;
 }
@@ -4758,11 +4734,12 @@ color: #FAF9F5 !important;
 .drawer-top-actions {
 display: flex !important;
 align-items: center !important;
-gap: 16px !important;
+gap: 8px !important;
+margin-right: -4px !important;
 }
 .drawer-action-btn {
-width: 36px !important;
-height: 36px !important;
+width: 32px !important;
+height: 32px !important;
 border-radius: 50% !important;
 background: transparent !important;
 border: none !important;
@@ -7886,10 +7863,6 @@ border-radius: 18px !important;
 
   <div class="playlist-drawer" id="playlistDrawer">
 
-    <div class="playlist-drawer-handle-zone" id="playlistDrawerHandleZone" onclick="togglePlaylistDrawerExpand()" title="展开或收缩播放列表">
-      <div class="drawer-pill-handle"></div>
-    </div>
-
     <!-- 标头：左侧模式切换与曲目数，右侧添加到歌单与清空列表（1:1 对标参考图 2） -->
     <div class="playlist-drawer-top-bar">
       <div class="drawer-mode-trigger" onclick="cyclePlaybackModeFromDrawer()" title="切换播放模式">
@@ -8567,33 +8540,28 @@ border-radius: 18px !important;
 
 
       <div class="color-option-row ripple-btn" id="sourceOpt_tencent" onclick="selectManualSource('tencent', this)">
-
         <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm4.55 17.05c-1.11.02-2.19-.34-3.05-1.01-.4-.31-.8-.68-1.25-1.07-.45.39-.85.76-1.25 1.07-.86.67-1.94 1.03-3.05 1.01-1.63-.03-3.04-1.17-3.41-2.76-.37-1.59.43-3.21 1.86-3.9 1.1-.53 2.34-.61 3.5-.22v-3.79c-1.12-.3-2.3-.22-3.37.22-1.43.69-2.23 2.31-1.86 3.9.37 1.59 1.78 2.73 3.41 2.76 1.11.02 2.19-.34 3.05-1.01.4-.31.8-.68 1.25-1.07.45.39.85.76 1.25 1.07.86.67 1.94 1.03 3.05 1.01 1.63-.03 3.04-1.17 3.41-2.76.37-1.59-.43-3.21-1.86-3.9-1.1-.53-2.34-.61-3.5-.22V6.26c2.53-.39 5.09 1.13 5.86 3.58.77 2.44-.39 5.12-2.67 6.17-1.04.48-2.19.68-3.32.71z"/></svg>
-
+          <svg viewBox="0 0 169.03 177.05" width="20" height="20">
+            <g transform="translate(-14.69,-35.46)">
+              <g transform="matrix(2.519673,0,0,2.519673,-493.77296,1465.4508)">
+                <circle cx="235.34" cy="-530.80" r="33.54" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <path d="m 240.45119,-527.94916 c -0.84214,-1.1847 -1.64146,-2.29803 -2.44077,-3.39709 -3.06881,-4.2535 -6.15188,-8.50701 -9.23496,-12.74624 -1.95547,-2.69769 -3.89667,-5.39538 -5.88068,-8.06453 -0.59949,-0.79931 -0.67086,-1.64145 -0.39966,-2.55496 0.55667,-1.89837 1.8841,-3.21153 3.45419,-4.29632 2.86897,-1.98402 6.10906,-2.99744 9.50615,-3.59692 2.95462,-0.51385 5.88068,-1.14188 8.46419,-2.76906 0.6994,-0.44248 1.28461,-1.04197 1.92692,-1.57009 0.17128,-0.14273 0.32829,-0.29974 0.65658,-0.58521 0.2141,1.04197 0.42821,1.91265 0.57094,2.78333 0.42821,2.56923 0.2712,5.0671 -0.88496,7.4365 -1.57008,3.19726 -4.13931,5.19555 -7.50786,6.22324 -2.05538,0.65659 -4.18213,0.81359 -6.33743,0.79932 -0.15701,0 -0.31402,0.0428 -0.58522,0.0714 0.52812,0.92778 0.99915,1.79846 1.51299,2.6406 2.06966,3.38282 4.13932,6.76564 6.19471,10.16273 l 6.76564,11.21897 c 0.58521,0.9706 1.19897,1.9412 1.76991,2.92607 1.32744,2.28376 2.29803,4.66744 2.11248,7.40795 -0.18556,2.68342 -1.15616,5.02427 -2.82616,7.07966 -2.72623,3.35427 -6.26606,5.29547 -10.49102,6.05196 -3.98231,0.6994 -7.77906,0.25693 -11.30461,-1.75564 -3.96804,-2.25521 -6.50872,-6.35171 -5.90923,-11.23324 0.38538,-3.21154 1.98401,-5.86641 4.33914,-8.05026 2.51214,-2.31231 5.4953,-3.72538 8.82103,-4.36769 2.45504,-0.4853 4.91008,-0.45675 7.33658,0.19983 0.0714,0.0143 0.157,-0.0143 0.37111,-0.0143 z" fill="currentColor"/>
+              </g>
+            </g>
+          </svg>
           <span>QQ 音乐音源</span>
-
         </div>
-
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
       </div>
 
-
-
       <div class="color-option-row ripple-btn" id="sourceOpt_kugou" onclick="selectManualSource('kugou', this)">
-
         <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm-1.5 14.5c0 .55-.45 1-1 1s-1-.45-1-1V7.5c0-.55.45-1 1-1s1 .45 1 1v4.1l3.35-3.65c.38-.41 1.02-.44 1.43-.06.41.38.44 1.02.06 1.43L12.1 12.5l3.4 4.3c.34.43.27 1.06-.16 1.4-.43.34-1.06.27-1.4-.16l-3.14-3.94v2.4z"/></svg>
-
+          <svg viewBox="0 0 1024 1024" width="20" height="20" fill="currentColor">
+            <path d="M256 0h512c141.38 0 256 114.62 256 256v512c0 141.38-114.62 256-256 256H256C114.62 1024 0 909.38 0 768V256C0 114.62 114.62 0 256 0zm236.13 85.8c-119.16 4.69-234.7 62.84-309.78 155.38a422.85 422.85 0 0 0-97.02 267.81 422.42 422.42 0 0 0 50 204.02 429.67 429.67 0 0 0 137.38 152.32 424.17 424.17 0 0 0 241.95 73.3 424.94 424.94 0 0 0 224.08-65.11 428.27 428.27 0 0 0 167.45-198.27c33.37-79.7 41.04-169.64 22.74-253.98-23.89-112.29-95.83-213.11-193.78-272.89A425.63 425.63 0 0 0 492.13 85.84zm.43 53.03a373.32 373.32 0 0 1 202.36 47.27 374.72 374.72 0 0 1 170.23 203.56c26.19 74.75 27.05 157.86 3.72 233.41a373.96 373.96 0 0 1-136.96 190.98 371.53 371.53 0 0 1-222.92 71.59 370.33 370.33 0 0 1-210.25-66.72 372.46 372.46 0 0 1-143.74-195.75 376.69 376.69 0 0 1-1.33-218.32 374.6 374.6 0 0 1 138.88-197.42 370.97 370.97 0 0 1 197.2-68.61h.04zM369.13 309.58c-13.95 135.07-26.75 270.28-40.87 405.32 33.28.47 66.52-.13 99.75.34 13.53-135.33 28.93-270.49 42.07-405.83-33.62.68-67.28.39-100.95.17zm218.67 27.39c-35.21 34.82-72.15 67.88-106.58 103.51-18.86 20.73-34.48 48.33-29.95 77.26 1.4 20.35 12.76 37.98 24.19 54.19 33.49 47.18 64.9 95.82 98.13 143.18 42.75-.21 85.5.17 128.25-.17-41.39-52.7-81.58-106.36-121.94-159.87-9.93-13.82-22.39-27.94-23.59-45.69-1.71-15.49 9.3-28.16 19.11-38.66 54.27-53.76 108.88-107.09 162.9-161.1-40.45.51-80.9.21-121.35.04-9.89 8.92-19.4 18.23-29.18 27.31z"/>
+          </svg>
           <span>酷狗音源</span>
-
         </div>
-
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
       </div>
 
     </div>

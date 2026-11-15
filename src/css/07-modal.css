@@ -59,33 +59,9 @@ body.night .playlist-drawer {
   height: calc(100dvh - var(--safe-top, 38px) - 12px) !important;
 }
 
-/* 顶部拖拽手柄区域（对标 hhznx / RikkaHub 优雅药丸规范） */
+/* 顶部拖拽手柄区域已按参考图彻底移除 */
 .playlist-drawer-handle-zone {
-  width: 100% !important;
-  padding: 10px 0 2px !important;
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-  cursor: pointer !important;
-  flex-shrink: 0 !important;
-  touch-action: none !important;
-  user-select: none !important;
-  -webkit-user-select: none !important;
-  -webkit-tap-highlight-color: transparent !important;
-}
-.playlist-drawer-handle-zone:active .drawer-pill-handle {
-  transform: scaleX(1.18) !important;
-}
-.drawer-pill-handle {
-  width: 36px !important;
-  height: 4px !important;
-  border-radius: 2px !important;
-  background: #D0CDC5 !important;
-  transition: background 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  flex-shrink: 0 !important;
-}
-body.night .drawer-pill-handle {
-  background: #3C3B37 !important;
+  display: none !important;
 }
 
 /* 歌曲操作菜单弹窗：层级严格高于播放队列抽屉，彻底解决抽屉内点击操作菜单被遮挡的Bug */
@@ -598,7 +574,7 @@ body.night .choose-sheet-confirm-btn {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 8px 20px 12px 20px !important;
+  padding: 22px 20px 10px 20px !important;
   flex-shrink: 0 !important;
   user-select: none !important;
 }
@@ -635,11 +611,12 @@ body.night .drawer-count-bracket {
 .drawer-top-actions {
   display: flex !important;
   align-items: center !important;
-  gap: 16px !important;
+  gap: 8px !important;
+  margin-right: -4px !important;
 }
 .drawer-action-btn {
-  width: 36px !important;
-  height: 36px !important;
+  width: 32px !important;
+  height: 32px !important;
   border-radius: 50% !important;
   background: transparent !important;
   border: none !important;
