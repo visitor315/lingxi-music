@@ -17,24 +17,24 @@
 
 .playlist-drawer {
   position: absolute;
-  left: 12px !important;
-  right: 12px !important;
-  bottom: calc(12px + var(--safe-bottom, 12px)) !important;
-  width: calc(100% - 24px) !important;
-  max-width: calc(100% - 24px) !important;
-  height: calc(64vh + var(--safe-bottom, 14px)) !important;
-  max-height: calc(100dvh - var(--safe-top, 38px) - 24px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: calc(68vh + var(--safe-bottom, 0px)) !important;
+  max-height: calc(100dvh - var(--safe-top, 38px)) !important;
   background: var(--bg-page, #F5F5F2) !important;
-  border-radius: 28px !important;
-  padding: 0 0 4px !important;
+  border-radius: 24px 24px 0 0 !important;
+  padding: 0 !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-start !important;
   box-sizing: border-box !important;
-  transform: translate3d(0, 110%, 0) !important;
+  transform: translate3d(0, 100%, 0) !important;
   will-change: transform, height;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), height 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, visibility 0.28s !important;
-  box-shadow: none !important;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.08) !important;
   border: none !important;
   touch-action: pan-y;
   overflow: hidden !important;
@@ -47,6 +47,7 @@
 }
 body.night .playlist-drawer {
   background: var(--bg-page, #141413) !important;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.32) !important;
 }
 .playlist-drawer.open {
   transform: translate3d(0, 0, 0) !important;
@@ -55,8 +56,8 @@ body.night .playlist-drawer {
   pointer-events: auto !important;
 }
 .playlist-drawer.is-expanded {
-  height: calc(100% - var(--safe-top, 38px) - 12px) !important;
-  height: calc(100dvh - var(--safe-top, 38px) - 12px) !important;
+  height: calc(100% - var(--safe-top, 38px)) !important;
+  height: calc(100dvh - var(--safe-top, 38px)) !important;
 }
 
 /* 顶部拖拽手柄区域已按参考图彻底移除 */
@@ -766,9 +767,9 @@ body.night .drawer-song-row.playing .drawer-song-artist {
   opacity: 0.6 !important;
 }
 
-/* 抽屉底部居中纯文字关闭条（1:1 对标参考图 2） */
+/* 抽屉底部居中纯文字关闭条（普通贴底滑出弹窗安全区适配） */
 .drawer-bottom-close-bar {
-  padding: 12px 20px 22px 20px !important;
+  padding: 10px 20px calc(14px + var(--safe-bottom, 12px)) 20px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
