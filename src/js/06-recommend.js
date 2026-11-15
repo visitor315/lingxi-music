@@ -1821,7 +1821,7 @@ function applyPlayModeUI(modeKey) {
   if (drawerModeWrap) {
     drawerModeWrap.innerHTML = modeObj.svg;
     const s = drawerModeWrap.querySelector('svg');
-    if (s) { s.setAttribute('width', '18'); s.setAttribute('height', '18'); }
+    if (s) { s.setAttribute('width', '21'); s.setAttribute('height', '21'); }
   }
   if (drawerText) {
     drawerText.textContent = modeObj.name;

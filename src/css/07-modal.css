@@ -24,7 +24,7 @@
   max-width: calc(100% - 24px) !important;
   height: calc(64vh + var(--safe-bottom, 14px)) !important;
   max-height: calc(100dvh - var(--safe-top, 38px) - 24px) !important;
-  background: #FFFFFF !important;
+  background: var(--bg-page, #F5F5F2) !important;
   border-radius: 28px !important;
   padding: 0 0 4px !important;
   display: flex !important;
@@ -46,7 +46,7 @@
   pointer-events: none !important;
 }
 body.night .playlist-drawer {
-  background: #1E1D1B !important;
+  background: var(--bg-page, #141413) !important;
 }
 .playlist-drawer.open {
   transform: translate3d(0, 0, 0) !important;
@@ -591,8 +591,12 @@ body.night .choose-sheet-confirm-btn {
   justify-content: center !important;
   color: var(--ink-dark) !important;
 }
+.drawer-mode-icon-wrap svg {
+  width: 21px !important;
+  height: 21px !important;
+}
 .drawer-mode-text {
-  font-size: 15.5px !important;
+  font-size: 17.5px !important;
   font-weight: 600 !important;
   color: var(--ink-black) !important;
 }
@@ -600,10 +604,10 @@ body.night .drawer-mode-text {
   color: #FAF9F5 !important;
 }
 .drawer-count-bracket {
-  font-size: 15.5px !important;
+  font-size: 17.5px !important;
   font-weight: 600 !important;
   color: var(--ink-black) !important;
-  margin-left: 2px !important;
+  margin-left: 4px !important;
 }
 body.night .drawer-count-bracket {
   color: #FAF9F5 !important;
@@ -615,8 +619,8 @@ body.night .drawer-count-bracket {
   margin-right: -4px !important;
 }
 .drawer-action-btn {
-  width: 32px !important;
-  height: 32px !important;
+  width: 36px !important;
+  height: 36px !important;
   border-radius: 50% !important;
   background: transparent !important;
   border: none !important;
