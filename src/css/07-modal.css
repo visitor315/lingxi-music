@@ -25,7 +25,7 @@
   height: calc(68vh + var(--safe-bottom, 0px)) !important;
   max-height: calc(100dvh - var(--safe-top, 38px)) !important;
   background: var(--bg-page, #F5F5F2) !important;
-  border-radius: 24px 24px 0 0 !important;
+  border-radius: 46px 46px 0 0 !important;
   padding: 0 !important;
   display: flex !important;
   flex-direction: column !important;
@@ -34,7 +34,7 @@
   transform: translate3d(0, 100%, 0) !important;
   will-change: transform, height;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), height 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, visibility 0.28s !important;
-  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.08) !important;
+  box-shadow: none !important;
   border: none !important;
   touch-action: pan-y;
   overflow: hidden !important;
@@ -47,7 +47,7 @@
 }
 body.night .playlist-drawer {
   background: var(--bg-page, #141413) !important;
-  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.32) !important;
+  box-shadow: none !important;
 }
 .playlist-drawer.open {
   transform: translate3d(0, 0, 0) !important;
@@ -575,7 +575,7 @@ body.night .choose-sheet-confirm-btn {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 22px 28px 10px 28px !important;
+  padding: 26px 28px 10px 28px !important;
   flex-shrink: 0 !important;
   user-select: none !important;
 }
