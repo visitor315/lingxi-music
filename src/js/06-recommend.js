@@ -1789,17 +1789,17 @@ const PLAY_MODES = [
   {
     key: 'list',
     name: '列表循环',
-    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M 16.0 5.0 H 9.2 A 6.0 6.0 0 0 0 3.2 11.0 V 13.8 A 6.0 6.0 0 0 0 9.2 19.8 H 14.2 A 6.0 6.0 0 0 0 20.2 13.8" fill="none"/><path d="M 15.4 2.1 L 21.4 5.0 L 15.4 7.9 Z" fill="currentColor" stroke="none"/></svg>`
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M 16.0 5.0 H 9.2 A 6.0 6.0 0 0 0 3.2 11.0 V 13.8 A 6.0 6.0 0 0 0 9.2 19.8 H 14.2 A 6.0 6.0 0 0 0 20.2 13.8" fill="none"/><path d="M 15.4 2.1 L 21.4 5.0 L 15.4 7.9 Z" fill="currentColor" stroke="none"/></svg>`
   },
   {
     key: 'single',
     name: '单曲循环',
-    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M 16.0 5.0 H 9.2 A 6.0 6.0 0 0 0 3.2 11.0 V 13.8 A 6.0 6.0 0 0 0 9.2 19.8 H 14.2 A 6.0 6.0 0 0 0 20.2 13.8" fill="none"/><path d="M 15.4 2.1 L 21.4 5.0 L 15.4 7.9 Z" fill="currentColor" stroke="none"/><path d="M 10.2 10.6 L 11.8 9.3 V 15.5" fill="none"/></svg>`
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M 16.0 5.0 H 9.2 A 6.0 6.0 0 0 0 3.2 11.0 V 13.8 A 6.0 6.0 0 0 0 9.2 19.8 H 14.2 A 6.0 6.0 0 0 0 20.2 13.8" fill="none"/><path d="M 15.4 2.1 L 21.4 5.0 L 15.4 7.9 Z" fill="currentColor" stroke="none"/><path d="M 10.2 10.6 L 11.8 9.3 V 15.5" fill="none"/></svg>`
   },
   {
     key: 'random',
     name: '随机播放',
-    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M 3.4 17.5 H 6.2 C 9.8 17.5 12.2 6.5 15.8 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M 3.4 6.5 H 6.2 C 7.24 6.5 8.19 7.43 9.09 8.74" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M 12.91 15.26 C 13.81 16.58 14.76 17.5 15.8 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M 15.4 4.15 Q 15.4 3.5 15.96 3.83 L 20.04 6.17 Q 20.6 6.5 20.04 6.83 L 15.96 9.17 Q 15.4 9.5 15.4 8.85 Z" fill="currentColor" stroke="none"/><path d="M 15.4 15.15 Q 15.4 14.5 15.96 14.83 L 20.04 17.17 Q 20.6 17.5 20.04 17.83 L 15.96 20.17 Q 15.4 20.5 15.4 19.85 Z" fill="currentColor" stroke="none"/></svg>`
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M 3.4 17.5 H 6.2 C 9.8 17.5 12.2 6.5 15.8 6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M 3.4 6.5 H 6.2 C 7.24 6.5 8.19 7.43 9.09 8.74" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M 12.91 15.26 C 13.81 16.58 14.76 17.5 15.8 17.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M 15.4 4.15 Q 15.4 3.5 15.96 3.83 L 20.04 6.17 Q 20.6 6.5 20.04 6.83 L 15.96 9.17 Q 15.4 9.5 15.4 8.85 Z" fill="currentColor" stroke="none"/><path d="M 15.4 15.15 Q 15.4 14.5 15.96 14.83 L 20.04 17.17 Q 20.6 17.5 20.04 17.83 L 15.96 20.17 Q 15.4 20.5 15.4 19.85 Z" fill="currentColor" stroke="none"/></svg>`
   }
 ];
 
