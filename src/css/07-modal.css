@@ -599,7 +599,7 @@ body.night .drawer-song-row:active {
   align-items: center !important;
   justify-content: center !important;
   font-family: var(--font-serif) !important;
-  font-size: 15px !important;
+  font-size: 17px !important;
   font-weight: 500 !important;
   color: var(--ink-light) !important;
   flex-shrink: 0 !important;
@@ -749,8 +749,9 @@ body.night .drawer-playing-bars .bar {
   color: var(--brand-red, #BA3B36) !important;
 }
 .drawer-remove-btn {
-  width: 28px !important;
-  height: 28px !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -759,8 +760,8 @@ body.night .drawer-playing-bars .bar {
   -webkit-tap-highlight-color: transparent !important;
 }
 .drawer-remove-btn svg {
-  width: 20px !important;
-  height: 20px !important;
+  width: 24px !important;
+  height: 24px !important;
   stroke-width: 1.8 !important;
 }
 .drawer-remove-btn:active, .drawer-fav-btn:active {
