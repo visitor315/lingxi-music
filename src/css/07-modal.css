@@ -261,32 +261,6 @@ body.night .playlist-title {
   justify-self: end !important;
   pointer-events: none !important;
 }
-.playlist-action-btn {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  margin-right: -4px !important;
-  justify-self: end !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: transparent !important;
-  border: none !important;
-  color: var(--ink-gray) !important;
-  cursor: pointer !important;
-  border-radius: 50% !important;
-  padding: 0 !important;
-  grid-column: 3 !important;
-  -webkit-tap-highlight-color: transparent !important;
-  transition: opacity 0.15s ease !important;
-}
-body.night .playlist-action-btn {
-  color: #8C8A84 !important;
-}
-.playlist-action-btn:active {
-  opacity: 0.6 !important;
-}
 
 /* 歌曲操作弹窗头部（对齐网易云现代音乐卡片：左封面右双行标题歌手） */
 .song-sheet-header {
