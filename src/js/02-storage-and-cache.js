@@ -384,22 +384,24 @@ function renderDrawerList() {
 
   c.innerHTML = currentPlaybackQueue.map((song, idx) => {
     const isCurrent = (idx === currentIndex);
+    const isCurPaused = (isCurrent && !isPlaying);
     const isFav = !!(song.isFav || (typeof ALL_LIBRARY_SONGS !== 'undefined' && ALL_LIBRARY_SONGS.some(s => s && s.id === song.id && s.isFav)));
     const safeArtist = escapeHtml(String(song.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' '));
     return `
-      <div class="drawer-song-row ${isCurrent ? 'playing' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="playSongAtQueue(${idx})">
-        <div class="drawer-song-index-col">${idx + 1}</div>
-        <div class="drawer-song-text-wrap">
-          <span class="drawer-song-title">${escapeHtml(song.title || '未知曲目')}</span>
-          <span class="drawer-song-divider">-</span>
-          <span class="drawer-song-artist">${safeArtist}</span>
+      <div class="drawer-song-row ${isCurrent ? 'playing' : ''} ${isCurPaused ? 'is-paused' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="playSongAtQueue(${idx})">
+        <div class="drawer-song-index-col">
           ${isCurrent ? `
-            <div class="drawer-playing-bars">
+            <div class="drawer-playing-bars ${isCurPaused ? 'paused' : ''}">
               <span class="bar"></span>
               <span class="bar"></span>
               <span class="bar"></span>
             </div>
-          ` : ''}
+          ` : (idx + 1)}
+        </div>
+        <div class="drawer-song-text-wrap">
+          <span class="drawer-song-title">${escapeHtml(song.title || '未知曲目')}</span>
+          <span class="drawer-song-divider">-</span>
+          <span class="drawer-song-artist">${safeArtist}</span>
         </div>
         <div class="drawer-song-actions-right">
           ${isCurrent ? `
