@@ -672,7 +672,8 @@ body.night .drawer-song-row:active {
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
-  flex-shrink: 1 !important;
+  flex-shrink: 0 !important;
+  max-width: 68% !important;
 }
 .drawer-song-divider {
   font-size: 15px !important;
@@ -687,7 +688,8 @@ body.night .drawer-song-row:active {
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
-  flex-shrink: 2 !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
 }
 .drawer-song-row.playing .drawer-song-title,
 .drawer-song-row.playing .drawer-song-divider,
