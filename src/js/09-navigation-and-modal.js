@@ -222,7 +222,7 @@ function openPlaylistDrawer() {
     setTimeout(() => {
       const list = document.getElementById('drawerItemsList');
       if (list) {
-        const activeRow = list.querySelector(`.song-row[data-song-idx="${currentIndex}"]`);
+        const activeRow = list.querySelector(`.drawer-song-row[data-song-idx="${currentIndex}"], .song-row[data-song-idx="${currentIndex}"]`);
         if (activeRow) {
           const listHeight = list.clientHeight;
           const targetTop = activeRow.offsetTop - (listHeight / 2) + (activeRow.clientHeight / 2);

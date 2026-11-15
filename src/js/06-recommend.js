@@ -1232,43 +1232,86 @@ function updateAllPlayingRowStates() {
   const curId = curPlayingSong ? (curPlayingSong.id || '') : '';
   const curOnlineId = curPlayingSong ? (curPlayingSong.onlineId || (curId.startsWith('online_') ? curId.replace('online_', '') : '')) : '';
 
+  // 1. 更新主页、曲库及歌单详情页中的 .song-row
   const rows = document.querySelectorAll('.song-row');
   rows.forEach(row => {
+    if (row.closest('#drawerItemsList')) return;
     const sId = row.getAttribute('data-song-id');
-    const sIdxStr = row.getAttribute('data-song-idx');
-    let isThisPlaying = false;
-
-    if (row.closest('#drawerItemsList') && sIdxStr !== null) {
-      const rowIdx = parseInt(sIdxStr, 10);
-      const isCurrentRow = (rowIdx === currentIndex);
-      row.classList.toggle('playing', isCurrentRow);
-      const col = row.querySelector('.song-index-col');
-      if (col) {
-        if (isCurrentRow) {
-          col.innerHTML = `
-            <div class="playing-equalizer-bars ${isPlaying ? 'animated' : 'paused'}">
-              <span class="eq-bar bar-1"></span>
-              <span class="eq-bar bar-2"></span>
-              <span class="eq-bar bar-3"></span>
-            </div>
-          `;
-        } else {
-          col.innerHTML = `<span class="drawer-song-index">${rowIdx + 1}</span>`;
-        }
-      }
-    } else {
-      let isCurSong = false;
-      if (curPlayingSong && sId && curId && (sId === curId || (curOnlineId && (sId === curOnlineId || sId === 'online_' + curOnlineId)))) {
-        isCurSong = true;
-      }
-      row.classList.toggle('playing', isCurSong);
-      row.classList.toggle('is-paused', isCurSong && !isPlaying);
-      const bars = row.querySelector('.playing-bars');
-      if (bars) {
-        bars.classList.toggle('paused', isCurSong && !isPlaying);
-      }
+    let isCurSong = false;
+    if (curPlayingSong && sId && curId && (sId === curId || (curOnlineId && (sId === curOnlineId || sId === 'online_' + curOnlineId)))) {
+      isCurSong = true;
+    }
+    row.classList.toggle('playing', isCurSong);
+    row.classList.toggle('is-paused', isCurSong && !isPlaying);
+    const bars = row.querySelector('.playing-bars');
+    if (bars) {
+      bars.classList.toggle('paused', isCurSong && !isPlaying);
     }
   });
+
+  // 2. 动态更新当前播放抽屉中的 .drawer-song-row（切歌时无缝切换音波与序号，实时响应暂停与播放）
+  const drawerList = document.getElementById('drawerItemsList');
+  if (drawerList) {
+    const drawerRows = drawerList.querySelectorAll('.drawer-song-row');
+    drawerRows.forEach(row => {
+      const sIdxStr = row.getAttribute('data-song-idx');
+      if (sIdxStr === null) return;
+      const rowIdx = parseInt(sIdxStr, 10);
+      const isCurrentRow = (rowIdx === currentIndex);
+      const isCurPaused = (isCurrentRow && !isPlaying);
+
+      row.classList.toggle('playing', isCurrentRow);
+      row.classList.toggle('is-paused', isCurPaused);
+
+      // 左侧序号列：当前播放显示起伏音波，非当前播放显示数字序号
+      const col = row.querySelector('.drawer-song-index-col');
+      if (col) {
+        if (isCurrentRow) {
+          const hasBars = col.querySelector('.drawer-playing-bars');
+          if (!hasBars) {
+            col.innerHTML = `
+              <div class="drawer-playing-bars ${isCurPaused ? 'paused' : ''}">
+                <span class="bar bar-1"></span>
+                <span class="bar bar-2"></span>
+                <span class="bar bar-3"></span>
+              </div>
+            `;
+          } else {
+            hasBars.classList.toggle('paused', isCurPaused);
+          }
+        } else {
+          col.textContent = String(rowIdx + 1);
+        }
+      }
+
+      // 右侧操作区：当前播放曲目显示收藏心形按钮，非当前曲目移除非必要心形
+      const actionsRight = row.querySelector('.drawer-song-actions-right');
+      if (actionsRight) {
+        let favBtn = actionsRight.querySelector('.drawer-fav-btn');
+        if (isCurrentRow) {
+          const song = currentPlaybackQueue[rowIdx];
+          const isFav = !!(song && (song.isFav || (typeof ALL_LIBRARY_SONGS !== 'undefined' && ALL_LIBRARY_SONGS.some(s => s && s.id === song.id && s.isFav))));
+          if (!favBtn) {
+            favBtn = document.createElement('div');
+            favBtn.className = 'drawer-fav-btn' + (isFav ? ' active' : '');
+            favBtn.title = isFav ? '已收藏' : '收藏';
+            favBtn.onclick = function(e) { e.stopPropagation(); toggleQueueSongFav(rowIdx, favBtn); };
+            favBtn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+            const removeBtn = actionsRight.querySelector('.drawer-remove-btn');
+            if (removeBtn) actionsRight.insertBefore(favBtn, removeBtn);
+            else actionsRight.appendChild(favBtn);
+          } else {
+            favBtn.className = 'drawer-fav-btn' + (isFav ? ' active' : '');
+            favBtn.title = isFav ? '已收藏' : '收藏';
+            const svg = favBtn.querySelector('svg');
+            if (svg) svg.setAttribute('fill', isFav ? 'currentColor' : 'none');
+          }
+        } else if (favBtn) {
+          favBtn.remove();
+        }
+      }
+    });
+  }
 }
 
 function playDiscoverSection(secIdx) {
@@ -2068,9 +2111,8 @@ function updateUI() {
   }
 
   // 动态同步当前播放列表抽屉内正在播放歌曲的音波跳跃律动
-  const drawerBars = document.querySelectorAll('.playlist-items .playing-equalizer-bars');
+  const drawerBars = document.querySelectorAll('.playlist-items .drawer-playing-bars');
   drawerBars.forEach(b => {
-    b.classList.toggle('animated', isPlaying);
     b.classList.toggle('paused', !isPlaying);
   });
 

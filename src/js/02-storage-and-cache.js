@@ -392,9 +392,9 @@ function renderDrawerList() {
         <div class="drawer-song-index-col">
           ${isCurrent ? `
             <div class="drawer-playing-bars ${isCurPaused ? 'paused' : ''}">
-              <span class="bar"></span>
-              <span class="bar"></span>
-              <span class="bar"></span>
+              <span class="bar bar-1"></span>
+              <span class="bar bar-2"></span>
+              <span class="bar bar-3"></span>
             </div>
           ` : (idx + 1)}
         </div>

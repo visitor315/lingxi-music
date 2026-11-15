@@ -667,29 +667,66 @@ body.night .drawer-song-row.playing .drawer-song-artist {
   align-items: flex-end !important;
   justify-content: center !important;
   gap: 2.2px !important;
+  width: 14px !important;
   height: 12px !important;
   margin: 0 !important;
   flex-shrink: 0 !important;
 }
 .drawer-playing-bars .bar {
   width: 2px !important;
+  height: 12px !important;
   background: var(--brand-red, #BA3B36) !important;
   border-radius: 1px !important;
-  animation: drawerBarAnim 0.7s ease-in-out infinite alternate !important;
+  transform-origin: bottom !important;
+  will-change: transform !important;
+  display: block !important;
 }
 body.night .drawer-playing-bars .bar {
   background: #E06C66 !important;
 }
+.drawer-playing-bars .bar-1,
+.drawer-playing-bars .bar:nth-child(1) {
+  animation: drawerWaveAnim1 0.65s ease-in-out infinite alternate !important;
+}
+.drawer-playing-bars .bar-2,
+.drawer-playing-bars .bar:nth-child(2) {
+  animation: drawerWaveAnim2 0.5s ease-in-out 0.15s infinite alternate !important;
+}
+.drawer-playing-bars .bar-3,
+.drawer-playing-bars .bar:nth-child(3) {
+  animation: drawerWaveAnim3 0.75s ease-in-out 0.3s infinite alternate !important;
+}
 .drawer-playing-bars.paused .bar,
 .drawer-song-row.is-paused .drawer-playing-bars .bar {
-  animation-play-state: paused !important;
+  animation: none !important;
 }
-.drawer-playing-bars .bar:nth-child(1) { height: 6px !important; animation-delay: 0.1s !important; }
-.drawer-playing-bars .bar:nth-child(2) { height: 11px !important; animation-delay: 0.25s !important; }
-.drawer-playing-bars .bar:nth-child(3) { height: 8px !important; animation-delay: 0.4s !important; }
-@keyframes drawerBarAnim {
-  0% { height: 3px; }
-  100% { height: 12px; }
+.drawer-playing-bars.paused .bar-1,
+.drawer-playing-bars.paused .bar:nth-child(1),
+.drawer-song-row.is-paused .drawer-playing-bars .bar:nth-child(1) {
+  transform: scaleY(0.4) !important;
+}
+.drawer-playing-bars.paused .bar-2,
+.drawer-playing-bars.paused .bar:nth-child(2),
+.drawer-song-row.is-paused .drawer-playing-bars .bar:nth-child(2) {
+  transform: scaleY(0.85) !important;
+}
+.drawer-playing-bars.paused .bar-3,
+.drawer-playing-bars.paused .bar:nth-child(3),
+.drawer-song-row.is-paused .drawer-playing-bars .bar:nth-child(3) {
+  transform: scaleY(0.35) !important;
+}
+
+@keyframes drawerWaveAnim1 {
+  0% { transform: scaleY(0.25); }
+  100% { transform: scaleY(0.85); }
+}
+@keyframes drawerWaveAnim2 {
+  0% { transform: scaleY(0.35); }
+  100% { transform: scaleY(1); }
+}
+@keyframes drawerWaveAnim3 {
+  0% { transform: scaleY(0.2); }
+  100% { transform: scaleY(0.7); }
 }
 .drawer-song-actions-right {
   display: flex !important;
