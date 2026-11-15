@@ -590,7 +590,7 @@ body.night .choose-sheet-confirm-btn {
 body.night .drawer-song-row:active {
   background: rgba(255, 255, 255, 0.05) !important;
 }
-/* 歌曲序号列：1:1 对标歌曲操作菜单 add-clean-icon 的物理宽度与位置 (26px 居中, 右间距 9.5px) */
+/* 歌曲序号列：对标歌曲操作菜单左侧位置，居中 26px 方块，右间距收敛为 2px */
 .drawer-song-index-col {
   width: 26px !important;
   height: 26px !important;
@@ -603,7 +603,7 @@ body.night .drawer-song-row:active {
   font-weight: 500 !important;
   color: var(--ink-light) !important;
   flex-shrink: 0 !important;
-  margin-right: 9.5px !important;
+  margin-right: 2px !important;
   user-select: none !important;
   line-height: 1 !important;
 }
