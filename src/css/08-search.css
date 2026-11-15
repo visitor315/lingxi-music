@@ -125,20 +125,21 @@ body.night .search-section-head {
 .search-clear-history-link { font-size: 12.5px; color: var(--ink-light); cursor: pointer; font-weight: 400; }
 .search-clear-history-link:active { color: var(--brand-red); }
 
-.search-tags-cluster { display: flex; flex-wrap: wrap; gap: 8px 10px; padding-left: 0; margin-left: 0; }
+.search-tags-cluster { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-left: 0; margin-left: 0; }
 .search-chip-tag {
   display: inline-flex; align-items: center;
-  padding: 5px 12px; border-radius: 9999px; background: rgba(0, 0, 0, 0.045) !important;
-  border: none !important; box-shadow: none !important; font-size: 13.5px; color: var(--ink-dark);
+  padding: 3px 2px; border-radius: 4px; background: transparent !important;
+  border: none !important; box-shadow: none !important; font-size: 14px; color: var(--ink-dark);
   cursor: pointer; transition: opacity 0.14s ease, transform 0.1s ease; line-height: 1.4;
 }
-body.night .search-chip-tag { background: rgba(255, 255, 255, 0.08) !important; color: #E2E1DC; }
-.search-chip-tag:active { transform: scale(0.96); opacity: 0.6; }
+body.night .search-chip-tag { background: transparent !important; color: #C9C8C2; }
+.search-chip-tag:active { transform: scale(0.96); opacity: 0.55; background: transparent !important; }
+body.night .search-chip-tag:active { opacity: 0.55; background: transparent !important; }
 .search-chip-tag.hot {
-  font-weight: 500; color: var(--ink-black); background: rgba(0, 0, 0, 0.065) !important;
+  font-weight: 500; color: var(--ink-black); background: transparent !important;
 }
 body.night .search-chip-tag.hot {
-  color: #F0EFEA; background: rgba(255, 255, 255, 0.12) !important;
+  color: #F0EFEA; background: transparent !important;
 }
 
 .search-loading-state, .search-empty-state {

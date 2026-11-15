@@ -353,9 +353,13 @@ function toggleSongFav(id, triggerBtn, event) {
   persistData();
 
   // 精准局部 DOM 更新：找到所有匹配 data-song-id 的爱心按钮，直接切换状态，绝不重构列表 DOM，彻底根除封面闪烁
-  const matchingFavBtns = document.querySelectorAll(`.fav-btn[data-song-id="${id}"]`);
+  const matchingFavBtns = Array.from(document.querySelectorAll(`.fav-btn[data-song-id="${id}"]`));
+  if (triggerBtn && !matchingFavBtns.includes(triggerBtn)) {
+    matchingFavBtns.push(triggerBtn);
+  }
   matchingFavBtns.forEach(btn => {
     btn.classList.toggle('active', newFav);
+    btn.title = newFav ? '已收藏' : '收藏';
     const svg = btn.querySelector('svg');
     if (svg) {
       svg.setAttribute('fill', newFav ? 'currentColor' : 'none');

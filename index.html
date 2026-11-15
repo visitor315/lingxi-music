@@ -4693,23 +4693,22 @@ position: relative !important;
 overflow: hidden !important;
 transition: none !important;
 }
-/* 播放列表行：对标歌曲操作菜单左侧 24px 内边距，放置 1234 序号列 */
+/* 播放列表行：左右内边距适度收敛 (左18px 右16px)，为歌名提供更充足舒展空间，复用全局物理水波纹 */
 .drawer-song-row {
 display: flex !important;
 align-items: center !important;
 justify-content: space-between !important;
-padding: 13px 20px 13px 24px !important;
+padding: 13px 16px 13px 18px !important;
 cursor: pointer !important;
 -webkit-tap-highlight-color: transparent !important;
-transition: background-color 0.12s ease !important;
+background: transparent !important;
 box-sizing: border-box !important;
 width: 100% !important;
-}
-.drawer-song-row:active {
-background: rgba(0, 0, 0, 0.035) !important;
-}
-body.night .drawer-song-row:active {
-background: rgba(255, 255, 255, 0.05) !important;
+position: relative !important;
+overflow: hidden !important;
+transition: none !important;
+user-select: none !important;
+-webkit-user-select: none !important;
 }
 /* 歌曲序号列：对标歌曲操作菜单左侧位置，居中 26px 方块，右间距收敛为 2px */
 .drawer-song-index-col {
@@ -4856,21 +4855,50 @@ margin-left: 14px !important;
 flex-shrink: 0 !important;
 }
 .drawer-fav-btn {
-width: 24px !important;
-height: 24px !important;
+width: 32px !important;
+height: 32px !important;
+min-width: 32px !important;
 display: flex !important;
 align-items: center !important;
 justify-content: center !important;
 color: var(--ink-gray) !important;
 cursor: pointer !important;
 -webkit-tap-highlight-color: transparent !important;
+background: transparent !important;
+border: none !important;
+padding: 0 !important;
+user-select: none !important;
+-webkit-user-select: none !important;
+}
+.drawer-fav-btn svg {
+width: 20px !important;
+height: 20px !important;
+display: block !important;
+pointer-events: none !important;
+}
+.drawer-fav-btn svg path {
+transition: fill 0.15s ease, stroke 0.15s ease;
 }
 .drawer-fav-btn.active {
 color: var(--brand-red, #BA3B36) !important;
 }
+body.night .drawer-fav-btn.active {
+color: #E06C66 !important;
+}
+.drawer-fav-btn.active svg path {
+fill: currentColor !important;
+stroke: none !important;
+}
+.drawer-fav-btn:not(.active) svg path {
+fill: none !important;
+stroke: currentColor !important;
+stroke-width: 1.6 !important;
+stroke-linecap: round !important;
+stroke-linejoin: round !important;
+}
 .drawer-remove-btn {
-width: 32px !important;
-height: 32px !important;
+width: 30px !important;
+height: 30px !important;
 padding: 0 !important;
 display: flex !important;
 align-items: center !important;
@@ -4880,8 +4908,8 @@ cursor: pointer !important;
 -webkit-tap-highlight-color: transparent !important;
 }
 .drawer-remove-btn svg {
-width: 24px !important;
-height: 24px !important;
+width: 22px !important;
+height: 22px !important;
 stroke-width: 1.38 !important;
 }
 .drawer-remove-btn:active, .drawer-fav-btn:active {
@@ -5792,20 +5820,21 @@ color: var(--ink-gray); cursor: pointer; padding: 0; flex-shrink: 0;
 .search-action-icon-btn:active { opacity: 0.6; }
 .search-clear-history-link { font-size: 12.5px; color: var(--ink-light); cursor: pointer; font-weight: 400; }
 .search-clear-history-link:active { color: var(--brand-red); }
-.search-tags-cluster { display: flex; flex-wrap: wrap; gap: 8px 10px; padding-left: 0; margin-left: 0; }
+.search-tags-cluster { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-left: 0; margin-left: 0; }
 .search-chip-tag {
 display: inline-flex; align-items: center;
-padding: 5px 12px; border-radius: 9999px; background: rgba(0, 0, 0, 0.045) !important;
-border: none !important; box-shadow: none !important; font-size: 13.5px; color: var(--ink-dark);
+padding: 3px 2px; border-radius: 4px; background: transparent !important;
+border: none !important; box-shadow: none !important; font-size: 14px; color: var(--ink-dark);
 cursor: pointer; transition: opacity 0.14s ease, transform 0.1s ease; line-height: 1.4;
 }
-body.night .search-chip-tag { background: rgba(255, 255, 255, 0.08) !important; color: #E2E1DC; }
-.search-chip-tag:active { transform: scale(0.96); opacity: 0.6; }
+body.night .search-chip-tag { background: transparent !important; color: #C9C8C2; }
+.search-chip-tag:active { transform: scale(0.96); opacity: 0.55; background: transparent !important; }
+body.night .search-chip-tag:active { opacity: 0.55; background: transparent !important; }
 .search-chip-tag.hot {
-font-weight: 500; color: var(--ink-black); background: rgba(0, 0, 0, 0.065) !important;
+font-weight: 500; color: var(--ink-black); background: transparent !important;
 }
 body.night .search-chip-tag.hot {
-color: #F0EFEA; background: rgba(255, 255, 255, 0.12) !important;
+color: #F0EFEA; background: transparent !important;
 }
 .search-loading-state, .search-empty-state {
 display: none; flex-direction: column; align-items: center; justify-content: center;
@@ -6223,7 +6252,7 @@ padding-bottom: 16px !important;
 body.night {
 --ripple-solid-color: rgba(255, 255, 255, 0.12);
 }
-.ripple-btn, .group-menu-item, .cap-switch-row, .settings-item-row, .song-row, .discover-card-row, .library-album-pill, .playlist-shelf-card, .header-search-btn, .side-menu-item, .settings-night-chip, .voice-modal-btn, .modern-pill-btn, .icon-btn, .nav-btn, .color-option-row, .popup-menu-item, .modal-action-btn, .drawer-row {
+.ripple-btn, .group-menu-item, .cap-switch-row, .settings-item-row, .song-row, .drawer-song-row, .discover-card-row, .library-album-pill, .playlist-shelf-card, .header-search-btn, .side-menu-item, .settings-night-chip, .voice-modal-btn, .modern-pill-btn, .icon-btn, .nav-btn, .color-option-row, .popup-menu-item, .modal-action-btn, .drawer-row {
 position: relative;
 overflow: hidden !important;
 -webkit-tap-highlight-color: transparent !important;
@@ -9750,7 +9779,7 @@ function renderDrawerList() {
     const isFav = !!(song.isFav || (typeof ALL_LIBRARY_SONGS !== 'undefined' && ALL_LIBRARY_SONGS.some(s => s && s.id === song.id && s.isFav)));
     const safeArtist = escapeHtml(String(song.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' '));
     return `
-      <div class="drawer-song-row ${isCurrent ? 'playing' : ''} ${isCurPaused ? 'is-paused' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="playSongAtQueue(${idx})">
+      <div class="drawer-song-row ripple-btn ${isCurrent ? 'playing' : ''} ${isCurPaused ? 'is-paused' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="playSongAtQueue(${idx})">
         <div class="drawer-song-index-col">
           ${isCurrent ? `
             <div class="drawer-playing-bars ${isCurPaused ? 'paused' : ''}">
@@ -9767,12 +9796,12 @@ function renderDrawerList() {
         </div>
         <div class="drawer-song-actions-right">
           ${isCurrent ? `
-            <div class="drawer-fav-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleQueueSongFav(${idx}, this)" title="${isFav ? '已收藏' : '收藏'}">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <div class="drawer-fav-btn fav-btn ${isFav ? 'active' : ''}" data-song-id="${escapeHtml(song.id || '')}" onclick="event.stopPropagation(); toggleQueueSongFav(${idx}, this, event)" title="${isFav ? '已收藏' : '收藏'}">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.8 3.5 C 9.8 3.5 11.2 4.6 12 6.1 C 12.8 4.6 14.2 3.5 16.2 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z"/></svg>
             </div>
           ` : ''}
           <div class="drawer-remove-btn" onclick="event.stopPropagation(); removeSongFromQueueByIndex(${idx}, event)" title="移除">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.38" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.38" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </div>
         </div>
       </div>
@@ -9817,7 +9846,10 @@ function openAddToPlaylistFromDrawer() {
   toast('已将当前播放队列收录');
 }
 
-function toggleQueueSongFav(idx, btn) {
+function toggleQueueSongFav(idx, btn, event) {
+  if (event && event.stopPropagation) {
+    event.stopPropagation();
+  }
   const song = currentPlaybackQueue[idx];
   if (!song) return;
   if (typeof toggleSongFav === 'function') {
@@ -13865,15 +13897,17 @@ function updateAllPlayingRowStates() {
           const isFav = !!(song && (song.isFav || (typeof ALL_LIBRARY_SONGS !== 'undefined' && ALL_LIBRARY_SONGS.some(s => s && s.id === song.id && s.isFav))));
           if (!favBtn) {
             favBtn = document.createElement('div');
-            favBtn.className = 'drawer-fav-btn' + (isFav ? ' active' : '');
+            favBtn.className = 'drawer-fav-btn fav-btn' + (isFav ? ' active' : '');
+            favBtn.setAttribute('data-song-id', song ? (song.id || '') : '');
             favBtn.title = isFav ? '已收藏' : '收藏';
-            favBtn.onclick = function(e) { e.stopPropagation(); toggleQueueSongFav(rowIdx, favBtn); };
-            favBtn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+            favBtn.onclick = function(e) { e.stopPropagation(); toggleQueueSongFav(rowIdx, favBtn, e); };
+            favBtn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20"><path d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.8 3.5 C 9.8 3.5 11.2 4.6 12 6.1 C 12.8 4.6 14.2 3.5 16.2 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z"/></svg>`;
             const removeBtn = actionsRight.querySelector('.drawer-remove-btn');
             if (removeBtn) actionsRight.insertBefore(favBtn, removeBtn);
             else actionsRight.appendChild(favBtn);
           } else {
-            favBtn.className = 'drawer-fav-btn' + (isFav ? ' active' : '');
+            favBtn.className = 'drawer-fav-btn fav-btn' + (isFav ? ' active' : '');
+            favBtn.setAttribute('data-song-id', song ? (song.id || '') : '');
             favBtn.title = isFav ? '已收藏' : '收藏';
             const svg = favBtn.querySelector('svg');
             if (svg) svg.setAttribute('fill', isFav ? 'currentColor' : 'none');
@@ -18314,9 +18348,13 @@ function toggleSongFav(id, triggerBtn, event) {
   persistData();
 
   // 精准局部 DOM 更新：找到所有匹配 data-song-id 的爱心按钮，直接切换状态，绝不重构列表 DOM，彻底根除封面闪烁
-  const matchingFavBtns = document.querySelectorAll(`.fav-btn[data-song-id="${id}"]`);
+  const matchingFavBtns = Array.from(document.querySelectorAll(`.fav-btn[data-song-id="${id}"]`));
+  if (triggerBtn && !matchingFavBtns.includes(triggerBtn)) {
+    matchingFavBtns.push(triggerBtn);
+  }
   matchingFavBtns.forEach(btn => {
     btn.classList.toggle('active', newFav);
+    btn.title = newFav ? '已收藏' : '收藏';
     const svg = btn.querySelector('svg');
     if (svg) {
       svg.setAttribute('fill', newFav ? 'currentColor' : 'none');
@@ -21895,7 +21933,7 @@ window.addEventListener('load', () => {
     pendingPoint = null;
   };
 
-  const RIPPLE_SELECTOR = '.ripple-btn, .group-menu-item, .cap-switch-row, .settings-item-row, .song-row, .discover-card-row, .library-album-pill, .voice-modal-btn, .modern-pill-btn, .icon-btn, .nav-btn, .search-back-btn, .more-dots-btn, .song-action-btn, .circle-btn, .color-option-row, .popup-menu-item, .modal-action-btn, .drawer-row, .add-clean-row, .choose-item-row, .choose-capsule-btn';
+  const RIPPLE_SELECTOR = '.ripple-btn, .group-menu-item, .cap-switch-row, .settings-item-row, .song-row, .drawer-song-row, .discover-card-row, .library-album-pill, .voice-modal-btn, .modern-pill-btn, .icon-btn, .nav-btn, .search-back-btn, .more-dots-btn, .song-action-btn, .circle-btn, .color-option-row, .popup-menu-item, .modal-action-btn, .drawer-row, .add-clean-row, .choose-item-row, .choose-capsule-btn';
 
   document.addEventListener('pointerdown', (e) => {
     if (e.target.closest('input, textarea, select')) return;

@@ -1293,15 +1293,17 @@ function updateAllPlayingRowStates() {
           const isFav = !!(song && (song.isFav || (typeof ALL_LIBRARY_SONGS !== 'undefined' && ALL_LIBRARY_SONGS.some(s => s && s.id === song.id && s.isFav))));
           if (!favBtn) {
             favBtn = document.createElement('div');
-            favBtn.className = 'drawer-fav-btn' + (isFav ? ' active' : '');
+            favBtn.className = 'drawer-fav-btn fav-btn' + (isFav ? ' active' : '');
+            favBtn.setAttribute('data-song-id', song ? (song.id || '') : '');
             favBtn.title = isFav ? '已收藏' : '收藏';
-            favBtn.onclick = function(e) { e.stopPropagation(); toggleQueueSongFav(rowIdx, favBtn); };
-            favBtn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+            favBtn.onclick = function(e) { e.stopPropagation(); toggleQueueSongFav(rowIdx, favBtn, e); };
+            favBtn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20"><path d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.8 3.5 C 9.8 3.5 11.2 4.6 12 6.1 C 12.8 4.6 14.2 3.5 16.2 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z"/></svg>`;
             const removeBtn = actionsRight.querySelector('.drawer-remove-btn');
             if (removeBtn) actionsRight.insertBefore(favBtn, removeBtn);
             else actionsRight.appendChild(favBtn);
           } else {
-            favBtn.className = 'drawer-fav-btn' + (isFav ? ' active' : '');
+            favBtn.className = 'drawer-fav-btn fav-btn' + (isFav ? ' active' : '');
+            favBtn.setAttribute('data-song-id', song ? (song.id || '') : '');
             favBtn.title = isFav ? '已收藏' : '收藏';
             const svg = favBtn.querySelector('svg');
             if (svg) svg.setAttribute('fill', isFav ? 'currentColor' : 'none');

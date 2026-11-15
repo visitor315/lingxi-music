@@ -388,7 +388,7 @@ function renderDrawerList() {
     const isFav = !!(song.isFav || (typeof ALL_LIBRARY_SONGS !== 'undefined' && ALL_LIBRARY_SONGS.some(s => s && s.id === song.id && s.isFav)));
     const safeArtist = escapeHtml(String(song.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' '));
     return `
-      <div class="drawer-song-row ${isCurrent ? 'playing' : ''} ${isCurPaused ? 'is-paused' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="playSongAtQueue(${idx})">
+      <div class="drawer-song-row ripple-btn ${isCurrent ? 'playing' : ''} ${isCurPaused ? 'is-paused' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="playSongAtQueue(${idx})">
         <div class="drawer-song-index-col">
           ${isCurrent ? `
             <div class="drawer-playing-bars ${isCurPaused ? 'paused' : ''}">
@@ -405,12 +405,12 @@ function renderDrawerList() {
         </div>
         <div class="drawer-song-actions-right">
           ${isCurrent ? `
-            <div class="drawer-fav-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleQueueSongFav(${idx}, this)" title="${isFav ? '已收藏' : '收藏'}">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <div class="drawer-fav-btn fav-btn ${isFav ? 'active' : ''}" data-song-id="${escapeHtml(song.id || '')}" onclick="event.stopPropagation(); toggleQueueSongFav(${idx}, this, event)" title="${isFav ? '已收藏' : '收藏'}">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.8 3.5 C 9.8 3.5 11.2 4.6 12 6.1 C 12.8 4.6 14.2 3.5 16.2 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z"/></svg>
             </div>
           ` : ''}
           <div class="drawer-remove-btn" onclick="event.stopPropagation(); removeSongFromQueueByIndex(${idx}, event)" title="移除">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.38" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.38" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </div>
         </div>
       </div>
@@ -455,7 +455,10 @@ function openAddToPlaylistFromDrawer() {
   toast('已将当前播放队列收录');
 }
 
-function toggleQueueSongFav(idx, btn) {
+function toggleQueueSongFav(idx, btn, event) {
+  if (event && event.stopPropagation) {
+    event.stopPropagation();
+  }
   const song = currentPlaybackQueue[idx];
   if (!song) return;
   if (typeof toggleSongFav === 'function') {

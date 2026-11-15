@@ -572,23 +572,22 @@ body.night .choose-sheet-confirm-btn {
 }
 
 
-/* 播放列表行：对标歌曲操作菜单左侧 24px 内边距，放置 1234 序号列 */
+/* 播放列表行：左右内边距适度收敛 (左18px 右16px)，为歌名提供更充足舒展空间，复用全局物理水波纹 */
 .drawer-song-row {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 13px 20px 13px 24px !important;
+  padding: 13px 16px 13px 18px !important;
   cursor: pointer !important;
   -webkit-tap-highlight-color: transparent !important;
-  transition: background-color 0.12s ease !important;
+  background: transparent !important;
   box-sizing: border-box !important;
   width: 100% !important;
-}
-.drawer-song-row:active {
-  background: rgba(0, 0, 0, 0.035) !important;
-}
-body.night .drawer-song-row:active {
-  background: rgba(255, 255, 255, 0.05) !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transition: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
 }
 /* 歌曲序号列：对标歌曲操作菜单左侧位置，居中 26px 方块，右间距收敛为 2px */
 .drawer-song-index-col {
@@ -736,21 +735,50 @@ body.night .drawer-playing-bars .bar {
   flex-shrink: 0 !important;
 }
 .drawer-fav-btn {
-  width: 24px !important;
-  height: 24px !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   color: var(--ink-gray) !important;
   cursor: pointer !important;
   -webkit-tap-highlight-color: transparent !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+.drawer-fav-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+  display: block !important;
+  pointer-events: none !important;
+}
+.drawer-fav-btn svg path {
+  transition: fill 0.15s ease, stroke 0.15s ease;
 }
 .drawer-fav-btn.active {
   color: var(--brand-red, #BA3B36) !important;
 }
+body.night .drawer-fav-btn.active {
+  color: #E06C66 !important;
+}
+.drawer-fav-btn.active svg path {
+  fill: currentColor !important;
+  stroke: none !important;
+}
+.drawer-fav-btn:not(.active) svg path {
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.6 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
 .drawer-remove-btn {
-  width: 32px !important;
-  height: 32px !important;
+  width: 30px !important;
+  height: 30px !important;
   padding: 0 !important;
   display: flex !important;
   align-items: center !important;
@@ -760,8 +788,8 @@ body.night .drawer-playing-bars .bar {
   -webkit-tap-highlight-color: transparent !important;
 }
 .drawer-remove-btn svg {
-  width: 24px !important;
-  height: 24px !important;
+  width: 22px !important;
+  height: 22px !important;
   stroke-width: 1.38 !important;
 }
 .drawer-remove-btn:active, .drawer-fav-btn:active {

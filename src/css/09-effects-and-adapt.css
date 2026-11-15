@@ -281,7 +281,7 @@ body.night {
   --ripple-solid-color: rgba(255, 255, 255, 0.12);
 }
 
-.ripple-btn, .group-menu-item, .cap-switch-row, .settings-item-row, .song-row, .discover-card-row, .library-album-pill, .playlist-shelf-card, .header-search-btn, .side-menu-item, .settings-night-chip, .voice-modal-btn, .modern-pill-btn, .icon-btn, .nav-btn, .color-option-row, .popup-menu-item, .modal-action-btn, .drawer-row {
+.ripple-btn, .group-menu-item, .cap-switch-row, .settings-item-row, .song-row, .drawer-song-row, .discover-card-row, .library-album-pill, .playlist-shelf-card, .header-search-btn, .side-menu-item, .settings-night-chip, .voice-modal-btn, .modern-pill-btn, .icon-btn, .nav-btn, .color-option-row, .popup-menu-item, .modal-action-btn, .drawer-row {
   position: relative;
   overflow: hidden !important;
   -webkit-tap-highlight-color: transparent !important;
