@@ -208,6 +208,8 @@ function switchHomeNavTab(tab, immediate = false) {
   if (targetTab === 'fav') {
     document.body.classList.remove('delay-mini-player');
     document.body.classList.add('home-on-fav');
+    const header = document.getElementById('listenHeaderBar');
+    if (header) header.classList.remove('header-scrolled');
     if (tabNavFav) tabNavFav.classList.add('active');
     if (tabNavDiscover) tabNavDiscover.classList.remove('active');
     renderFavPane();

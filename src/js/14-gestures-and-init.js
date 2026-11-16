@@ -204,6 +204,16 @@ window.addEventListener('load', () => {
     const textEl = document.getElementById('discoverPullRefreshText');
     if (!scrollEl || !indicator || !textEl) return;
 
+    scrollEl.addEventListener('scroll', () => {
+      const header = document.getElementById('listenHeaderBar');
+      if (!header) return;
+      if (scrollEl.scrollTop > 8) {
+        header.classList.add('header-scrolled');
+      } else {
+        header.classList.remove('header-scrolled');
+      }
+    }, { passive: true });
+
     let touchStartY = 0;
     let touchStartX = 0;
     let isPulling = false;

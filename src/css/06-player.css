@@ -1331,17 +1331,17 @@ body.night .home-page-pane.fav-page-pane.view-player-full {
 }
 
 .home-page-pane.fav-page-pane.view-player-full .player-controls-panel {
-  padding: 6px 22px calc(42px + var(--safe-bottom, 0px)) !important;
+  padding: 6px 22px calc(66px + var(--safe-bottom, 0px)) !important;
   z-index: 30 !important;
 }
 
-/* 心选页面进度条两端略微变短内缩，更显雅致精巧 */
+/* 心选页面进度条两端长度回调微缩，精致与开阔兼备 */
 #paneFav .progress-container {
-  padding: 0 10px !important;
+  padding: 0 4px !important;
   box-sizing: border-box !important;
 }
 
-/* 心选页面隐藏播放顺序与播放列表按钮，核心播控居中排列 */
+/* 心选页面隐藏播放顺序与播放列表按钮，核心播控居中排列，上下边距视觉对称均等 */
 #paneFav .main-buttons-row #playModeBtn,
 #paneFav .main-buttons-row button[onclick*="openPlaylistDrawer"] {
   display: none !important;
@@ -1350,6 +1350,8 @@ body.night .home-page-pane.fav-page-pane.view-player-full {
 #paneFav .main-buttons-row {
   justify-content: center !important;
   gap: 40px !important;
+  margin: 8px 0 4px !important;
+  padding: 6px 0 !important;
 }
 
 /* 当首页在心选唱片机面板时，顶栏与底栏适配为沉浸式高雅通透风，悬浮播放胶囊自动隐去（物理绝对静止，严禁位移动画） */

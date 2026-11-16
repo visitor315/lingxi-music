@@ -426,7 +426,6 @@ body.apk-mode.home-on-fav .listen-header-bar {
   right: 0 !important;
   z-index: 50 !important;
   box-sizing: border-box !important;
-  transition: background-color 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 /* 首页模式下，主滚动容器撑满屏幕全高（0 到 100%），心选与发现各自独立滚动 */
@@ -449,23 +448,27 @@ body.apk-mode.home-on-fav .xianyin-content-scroll {
   padding-bottom: calc(122px + var(--safe-bottom, 0px)) !important;
 }
 
-/* 在心选模式下：顶栏完全透明，底栏完全透明（选择器高权重覆盖默认日间白底） */
-body.apk-mode.home-on-fav .listen-header-bar:not(.mine-cloud-top-bar),
-body.home-on-fav .listen-header-bar:not(.mine-cloud-top-bar),
-body.apk-mode.home-on-fav .listen-header-bar,
-body.home-on-fav .listen-header-bar {
-  background: transparent !important;
-}
-
-/* 首页 Header 在心选以及横滑转场期间保持完全透明，深浅色随滑动自然平移，绝不提前闪白覆盖唱片 */
+/* 首页 Header 永久保持完全通透，绝不在切 Tab 瞬间赋加或撤销任何背景色，物理级彻底杜绝闪白 */
+body.on-home-view .listen-header-bar,
+body.apk-mode.on-home-view .listen-header-bar,
 body.home-on-fav .listen-header-bar,
+body.apk-mode.home-on-fav .listen-header-bar,
 body.delay-mini-player .listen-header-bar {
   background: transparent !important;
 }
 
-/* 仅在完全落定在发现页且非切屏中时，顶栏才拥有浅色宣纸背景以在后续滚动时遮盖推荐卡片 */
-body.on-home-view:not(.home-on-fav):not(.delay-mini-player) .listen-header-bar {
+/* 心选状态下 Header 及任何状态绝对保持 100% 完全透明，严禁任何实体背景 */
+body.home-on-fav .listen-header-bar,
+body.apk-mode.home-on-fav .listen-header-bar,
+body.home-on-fav .listen-header-bar.header-scrolled {
+  background: transparent !important;
+}
+
+/* 仅在发现页实际向上滚动列表浏览卡片时，才柔和叠加上宣纸背景遮盖滚入的卡片 */
+body.on-home-view:not(.home-on-fav) .listen-header-bar.header-scrolled,
+body.apk-mode.on-home-view:not(.home-on-fav) .listen-header-bar.header-scrolled {
   background: var(--bg-page) !important;
+  transition: background-color 0.2s ease !important;
 }
 
 /* 顶栏图标与文字 0.28s 平滑同步过渡，绝不分步跳动 */
