@@ -17,7 +17,7 @@
 .discover-hero-card {
   width: 142px;
   height: 176px;
-  border-radius: 9px;
+  border-radius: 6px;
   overflow: hidden;
   position: relative;
   flex-shrink: 0;
@@ -109,8 +109,8 @@
   text-overflow: ellipsis;
 }
 .hero-card-play {
-  width: 22px;
-  height: 22px;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -118,8 +118,8 @@
   flex-shrink: 0;
 }
 .hero-card-play svg {
-  width: 15px;
-  height: 15px;
+  width: 23px;
+  height: 23px;
   fill: currentColor;
   stroke: none;
 }
@@ -162,19 +162,6 @@
   display: inline-flex;
   align-items: center;
 }
-.discover-section-more {
-  color: var(--ink-light);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 4px 0;
-  font-size: 12px;
-  gap: 2px;
-}
-.discover-section-more:active {
-  opacity: 0.6;
-}
 
 /* 推荐横滑三行歌单流（右侧露出一截下一列） */
 .discover-columns-scroll {
@@ -210,7 +197,7 @@
 .discover-card-cover-wrap {
   width: 50px;
   height: 50px;
-  border-radius: 5px;
+  border-radius: 3px;
   overflow: hidden;
   position: relative;
   flex-shrink: 0;
@@ -221,7 +208,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  border-radius: 5px;
+  border-radius: 3px;
 }
 .discover-card-info {
   flex: 1;
@@ -266,8 +253,8 @@ body.night .discover-card-tag {
   min-width: 0;
 }
 .discover-card-play-btn {
-  width: 24px;
-  height: 30px;
+  width: 32px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -279,8 +266,8 @@ body.night .discover-card-play-btn {
   color: #8F8D84;
 }
 .discover-card-play-btn svg {
-  width: 12px;
-  height: 12px;
+  width: 19px;
+  height: 19px;
   fill: currentColor;
   stroke: none;
 }
@@ -304,20 +291,10 @@ body.night .discover-card-play-btn {
   -webkit-tap-highlight-color: transparent;
 }
 .playlist-shelf-card:active { opacity: 0.85; }
-.playlist-shelf-stack {
-  width: 86%;
-  height: 5px;
-  margin: 0 auto -2px;
-  border-radius: 4px 4px 0 0;
-  background: rgba(22, 23, 24, 0.1);
-}
-body.night .playlist-shelf-stack {
-  background: rgba(255, 255, 255, 0.12);
-}
 .playlist-shelf-cover-wrap {
   width: 112px;
   height: 112px;
-  border-radius: 8px;
+  border-radius: 4px;
   overflow: hidden;
   position: relative;
   background: var(--claude-pill-bg);
@@ -354,17 +331,20 @@ body.night .playlist-shelf-stack {
 }
 .playlist-shelf-play-dot {
   position: absolute;
-  right: 7px;
-  bottom: 7px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.34);
-  backdrop-filter: blur(4px);
+  right: 4px;
+  bottom: 4px;
+  width: 36px;
+  height: 36px;
+  background: transparent;
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
+}
+.playlist-shelf-play-dot svg {
+  width: 21px;
+  height: 21px;
 }
 .playlist-shelf-title {
   margin-top: 6px;

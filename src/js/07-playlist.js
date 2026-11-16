@@ -59,7 +59,7 @@ function getDiscoverHeroCardConfigs() {
   return [
     {
       id: 'daily',
-      badge: '随心听',
+      badge: '',
       title: '每日推荐',
       sub: dailySub,
       cover: dailyCover,

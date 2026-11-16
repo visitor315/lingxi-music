@@ -502,7 +502,7 @@ scrollbar-width: none;
 .discover-hero-card {
 width: 142px;
 height: 176px;
-border-radius: 9px;
+border-radius: 6px;
 overflow: hidden;
 position: relative;
 flex-shrink: 0;
@@ -594,8 +594,8 @@ overflow: hidden;
 text-overflow: ellipsis;
 }
 .hero-card-play {
-width: 22px;
-height: 22px;
+width: 32px;
+height: 32px;
 display: flex;
 align-items: center;
 justify-content: flex-end;
@@ -603,8 +603,8 @@ color: #FFFFFF;
 flex-shrink: 0;
 }
 .hero-card-play svg {
-width: 15px;
-height: 15px;
+width: 23px;
+height: 23px;
 fill: currentColor;
 stroke: none;
 }
@@ -645,19 +645,6 @@ color: var(--ink-dark);
 display: inline-flex;
 align-items: center;
 }
-.discover-section-more {
-color: var(--ink-light);
-display: flex;
-align-items: center;
-justify-content: center;
-cursor: pointer;
-padding: 4px 0;
-font-size: 12px;
-gap: 2px;
-}
-.discover-section-more:active {
-opacity: 0.6;
-}
 /* 推荐横滑三行歌单流（右侧露出一截下一列） */
 .discover-columns-scroll {
 display: flex;
@@ -691,7 +678,7 @@ opacity: 1 !important;
 .discover-card-cover-wrap {
 width: 50px;
 height: 50px;
-border-radius: 5px;
+border-radius: 3px;
 overflow: hidden;
 position: relative;
 flex-shrink: 0;
@@ -702,7 +689,7 @@ width: 100%;
 height: 100%;
 object-fit: cover;
 display: block;
-border-radius: 5px;
+border-radius: 3px;
 }
 .discover-card-info {
 flex: 1;
@@ -747,8 +734,8 @@ text-overflow: ellipsis;
 min-width: 0;
 }
 .discover-card-play-btn {
-width: 24px;
-height: 30px;
+width: 32px;
+height: 34px;
 display: flex;
 align-items: center;
 justify-content: flex-end;
@@ -760,8 +747,8 @@ body.night .discover-card-play-btn {
 color: #8F8D84;
 }
 .discover-card-play-btn svg {
-width: 12px;
-height: 12px;
+width: 19px;
+height: 19px;
 fill: currentColor;
 stroke: none;
 }
@@ -783,20 +770,10 @@ cursor: pointer;
 -webkit-tap-highlight-color: transparent;
 }
 .playlist-shelf-card:active { opacity: 0.85; }
-.playlist-shelf-stack {
-width: 86%;
-height: 5px;
-margin: 0 auto -2px;
-border-radius: 4px 4px 0 0;
-background: rgba(22, 23, 24, 0.1);
-}
-body.night .playlist-shelf-stack {
-background: rgba(255, 255, 255, 0.12);
-}
 .playlist-shelf-cover-wrap {
 width: 112px;
 height: 112px;
-border-radius: 8px;
+border-radius: 4px;
 overflow: hidden;
 position: relative;
 background: var(--claude-pill-bg);
@@ -833,17 +810,20 @@ gap: 3px;
 }
 .playlist-shelf-play-dot {
 position: absolute;
-right: 7px;
-bottom: 7px;
-width: 24px;
-height: 24px;
-border-radius: 50%;
-background: rgba(0, 0, 0, 0.34);
-backdrop-filter: blur(4px);
+right: 4px;
+bottom: 4px;
+width: 36px;
+height: 36px;
+background: transparent;
 color: #FFFFFF;
 display: flex;
 align-items: center;
 justify-content: center;
+filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
+}
+.playlist-shelf-play-dot svg {
+width: 21px;
+height: 21px;
 }
 .playlist-shelf-title {
 margin-top: 6px;
@@ -2274,8 +2254,8 @@ gap: 8px;
 flex-shrink: 0;
 }
 .mini-ctrl-play-btn {
-width: 30px;
-height: 30px;
+width: 26px;
+height: 26px;
 border-radius: 50%;
 background: none;
 border: none;
@@ -2297,12 +2277,12 @@ transform: rotate(-90deg);
 pointer-events: none;
 }
 .mini-progress-track {
-stroke: rgba(22, 23, 24, 0.16);
+stroke: rgba(22, 23, 24, 0.24);
 stroke-width: 1.5;
 fill: none;
 }
 body.night .mini-progress-track {
-stroke: rgba(255, 255, 255, 0.18);
+stroke: rgba(255, 255, 255, 0.26);
 }
 .progress-ring-fill {
 stroke: var(--ink-black);
@@ -2315,16 +2295,16 @@ stroke-dashoffset: 87.965;
 transition: stroke-dashoffset 0.25s linear, opacity 0.2s ease;
 }
 .mini-play-glyph {
-width: 12px;
-height: 12px;
+width: 15px;
+height: 15px;
 display: flex;
 align-items: center;
 justify-content: center;
 color: var(--ink-black);
 }
 .mini-play-glyph svg {
-width: 11px;
-height: 11px;
+width: 15px;
+height: 15px;
 fill: currentColor;
 stroke: none;
 }
@@ -14157,9 +14137,6 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
         <div class="discover-section-title-wrap" onclick="playDiscoverSection(${secIdx})">
           <span class="discover-section-title">${escapeHtml(sec.title)}</span>
         </div>
-        <div class="discover-section-more" onclick="refreshRecommendations(true)" title="换一组推荐">
-          <span>换一批</span>
-        </div>
       </div>
       <div class="discover-columns-scroll">
         ${cols.map((colSongs, colIdx) => `
@@ -14548,7 +14525,6 @@ function renderNeteasePlaylistCardsHtml(list) {
   if (!Array.isArray(list) || list.length === 0) return '';
   return list.map(item => `
     <div class="playlist-shelf-card ripple-btn" onclick="openNeteaseOnlinePlaylistDetail('${item.id}')">
-      <div class="playlist-shelf-stack"></div>
       <div class="playlist-shelf-cover-wrap">
         ${item.cover ? `<img src="${item.cover}" class="playlist-shelf-cover" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
         <div class="playlist-shelf-fallback" style="display:${item.cover ? 'none' : 'flex'};">
@@ -14559,7 +14535,7 @@ function renderNeteasePlaylistCardsHtml(list) {
           <span>${escapeHtml(item.playCountText || `${item.trackCount}首`)}</span>
         </div>
         <div class="playlist-shelf-play-dot" onclick="event.stopPropagation(); playNeteaseOnlinePlaylistFast('${item.id}')" title="播放歌单">
-          <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
         </div>
       </div>
       <div class="playlist-shelf-title">${escapeHtml(item.name)}</div>
@@ -14613,14 +14589,19 @@ function renderDiscoverPane() {
   const curPlayingSong = currentPlaybackQueue[currentIndex];
   const firstSectionHtml = buildDiscoverSectionHtml(currentDiscoverSections[0], 0, curPlayingSong);
   const playlistShelfHtml = buildDiscoverPlaylistShelfHtml();
-  const restSectionsHtml = currentDiscoverSections.slice(1).map((sec, idx) =>
-    buildDiscoverSectionHtml(sec, idx + 1, curPlayingSong)
+  // 第二个推荐板块（猜你喜欢...好歌）与推荐歌单货架交换位置
+  const secondSectionHtml = currentDiscoverSections.length > 1
+    ? buildDiscoverSectionHtml(currentDiscoverSections[1], 1, curPlayingSong)
+    : '';
+  const restSectionsHtml = currentDiscoverSections.slice(2).map((sec, idx) =>
+    buildDiscoverSectionHtml(sec, idx + 2, curPlayingSong)
   ).join('');
 
   container.innerHTML = `
     <div class="discover-sections-wrap">
-      ${playlistShelfHtml}
       ${firstSectionHtml}
+      ${secondSectionHtml}
+      ${playlistShelfHtml}
       ${restSectionsHtml}
     </div>
   `;
@@ -15896,7 +15877,7 @@ function getDiscoverHeroCardConfigs() {
   return [
     {
       id: 'daily',
-      badge: '随心听',
+      badge: '',
       title: '每日推荐',
       sub: dailySub,
       cover: dailyCover,

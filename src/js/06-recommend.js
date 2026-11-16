@@ -1306,9 +1306,6 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
         <div class="discover-section-title-wrap" onclick="playDiscoverSection(${secIdx})">
           <span class="discover-section-title">${escapeHtml(sec.title)}</span>
         </div>
-        <div class="discover-section-more" onclick="refreshRecommendations(true)" title="换一组推荐">
-          <span>换一批</span>
-        </div>
       </div>
       <div class="discover-columns-scroll">
         ${cols.map((colSongs, colIdx) => `
@@ -1697,7 +1694,6 @@ function renderNeteasePlaylistCardsHtml(list) {
   if (!Array.isArray(list) || list.length === 0) return '';
   return list.map(item => `
     <div class="playlist-shelf-card ripple-btn" onclick="openNeteaseOnlinePlaylistDetail('${item.id}')">
-      <div class="playlist-shelf-stack"></div>
       <div class="playlist-shelf-cover-wrap">
         ${item.cover ? `<img src="${item.cover}" class="playlist-shelf-cover" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
         <div class="playlist-shelf-fallback" style="display:${item.cover ? 'none' : 'flex'};">
@@ -1708,7 +1704,7 @@ function renderNeteasePlaylistCardsHtml(list) {
           <span>${escapeHtml(item.playCountText || `${item.trackCount}首`)}</span>
         </div>
         <div class="playlist-shelf-play-dot" onclick="event.stopPropagation(); playNeteaseOnlinePlaylistFast('${item.id}')" title="播放歌单">
-          <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
         </div>
       </div>
       <div class="playlist-shelf-title">${escapeHtml(item.name)}</div>
@@ -1762,14 +1758,19 @@ function renderDiscoverPane() {
   const curPlayingSong = currentPlaybackQueue[currentIndex];
   const firstSectionHtml = buildDiscoverSectionHtml(currentDiscoverSections[0], 0, curPlayingSong);
   const playlistShelfHtml = buildDiscoverPlaylistShelfHtml();
-  const restSectionsHtml = currentDiscoverSections.slice(1).map((sec, idx) =>
-    buildDiscoverSectionHtml(sec, idx + 1, curPlayingSong)
+  // 第二个推荐板块（猜你喜欢...好歌）与推荐歌单货架交换位置
+  const secondSectionHtml = currentDiscoverSections.length > 1
+    ? buildDiscoverSectionHtml(currentDiscoverSections[1], 1, curPlayingSong)
+    : '';
+  const restSectionsHtml = currentDiscoverSections.slice(2).map((sec, idx) =>
+    buildDiscoverSectionHtml(sec, idx + 2, curPlayingSong)
   ).join('');
 
   container.innerHTML = `
     <div class="discover-sections-wrap">
-      ${playlistShelfHtml}
       ${firstSectionHtml}
+      ${secondSectionHtml}
+      ${playlistShelfHtml}
       ${restSectionsHtml}
     </div>
   `;
