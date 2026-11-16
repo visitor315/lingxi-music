@@ -364,7 +364,7 @@ function playCurFavSong() {
 }
 
 function toggleFavPlayState() {
-  if (isCurFavSongActivePlaying()) {
+  if (isCurFavSongInPlayback()) {
     togglePlayState();
     syncFavTurntableState();
   } else {
@@ -2448,6 +2448,11 @@ function togglePlayMode() {
 
 function playPrev() {
   if (!currentPlaybackQueue.length) return;
+  const curSong = currentPlaybackQueue[currentIndex];
+  if (curSong && curSong.isFavTrack && typeof playFavPrev === 'function') {
+    playFavPrev();
+    return;
+  }
   if (playMode === 'random') {
     // 随机模式：优先从播放历史栈回退到上一首实际听过的歌，栈空时才随机兜底
     const histIdx = popRandomPlayHistory();
@@ -2473,6 +2478,11 @@ function playPrev() {
 
 function playNext() {
   if (!currentPlaybackQueue.length) return;
+  const curSong = currentPlaybackQueue[currentIndex];
+  if (curSong && curSong.isFavTrack && typeof playFavNext === 'function') {
+    playFavNext();
+    return;
+  }
   if (isDiscoverRecommendationQueue && currentIndex >= currentPlaybackQueue.length - 3) {
     if (typeof ensureMoreRecommendationsSilently === 'function') {
       ensureMoreRecommendationsSilently();
@@ -2657,6 +2667,42 @@ function updateUI() {
   if (fullArtist && song) fullArtist.textContent = song.artist;
   const totTime = document.getElementById('totalTime');
   if (totTime && song) totTime.textContent = formatTime(song.duration);
+
+  // 严格同步心选唱片机界面的歌曲元数据 (歌名、歌手、时长、音源标签、封面与红心状态)
+  const favFullTitle = document.getElementById('favFullPlayerSongTitle');
+  const favFullArtist = document.getElementById('favFullPlayerArtist');
+  const favTotTime = document.getElementById('favTotalTime');
+  const favBottomHeart = document.getElementById('favBottomHeartBtn');
+  const favSrcTag = document.getElementById('favPlayerSourceTag');
+  const favSrcLbl = document.getElementById('favPlayerSourceLabel');
+  const favCenterEl = document.getElementById('favTurntableCenter');
+
+  if (song && (song.isFavTrack || isCurFavSongInPlayback() || document.body.classList.contains('home-on-fav'))) {
+    if (favFullTitle) favFullTitle.textContent = song.title || '灵犀音乐';
+    if (favFullArtist) favFullArtist.textContent = song.artist || '随心聆听';
+    if (favTotTime) favTotTime.textContent = formatTime(song.duration || 180);
+    if (favBottomHeart) favBottomHeart.classList.toggle('unfav', !song.isFav);
+    if (favSrcTag) {
+      if (!song.isLocal && song.title) {
+        favSrcTag.style.display = 'inline-flex';
+        const srcTxt = (typeof SOURCE_DISPLAY_NAMES !== 'undefined' && SOURCE_DISPLAY_NAMES[song.source]) ? SOURCE_DISPLAY_NAMES[song.source] : '网易云';
+        if (favSrcLbl) favSrcLbl.textContent = srcTxt;
+        else favSrcTag.textContent = srcTxt;
+      } else {
+        favSrcTag.style.display = 'none';
+      }
+    }
+    if (favCenterEl && song.cover) {
+      favCenterEl.style.background = `url('${song.cover}') center/cover no-repeat`;
+      favCenterEl.innerHTML = '';
+    }
+    if (Array.isArray(curatedFavRecommendSongs)) {
+      const matchIdx = curatedFavRecommendSongs.findIndex(s => s && (s.id === song.id || s.onlineId === song.onlineId || (s.title === song.title && s.artist === song.artist)));
+      if (matchIdx !== -1) {
+        currentFavRecommendIndex = matchIdx;
+      }
+    }
+  }
 
   if (typeof syncFavTurntableState === 'function') {
     syncFavTurntableState();
