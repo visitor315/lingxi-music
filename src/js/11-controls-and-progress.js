@@ -1,9 +1,11 @@
 /* ================== 歌曲进度条拖动核心引擎（支持触屏触摸滑动与鼠标平滑拖拽） ================== */
 let isDraggingProgressBar = false;
 let dragSafetyTimer = null;
+let activeDragBarIsFav = false;
 
-function setDragProgressState(isDragging) {
+function setDragProgressState(isDragging, isFav = false) {
   isDraggingProgressBar = isDragging;
+  activeDragBarIsFav = isFav;
   if (dragSafetyTimer) clearTimeout(dragSafetyTimer);
   if (isDragging) {
     // 8秒无动作自动释放拖拽锁定，防止因触摸中断或手机手势导航导致的锁死
@@ -16,8 +18,7 @@ function setDragProgressState(isDragging) {
   }
 }
 
-function initProgressBarDrag() {
-  const barWrap = document.getElementById('seekBarWrap') || document.querySelector('.seek-bar-wrap');
+function setupSingleProgressBar(barWrap, isFav = false) {
   if (!barWrap || barWrap._dragInited) return;
   barWrap._dragInited = true;
 
@@ -25,18 +26,60 @@ function initProgressBarDrag() {
     const rect = barWrap.getBoundingClientRect();
     if (rect.width <= 0) return;
     const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+
+    let duration = 180;
     const curSong = currentPlaybackQueue[currentIndex];
-    const nd = (isNativeAudioSupported && window.AndroidBridge.getNativeDuration) ? window.AndroidBridge.getNativeDuration() : 0;
-    const duration = (nd > 0) ? nd : ((curSong && curSong.duration > 0) ? curSong.duration : (!isNaN(audioPlayer.duration) && audioPlayer.duration > 0 ? audioPlayer.duration : 180));
+    const favSong = typeof getCurFavRecommendSong === 'function' ? getCurFavRecommendSong() : null;
+
+    if (isFav) {
+      const isCurFavInQueue = curSong && favSong && (curSong.id === favSong.id || curSong.onlineId === favSong.onlineId || (curSong.title === favSong.title && curSong.artist === favSong.artist));
+      const nd = (isCurFavInQueue && isNativeAudioSupported && window.AndroidBridge.getNativeDuration) ? window.AndroidBridge.getNativeDuration() : 0;
+      if (nd > 0) duration = nd;
+      else if (isCurFavInQueue && curSong && curSong.duration > 0) duration = curSong.duration;
+      else if (favSong && favSong.duration > 0) duration = favSong.duration;
+      else if (isCurFavInQueue && !isNaN(audioPlayer.duration) && audioPlayer.duration > 0) duration = audioPlayer.duration;
+    } else {
+      const nd = (isNativeAudioSupported && window.AndroidBridge.getNativeDuration) ? window.AndroidBridge.getNativeDuration() : 0;
+      duration = (nd > 0) ? nd : ((curSong && curSong.duration > 0) ? curSong.duration : (!isNaN(audioPlayer.duration) && audioPlayer.duration > 0 ? audioPlayer.duration : 180));
+    }
+
     const targetSec = Math.min(ratio * duration, duration);
     const pct = (ratio * 100).toFixed(1);
 
-    const seekFill = document.getElementById('seekFill');
-    if (seekFill) seekFill.style.width = pct + '%';
-    const seekThumb = document.getElementById('seekThumb');
-    if (seekThumb) seekThumb.style.left = pct + '%';
-    const curTimeEl = document.getElementById('curTime');
-    if (curTimeEl) curTimeEl.textContent = formatTime(targetSec);
+    if (isFav) {
+      const favSeekFill = document.getElementById('favSeekFill');
+      if (favSeekFill) favSeekFill.style.width = pct + '%';
+      const favSeekThumb = document.getElementById('favSeekThumb');
+      if (favSeekThumb) favSeekThumb.style.left = pct + '%';
+      const favCurTimeEl = document.getElementById('favCurTime');
+      if (favCurTimeEl) favCurTimeEl.textContent = formatTime(targetSec);
+    } else {
+      const seekFill = document.getElementById('seekFill');
+      if (seekFill) seekFill.style.width = pct + '%';
+      const seekThumb = document.getElementById('seekThumb');
+      if (seekThumb) seekThumb.style.left = pct + '%';
+      const curTimeEl = document.getElementById('curTime');
+      if (curTimeEl) curTimeEl.textContent = formatTime(targetSec);
+    }
+
+    // 若心选当前处于队列就绪状态，双向互相同步
+    if (typeof isCurFavSongInPlayback === 'function' && isCurFavSongInPlayback()) {
+      if (isFav) {
+        const seekFill = document.getElementById('seekFill');
+        if (seekFill) seekFill.style.width = pct + '%';
+        const seekThumb = document.getElementById('seekThumb');
+        if (seekThumb) seekThumb.style.left = pct + '%';
+        const curTimeEl = document.getElementById('curTime');
+        if (curTimeEl) curTimeEl.textContent = formatTime(targetSec);
+      } else {
+        const favSeekFill = document.getElementById('favSeekFill');
+        if (favSeekFill) favSeekFill.style.width = pct + '%';
+        const favSeekThumb = document.getElementById('favSeekThumb');
+        if (favSeekThumb) favSeekThumb.style.left = pct + '%';
+        const favCurTimeEl = document.getElementById('favCurTime');
+        if (favCurTimeEl) favCurTimeEl.textContent = formatTime(targetSec);
+      }
+    }
 
     // 毫秒级歌词顺畅联动（安全防护，绝不阻断寻道进度）
     try {
@@ -60,6 +103,13 @@ function initProgressBarDrag() {
     }
 
     if (isCommit) {
+      if (isFav) {
+        const isCurFavInQueue = curSong && favSong && (curSong.id === favSong.id || curSong.onlineId === favSong.onlineId || (curSong.title === favSong.title && curSong.artist === favSong.artist));
+        if (!isCurFavInQueue && typeof playCurFavSong === 'function') {
+          playCurFavSong();
+        }
+      }
+
       currentSec = targetSec;
       isSeekingAudio = true;
       if (isNativeAudioSupported) {
@@ -90,7 +140,7 @@ function initProgressBarDrag() {
 
   // Pointer Events (现代浏览器与 Android WebView 统一精准触控事件)
   barWrap.addEventListener('pointerdown', (e) => {
-    setDragProgressState(true);
+    setDragProgressState(true, isFav);
     try { barWrap.setPointerCapture(e.pointerId); } catch(err) {}
     performSeek(e.clientX, false);
     e.stopPropagation();
@@ -98,14 +148,14 @@ function initProgressBarDrag() {
   }, { passive: false });
 
   barWrap.addEventListener('pointermove', (e) => {
-    if (!isDraggingProgressBar) return;
+    if (!isDraggingProgressBar || activeDragBarIsFav !== isFav) return;
     performSeek(e.clientX, false);
     e.stopPropagation();
     e.preventDefault();
   }, { passive: false });
 
   barWrap.addEventListener('pointerup', (e) => {
-    if (!isDraggingProgressBar) return;
+    if (!isDraggingProgressBar || activeDragBarIsFav !== isFav) return;
     setDragProgressState(false);
     try { barWrap.releasePointerCapture(e.pointerId); } catch(err) {}
     performSeek(e.clientX, true);
@@ -114,17 +164,28 @@ function initProgressBarDrag() {
   }, { passive: false });
 
   barWrap.addEventListener('pointercancel', (e) => {
-    if (!isDraggingProgressBar) return;
+    if (!isDraggingProgressBar || activeDragBarIsFav !== isFav) return;
     setDragProgressState(false);
     try { barWrap.releasePointerCapture(e.pointerId); } catch(err) {}
     syncProgress();
   });
+}
+
+function initProgressBarDrag() {
+  const barWrap = document.getElementById('seekBarWrap') || document.querySelector('.view-player-full .seek-bar-wrap');
+  if (barWrap) setupSingleProgressBar(barWrap, false);
+
+  const favBarWrap = document.getElementById('favSeekBarWrap') || document.querySelector('#paneFav .seek-bar-wrap');
+  if (favBarWrap) setupSingleProgressBar(favBarWrap, true);
+
+  if (window._globalDragEventsInited) return;
+  window._globalDragEventsInited = true;
 
   // 全局 Window 兜底，绝不卡死
   window.addEventListener('pointerup', (e) => {
     if (isDraggingProgressBar) {
       setDragProgressState(false);
-      performSeek(e.clientX, true);
+      syncProgress();
     }
   }, { passive: true });
 

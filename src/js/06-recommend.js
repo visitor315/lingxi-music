@@ -244,8 +244,12 @@ function getCurFavRecommendSong() {
 
 function isCurFavSongActivePlaying() {
   if (!isPlaying) return false;
+  return isCurFavSongInPlayback();
+}
+
+function isCurFavSongInPlayback() {
   const curPlaying = currentPlaybackQueue[currentIndex];
-  const favSong = getCurFavRecommendSong();
+  const favSong = typeof getCurFavRecommendSong === 'function' ? getCurFavRecommendSong() : null;
   if (!curPlaying || !favSong) return false;
   return (curPlaying.id === favSong.id || curPlaying.onlineId === favSong.onlineId || (curPlaying.title === favSong.title && curPlaying.artist === favSong.artist));
 }
@@ -316,7 +320,7 @@ function syncFavTurntableState() {
   const favTonearm = document.getElementById('favTonearm');
   if (favTonearm) favTonearm.classList.toggle('paused', !active);
 
-  if (!active) {
+  if (!isCurFavSongInPlayback() && !isDraggingProgressBar) {
     const favSeekFill = document.getElementById('favSeekFill');
     if (favSeekFill) favSeekFill.style.width = '0%';
     const favSeekThumb = document.getElementById('favSeekThumb');
@@ -401,6 +405,9 @@ function openFavCommentDrawer() {
 
 function renderFavPane() {
   renderFavTurntableUI();
+  if (typeof initProgressBarDrag === 'function') {
+    initProgressBarDrag();
+  }
 }
 
 function switchHomeNavTab(tab, immediate = false) {
@@ -2569,8 +2576,8 @@ function syncProgress(sampledSec) {
   const curTime = document.getElementById('curTime');
   if (curTime) curTime.textContent = formatTime(Math.min(currentSec, duration));
 
-  // 仅在当前播放的是心选曲目时，同步心选页面独立进度条
-  if (typeof isCurFavSongActivePlaying === 'function' && isCurFavSongActivePlaying()) {
+  // 仅在当前处于心选曲目队列时，同步心选页面独立进度条（拖动期间加锁不被覆盖）
+  if (typeof isCurFavSongInPlayback === 'function' && isCurFavSongInPlayback() && !isDraggingProgressBar) {
     const favSeekFill = document.getElementById('favSeekFill');
     if (favSeekFill) favSeekFill.style.width = pct + '%';
     const favSeekThumb = document.getElementById('favSeekThumb');

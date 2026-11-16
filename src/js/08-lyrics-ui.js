@@ -239,8 +239,10 @@ function handleDiscStageClick(e) {
 }
 
 function handleFavDiscStageClick(e) {
-  if (e && e.target && e.target.closest('.ctrl-btn, .player-action-btn, .player-quality-text, .seek-bar-wrap')) return;
-  openPlayerFull();
+  // 心选为独立常驻主页标签，点击空白处与唱盘保持静止，严禁触发跳转全屏播放详情页
+  if (e && e.stopPropagation) {
+    e.stopPropagation();
+  }
 }
 
 function openPureLyricsView() {

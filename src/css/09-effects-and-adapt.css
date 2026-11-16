@@ -551,7 +551,7 @@ body.home-on-fav .xianyin-bottom-nav .bottom-tab-title {
 }
 
 body.home-on-fav .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
-  color: #FFFFFF !important;
+  color: rgba(255, 255, 255, 0.82) !important;
   font-weight: 600 !important;
 }
 
