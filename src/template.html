@@ -542,30 +542,30 @@
 
 
 
-  <!-- 4. 歌单详情页（红心歌单展示玫瑰花，纯文本无 SVG 下拉菜单） -->
+  <!-- 4. 歌单详情页（对标参考图：顶栏左对齐分类标题 + 沉浸一体式通透排布 + 双大胶囊药丸） -->
 
   <div class="view-playlist-detail" id="viewPlaylistDetail">
 
     <div class="playlist-header-nav">
-      <button class="nav-btn fine-back ripple-btn" onclick="closePlaylistDetail()" title="返回">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"/>
-          <polyline points="12 19 5 12 12 5"/>
-        </svg>
-      </button>
-      <div class="playlist-nav-center-title" id="playlistNavCenterTitle">歌单详情</div>
+      <div class="playlist-nav-left-group">
+        <button class="nav-btn fine-back ripple-btn" onclick="closePlaylistDetail()" title="返回">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 18.5L8.5 12.5C8.2 12.2 8.2 11.8 8.5 11.5L14.5 5.5"/>
+          </svg>
+        </button>
+        <div class="playlist-nav-left-title" id="playlistNavCenterTitle">自建歌单</div>
+      </div>
       <div class="playlist-nav-actions">
         <button class="icon-btn playlist-nav-action-btn ripple-btn" onclick="openSearchView()" title="搜索歌曲">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
         </button>
         <button class="icon-btn playlist-nav-action-btn ripple-btn" onclick="togglePlaylistMenu(event)" title="更多选项">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-            <circle cx="12" cy="5" r="2.2"/>
-            <circle cx="12" cy="12" r="2.2"/>
-            <circle cx="12" cy="19" r="2.2"/>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="7" r="2.2"></circle>
+            <circle cx="12" cy="17" r="2.2"></circle>
           </svg>
         </button>
       </div>
@@ -636,7 +636,7 @@
       <div class="album-hero-presentation">
         <div class="playlist-hero-bg-backdrop" id="playlistHeroBgBackdrop"></div>
         <div class="playlist-hero-main-row">
-          <!-- 封面：左侧正方形大封面，右下角内嵌播放角标 -->
+          <!-- 封面：左侧正方形大封面，右下角内嵌播放角标（复用项目原版） -->
           <div class="hero-cover-container" onclick="playCuratedPlaylist()" title="播放歌单">
             <div class="hero-main-cover-frame" id="heroArtBox"></div>
             <div class="hero-cover-play-badge" title="播放">
@@ -659,18 +659,6 @@
             </div>
           </div>
         </div>
-
-        <!-- 双大药丸操作栏：【▶ 播放】 与 【+ 添加歌曲】（1:1 对标参考图 1） -->
-        <div class="playlist-hero-actions-row">
-          <button type="button" class="playlist-action-pill-card ripple-btn" onclick="playCuratedPlaylist()" title="播放歌单">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
-            <span>播放</span>
-          </button>
-          <button type="button" class="playlist-action-pill-card ripple-btn" onclick="openSearchView()" title="添加歌曲到歌单">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span>添加歌曲</span>
-          </button>
-        </div>
       </div>
 
       <div class="album-songs-drawer-card">
@@ -680,17 +668,23 @@
 
           <div class="drawer-toolbar-right">
             <button class="drawer-tool-icon-btn ripple-btn" onclick="togglePlaylistSortOrder()" title="排序">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="11" y2="14"/><polyline points="3 14 7 18 11 14"/>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 6h9"/>
+                <path d="M4 12h9"/>
+                <path d="M4 18h9"/>
+                <path d="M16 15l3 3 3-3"/>
+                <path d="M19 6v12"/>
               </svg>
             </button>
             <button class="drawer-tool-icon-btn ripple-btn" onclick="downloadCurrentPlaylist()" title="下载歌单">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="3.5" x2="12" y2="14"/>
+                <polyline points="8.5 10.5 12 14 15.5 10.5"/>
+                <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
               </svg>
             </button>
             <button class="drawer-tool-icon-btn ripple-btn" onclick="enterMultiSelectMode()" title="批量管理">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
               </svg>
             </button>

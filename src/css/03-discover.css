@@ -152,7 +152,7 @@
   user-select: none;
 }
 .discover-section-title {
-  font-size: 15.5px;
+  font-size: 16.5px;
   font-weight: 750;
   color: var(--ink-black);
   letter-spacing: -0.2px;
@@ -251,22 +251,10 @@
   min-width: 0;
 }
 .discover-card-tag {
-  background: transparent;
-  border: 1px solid rgba(22, 23, 24, 0.18);
-  color: var(--ink-gray);
-  font-size: 10px;
-  font-weight: 500;
-  padding: 1px 5px;
-  border-radius: 4px;
-  white-space: nowrap;
-  flex-shrink: 0;
-  line-height: 1.2;
-  box-sizing: border-box;
+  display: none !important;
 }
 body.night .discover-card-tag {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: var(--ink-light);
+  display: none !important;
 }
 .discover-card-artist {
   font-size: 12px;
@@ -380,7 +368,7 @@ body.night .playlist-shelf-stack {
 }
 .playlist-shelf-title {
   margin-top: 6px;
-  font-size: 14.5px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.35;
   color: var(--ink-black);
@@ -474,7 +462,7 @@ body.night .square-cover-wrap {
 }
 .square-card-title {
   margin-top: 8px;
-  font-size: 14.5px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.35;
   color: var(--ink-black);

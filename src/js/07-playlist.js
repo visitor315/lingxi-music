@@ -531,6 +531,7 @@ const toggleHomeSelectAllSongs = toggleSelectAllSongs;
 function syncMultiSelectRowsUi() {
   const containers = [
     document.getElementById('songsContainer'),
+    document.getElementById('playlistSongsBox'),
     document.getElementById('playlistDetailSongsList'),
     document.getElementById('songListContainer')
   ].filter(Boolean);
@@ -758,6 +759,25 @@ function renderPlaylistDetailSongsOnly() {
       const isSelected = selectedSongIndices.has(sIdx);
       const coverUrl = s.cover || '';
       const safeArtist = escapeHtml(String(s.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' '));
+      const safeAlbum = s.album ? escapeHtml(String(s.album).replace(/\s*[\/·]\s*/g, ' ')) : '';
+      
+      const isRecommendPlaylist = Boolean(
+        alb.isCurated ||
+        alb.id === 'alb_recommend' ||
+        alb.isOnlineNetease ||
+        alb.isRecommend ||
+        (alb.id && String(alb.id).startsWith('netease_')) ||
+        (alb.id && String(alb.id).startsWith('rec_'))
+      );
+      const albTitleClean = String(alb.title || '').trim().toLowerCase();
+      const songAlbumClean = String(s.album || '').trim().toLowerCase();
+      const isAlbumSameAsPlaylist = Boolean(albTitleClean && songAlbumClean && (albTitleClean === songAlbumClean || albTitleClean.includes(songAlbumClean) || songAlbumClean.includes(albTitleClean)));
+
+      // 推荐歌单严格只展示歌手名；自建歌单专辑名若与歌单名撞车也坚决不拼接
+      let metaText = safeArtist;
+      if (!isRecommendPlaylist && !isAlbumSameAsPlaylist && safeAlbum) {
+        metaText = `${safeArtist}-${safeAlbum}`;
+      }
       return `
         <div class="song-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''} ${isSelected ? 'selected' : ''}" data-song-id="${escapeHtml(s.id || '')}" data-song-idx="${sIdx}" onclick="handlePlaylistSongClick(${sIdx})">
           <div class="multi-select-check-box" onclick="event.stopPropagation(); toggleSongSelection(${sIdx})">
@@ -775,15 +795,10 @@ function renderPlaylistDetailSongsOnly() {
           <div class="song-info">
             <div class="song-title">${escapeHtml(s.title || '未知曲目')}</div>
             <div class="song-meta-line">
-              <span class="song-quality-tag">超清母带</span>
-              <div class="song-artist">${safeArtist}</div>
+              <div class="song-artist">${metaText}</div>
             </div>
           </div>
           <div class="song-actions-cluster">
-            ${(alb.id === 'alb_fav' || alb.hasRose) ? '' : `
-            <div class="fav-btn ${s.isFav ? 'active' : ''}" data-song-id="${s.id}" onclick="event.stopPropagation(); toggleSongFav('${s.id}', this, event)">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="${s.isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-            </div>`}
             <div class="more-dots-btn" onclick="openSongMenu(event, ${sIdx})">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
                 <circle cx="12" cy="7" r="2.2"></circle>
@@ -905,8 +920,16 @@ function openPlaylistDetail(idx) {
   exitHomeMultiSelectMode();
   activeRadioIndex = idx;
   const alb = VINYL_ALBUMS[idx];
+  let headerCategory = '自建歌单';
+  if (alb.id === 'alb_local') {
+    headerCategory = '本地歌曲';
+  } else if (alb.isCurated || alb.id === 'alb_recommend' || alb.isOnlineNetease || alb.isRecommend || (alb.id && String(alb.id).startsWith('netease_')) || (alb.id && String(alb.id).startsWith('rec_'))) {
+    headerCategory = '推荐歌单';
+  } else {
+    headerCategory = '自建歌单';
+  }
   const navTitleEl = document.getElementById('playlistNavCenterTitle');
-  if (navTitleEl) navTitleEl.textContent = alb.title || '歌单详情';
+  if (navTitleEl) navTitleEl.textContent = headerCategory;
   document.getElementById('heroTitle').textContent = alb.title;
   document.getElementById('heroAuthor').textContent = alb.author;
   const trackCountEl = document.getElementById('heroTrackCount');

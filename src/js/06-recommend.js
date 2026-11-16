@@ -1012,9 +1012,6 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
       <div class="discover-section-header">
         <div class="discover-section-title-wrap" onclick="playDiscoverSection(${secIdx})">
           <span class="discover-section-title">${escapeHtml(sec.title)}</span>
-          <span class="discover-section-chevron">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-          </span>
         </div>
         <div class="discover-section-more" onclick="refreshRecommendations(true)" title="换一组推荐">
           <span>换一批</span>
@@ -1028,7 +1025,6 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
               const isCurSong = curPlayingSong &&
                 (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist));
               const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
-              const tagText = formatCompactDiscoverTag(song.reason, colIdx * 3 + rowIdx + secIdx * 2);
 
               return `
                 <div class="discover-card-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
@@ -1046,7 +1042,6 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
                   <div class="discover-card-info">
                     <div class="discover-card-title">${escapeHtml(formatCleanTitle(song.name || song.title))}</div>
                     <div class="discover-card-meta">
-                      <span class="discover-card-tag">${escapeHtml(tagText)}</span>
                       <span class="discover-card-artist">${escapeHtml(formatCleanArtist(song.artist))}</span>
                     </div>
                   </div>
@@ -1063,67 +1058,380 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
   `;
 }
 
-function buildDiscoverPlaylistShelfHtml() {
-  const shelfCards = [];
-  const usedCovers = new Set();
+/* ================== 网易云真实推荐歌单体系（对接官方免加密公开接口） ================== */
+const NETEASE_PLAYLIST_CACHE_KEY = 'lingxi_netease_playlists_cache_v2';
 
-  function pickUniqueCover(list) {
-    if (!Array.isArray(list)) return '';
-    const uniqueHit = list.find(s => {
-      const c = normalizeHighResCoverUrl(s && (s.cover || s.pic));
-      return c && String(c).startsWith('http') && !usedCovers.has(c);
-    });
-    if (uniqueHit) return normalizeHighResCoverUrl(uniqueHit.cover || uniqueHit.pic);
-    const anyHit = list.find(s => s && (s.cover || s.pic) && String(s.cover || s.pic).startsWith('http'));
-    return anyHit ? normalizeHighResCoverUrl(anyHit.cover || anyHit.pic) : '';
+const DEFAULT_NETEASE_RECOMMEND_PLAYLISTS = [
+  {
+    id: '18271967084',
+    name: '欧美R&B 顶级旋律 开口沦陷',
+    cover: 'https://p3.music.126.net/x-UpYAXLd0C9VqZz087z_w==/109951173781501220.jpg?param=200y200',
+    playCount: 112638,
+    playCountText: '11.3万',
+    trackCount: 96,
+    creator: 'Buradarrr',
+    desc: '此歌单汇集欧美R&B之精华，适合在运动、工作、聚会时播放。旋律动听，情感丰富。'
+  },
+  {
+    id: '14475742002',
+    name: '情绪Type Beat 说唱伴奏 暗黑美学',
+    cover: 'https://p3.music.126.net/H7n-Lt3BxoPSo3h27oOeVQ==/109951173224692355.jpg?param=200y200',
+    playCount: 377301,
+    playCountText: '37.7万',
+    trackCount: 66,
+    creator: '眼泪屡决堤',
+    desc: '暗黑情绪地图，横跨愤怒、冷漠、伤感、孤独、治愈五极。每一首都是私人情绪切片。'
+  },
+  {
+    id: '18428485896',
+    name: '扩次元日语潮流神曲 点开就停不下来',
+    cover: 'https://p3.music.126.net/gm6aKwErRpe3Bdr806vy_Q==/109951174111254293.jpg?param=200y200',
+    playCount: 99240,
+    playCountText: '9.9万',
+    trackCount: 68,
+    creator: '索尼音乐国际',
+    desc: '精选网络日系神曲，另类摇滚、独立流行、J-POP与经典动漫原声。'
+  },
+  {
+    id: '18359211192',
+    name: '欧美emo独享 破碎感深夜伤感旋律',
+    cover: 'https://p4.music.126.net/XtBk-KKRHFBHI87HZE9ljQ==/109951173904350931.jpg?param=200y200',
+    playCount: 23783,
+    playCountText: '2.4万',
+    trackCount: 88,
+    creator: 'Buradarrr',
+    desc: '深夜伤感氛围推向极致，适合独处时聆听，在悠扬旋律中找到共鸣。'
+  },
+  {
+    id: '18309787841',
+    name: '高能量轻音 清新宁静 治愈磁场 明亮自然',
+    cover: 'https://p4.music.126.net/Xgxfl8qPlwjRIoBDI-cPrg==/109951173819308049.jpg?param=200y200',
+    playCount: 54619,
+    playCountText: '5.5万',
+    trackCount: 80,
+    creator: '洛米Gemini',
+    desc: '澄澈音符裹着清新的气息缓缓铺开，在柔和的旋律里构筑治愈磁场。'
+  },
+  {
+    id: '18374591158',
+    name: '中式美学 大梦一场 醒来归零',
+    cover: 'https://p3.music.126.net/A6a5ZaeBqGRAcgxa62Ltrw==/109951173929361518.jpg?param=200y200',
+    playCount: 186961,
+    playCountText: '18.7万',
+    trackCount: 30,
+    creator: '远程大坝',
+    desc: '恍惊起而长嗟，惟觉时之枕席，失向来之烟霞。国风与古典美学精选。'
+  },
+  {
+    id: '18384003099',
+    name: '午后纯音 风吹树响是生命的歌',
+    cover: 'https://p4.music.126.net/OeS9k1YTY7U56AxgPPBJSQ==/109951173944588617.jpg?param=200y200',
+    playCount: 20326,
+    playCountText: '2.0万',
+    trackCount: 97,
+    creator: '心动要怎么表达',
+    desc: '午后惬意清闲的纯音乐，微风拂过绿叶般的自然灵动。'
+  },
+  {
+    id: '26467411',
+    name: '那些你熟悉却又不知道名字的轻音乐',
+    cover: 'https://p4.music.126.net/8fQ9jzTJnMweLNm7VoyPSw==/6623458045881301.jpg?param=200y200',
+    playCount: 126340352,
+    playCountText: '1.3亿',
+    trackCount: 44,
+    creator: 'Lelow',
+    desc: '经典轻音乐神作，耳熟能详的绝美旋律。'
   }
+];
 
-  if (Array.isArray(VINYL_ALBUMS)) {
-    VINYL_ALBUMS.forEach((alb, albIdx) => {
-      if (!alb || !alb.songs || alb.songs.length === 0) return;
-      const picked = pickUniqueCover(alb.songs) || (alb.customCover || '');
-      if (!picked) return;
-      usedCovers.add(picked);
-      shelfCards.push({
-        type: 'album',
-        idx: albIdx,
-        title: alb.title || '精选歌单',
-        countText: `${alb.songs.length}首`,
-        cover: picked
+let currentNeteasePlaylists = [...DEFAULT_NETEASE_RECOMMEND_PLAYLISTS];
+try {
+  const cachedPl = localStorage.getItem(NETEASE_PLAYLIST_CACHE_KEY);
+  if (cachedPl) {
+    const parsed = JSON.parse(cachedPl);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      currentNeteasePlaylists = parsed;
+    }
+  }
+} catch (e) {}
+
+function formatNeteasePlayCount(pc) {
+  const n = Number(pc) || 0;
+  if (n >= 100000000) return (n / 100000000).toFixed(1).replace(/\.0$/, '') + '亿';
+  if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + '万';
+  return String(n);
+}
+
+let isRefreshingNeteasePlaylists = false;
+async function refreshOnlineNeteasePlaylists() {
+  if (isRefreshingNeteasePlaylists) return;
+  isRefreshingNeteasePlaylists = true;
+  try {
+    const url = 'https://music.163.com/api/playlist/list?cat=%E5%85%A8%E9%83%A8&order=hot&offset=0&limit=12';
+    const res = await universalFetch(url, { timeout: 6000 });
+    if (!res || !res.ok) return;
+    const text = await res.text();
+    const data = JSON.parse(text);
+    if (data && data.code === 200 && Array.isArray(data.playlists) && data.playlists.length > 0) {
+      const mapped = data.playlists.map(p => {
+        const cleanName = String(p.name || '').replace(/[\u00b7\/]/g, ' ').trim();
+        const cleanCreator = String((p.creator && p.creator.nickname) || '网易云音乐').replace(/[\u00b7\/]/g, ' ').trim();
+        const cleanDesc = String(p.description || '').replace(/[\u00b7\/]/g, ' ').trim();
+        let coverUrl = p.coverImgUrl || '';
+        if (coverUrl.startsWith('http://')) coverUrl = coverUrl.replace('http://', 'https://');
+        if (coverUrl && !coverUrl.includes('?param=')) coverUrl += '?param=200y200';
+        return {
+          id: String(p.id),
+          name: cleanName,
+          cover: coverUrl,
+          playCount: p.playCount || 0,
+          playCountText: formatNeteasePlayCount(p.playCount),
+          trackCount: p.trackCount || 0,
+          creator: cleanCreator,
+          desc: cleanDesc
+        };
       });
+      currentNeteasePlaylists = mapped;
+      try {
+        localStorage.setItem(NETEASE_PLAYLIST_CACHE_KEY, JSON.stringify(mapped));
+      } catch (e) {}
+      updateDiscoverPlaylistShelfDom();
+    }
+  } catch (err) {
+    console.warn('拉取网易云热门歌单异常:', err);
+  } finally {
+    isRefreshingNeteasePlaylists = false;
+  }
+}
+
+setTimeout(() => {
+  refreshOnlineNeteasePlaylists();
+}, 800);
+
+const neteasePlaylistCacheMap = new Map();
+
+async function fetchNeteasePlaylistTracks(playlistId) {
+  const pidStr = String(playlistId);
+  if (neteasePlaylistCacheMap.has(pidStr)) {
+    return neteasePlaylistCacheMap.get(pidStr);
+  }
+  const url = `https://music.163.com/api/v6/playlist/detail?id=${pidStr}&n=1000&s=0`;
+  try {
+    const res = await universalFetch(url, { timeout: 9000 });
+    if (!res || !res.ok) throw new Error('网络请求异常');
+    const text = await res.text();
+    const data = JSON.parse(text);
+    if (!data || data.code !== 200 || !data.playlist) throw new Error('歌单数据返回异常');
+    const pl = data.playlist;
+    const rawTracks = pl.tracks || [];
+    const songs = rawTracks.map(t => {
+      const arNames = (t.ar || t.artists || []).map(a => a.name).filter(Boolean).join(' ') || '群星';
+      let cover = (t.al && t.al.picUrl) || pl.coverImgUrl || '';
+      if (cover.startsWith('http://')) cover = cover.replace('http://', 'https://');
+      if (cover && !cover.includes('?param=')) cover += '?param=300y300';
+      return {
+        id: 'online_' + t.id,
+        onlineId: t.id,
+        title: String(t.name || '').replace(/[\u00b7\/]/g, ' ').trim(),
+        name: String(t.name || '').replace(/[\u00b7\/]/g, ' ').trim(),
+        artist: String(arNames).replace(/[\u00b7\/]/g, ' ').trim(),
+        album: String((t.al && t.al.name) || '').replace(/[\u00b7\/]/g, ' ').trim(),
+        cover: cover,
+        duration: Math.floor((t.dt || 0) / 1000),
+        source: 'netease',
+        fileUrl: ''
+      };
     });
+    const result = { playlist: pl, songs };
+    neteasePlaylistCacheMap.set(pidStr, result);
+    return result;
+  } catch (err) {
+    if (!window.AndroidBridge && typeof DIVERSE_INITIAL_SONG_POOL !== 'undefined') {
+      const meta = currentNeteasePlaylists.find(p => p.id === pidStr);
+      const fallbackSongs = DIVERSE_INITIAL_SONG_POOL.slice(0, 8).map(s => ({
+        id: 'online_' + (s.id || s.name),
+        onlineId: s.id || '',
+        title: s.name,
+        name: s.name,
+        artist: s.artist,
+        album: (meta ? meta.name : '精选集'),
+        cover: s.cover || (meta ? meta.cover : ''),
+        duration: 240,
+        source: 'netease',
+        fileUrl: ''
+      }));
+      return {
+        playlist: {
+          name: meta ? meta.name : '网易云精选歌单',
+          description: meta ? meta.desc : '',
+          creator: { nickname: meta ? meta.creator : '网易云音乐' },
+          coverImgUrl: meta ? meta.cover : ''
+        },
+        songs: fallbackSongs
+      };
+    }
+    throw err;
+  }
+}
+
+async function openNeteaseOnlinePlaylistDetail(playlistId) {
+  const pidStr = String(playlistId);
+  let albIdx = VINYL_ALBUMS.findIndex(a => a && a.neteaseId === pidStr);
+  const meta = currentNeteasePlaylists.find(p => p.id === pidStr);
+
+  if (albIdx === -1) {
+    const newAlb = {
+      id: 'netease_pl_' + pidStr,
+      neteaseId: pidStr,
+      title: meta ? meta.name : '精选歌单',
+      author: meta ? meta.creator : '网易云音乐',
+      desc: meta ? meta.desc : '',
+      customCover: meta ? meta.cover : '',
+      songs: [],
+      isOnlineNetease: true
+    };
+    VINYL_ALBUMS.push(newAlb);
+    albIdx = VINYL_ALBUMS.length - 1;
   }
 
-  if (Array.isArray(currentDiscoverSections)) {
-    const cleanShelfNames = ['根据你喜爱的歌曲推荐', '猜你喜欢精选好歌', '猜你喜欢宝藏好歌'];
-    currentDiscoverSections.forEach((sec, secIdx) => {
-      if (shelfCards.length >= 6) return;
-      if (sec && sec.songs && sec.songs.length > 0) {
-        const picked = pickUniqueCover(sec.songs);
-        if (picked) usedCovers.add(picked);
-        shelfCards.push({
-          type: 'section',
-          idx: secIdx,
-          title: sec.title || cleanShelfNames[secIdx],
-          countText: `${sec.songs.length}首`,
-          cover: picked
-        });
+  const alb = VINYL_ALBUMS[albIdx];
+  openPlaylistDetail(albIdx);
+
+  if (!alb.songs || alb.songs.length === 0) {
+    const pSongsBox = document.getElementById('playlistSongsBox');
+    if (pSongsBox) {
+      pSongsBox.innerHTML = `
+        <div style="padding: 48px 20px; text-align: center; color: var(--ink-light); display:flex; flex-direction:column; align-items:center; gap:12px;">
+          <div style="width:24px; height:24px; border:2px solid var(--border-input); border-top-color:var(--ink-dark); border-radius:50%; animation:iconSpin 0.8s linear infinite;"></div>
+          <span style="font-size:13px;">正在载入网易云歌单曲目...</span>
+        </div>
+      `;
+    }
+    try {
+      const { playlist: pl, songs } = await fetchNeteasePlaylistTracks(pidStr);
+      alb.songs = songs;
+      if (pl.name) alb.title = String(pl.name).replace(/[\u00b7\/]/g, ' ').trim();
+      if (pl.description) alb.desc = String(pl.description).replace(/[\u00b7\/]/g, ' ').trim();
+      if (pl.creator && pl.creator.nickname) alb.author = String(pl.creator.nickname).replace(/[\u00b7\/]/g, ' ').trim();
+      if (pl.coverImgUrl) alb.customCover = pl.coverImgUrl;
+
+      if (activeRadioIndex === albIdx) {
+        document.getElementById('heroTitle').textContent = alb.title;
+        document.getElementById('heroAuthor').textContent = alb.author;
+        const navTitle = document.getElementById('playlistNavCenterTitle');
+        if (navTitle) navTitle.textContent = '推荐歌单';
+        const trackCountEl = document.getElementById('heroTrackCount');
+        if (trackCountEl) trackCountEl.textContent = '(' + alb.songs.length + '首)';
+        const totalCountEl = document.getElementById('playlistTotalCountLabel');
+        if (totalCountEl) totalCountEl.textContent = '共' + alb.songs.length + '首';
+        const metaStatsEl = document.getElementById('heroMetaStats');
+        if (metaStatsEl && meta) {
+          metaStatsEl.textContent = `${meta.playCountText || ''}播放`;
+        }
+        renderPlaylistDetailSongsOnly();
       }
-    });
+    } catch (err) {
+      console.warn('获取网易云歌单曲目失败:', err);
+      if (activeRadioIndex === albIdx) {
+        toast('网络连接较慢，歌单加载失败');
+        renderPlaylistDetailSongsOnly();
+      }
+    }
+  }
+}
+
+async function playNeteaseOnlinePlaylistFast(playlistId) {
+  const pidStr = String(playlistId);
+  let albIdx = VINYL_ALBUMS.findIndex(a => a && a.neteaseId === pidStr);
+  const meta = currentNeteasePlaylists.find(p => p.id === pidStr);
+
+  if (albIdx === -1) {
+    const newAlb = {
+      id: 'netease_pl_' + pidStr,
+      neteaseId: pidStr,
+      title: meta ? meta.name : '精选歌单',
+      author: meta ? meta.creator : '网易云音乐',
+      desc: meta ? meta.desc : '',
+      customCover: meta ? meta.cover : '',
+      songs: [],
+      isOnlineNetease: true
+    };
+    VINYL_ALBUMS.push(newAlb);
+    albIdx = VINYL_ALBUMS.length - 1;
   }
 
-  if (shelfCards.length < 4 && Array.isArray(topRecommendedTracks) && topRecommendedTracks.length > 0) {
-    const extraCover = pickUniqueCover(topRecommendedTracks);
-    shelfCards.push({
-      type: 'top',
-      idx: 0,
-      title: '灵犀每日热门速递',
-      countText: `${topRecommendedTracks.length}首`,
-      cover: extraCover
-    });
+  const alb = VINYL_ALBUMS[albIdx];
+  if (alb.songs && alb.songs.length > 0) {
+    currentPlayingAlbumIndex = albIdx;
+    activeRadioIndex = albIdx;
+    currentPlaybackQueue = [...alb.songs];
+    currentIndex = 0;
+    isPlaying = true;
+    playSongAtQueue(0);
+    toast('开始播放：' + alb.title);
+    return;
   }
 
-  if (shelfCards.length === 0) return '';
+  toast('正在解析网易云歌单曲目...');
+  try {
+    const { playlist: pl, songs } = await fetchNeteasePlaylistTracks(pidStr);
+    alb.songs = songs;
+    if (pl.name) alb.title = String(pl.name).replace(/[\u00b7\/]/g, ' ').trim();
+    if (pl.description) alb.desc = String(pl.description).replace(/[\u00b7\/]/g, ' ').trim();
+    if (pl.creator && pl.creator.nickname) alb.author = String(pl.creator.nickname).replace(/[\u00b7\/]/g, ' ').trim();
+    if (pl.coverImgUrl) alb.customCover = pl.coverImgUrl;
+
+    if (alb.songs.length > 0) {
+      currentPlayingAlbumIndex = albIdx;
+      activeRadioIndex = albIdx;
+      currentPlaybackQueue = [...alb.songs];
+      currentIndex = 0;
+      isPlaying = true;
+      playSongAtQueue(0);
+      toast('开始播放：' + alb.title);
+    } else {
+      toast('该歌单暂无可用曲目');
+    }
+  } catch (err) {
+    toast('歌单获取超时，请稍后重试');
+  }
+}
+
+window.openNeteaseOnlinePlaylistDetail = openNeteaseOnlinePlaylistDetail;
+window.playNeteaseOnlinePlaylistFast = playNeteaseOnlinePlaylistFast;
+
+function renderNeteasePlaylistCardsHtml(list) {
+  if (!Array.isArray(list) || list.length === 0) return '';
+  return list.map(item => `
+    <div class="playlist-shelf-card ripple-btn" onclick="openNeteaseOnlinePlaylistDetail('${item.id}')">
+      <div class="playlist-shelf-stack"></div>
+      <div class="playlist-shelf-cover-wrap">
+        ${item.cover ? `<img src="${item.cover}" class="playlist-shelf-cover" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
+        <div class="playlist-shelf-fallback" style="display:${item.cover ? 'none' : 'flex'};">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div class="playlist-shelf-count">
+          <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
+          <span>${escapeHtml(item.playCountText || `${item.trackCount}首`)}</span>
+        </div>
+        <div class="playlist-shelf-play-dot" onclick="event.stopPropagation(); playNeteaseOnlinePlaylistFast('${item.id}')" title="播放歌单">
+          <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
+        </div>
+      </div>
+      <div class="playlist-shelf-title">${escapeHtml(item.name)}</div>
+    </div>
+  `).join('');
+}
+
+function updateDiscoverPlaylistShelfDom() {
+  const scroller = document.getElementById('discoverPlaylistsScrollContainer');
+  if (scroller && currentNeteasePlaylists && currentNeteasePlaylists.length > 0) {
+    scroller.innerHTML = renderNeteasePlaylistCardsHtml(currentNeteasePlaylists);
+  }
+}
+
+function buildDiscoverPlaylistShelfHtml() {
+  if (!currentNeteasePlaylists || currentNeteasePlaylists.length === 0) return '';
 
   return `
     <div class="discover-section-block">
@@ -1135,26 +1443,8 @@ function buildDiscoverPlaylistShelfHtml() {
           </span>
         </div>
       </div>
-      <div class="discover-playlists-scroll">
-        ${shelfCards.map(item => `
-          <div class="playlist-shelf-card ripple-btn" onclick="${item.type === 'album' ? `openPlaylistDetail(${item.idx})` : (item.type === 'top' ? `playTopRecommendedTrack(0, false)` : `playDiscoverSection(${item.idx})`)}">
-            <div class="playlist-shelf-stack"></div>
-            <div class="playlist-shelf-cover-wrap">
-              ${item.cover ? `<img src="${item.cover}" class="playlist-shelf-cover" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
-              <div class="playlist-shelf-fallback" style="display:${item.cover ? 'none' : 'flex'};">
-                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-              </div>
-              <div class="playlist-shelf-count">
-                <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
-                <span>${escapeHtml(item.countText)}</span>
-              </div>
-              <div class="playlist-shelf-play-dot">
-                <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
-              </div>
-            </div>
-            <div class="playlist-shelf-title">${escapeHtml(item.title)}</div>
-          </div>
-        `).join('')}
+      <div class="discover-playlists-scroll" id="discoverPlaylistsScrollContainer">
+        ${renderNeteasePlaylistCardsHtml(currentNeteasePlaylists)}
       </div>
     </div>
   `;
@@ -1185,8 +1475,8 @@ function renderDiscoverPane() {
 
   container.innerHTML = `
     <div class="discover-sections-wrap">
-      ${firstSectionHtml}
       ${playlistShelfHtml}
+      ${firstSectionHtml}
       ${restSectionsHtml}
     </div>
   `;
@@ -2217,25 +2507,27 @@ function getPlaylistSquareDatasets() {
     });
   }
 
-  // 3. 用户自建与系统歌单
-  if (Array.isArray(VINYL_ALBUMS)) {
-    VINYL_ALBUMS.forEach((alb, aIdx) => {
-      if (!alb) return;
-      const count = (alb.songs ? alb.songs.length : 0);
-      const isFav = (alb.id === 'alb_fav');
-      const albCover = (typeof getAlbumCover === 'function' ? getAlbumCover(alb) : '') || ((typeof pickFirstValidCover === 'function') ? pickFirstValidCover(alb.songs) : '');
+  // 3. 网易云官方精选推荐歌单
+  if (Array.isArray(currentNeteasePlaylists)) {
+    currentNeteasePlaylists.forEach(item => {
+      let cat = '精选';
+      const name = item.name || '';
+      if (name.includes('R&B') || name.includes('流行')) cat = '流行';
+      else if (name.includes('轻音') || name.includes('纯音')) cat = '轻音乐';
+      else if (name.includes('美学') || name.includes('古风') || name.includes('中式')) cat = '古风';
+      else if (name.includes('治愈') || name.includes('清新')) cat = '治愈';
+      else if (name.includes('说唱') || name.includes('Phonk')) cat = '摇滚';
+
       list.push({
-        id: `sq_alb_${alb.id || aIdx}`,
-        title: alb.title || '歌单',
-        sub: isFav ? '我的红心收藏' : '曲库自建歌单',
-        category: isFav ? '治愈' : '华语',
-        playCount: isFav ? '128万' : `${Math.floor(12 + (aIdx * 17) % 55)}万`,
-        songCount: count,
-        cover: albCover || topCover,
+        id: `sq_netease_${item.id}`,
+        title: item.name,
+        sub: `${item.creator || '网易云音乐'} - 热门歌单`,
+        category: cat,
+        playCount: item.playCountText || '推荐',
+        songCount: item.trackCount || 50,
+        cover: item.cover,
         action: () => {
-          if (typeof openPlaylistDetail === 'function') {
-            openPlaylistDetail(aIdx);
-          }
+          openNeteaseOnlinePlaylistDetail(item.id);
         }
       });
     });
