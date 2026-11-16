@@ -177,10 +177,10 @@ const DEFAULT_FAV_RECOMMEND_SONGS = [
     title: '水星记',
     artist: '郭顶',
     album: '飞行器的执行周期',
-    onlineId: '444269135',
+    onlineId: '441491828',
     source: 'netease',
     duration: 325,
-    cover: 'https://p2.music.126.net/wSMfGvXiNWiBT80uh9Xdgw==/109951165793268480.jpg?param=800y800',
+    cover: 'https://p1.music.126.net/wSMfGvFzOAYRU_yVIfquAA==/2946691248081599.jpg?param=800y800',
     isFav: false
   },
   {
@@ -191,7 +191,7 @@ const DEFAULT_FAV_RECOMMEND_SONGS = [
     onlineId: '186016',
     source: 'netease',
     duration: 269,
-    cover: 'https://p2.music.126.net/c-nC4gG2g9hJzLp6vW7E8A==/109951163111195527.jpg?param=800y800',
+    cover: 'https://p2.music.126.net/ZGffiDQZrGj5s_hnR1CNbg==/109951165566379710.jpg?param=800y800',
     isFav: false
   },
   {
@@ -202,18 +202,18 @@ const DEFAULT_FAV_RECOMMEND_SONGS = [
     onlineId: '1330348068',
     source: 'netease',
     duration: 325,
-    cover: 'https://p2.music.126.net/diGA0IdOiSm84R-CGHostg==/109951163699673355.jpg?param=800y800',
+    cover: 'https://p2.music.126.net/diGAyEmpymX8G7JcnElncQ==/109951163699673355.jpg?param=800y800',
     isFav: false
   },
   {
     id: 'fav_rec_4',
-    title: '漠河舞厅',
-    artist: '柳爽',
-    album: '1st.星球',
-    onlineId: '1456890009',
+    title: '富士山下',
+    artist: '陈奕迅',
+    album: 'What\'s Going On...?',
+    onlineId: '65766',
     source: 'netease',
-    duration: 312,
-    cover: 'https://p2.music.126.net/2p4m-dG6JkGz7gZl5A0U_Q==/109951165074213753.jpg?param=800y800',
+    duration: 259,
+    cover: 'https://p2.music.126.net/oSMs7RzJFx0TgWCqRC8XjA==/109951171844247587.jpg?param=800y800',
     isFav: false
   },
   {
@@ -224,7 +224,7 @@ const DEFAULT_FAV_RECOMMEND_SONGS = [
     onlineId: '405485307',
     source: 'netease',
     duration: 186,
-    cover: '',
+    cover: 'https://p2.music.126.net/V_91UwA85Pz9G3s2SBQTTQ==/109951169987201212.jpg?param=800y800',
     isFav: true
   }
 ];

@@ -1699,6 +1699,15 @@ function applySongCoverToUI(coverUrl) {
       bottomDiscCover.style.background = '#222326';
       bottomDiscCover.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
     }
+    if (typeof isCurFavSongActivePlaying === 'function' && isCurFavSongActivePlaying()) {
+      const favCenter = document.getElementById('favTurntableCenter');
+      if (favCenter) {
+        favCenter.style.background = '#222326';
+        favCenter.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.90)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+        </svg>`;
+      }
+    }
     setFullPlayerBgPalette(null);
   }
 
@@ -1713,6 +1722,13 @@ function applySongCoverToUI(coverUrl) {
     if (bottomDiscCover) {
       bottomDiscCover.style.background = `url('${url}') center/cover no-repeat`;
       bottomDiscCover.innerHTML = '';
+    }
+    if (typeof isCurFavSongActivePlaying === 'function' && isCurFavSongActivePlaying()) {
+      const favCenter = document.getElementById('favTurntableCenter');
+      if (favCenter) {
+        favCenter.style.background = `url('${url}') center/cover no-repeat`;
+        favCenter.innerHTML = '';
+      }
     }
     updatePlayerBackgroundFromCover(url);
   }
