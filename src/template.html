@@ -174,28 +174,28 @@
 
             <footer class="player-controls-panel fav-controls-panel">
               <div class="player-song-meta-box">
-                <div class="player-title-actions-row">
+                <div class="player-song-info-col">
                   <div class="song-main-title" id="favFullPlayerSongTitle">灵犀音乐</div>
-                  <div class="player-song-actions">
-                    <button class="player-action-btn btn-heart unfav" id="favBottomHeartBtn" onclick="toggleFavRecommendHeart()" title="收藏">
-                      <svg class="action-svg" viewBox="0 0 24 24">
-                        <path class="heart-unfav-path" d="M 13.0 4.8 C 12.5 5.3 12.2 5.8 12 6.3 C 11.4 5.0 9.8 3.5 7.5 3.5 C 4.8 3.5 2.4 5.6 2.4 8.7 C 2.4 13.6 7.2 17.5 12 20.6 C 15.8 17.9 19.6 15.0 20.8 11.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                        <path class="heart-fav-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.5 3.5 C 9.8 3.5 11.4 5.0 12 6.3 C 12.6 5.0 13.4 4.1 14.3 3.9 A 5.3 5.3 0 0 0 21.3 9.8 C 20.5 14.2 16.0 17.8 12 20.6 Z" fill="#FF2B3A" stroke="none" />
-                        <path class="heart-fav-full-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.5 3.5 C 9.8 3.5 11.4 5.0 12 6.3 C 12.6 5.0 14.2 3.5 16.5 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z" fill="#FF2B3A" stroke="none" />
-                      </svg>
-                      <span class="action-count-badge" id="favPlayerFavCount">150w+</span>
-                    </button>
-                    <button class="player-action-btn btn-comment" id="favPlayerCommentBtn" onclick="openFavCommentDrawer()" title="评论">
-                      <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M 12.3 4.4 C 12.0 4.35 11.7 4.3 11.4 4.3 C 7.1 4.3 3.7 7.6 3.7 11.8 C 3.7 13.4 4.2 14.9 5.0 16.1 L 4.0 18.9 Q 3.8 19.4 4.4 19.4 L 8.1 19.0 C 9.1 19.4 10.3 19.6 11.4 19.6 C 15.4 19.6 18.8 16.7 19.2 13.0" />
-                        <line x1="8.4" y1="10.5" x2="12.0" y2="10.5" />
-                        <line x1="8.4" y1="13.8" x2="14.4" y2="13.8" />
-                      </svg>
-                      <span class="action-count-badge" id="favPlayerCommentCount">3w+</span>
-                    </button>
-                  </div>
+                  <div class="song-main-artist" id="favFullPlayerArtist">随心聆听</div>
                 </div>
-                <div class="song-main-artist" id="favFullPlayerArtist">随心聆听</div>
+                <div class="player-song-actions">
+                  <button class="player-action-btn btn-heart unfav" id="favBottomHeartBtn" onclick="toggleFavRecommendHeart()" title="收藏">
+                    <svg class="action-svg" viewBox="0 0 24 24">
+                      <path class="heart-unfav-path" d="M 13.0 4.8 C 12.5 5.3 12.2 5.8 12 6.3 C 11.4 5.0 9.8 3.5 7.5 3.5 C 4.8 3.5 2.4 5.6 2.4 8.7 C 2.4 13.6 7.2 17.5 12 20.6 C 15.8 17.9 19.6 15.0 20.8 11.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                      <path class="heart-fav-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.5 3.5 C 9.8 3.5 11.4 5.0 12 6.3 C 12.6 5.0 13.4 4.1 14.3 3.9 A 5.3 5.3 0 0 0 21.3 9.8 C 20.5 14.2 16.0 17.8 12 20.6 Z" fill="#FF2B3A" stroke="none" />
+                      <path class="heart-fav-full-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.5 3.5 C 9.8 3.5 11.4 5.0 12 6.3 C 12.6 5.0 14.2 3.5 16.5 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z" fill="#FF2B3A" stroke="none" />
+                    </svg>
+                    <span class="action-count-badge" id="favPlayerFavCount">150w+</span>
+                  </button>
+                  <button class="player-action-btn btn-comment" id="favPlayerCommentBtn" onclick="openFavCommentDrawer()" title="评论">
+                    <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M 12.3 4.4 C 12.0 4.35 11.7 4.3 11.4 4.3 C 7.1 4.3 3.7 7.6 3.7 11.8 C 3.7 13.4 4.2 14.9 5.0 16.1 L 4.0 18.9 Q 3.8 19.4 4.4 19.4 L 8.1 19.0 C 9.1 19.4 10.3 19.6 11.4 19.6 C 15.4 19.6 18.8 16.7 19.2 13.0" />
+                      <line x1="8.4" y1="10.5" x2="12.0" y2="10.5" />
+                      <line x1="8.4" y1="13.8" x2="14.4" y2="13.8" />
+                    </svg>
+                    <span class="action-count-badge" id="favPlayerCommentCount">3w+</span>
+                  </button>
+                </div>
               </div>
 
               <div class="progress-container">
@@ -1424,28 +1424,28 @@
 
     <footer class="player-controls-panel">
       <div class="player-song-meta-box">
-        <div class="player-title-actions-row">
+        <div class="player-song-info-col">
           <div class="song-main-title" id="fullPlayerSongTitle">灵犀音乐</div>
-          <div class="player-song-actions">
-            <button class="player-action-btn btn-heart unfav" id="bottomHeartBtn" onclick="toggleFavCurrent()" title="收藏">
-              <svg class="action-svg" viewBox="0 0 24 24">
-                <path class="heart-unfav-path" d="M 13.0 4.8 C 12.5 5.3 12.2 5.8 12 6.3 C 11.4 5.0 9.8 3.5 7.5 3.5 C 4.8 3.5 2.4 5.6 2.4 8.7 C 2.4 13.6 7.2 17.5 12 20.6 C 15.8 17.9 19.6 15.0 20.8 11.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                <path class="heart-fav-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.5 3.5 C 9.8 3.5 11.4 5.0 12 6.3 C 12.6 5.0 13.4 4.1 14.3 3.9 A 5.3 5.3 0 0 0 21.3 9.8 C 20.5 14.2 16.0 17.8 12 20.6 Z" fill="#FF2B3A" stroke="none" />
-                <path class="heart-fav-full-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.5 3.5 C 9.8 3.5 11.4 5.0 12 6.3 C 12.6 5.0 14.2 3.5 16.5 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z" fill="#FF2B3A" stroke="none" />
-              </svg>
-              <span class="action-count-badge" id="playerFavCount">150w+</span>
-            </button>
-            <button class="player-action-btn btn-comment" id="playerCommentBtn" onclick="openCommentPreviewDrawer()" title="评论">
-              <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M 12.3 4.4 C 12.0 4.35 11.7 4.3 11.4 4.3 C 7.1 4.3 3.7 7.6 3.7 11.8 C 3.7 13.4 4.2 14.9 5.0 16.1 L 4.0 18.9 Q 3.8 19.4 4.4 19.4 L 8.1 19.0 C 9.1 19.4 10.3 19.6 11.4 19.6 C 15.4 19.6 18.8 16.7 19.2 13.0" />
-                <line x1="8.4" y1="10.5" x2="12.0" y2="10.5" />
-                <line x1="8.4" y1="13.8" x2="14.4" y2="13.8" />
-              </svg>
-              <span class="action-count-badge" id="playerCommentCount">3w+</span>
-            </button>
-          </div>
+          <div class="song-main-artist" id="fullPlayerArtist">随心聆听</div>
         </div>
-        <div class="song-main-artist" id="fullPlayerArtist">随心聆听</div>
+        <div class="player-song-actions">
+          <button class="player-action-btn btn-heart unfav" id="bottomHeartBtn" onclick="toggleFavCurrent()" title="收藏">
+            <svg class="action-svg" viewBox="0 0 24 24">
+              <path class="heart-unfav-path" d="M 13.0 4.8 C 12.5 5.3 12.2 5.8 12 6.3 C 11.4 5.0 9.8 3.5 7.5 3.5 C 4.8 3.5 2.4 5.6 2.4 8.7 C 2.4 13.6 7.2 17.5 12 20.6 C 15.8 17.9 19.6 15.0 20.8 11.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path class="heart-fav-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.5 3.5 C 9.8 3.5 11.4 5.0 12 6.3 C 12.6 5.0 13.4 4.1 14.3 3.9 A 5.3 5.3 0 0 0 21.3 9.8 C 20.5 14.2 16.0 17.8 12 20.6 Z" fill="#FF2B3A" stroke="none" />
+              <path class="heart-fav-full-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.5 3.5 C 9.8 3.5 11.4 5.0 12 6.3 C 12.6 5.0 14.2 3.5 16.5 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z" fill="#FF2B3A" stroke="none" />
+            </svg>
+            <span class="action-count-badge" id="playerFavCount">150w+</span>
+          </button>
+          <button class="player-action-btn btn-comment" id="playerCommentBtn" onclick="openCommentPreviewDrawer()" title="评论">
+            <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 12.3 4.4 C 12.0 4.35 11.7 4.3 11.4 4.3 C 7.1 4.3 3.7 7.6 3.7 11.8 C 3.7 13.4 4.2 14.9 5.0 16.1 L 4.0 18.9 Q 3.8 19.4 4.4 19.4 L 8.1 19.0 C 9.1 19.4 10.3 19.6 11.4 19.6 C 15.4 19.6 18.8 16.7 19.2 13.0" />
+              <line x1="8.4" y1="10.5" x2="12.0" y2="10.5" />
+              <line x1="8.4" y1="13.8" x2="14.4" y2="13.8" />
+            </svg>
+            <span class="action-count-badge" id="playerCommentCount">3w+</span>
+          </button>
+        </div>
       </div>
 
       <div class="progress-container">

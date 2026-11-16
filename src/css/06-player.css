@@ -455,21 +455,23 @@ body.night .view-player-full {
 
 
 
-/* 网易云同款歌曲信息与操作栏（第一行歌名操作比肩齐平，第二行歌手，与进度条左右严格齐平） */
+/* 网易云同款歌曲信息与操作栏（左侧歌名与歌手两行垂直成组，右侧赞数评论，与左侧中线精准对齐） */
 .player-song-meta-box {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 0;
-}
-.player-title-actions-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 28px;
+  padding: 0;
+  margin-bottom: 5px;
 }
-.player-title-actions-row .song-main-title {
+.player-song-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.player-song-info-col .song-main-title {
   font-size: 20px;
   font-weight: 650;
   color: rgba(255, 255, 255, 0.80);
@@ -478,11 +480,9 @@ body.night .view-player-full {
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: left;
-  flex: 1;
-  min-width: 0;
   line-height: 1.25;
 }
-.player-song-meta-box .song-main-artist {
+.player-song-info-col .song-main-artist {
   font-size: 12.5px;
   color: rgba(255, 255, 255, 0.56);
   white-space: nowrap;
@@ -588,7 +588,7 @@ body.night .view-player-full {
 .progress-container {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   width: 100%;
 }
 .seek-bar-wrap {
@@ -617,6 +617,7 @@ body.night .view-player-full {
   align-items: center;
   justify-content: space-between;
   padding: 0;
+  margin-top: -1px;
 }
 .time-label {
   font-size: 11px;
@@ -687,9 +688,9 @@ body.night .view-player-full {
 
 .ctrl-btn.filled svg { fill: currentColor; stroke: none; }
 
-.play-pause-big { width: 60px !important; height: 60px !important; }
+.play-pause-big { width: 66px !important; height: 66px !important; }
 
-.play-pause-big svg { width: 44px !important; height: 44px !important; fill: #ffffff !important; stroke: none !important; opacity: 0.85; }
+.play-pause-big svg { width: 49px !important; height: 49px !important; fill: #ffffff !important; stroke: none !important; opacity: 0.86; }
 
 
 
