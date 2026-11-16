@@ -512,9 +512,9 @@ body.on-home-view:not(.home-on-fav) .listen-header-bar #tabNavFav {
   color: var(--ink-light) !important;
 }
 
-/* 底栏遮罩蒙层平滑淡入淡出（切回发现时即刻平滑淡入，严禁延迟导致露底） */
+/* 底栏遮罩蒙层淡入淡出：0.12s 收得比卡片出现（130ms）更早，背景先定型，卡片再硬切出现，避免出现后背景继续变化的观感 */
 .xianyin-bottom-chrome::before {
-  transition: opacity 0.24s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  transition: opacity 0.12s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 body.home-on-fav .xianyin-bottom-chrome::before {
@@ -522,19 +522,22 @@ body.home-on-fav .xianyin-bottom-chrome::before {
   pointer-events: none !important;
 }
 
-/* 导航上方的歌曲卡片（悬浮迷你播控条）：物理坐标绝对静止，严禁任何上下滑动与位移动画 */
+/* 导航上方的歌曲卡片（悬浮迷你播控条）：物理坐标绝对静止，严禁任何上下滑动、位移与淡入淡出动画 */
 .mini-player-float {
   transform: none !important;
-  transition: opacity 0.2s ease !important;
+  transition: none !important;
+  /* 常驻独立合成层：显隐切换时不重新分层/重新光栅化，杜绝亚像素取整导致的 1px 抖动 */
+  will-change: opacity;
+  backface-visibility: hidden;
 }
 
-/* 进入心选页或正在切回发现页前 260ms 内，卡片原位静默隐藏，严禁任何位移动画 */
+/* 心选页内卡片原位静默隐藏；切回发现页后延时片刻再瞬时出现，全程不做任何过渡动画 */
 body.home-on-fav .mini-player-float,
 body.delay-mini-player .mini-player-float {
   opacity: 0 !important;
   transform: none !important;
   pointer-events: none !important;
-  transition: opacity 0.12s ease 0s !important;
+  transition: none !important;
 }
 
 .xianyin-bottom-nav,
@@ -547,7 +550,7 @@ body.apk-mode .xianyin-bottom-nav {
 }
 
 body.home-on-fav .xianyin-bottom-nav .bottom-tab-title {
-  color: rgba(255, 255, 255, 0.65) !important;
+  color: rgba(255, 255, 255, 0.56) !important;
 }
 
 body.home-on-fav .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {

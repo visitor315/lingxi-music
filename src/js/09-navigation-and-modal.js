@@ -417,6 +417,7 @@ function openSongMenu(e, idx) {
   activeMenuIdx = idx;
   window._isSearchResultMenu = false;
   window._isDrawerMenu = false;
+  window._isRecommendExternalMenu = false;
   const activeAlb = VINYL_ALBUMS[activeRadioIndex] || VINYL_ALBUMS[0];
   const s = (activeAlb && activeAlb.songs && activeAlb.songs[idx]) ? activeAlb.songs[idx] : ALL_LIBRARY_SONGS[idx];
   currentActionSong = s;
@@ -448,6 +449,7 @@ function openSongMenuById(id, e) {
   if (e && e.stopPropagation) e.stopPropagation();
   window._isSearchResultMenu = false;
   window._isDrawerMenu = true;
+  window._isRecommendExternalMenu = false;
   const s = currentPlaybackQueue.find(item => item.id === id) || ALL_LIBRARY_SONGS.find(item => item.id === id);
   if (!s) return;
   currentActionSong = s;
@@ -470,6 +472,31 @@ function openSongMenuById(id, e) {
   }
   const deleteTextEl = document.getElementById('sheetDeleteText');
   if (deleteTextEl) deleteTextEl.textContent = '从队列移除';
+  document.getElementById('songMenuOverlay').classList.add('active');
+}
+
+/* 统一歌曲操作抽屉入口（心选唱片机等场景直接传入歌曲对象）
+   mode: library 曲库内歌曲 / drawer 播放队列 / recommend 未入库的推荐曲目 */
+function openSongMenuForSong(s, e, mode) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  if (!s) return;
+  window._isSearchResultMenu = false;
+  window._isDrawerMenu = (mode === 'drawer');
+  window._isRecommendExternalMenu = (mode === 'recommend');
+  currentActionSong = s;
+  updateSongMenuHeader(s);
+  const isFav = !!(s.isFav || ALL_LIBRARY_SONGS.some(item => (item.id === s.id || (item.title === s.title && item.artist === s.artist)) && item.isFav));
+  const favIconEl = document.getElementById('sheetFavIcon');
+  const favTextEl = document.getElementById('sheetFavText');
+  if (favIconEl) favIconEl.classList.toggle('is-favorited', isFav);
+  if (favTextEl) {
+    favTextEl.classList.toggle('is-favorited', isFav);
+    favTextEl.textContent = isFav ? '已收藏歌曲' : '收藏歌曲';
+  }
+  const deleteTextEl = document.getElementById('sheetDeleteText');
+  if (deleteTextEl) {
+    deleteTextEl.textContent = mode === 'drawer' ? '从队列移除' : '删除此歌曲';
+  }
   document.getElementById('songMenuOverlay').classList.add('active');
 }
 
@@ -523,6 +550,11 @@ function removeSongFromQueueByIndex(idx, e) {
   if (s) toast(`已从列表移除《${s.title}》`);
 }
 window.removeSongFromQueueByIndex = removeSongFromQueueByIndex;
+
+    if (window._isRecommendExternalMenu) {
+      toast('该曲目尚未存入本地曲库，无需删除');
+      return;
+    }
 
     if (window._isSearchResultMenu) {
       toast('搜索结果未保存在本地，无需删除');

@@ -1691,7 +1691,7 @@ function applySongCoverToUI(coverUrl) {
     if (plate) plate.style.background = '';
     if (centerEl) {
       centerEl.style.background = '#222326';
-      centerEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.90)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      centerEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.78)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
       </svg>`;
     }
@@ -1703,7 +1703,7 @@ function applySongCoverToUI(coverUrl) {
       const favCenter = document.getElementById('favTurntableCenter');
       if (favCenter) {
         favCenter.style.background = '#222326';
-        favCenter.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.90)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+        favCenter.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.78)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
         </svg>`;
       }

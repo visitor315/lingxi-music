@@ -153,7 +153,7 @@
 }
 .discover-section-title {
   font-size: 16.5px;
-  font-weight: 750;
+  font-weight: 400;
   color: var(--ink-black);
   letter-spacing: -0.2px;
 }
@@ -369,7 +369,7 @@ body.night .playlist-shelf-stack {
 .playlist-shelf-title {
   margin-top: 6px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.35;
   color: var(--ink-black);
   display: -webkit-box;

@@ -288,7 +288,7 @@ function renderFavTurntableUI() {
       favCenterEl.innerHTML = '';
     } else {
       favCenterEl.style.background = '#222326';
-      favCenterEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.90)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      favCenterEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.78)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
       </svg>`;
       if (favSong.onlineId && typeof fetchSongCoverAsync === 'function') {
@@ -391,7 +391,23 @@ function toggleFavRecommendHeart() {
   if (!favSong) return;
   favSong.isFav = !favSong.isFav;
   const favHeart = document.getElementById('favBottomHeartBtn');
-  if (favHeart) favHeart.classList.toggle('unfav', !favSong.isFav);
+  if (favHeart) {
+    /* 与普通唱片页完全一致的两段式红心弹跳动效：先清残留动画，再重排触发 */
+    if (favHeart._favAnimTimer) {
+      clearTimeout(favHeart._favAnimTimer);
+      favHeart._favAnimTimer = null;
+    }
+    favHeart.classList.remove('fav-animating');
+    favHeart.classList.toggle('unfav', !favSong.isFav);
+    if (favSong.isFav) {
+      void favHeart.offsetWidth;
+      favHeart.classList.add('fav-animating');
+      favHeart._favAnimTimer = setTimeout(() => {
+        favHeart.classList.remove('fav-animating');
+        favHeart._favAnimTimer = null;
+      }, 1080);
+    }
+  }
   toast(favSong.isFav ? '已收藏到心选好歌' : '已取消收藏');
 }
 
@@ -401,6 +417,16 @@ function openFavCommentDrawer() {
   if (typeof openCommentPreviewDrawer === 'function') {
     openCommentPreviewDrawer(favSong);
   }
+}
+
+/* 心选唱片机三点菜单：打开当前唱片曲目的操作抽屉 */
+function openFavSongMenu(e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  const favSong = getCurFavRecommendSong();
+  if (!favSong) return;
+  if (typeof openSongMenuForSong !== 'function') return;
+  const inLibrary = ALL_LIBRARY_SONGS.some(item => item.id === favSong.id || (item.title === favSong.title && item.artist === favSong.artist));
+  openSongMenuForSong(favSong, e, inLibrary ? 'library' : 'recommend');
 }
 
 function renderFavPane() {
@@ -440,6 +466,7 @@ function switchHomeNavTab(tab, immediate = false) {
   if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
 
   if (targetTab === 'fav') {
+    clearTimeout(window._miniPlayerRevealTimer);
     document.body.classList.remove('delay-mini-player');
     document.body.classList.add('home-on-fav');
     const header = document.getElementById('listenHeaderBar');
@@ -451,11 +478,13 @@ function switchHomeNavTab(tab, immediate = false) {
     if (typeof closeFavPureLyricsView === 'function') closeFavPureLyricsView();
     const wasFav = document.body.classList.contains('home-on-fav');
     document.body.classList.remove('home-on-fav');
+    /* 切回发现页时，歌曲卡片等翻页动画走完再出现（延时后瞬显，不做淡入） */
+    clearTimeout(window._miniPlayerRevealTimer);
     if (wasFav && !immediate) {
       document.body.classList.add('delay-mini-player');
-      setTimeout(() => {
+      window._miniPlayerRevealTimer = setTimeout(() => {
         document.body.classList.remove('delay-mini-player');
-      }, 260);
+      }, 130);
     } else {
       document.body.classList.remove('delay-mini-player');
     }

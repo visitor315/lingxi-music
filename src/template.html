@@ -140,13 +140,13 @@
                         <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="rgba(0,0,0,0.28)"/>
                       </filter>
                     </defs>
-                    <circle cx="24" cy="20" r="16" fill="rgba(255, 255, 255, 0.16)"/>
-                    <circle cx="24" cy="20" r="10.2" fill="rgba(255, 255, 255, 0.82)" filter="url(#favTonearmShadow)"/>
+                    <circle cx="24" cy="20" r="16" fill="rgba(255, 255, 255, 0.12)"/>
+                    <circle cx="24" cy="20" r="10.2" fill="rgba(255, 255, 255, 0.66)" filter="url(#favTonearmShadow)"/>
                     <g filter="url(#favTonearmShadow)">
-                      <path d="M 24 20 L 46 86 Q 51 101 64 110 L 96 130" stroke="rgba(255, 255, 255, 0.82)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M 24 20 L 46 86 Q 51 101 64 110 L 96 130" stroke="rgba(255, 255, 255, 0.66)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
                       <g transform="translate(98 132) rotate(35)">
-                        <rect x="-2" y="-3.8" width="9" height="7.6" rx="1.6" fill="rgba(255, 255, 255, 0.82)"/>
-                        <rect x="6" y="-5.6" width="16.5" height="11.2" rx="2.2" fill="rgba(255, 255, 255, 0.82)"/>
+                        <rect x="-2" y="-3.8" width="9" height="7.6" rx="1.6" fill="rgba(255, 255, 255, 0.66)"/>
+                        <rect x="6" y="-5.6" width="16.5" height="11.2" rx="2.2" fill="rgba(255, 255, 255, 0.66)"/>
                         <line x1="12" y1="-2.8" x2="12" y2="2.8" stroke="rgba(130, 118, 102, 0.55)" stroke-width="1.35" stroke-linecap="round"/>
                         <line x1="16.5" y1="-2.8" x2="16.5" y2="2.8" stroke="rgba(130, 118, 102, 0.55)" stroke-width="1.35" stroke-linecap="round"/>
                       </g>
@@ -198,6 +198,13 @@
                       <line x1="8.4" y1="13.8" x2="14.4" y2="13.8" />
                     </svg>
                     <span class="action-count-badge" id="favPlayerCommentCount">3w+</span>
+                  </button>
+                  <button class="player-action-btn btn-more" id="favPlayerMoreBtn" onclick="openFavSongMenu(event)" title="更多操作">
+                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                      <circle cx="12" cy="5" r="1.75"/>
+                      <circle cx="12" cy="12" r="1.75"/>
+                      <circle cx="12" cy="19" r="1.75"/>
+                    </svg>
                   </button>
                 </div>
               </div>
@@ -1386,13 +1393,13 @@
                 <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="rgba(0,0,0,0.28)"/>
               </filter>
             </defs>
-            <circle cx="24" cy="20" r="16" fill="rgba(255, 255, 255, 0.16)"/>
-            <circle cx="24" cy="20" r="10.2" fill="rgba(255, 255, 255, 0.82)" filter="url(#tonearmShadow)"/>
+            <circle cx="24" cy="20" r="16" fill="rgba(255, 255, 255, 0.12)"/>
+            <circle cx="24" cy="20" r="10.2" fill="rgba(255, 255, 255, 0.66)" filter="url(#tonearmShadow)"/>
             <g filter="url(#tonearmShadow)">
-              <path d="M 24 20 L 46 86 Q 51 101 64 110 L 96 130" stroke="rgba(255, 255, 255, 0.82)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 24 20 L 46 86 Q 51 101 64 110 L 96 130" stroke="rgba(255, 255, 255, 0.66)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
               <g transform="translate(98 132) rotate(35)">
-                <rect x="-2" y="-3.8" width="9" height="7.6" rx="1.6" fill="rgba(255, 255, 255, 0.82)"/>
-                <rect x="6" y="-5.6" width="16.5" height="11.2" rx="2.2" fill="rgba(255, 255, 255, 0.82)"/>
+                <rect x="-2" y="-3.8" width="9" height="7.6" rx="1.6" fill="rgba(255, 255, 255, 0.66)"/>
+                <rect x="6" y="-5.6" width="16.5" height="11.2" rx="2.2" fill="rgba(255, 255, 255, 0.66)"/>
                 <line x1="12" y1="-2.8" x2="12" y2="2.8" stroke="rgba(130, 118, 102, 0.55)" stroke-width="1.35" stroke-linecap="round"/>
                 <line x1="16.5" y1="-2.8" x2="16.5" y2="2.8" stroke="rgba(130, 118, 102, 0.55)" stroke-width="1.35" stroke-linecap="round"/>
               </g>

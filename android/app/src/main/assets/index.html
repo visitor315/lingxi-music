@@ -362,8 +362,8 @@ gap: 28px;
 .nav-tag-btn {
 position: relative;
 display: inline-block;
-font-size: 16.5px;
-font-weight: 500;
+font-size: 16px;
+font-weight: 400;
 line-height: 1.25;
 color: var(--ink-gray);
 cursor: pointer;
@@ -373,9 +373,10 @@ user-select: none;
 -webkit-tap-highlight-color: transparent;
 }
 .nav-tag-btn:active { opacity: 0.72; }
+/* 选中态仅用墨色加深与细底线区分，字重保持常规（杜绝厚重粗体） */
 .nav-tag-btn.active {
-font-size: 17px;
-font-weight: 700;
+font-size: 16.5px;
+font-weight: 500;
 color: var(--ink-black);
 }
 .nav-tag-btn::after {
@@ -635,7 +636,7 @@ user-select: none;
 }
 .discover-section-title {
 font-size: 16.5px;
-font-weight: 750;
+font-weight: 400;
 color: var(--ink-black);
 letter-spacing: -0.2px;
 }
@@ -847,7 +848,7 @@ justify-content: center;
 .playlist-shelf-title {
 margin-top: 6px;
 font-size: 13px;
-font-weight: 500;
+font-weight: 400;
 line-height: 1.35;
 color: var(--ink-black);
 display: -webkit-box;
@@ -2179,7 +2180,7 @@ cursor: pointer;
 position: relative;
 z-index: 3;
 border: none;
-transition: opacity 0.2s ease;
+transition: none;
 -webkit-tap-highlight-color: transparent;
 }
 .mini-player-float:active {
@@ -3413,7 +3414,7 @@ flex-shrink: 0; z-index: 30;
 }
 .header-btn {
 width: 40px; height: 40px; background: transparent !important; border: none; display: flex;
-align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.88); cursor: pointer;
+align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.76); cursor: pointer;
 }
 .header-btn.back-large-btn svg { width: 24px; height: 24px; stroke-width: 1.65; stroke: currentColor; fill: none; }
 .header-title-box { text-align: center; flex: 1; min-width: 0; padding: 0 10px; display: flex; align-items: center; justify-content: center; }
@@ -3428,7 +3429,8 @@ margin-top: 8px; cursor: pointer;
 }
 .turntable-assembly::after {
 content: ''; position: absolute; width: 298px; height: 298px; border-radius: 50%;
-background: radial-gradient(closest-side at 50% 50%, transparent 91.2%, rgba(255, 255, 255, 0.032) 92.6%, rgba(255, 255, 255, 0.062) 97.8%, rgba(255, 255, 255, 0.088) 99.4%, transparent 100%);
+/* 单向柔和收边：不再用两段硬切换色带，杜绝外沿出现两条几乎黏连的白线 */
+background: radial-gradient(closest-side at 50% 50%, rgba(255, 255, 255, 0) 91.6%, rgba(255, 255, 255, 0.028) 94.4%, rgba(255, 255, 255, 0.062) 99.2%, rgba(255, 255, 255, 0) 100%);
 pointer-events: none; z-index: 0;
 }
 .turntable-plate {
@@ -3441,9 +3443,11 @@ position: relative; z-index: 2; animation: rotateDisc 22s linear infinite; anima
 box-sizing: border-box;
 }
 .turntable-plate::before {
-content: ''; position: absolute; inset: 4px; border-radius: 50%;
-background: repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.032) 0px, rgba(255, 255, 255, 0.032) 1px, transparent 1px, transparent 5px);
-box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+/* 纹路用百分比色标（周期 4%，共 25 圈，恰好整分到盘缘），
+不论唱片尺寸如何变化都绝对等距，且一直铺到最外圈，外侧不留大片空白 */
+content: ''; position: absolute; inset: 0; border-radius: 50%;
+background: repeating-radial-gradient(circle closest-side at 50% 50%, rgba(255, 255, 255, 0.026) 0%, rgba(255, 255, 255, 0.026) 0.85%, transparent 0.85%, transparent 4%);
+box-shadow: none;
 pointer-events: none; z-index: 3;
 }
 .turntable-plate::after {
@@ -3458,7 +3462,7 @@ width: 196px; height: 196px; flex-shrink: 0; aspect-ratio: 1 / 1; box-sizing: bo
 display: flex; align-items: center; justify-content: center; position: relative; z-index: 5;
 overflow: hidden;
 }
-.turntable-center svg { width: 58px; height: 58px; stroke: rgba(255, 255, 255, 0.90); }
+.turntable-center svg { width: 58px; height: 58px; stroke: rgba(255, 255, 255, 0.78); }
 .tonearm-wrapper {
 position: absolute; top: -72px; left: 50%; margin-left: -24px; width: 168px; height: 150px;
 transform-origin: 24px 20px; transform: rotate(0deg); transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.25, 1);
@@ -3489,25 +3493,25 @@ color: rgba(255, 255, 255, 0.44);
 transform: none !important;
 }
 .lyric-row-main .lyric-text-body {
-background: linear-gradient(to right, rgba(255, 255, 255, 0.85) var(--fill-pct, 0%), rgba(255, 255, 255, 0.44) var(--fill-pct, 0%));
+background: linear-gradient(to right, rgba(255, 255, 255, 0.72) var(--fill-pct, 0%), rgba(255, 255, 255, 0.34) var(--fill-pct, 0%));
 -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
 .lyric-row-main.pending {
-color: rgba(255, 255, 255, 0.85) !important;
--webkit-text-fill-color: rgba(255, 255, 255, 0.85) !important;
+color: rgba(255, 255, 255, 0.72) !important;
+-webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
 transform: none !important;
 }
 .lyric-row-main.pending .lyric-singer-tag {
-color: rgba(255, 255, 255, 0.85) !important;
--webkit-text-fill-color: rgba(255, 255, 255, 0.85) !important;
+color: rgba(255, 255, 255, 0.72) !important;
+-webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
 background: none !important;
 -webkit-background-clip: initial !important;
 }
 .lyric-row-main.pending .lyric-text-body {
 background: none !important;
 -webkit-background-clip: initial !important;
--webkit-text-fill-color: rgba(255, 255, 255, 0.85) !important;
-color: rgba(255, 255, 255, 0.85) !important;
+-webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
+color: rgba(255, 255, 255, 0.72) !important;
 }
 .lyric-row-sub {
 font-size: 15px; font-weight: 500; color: rgba(255, 255, 255, 0.46); letter-spacing: 0.4px; height: 26px; line-height: 26px;
@@ -3524,6 +3528,17 @@ mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 72%, tra
 }
 .pure-lyrics-scroll-container::-webkit-scrollbar { display: none; }
 .pure-lyrics-scroll-container.active { display: block; opacity: 1; }
+/* 心选页纯歌词视图：短内容（单行 / 无歌词提示）在可用区域内垂直居中；
+长歌词时 auto 外边距自动归零，正常滚动不受影响，顶部也不会被裁掉 */
+#paneFav .pure-lyrics-scroll-container.active {
+display: flex;
+flex-direction: column;
+padding: 0 0 40px;
+}
+#paneFav .pure-lyrics-scroll-container .lyrics-items-list {
+min-height: auto;
+margin: auto 0;
+}
 .lyrics-items-list { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; min-height: 100%; width: 100%; pointer-events: auto; }
 .lyric-singer-tag {
 display: inline;
@@ -3540,8 +3555,8 @@ border-radius: 0 !important;
 vertical-align: baseline !important;
 }
 .lyric-line-item.active .lyric-singer-tag {
-color: rgba(255, 255, 255, 0.85);
--webkit-text-fill-color: rgba(255, 255, 255, 0.85);
+color: rgba(255, 255, 255, 0.72);
+-webkit-text-fill-color: rgba(255, 255, 255, 0.72);
 }
 .lyric-row-main .lyric-singer-tag {
 display: inline;
@@ -3549,12 +3564,12 @@ font: inherit;
 font-size: inherit;
 font-weight: inherit;
 letter-spacing: inherit;
-color: rgba(255, 255, 255, 0.85);
--webkit-text-fill-color: rgba(255, 255, 255, 0.85);
+color: rgba(255, 255, 255, 0.72);
+-webkit-text-fill-color: rgba(255, 255, 255, 0.72);
 }
 .lyric-line-item {
 font-size: 15px; line-height: 1.5; letter-spacing: 0.4px; padding: 5px 14px; pointer-events: auto; cursor: pointer;
-color: rgba(255, 255, 255, 0.44);
+color: rgba(255, 255, 255, 0.36);
 transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.25s ease, opacity 0.2s ease;
 position: relative; display: inline-block; user-select: none; will-change: transform;
 }
@@ -3563,25 +3578,25 @@ position: relative; display: inline-block; user-select: none; will-change: trans
 font-weight: 600; transform: scale(1.08);
 }
 .lyric-line-item.active .lyric-text-body {
-background: linear-gradient(to right, rgba(255, 255, 255, 0.85) var(--fill-pct, 0%), rgba(255, 255, 255, 0.44) var(--fill-pct, 0%));
+background: linear-gradient(to right, rgba(255, 255, 255, 0.72) var(--fill-pct, 0%), rgba(255, 255, 255, 0.34) var(--fill-pct, 0%));
 -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
 .lyric-line-item.active:not(:has(.lyric-text-body)) {
-background: linear-gradient(to right, rgba(255, 255, 255, 0.85) var(--fill-pct, 0%), rgba(255, 255, 255, 0.44) var(--fill-pct, 0%));
+background: linear-gradient(to right, rgba(255, 255, 255, 0.72) var(--fill-pct, 0%), rgba(255, 255, 255, 0.34) var(--fill-pct, 0%));
 -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
-.lyric-line-item.passed { color: rgba(255, 255, 255, 0.34); opacity: 1; }
+.lyric-line-item.passed { color: rgba(255, 255, 255, 0.28); opacity: 1; }
 .lyrics-seek-crossline {
 position: absolute; left: 0; right: 0; top: 42%; transform: translateY(-50%); height: 32px;
 display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
 pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.25s ease; z-index: 18;
 }
 .lyrics-seek-crossline.visible { opacity: 1; visibility: visible; }
-.crossline-time-tag { font-size: 11px; color: rgba(255, 255, 255, 0.65); width: 32px; text-align: left; }
+.crossline-time-tag { font-size: 11px; color: rgba(255, 255, 255, 0.55); width: 32px; text-align: left; }
 .crossline-gradient-left { width: 30px; height: 1.2px; margin-left: 6px; background: linear-gradient(to right, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%); }
 .crossline-gradient-right { width: 30px; height: 1.2px; margin-right: 8px; background: linear-gradient(to left, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%); }
 .crossline-play-btn {
-width: 17px; height: 17px; border-radius: 50%; border: 1.1px solid rgba(255, 255, 255, 0.55); color: rgba(255, 255, 255, 0.85);
+width: 17px; height: 17px; border-radius: 50%; border: 1.1px solid rgba(255, 255, 255, 0.46); color: rgba(255, 255, 255, 0.72);
 display: flex; align-items: center; justify-content: center; pointer-events: auto; cursor: pointer;
 }
 .crossline-play-btn svg { width: 10px; height: 10px; fill: currentColor; stroke: none; margin-left: 1.2px; }
@@ -3609,7 +3624,7 @@ min-width: 0;
 .player-song-info-col .song-main-title {
 font-size: 20px;
 font-weight: 650;
-color: rgba(255, 255, 255, 0.80);
+color: rgba(255, 255, 255, 0.70);
 letter-spacing: 0.2px;
 white-space: nowrap;
 overflow: hidden;
@@ -3618,8 +3633,8 @@ text-align: left;
 line-height: 1.25;
 }
 .player-song-info-col .song-main-artist {
-font-size: 12.5px;
-color: rgba(255, 255, 255, 0.56);
+font-size: 13.5px;
+color: rgba(255, 255, 255, 0.50);
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
@@ -3641,7 +3656,7 @@ padding: 2px 0;
 display: inline-flex;
 align-items: flex-start;
 justify-content: flex-start;
-color: rgba(255, 255, 255, 0.74);
+color: rgba(255, 255, 255, 0.62);
 user-select: none;
 -webkit-user-select: none;
 }
@@ -3700,7 +3715,7 @@ margin-top: -1px;
 font-size: 9px;
 line-height: 1;
 font-weight: 700;
-color: rgba(255, 255, 255, 0.72);
+color: rgba(255, 255, 255, 0.58);
 pointer-events: none;
 white-space: nowrap;
 font-family: var(--font-system) !important;
@@ -3713,6 +3728,11 @@ color: #FF3340;
 margin-left: -6.5px;
 }
 .btn-more svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+/* 播控栏三点菜单：与心爱/评论图标同尺寸同墨色，按压绝对静止（严禁缩放与变色） */
+.player-action-btn.btn-more { align-items: flex-start; padding: 2px 0; }
+.player-action-btn.btn-more svg { width: 24px; height: 24px; fill: currentColor; stroke: none; }
+.player-action-btn.btn-more .action-svg,
+.player-action-btn.btn-more:active .action-svg { transform: none !important; }
 .progress-container {
 display: flex;
 flex-direction: column;
@@ -3740,10 +3760,10 @@ right: 0;
 pointer-events: auto;
 }
 .seek-track { width: 100%; height: 2px; background: rgba(255, 255, 255, 0.16); border-radius: 1px; position: relative; overflow: hidden; pointer-events: none; }
-.seek-fill { height: 100%; width: 0%; background: rgba(255, 255, 255, 0.58); border-radius: 1px; pointer-events: none; }
+.seek-fill { height: 100%; width: 0%; background: rgba(255, 255, 255, 0.46); border-radius: 1px; pointer-events: none; }
 .seek-thumb {
 position: absolute; left: 0%; top: 50%; transform: translate(-50%, -50%);
-width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.76); border: none;
+width: 7px; height: 7px; border-radius: 50%; background: #FFFFFF; border: none;
 box-shadow: none; pointer-events: none; transition: transform 0.1s ease;
 }
 .seek-bar-wrap:active .seek-thumb {
@@ -3757,8 +3777,8 @@ padding: 0;
 margin-top: -1px;
 }
 .time-label {
-font-size: 11px;
-color: rgba(255, 255, 255, 0.52);
+font-size: 10px;
+color: rgba(255, 255, 255, 0.44);
 min-width: 36px;
 font-variant-numeric: tabular-nums;
 }
@@ -3769,8 +3789,8 @@ font-variant-numeric: tabular-nums;
 background: transparent !important;
 border: none !important;
 outline: none;
-font-size: 11px;
-color: rgba(255, 255, 255, 0.52);
+font-size: 10px;
+color: rgba(255, 255, 255, 0.44);
 cursor: pointer;
 padding: 0;
 margin: 0;
@@ -3786,7 +3806,7 @@ opacity: 0.45;
 .player-source-text {
 padding: 1.5px 8px !important;
 white-space: nowrap;
-font-size: 11px !important;
+font-size: 10px !important;
 border-radius: 10px;
 background: rgba(255, 255, 255, 0.08);
 border: 1px solid rgba(255, 255, 255, 0.14);
@@ -3799,7 +3819,7 @@ gap: 3px;
 opacity: 0.6;
 background: rgba(255, 255, 255, 0.16);
 }
-.main-buttons-row { display: flex; align-items: center; justify-content: space-between; margin: 0 -10px 2px; padding: 4px 0; }
+.main-buttons-row { display: flex; align-items: center; justify-content: space-between; margin: 0 6px 2px; padding: 4px 0; }
 @media (max-height: 760px) {
 .view-player-full .disc-stage { padding-top: 42px; }
 .view-player-full .tonearm-wrapper { top: -54px; transform: scale(0.82); }
@@ -3810,13 +3830,14 @@ gap: 8px;
 }
 .view-player-full .main-buttons-row { margin: 2px -10px; padding: 9px 0; }
 }
-.ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: rgba(255, 255, 255, 0.82) !important; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+.ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: rgba(255, 255, 255, 0.68) !important; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
 .ctrl-btn:active { opacity: 0.55; transform: scale(0.92); }
 .ctrl-btn svg { width: 25px; height: 25px; stroke-width: 1.5; stroke: currentColor; fill: none; opacity: 0.85 !important; }
 #playModeBtn svg, #favPlayModeBtn svg { width: 25.5px !important; height: 25.5px !important; stroke-width: 1.5 !important; opacity: 0.85 !important; }
-.ctrl-btn.filled svg { fill: currentColor !important; stroke: none !important; opacity: 0.85 !important; }
-.play-pause-big { width: 66px !important; height: 66px !important; }
-.play-pause-big svg { width: 50px !important; height: 50px !important; fill: currentColor !important; stroke: none !important; opacity: 0.85 !important; }
+.ctrl-btn.filled { width: 48px !important; height: 48px !important; }
+.ctrl-btn.filled svg { width: 32px !important; height: 32px !important; fill: currentColor !important; stroke: none !important; opacity: 0.85 !important; }
+.play-pause-big { width: 72px !important; height: 72px !important; color: rgba(255, 255, 255, 0.70) !important; }
+.play-pause-big svg { width: 56px !important; height: 56px !important; fill: currentColor !important; stroke: none !important; opacity: 0.85 !important; }
 /* 网易云评论预览抽屉（宣纸水墨风） */
 .comment-drawer-backdrop {
 position: fixed;
@@ -4169,7 +4190,7 @@ display: none !important;
 #paneFav .fav-buttons-row {
 display: flex !important;
 justify-content: center !important;
-gap: 48px !important;
+gap: 20px !important;
 margin: 0 -10px 2px !important;
 padding: 4px 0 !important;
 }
@@ -4184,10 +4205,10 @@ background: transparent !important;
 }
 body.home-on-fav .listen-header-bar .header-menu-btn.icon-btn,
 body.home-on-fav .listen-header-bar .header-search-btn.icon-btn {
-color: rgba(255, 255, 255, 0.78) !important;
+color: rgba(255, 255, 255, 0.66) !important;
 }
 body.home-on-fav .listen-header-bar #tabNavFav {
-color: rgba(255, 255, 255, 0.82) !important;
+color: rgba(255, 255, 255, 0.72) !important;
 }
 body.home-on-fav .listen-header-bar #tabNavDiscover {
 color: rgba(255, 255, 255, 0.52) !important;
@@ -4202,7 +4223,7 @@ body.home-on-fav .xianyin-bottom-nav .bottom-tab-title {
 color: rgba(255, 255, 255, 0.56) !important;
 }
 body.home-on-fav .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
-color: rgba(255, 255, 255, 0.82) !important;
+color: rgba(255, 255, 255, 0.72) !important;
 font-weight: 600 !important;
 }
 /* ================== 11. 弹窗与抽屉（严格分层体系：操作菜单置于抽屉之上，避免层级遮挡） ================== */
@@ -6534,26 +6555,29 @@ background: var(--ink-black) !important;
 body.on-home-view:not(.home-on-fav) .listen-header-bar #tabNavFav {
 color: var(--ink-light) !important;
 }
-/* 底栏遮罩蒙层平滑淡入淡出（切回发现时即刻平滑淡入，严禁延迟导致露底） */
+/* 底栏遮罩蒙层淡入淡出：0.12s 收得比卡片出现（130ms）更早，背景先定型，卡片再硬切出现，避免出现后背景继续变化的观感 */
 .xianyin-bottom-chrome::before {
-transition: opacity 0.24s cubic-bezier(0.25, 1, 0.5, 1) !important;
+transition: opacity 0.12s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 body.home-on-fav .xianyin-bottom-chrome::before {
 opacity: 0 !important;
 pointer-events: none !important;
 }
-/* 导航上方的歌曲卡片（悬浮迷你播控条）：物理坐标绝对静止，严禁任何上下滑动与位移动画 */
+/* 导航上方的歌曲卡片（悬浮迷你播控条）：物理坐标绝对静止，严禁任何上下滑动、位移与淡入淡出动画 */
 .mini-player-float {
 transform: none !important;
-transition: opacity 0.2s ease !important;
+transition: none !important;
+/* 常驻独立合成层：显隐切换时不重新分层/重新光栅化，杜绝亚像素取整导致的 1px 抖动 */
+will-change: opacity;
+backface-visibility: hidden;
 }
-/* 进入心选页或正在切回发现页前 260ms 内，卡片原位静默隐藏，严禁任何位移动画 */
+/* 心选页内卡片原位静默隐藏；切回发现页后延时片刻再瞬时出现，全程不做任何过渡动画 */
 body.home-on-fav .mini-player-float,
 body.delay-mini-player .mini-player-float {
 opacity: 0 !important;
 transform: none !important;
 pointer-events: none !important;
-transition: opacity 0.12s ease 0s !important;
+transition: none !important;
 }
 .xianyin-bottom-nav,
 body.apk-mode .xianyin-bottom-nav {
@@ -6563,7 +6587,7 @@ background: transparent !important;
 transition: color 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 body.home-on-fav .xianyin-bottom-nav .bottom-tab-title {
-color: rgba(255, 255, 255, 0.65) !important;
+color: rgba(255, 255, 255, 0.56) !important;
 }
 body.home-on-fav .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
 color: rgba(255, 255, 255, 0.82) !important;
@@ -6678,13 +6702,13 @@ font-weight: 600 !important;
                         <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="rgba(0,0,0,0.28)"/>
                       </filter>
                     </defs>
-                    <circle cx="24" cy="20" r="16" fill="rgba(255, 255, 255, 0.16)"/>
-                    <circle cx="24" cy="20" r="10.2" fill="rgba(255, 255, 255, 0.82)" filter="url(#favTonearmShadow)"/>
+                    <circle cx="24" cy="20" r="16" fill="rgba(255, 255, 255, 0.12)"/>
+                    <circle cx="24" cy="20" r="10.2" fill="rgba(255, 255, 255, 0.66)" filter="url(#favTonearmShadow)"/>
                     <g filter="url(#favTonearmShadow)">
-                      <path d="M 24 20 L 46 86 Q 51 101 64 110 L 96 130" stroke="rgba(255, 255, 255, 0.82)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M 24 20 L 46 86 Q 51 101 64 110 L 96 130" stroke="rgba(255, 255, 255, 0.66)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
                       <g transform="translate(98 132) rotate(35)">
-                        <rect x="-2" y="-3.8" width="9" height="7.6" rx="1.6" fill="rgba(255, 255, 255, 0.82)"/>
-                        <rect x="6" y="-5.6" width="16.5" height="11.2" rx="2.2" fill="rgba(255, 255, 255, 0.82)"/>
+                        <rect x="-2" y="-3.8" width="9" height="7.6" rx="1.6" fill="rgba(255, 255, 255, 0.66)"/>
+                        <rect x="6" y="-5.6" width="16.5" height="11.2" rx="2.2" fill="rgba(255, 255, 255, 0.66)"/>
                         <line x1="12" y1="-2.8" x2="12" y2="2.8" stroke="rgba(130, 118, 102, 0.55)" stroke-width="1.35" stroke-linecap="round"/>
                         <line x1="16.5" y1="-2.8" x2="16.5" y2="2.8" stroke="rgba(130, 118, 102, 0.55)" stroke-width="1.35" stroke-linecap="round"/>
                       </g>
@@ -6736,6 +6760,13 @@ font-weight: 600 !important;
                       <line x1="8.4" y1="13.8" x2="14.4" y2="13.8" />
                     </svg>
                     <span class="action-count-badge" id="favPlayerCommentCount">3w+</span>
+                  </button>
+                  <button class="player-action-btn btn-more" id="favPlayerMoreBtn" onclick="openFavSongMenu(event)" title="更多操作">
+                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                      <circle cx="12" cy="5" r="1.75"/>
+                      <circle cx="12" cy="12" r="1.75"/>
+                      <circle cx="12" cy="19" r="1.75"/>
+                    </svg>
                   </button>
                 </div>
               </div>
@@ -7924,13 +7955,13 @@ font-weight: 600 !important;
                 <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="rgba(0,0,0,0.28)"/>
               </filter>
             </defs>
-            <circle cx="24" cy="20" r="16" fill="rgba(255, 255, 255, 0.16)"/>
-            <circle cx="24" cy="20" r="10.2" fill="rgba(255, 255, 255, 0.82)" filter="url(#tonearmShadow)"/>
+            <circle cx="24" cy="20" r="16" fill="rgba(255, 255, 255, 0.12)"/>
+            <circle cx="24" cy="20" r="10.2" fill="rgba(255, 255, 255, 0.66)" filter="url(#tonearmShadow)"/>
             <g filter="url(#tonearmShadow)">
-              <path d="M 24 20 L 46 86 Q 51 101 64 110 L 96 130" stroke="rgba(255, 255, 255, 0.82)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 24 20 L 46 86 Q 51 101 64 110 L 96 130" stroke="rgba(255, 255, 255, 0.66)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
               <g transform="translate(98 132) rotate(35)">
-                <rect x="-2" y="-3.8" width="9" height="7.6" rx="1.6" fill="rgba(255, 255, 255, 0.82)"/>
-                <rect x="6" y="-5.6" width="16.5" height="11.2" rx="2.2" fill="rgba(255, 255, 255, 0.82)"/>
+                <rect x="-2" y="-3.8" width="9" height="7.6" rx="1.6" fill="rgba(255, 255, 255, 0.66)"/>
+                <rect x="6" y="-5.6" width="16.5" height="11.2" rx="2.2" fill="rgba(255, 255, 255, 0.66)"/>
                 <line x1="12" y1="-2.8" x2="12" y2="2.8" stroke="rgba(130, 118, 102, 0.55)" stroke-width="1.35" stroke-linecap="round"/>
                 <line x1="16.5" y1="-2.8" x2="16.5" y2="2.8" stroke="rgba(130, 118, 102, 0.55)" stroke-width="1.35" stroke-linecap="round"/>
               </g>
@@ -12679,7 +12710,7 @@ function applySongCoverToUI(coverUrl) {
     if (plate) plate.style.background = '';
     if (centerEl) {
       centerEl.style.background = '#222326';
-      centerEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.90)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      centerEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.78)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
       </svg>`;
     }
@@ -12691,7 +12722,7 @@ function applySongCoverToUI(coverUrl) {
       const favCenter = document.getElementById('favTurntableCenter');
       if (favCenter) {
         favCenter.style.background = '#222326';
-        favCenter.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.90)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+        favCenter.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.78)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
         </svg>`;
       }
@@ -13108,7 +13139,7 @@ function renderFavTurntableUI() {
       favCenterEl.innerHTML = '';
     } else {
       favCenterEl.style.background = '#222326';
-      favCenterEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.90)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      favCenterEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.78)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
       </svg>`;
       if (favSong.onlineId && typeof fetchSongCoverAsync === 'function') {
@@ -13211,7 +13242,23 @@ function toggleFavRecommendHeart() {
   if (!favSong) return;
   favSong.isFav = !favSong.isFav;
   const favHeart = document.getElementById('favBottomHeartBtn');
-  if (favHeart) favHeart.classList.toggle('unfav', !favSong.isFav);
+  if (favHeart) {
+    /* 与普通唱片页完全一致的两段式红心弹跳动效：先清残留动画，再重排触发 */
+    if (favHeart._favAnimTimer) {
+      clearTimeout(favHeart._favAnimTimer);
+      favHeart._favAnimTimer = null;
+    }
+    favHeart.classList.remove('fav-animating');
+    favHeart.classList.toggle('unfav', !favSong.isFav);
+    if (favSong.isFav) {
+      void favHeart.offsetWidth;
+      favHeart.classList.add('fav-animating');
+      favHeart._favAnimTimer = setTimeout(() => {
+        favHeart.classList.remove('fav-animating');
+        favHeart._favAnimTimer = null;
+      }, 1080);
+    }
+  }
   toast(favSong.isFav ? '已收藏到心选好歌' : '已取消收藏');
 }
 
@@ -13221,6 +13268,16 @@ function openFavCommentDrawer() {
   if (typeof openCommentPreviewDrawer === 'function') {
     openCommentPreviewDrawer(favSong);
   }
+}
+
+/* 心选唱片机三点菜单：打开当前唱片曲目的操作抽屉 */
+function openFavSongMenu(e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  const favSong = getCurFavRecommendSong();
+  if (!favSong) return;
+  if (typeof openSongMenuForSong !== 'function') return;
+  const inLibrary = ALL_LIBRARY_SONGS.some(item => item.id === favSong.id || (item.title === favSong.title && item.artist === favSong.artist));
+  openSongMenuForSong(favSong, e, inLibrary ? 'library' : 'recommend');
 }
 
 function renderFavPane() {
@@ -13260,6 +13317,7 @@ function switchHomeNavTab(tab, immediate = false) {
   if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
 
   if (targetTab === 'fav') {
+    clearTimeout(window._miniPlayerRevealTimer);
     document.body.classList.remove('delay-mini-player');
     document.body.classList.add('home-on-fav');
     const header = document.getElementById('listenHeaderBar');
@@ -13271,11 +13329,13 @@ function switchHomeNavTab(tab, immediate = false) {
     if (typeof closeFavPureLyricsView === 'function') closeFavPureLyricsView();
     const wasFav = document.body.classList.contains('home-on-fav');
     document.body.classList.remove('home-on-fav');
+    /* 切回发现页时，歌曲卡片等翻页动画走完再出现（延时后瞬显，不做淡入） */
+    clearTimeout(window._miniPlayerRevealTimer);
     if (wasFav && !immediate) {
       document.body.classList.add('delay-mini-player');
-      setTimeout(() => {
+      window._miniPlayerRevealTimer = setTimeout(() => {
         document.body.classList.remove('delay-mini-player');
-      }, 260);
+      }, 130);
     } else {
       document.body.classList.remove('delay-mini-player');
     }
@@ -18259,6 +18319,18 @@ function handleFavDiscStageClick(e) {
   openFavPureLyricsView();
 }
 
+/* 心选纯歌词容器的上下留白跟随容器高度：留白 = 半屏 - 半行高，
+   保证首句/末句也能停在视觉中心，而不是被夹在顶部 */
+function syncFavPureLyricsPadding() {
+  const box = document.getElementById('favPureLyricsContainer');
+  if (!box) return;
+  const h = box.clientHeight;
+  if (h <= 0) return;
+  const pad = Math.max(40, Math.round(h / 2 - 20));
+  box.style.setProperty('padding-top', pad + 'px', 'important');
+  box.style.setProperty('padding-bottom', pad + 'px', 'important');
+}
+
 function openFavPureLyricsView() {
   bindFavPureLyricsContainerEvents();
   isFavPureLyrics = true;
@@ -18267,7 +18339,12 @@ function openFavPureLyricsView() {
   const favSimple = document.getElementById('favSimpleLyricsBox');
   if (favSimple) favSimple.style.display = 'none';
   const favPure = document.getElementById('favPureLyricsContainer');
-  if (favPure) favPure.classList.add('active');
+  if (favPure) {
+    favPure.classList.add('active');
+    /* 上下留白按容器高度自适应（约半屏），这样第一句与最后一句也能滚到视觉中心，
+       不会因为留白不足而被夹在顶部导致整块歌词看起来偏上 */
+    syncFavPureLyricsPadding();
+  }
 
   const container = document.getElementById('favLyricsItemsList');
   if (container && (!container.children || container.children.length === 0)) {
@@ -18302,6 +18379,13 @@ function bindFavPureLyricsContainerEvents() {
   const scrollBox = document.getElementById('favPureLyricsContainer');
   if (!scrollBox || scrollBox.dataset.lyricsBound === '1') return;
   scrollBox.dataset.lyricsBound = '1';
+
+  /* 屏幕尺寸变化（横竖屏 / 软键盘）后重新计算留白 */
+  window.addEventListener('resize', () => {
+    if (!isFavPureLyrics) return;
+    syncFavPureLyricsPadding();
+    setTimeout(() => scrollActiveLyricToCenter(), 80);
+  });
 
   let startY = 0;
   let moved = false;
@@ -19067,7 +19151,8 @@ function scrollActiveLyricToCenter() {
       const favActiveLine = favContainer.querySelector('.lyric-line-item.active');
       if (favActiveLine) {
         const favContainerHeight = favContainer.clientHeight;
-        const favTargetTop = favActiveLine.offsetTop - (favContainerHeight * 0.42) + (favActiveLine.clientHeight / 2);
+        /* 心选页当前行落在容器垂直正中（此前 0.42 会明显偏上） */
+        const favTargetTop = favActiveLine.offsetTop - (favContainerHeight * 0.5) + (favActiveLine.clientHeight / 2);
         favContainer.scrollTo({ top: Math.max(0, favTargetTop), behavior: 'smooth' });
       }
     }
@@ -19493,6 +19578,7 @@ function openSongMenu(e, idx) {
   activeMenuIdx = idx;
   window._isSearchResultMenu = false;
   window._isDrawerMenu = false;
+  window._isRecommendExternalMenu = false;
   const activeAlb = VINYL_ALBUMS[activeRadioIndex] || VINYL_ALBUMS[0];
   const s = (activeAlb && activeAlb.songs && activeAlb.songs[idx]) ? activeAlb.songs[idx] : ALL_LIBRARY_SONGS[idx];
   currentActionSong = s;
@@ -19524,6 +19610,7 @@ function openSongMenuById(id, e) {
   if (e && e.stopPropagation) e.stopPropagation();
   window._isSearchResultMenu = false;
   window._isDrawerMenu = true;
+  window._isRecommendExternalMenu = false;
   const s = currentPlaybackQueue.find(item => item.id === id) || ALL_LIBRARY_SONGS.find(item => item.id === id);
   if (!s) return;
   currentActionSong = s;
@@ -19546,6 +19633,31 @@ function openSongMenuById(id, e) {
   }
   const deleteTextEl = document.getElementById('sheetDeleteText');
   if (deleteTextEl) deleteTextEl.textContent = '从队列移除';
+  document.getElementById('songMenuOverlay').classList.add('active');
+}
+
+/* 统一歌曲操作抽屉入口（心选唱片机等场景直接传入歌曲对象）
+   mode: library 曲库内歌曲 / drawer 播放队列 / recommend 未入库的推荐曲目 */
+function openSongMenuForSong(s, e, mode) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  if (!s) return;
+  window._isSearchResultMenu = false;
+  window._isDrawerMenu = (mode === 'drawer');
+  window._isRecommendExternalMenu = (mode === 'recommend');
+  currentActionSong = s;
+  updateSongMenuHeader(s);
+  const isFav = !!(s.isFav || ALL_LIBRARY_SONGS.some(item => (item.id === s.id || (item.title === s.title && item.artist === s.artist)) && item.isFav));
+  const favIconEl = document.getElementById('sheetFavIcon');
+  const favTextEl = document.getElementById('sheetFavText');
+  if (favIconEl) favIconEl.classList.toggle('is-favorited', isFav);
+  if (favTextEl) {
+    favTextEl.classList.toggle('is-favorited', isFav);
+    favTextEl.textContent = isFav ? '已收藏歌曲' : '收藏歌曲';
+  }
+  const deleteTextEl = document.getElementById('sheetDeleteText');
+  if (deleteTextEl) {
+    deleteTextEl.textContent = mode === 'drawer' ? '从队列移除' : '删除此歌曲';
+  }
   document.getElementById('songMenuOverlay').classList.add('active');
 }
 
@@ -19599,6 +19711,11 @@ function removeSongFromQueueByIndex(idx, e) {
   if (s) toast(`已从列表移除《${s.title}》`);
 }
 window.removeSongFromQueueByIndex = removeSongFromQueueByIndex;
+
+    if (window._isRecommendExternalMenu) {
+      toast('该曲目尚未存入本地曲库，无需删除');
+      return;
+    }
 
     if (window._isSearchResultMenu) {
       toast('搜索结果未保存在本地，无需删除');

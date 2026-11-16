@@ -279,6 +279,18 @@ function handleFavDiscStageClick(e) {
   openFavPureLyricsView();
 }
 
+/* 心选纯歌词容器的上下留白跟随容器高度：留白 = 半屏 - 半行高，
+   保证首句/末句也能停在视觉中心，而不是被夹在顶部 */
+function syncFavPureLyricsPadding() {
+  const box = document.getElementById('favPureLyricsContainer');
+  if (!box) return;
+  const h = box.clientHeight;
+  if (h <= 0) return;
+  const pad = Math.max(40, Math.round(h / 2 - 20));
+  box.style.setProperty('padding-top', pad + 'px', 'important');
+  box.style.setProperty('padding-bottom', pad + 'px', 'important');
+}
+
 function openFavPureLyricsView() {
   bindFavPureLyricsContainerEvents();
   isFavPureLyrics = true;
@@ -287,7 +299,12 @@ function openFavPureLyricsView() {
   const favSimple = document.getElementById('favSimpleLyricsBox');
   if (favSimple) favSimple.style.display = 'none';
   const favPure = document.getElementById('favPureLyricsContainer');
-  if (favPure) favPure.classList.add('active');
+  if (favPure) {
+    favPure.classList.add('active');
+    /* 上下留白按容器高度自适应（约半屏），这样第一句与最后一句也能滚到视觉中心，
+       不会因为留白不足而被夹在顶部导致整块歌词看起来偏上 */
+    syncFavPureLyricsPadding();
+  }
 
   const container = document.getElementById('favLyricsItemsList');
   if (container && (!container.children || container.children.length === 0)) {
@@ -322,6 +339,13 @@ function bindFavPureLyricsContainerEvents() {
   const scrollBox = document.getElementById('favPureLyricsContainer');
   if (!scrollBox || scrollBox.dataset.lyricsBound === '1') return;
   scrollBox.dataset.lyricsBound = '1';
+
+  /* 屏幕尺寸变化（横竖屏 / 软键盘）后重新计算留白 */
+  window.addEventListener('resize', () => {
+    if (!isFavPureLyrics) return;
+    syncFavPureLyricsPadding();
+    setTimeout(() => scrollActiveLyricToCenter(), 80);
+  });
 
   let startY = 0;
   let moved = false;
@@ -1087,7 +1111,8 @@ function scrollActiveLyricToCenter() {
       const favActiveLine = favContainer.querySelector('.lyric-line-item.active');
       if (favActiveLine) {
         const favContainerHeight = favContainer.clientHeight;
-        const favTargetTop = favActiveLine.offsetTop - (favContainerHeight * 0.42) + (favActiveLine.clientHeight / 2);
+        /* 心选页当前行落在容器垂直正中（此前 0.42 会明显偏上） */
+        const favTargetTop = favActiveLine.offsetTop - (favContainerHeight * 0.5) + (favActiveLine.clientHeight / 2);
         favContainer.scrollTo({ top: Math.max(0, favTargetTop), behavior: 'smooth' });
       }
     }
