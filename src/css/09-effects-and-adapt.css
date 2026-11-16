@@ -413,3 +413,63 @@ body.night .fine-back svg {
   border-radius: 18px !important;
 }
 
+/* ================= 心选唱片机沉浸式全屏通顶通底（彻底消除上下露白断层） ================= */
+body.home-on-fav .listen-header-bar:not(.mine-cloud-top-bar),
+body.apk-mode.home-on-fav .listen-header-bar:not(.mine-cloud-top-bar),
+body.home-on-fav .listen-header-bar,
+body.apk-mode.home-on-fav .listen-header-bar {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  background: transparent !important;
+  z-index: 50 !important;
+}
+
+body.home-on-fav .listen-header-bar .header-menu-btn.icon-btn,
+body.home-on-fav .listen-header-bar .header-search-btn.icon-btn {
+  color: #FFFFFF !important;
+}
+
+body.home-on-fav .listen-header-bar #tabNavFav {
+  color: #FFFFFF !important;
+}
+
+body.home-on-fav .listen-header-bar #tabNavFav::after {
+  background: #FFFFFF !important;
+}
+
+body.home-on-fav .listen-header-bar #tabNavDiscover {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+/* 彻底隐去底栏白色宣纸渐变背景遮罩 */
+body.home-on-fav .xianyin-bottom-chrome::before {
+  opacity: 0 !important;
+  display: none !important;
+}
+
+body.home-on-fav .xianyin-bottom-nav,
+body.apk-mode.home-on-fav .xianyin-bottom-nav {
+  background: transparent !important;
+}
+
+body.home-on-fav .xianyin-bottom-nav .bottom-tab-title {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+body.home-on-fav .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+/* 让滑动主容器在心选模式下直接从最顶部 0 坐标铺到最底部 100% 坐标 */
+body.home-on-fav .xianyin-content-scroll {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 100% !important;
+}
+
