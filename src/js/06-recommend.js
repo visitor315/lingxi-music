@@ -206,12 +206,22 @@ function switchHomeNavTab(tab, immediate = false) {
   if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
 
   if (targetTab === 'fav') {
+    document.body.classList.remove('delay-mini-player');
     document.body.classList.add('home-on-fav');
     if (tabNavFav) tabNavFav.classList.add('active');
     if (tabNavDiscover) tabNavDiscover.classList.remove('active');
     renderFavPane();
   } else {
+    const wasFav = document.body.classList.contains('home-on-fav');
     document.body.classList.remove('home-on-fav');
+    if (wasFav && !immediate) {
+      document.body.classList.add('delay-mini-player');
+      setTimeout(() => {
+        document.body.classList.remove('delay-mini-player');
+      }, 260);
+    } else {
+      document.body.classList.remove('delay-mini-player');
+    }
     if (tabNavFav) tabNavFav.classList.remove('active');
     if (tabNavDiscover) tabNavDiscover.classList.add('active');
     renderDiscoverPane();

@@ -6486,19 +6486,25 @@ color: rgba(255, 255, 255, 0.65) !important;
 }
 /* 底栏元素平滑过渡：遮罩蒙层、悬浮胶囊播控条与文字颜色在 0.28s 内与整屏左滑同步演进 */
 .xianyin-bottom-chrome::before {
-transition: opacity 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
+transition: opacity 0.24s cubic-bezier(0.25, 1, 0.5, 1) 0.08s !important;
 }
-body.home-on-fav .xianyin-bottom-chrome::before {
+body.home-on-fav .xianyin-bottom-chrome::before,
+body.delay-mini-player .xianyin-bottom-chrome::before {
 opacity: 0 !important;
 pointer-events: none !important;
+transition: opacity 0.15s ease 0s !important;
 }
+/* 导航上方的歌曲卡片（悬浮迷你播控条）：切回发现时延后出现，先让全屏左滑流畅进行，快到位时再优雅浮现 */
 .mini-player-float {
-transition: opacity 0.28s cubic-bezier(0.25, 1, 0.5, 1), transform 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
+transition: opacity 0.24s cubic-bezier(0.25, 1, 0.5, 1), transform 0.26s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
-body.home-on-fav .mini-player-float {
+/* 进入心选页或正在切回发现页前 260ms 内，卡片绝对隐藏，GPU 专注于全屏滑动流畅度 */
+body.home-on-fav .mini-player-float,
+body.delay-mini-player .mini-player-float {
 opacity: 0 !important;
 transform: translateY(18px) !important;
 pointer-events: none !important;
+transition: opacity 0.12s ease 0s, transform 0.12s ease 0s !important;
 }
 .xianyin-bottom-nav,
 body.apk-mode .xianyin-bottom-nav {
@@ -12842,12 +12848,22 @@ function switchHomeNavTab(tab, immediate = false) {
   if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
 
   if (targetTab === 'fav') {
+    document.body.classList.remove('delay-mini-player');
     document.body.classList.add('home-on-fav');
     if (tabNavFav) tabNavFav.classList.add('active');
     if (tabNavDiscover) tabNavDiscover.classList.remove('active');
     renderFavPane();
   } else {
+    const wasFav = document.body.classList.contains('home-on-fav');
     document.body.classList.remove('home-on-fav');
+    if (wasFav && !immediate) {
+      document.body.classList.add('delay-mini-player');
+      setTimeout(() => {
+        document.body.classList.remove('delay-mini-player');
+      }, 260);
+    } else {
+      document.body.classList.remove('delay-mini-player');
+    }
     if (tabNavFav) tabNavFav.classList.remove('active');
     if (tabNavDiscover) tabNavDiscover.classList.add('active');
     renderDiscoverPane();
