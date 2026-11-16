@@ -685,9 +685,9 @@ body.night .view-player-full {
 
 .ctrl-btn.filled svg { fill: currentColor; stroke: none; }
 
-.play-pause-big { width: 54px !important; height: 54px !important; }
+.play-pause-big { width: 60px !important; height: 60px !important; }
 
-.play-pause-big svg { width: 40px !important; height: 40px !important; fill: #ffffff !important; stroke: none !important; opacity: 0.80; }
+.play-pause-big svg { width: 44px !important; height: 44px !important; fill: #ffffff !important; stroke: none !important; opacity: 0.85; }
 
 
 
@@ -1331,8 +1331,14 @@ body.night .home-page-pane.fav-page-pane.view-player-full {
 }
 
 .home-page-pane.fav-page-pane.view-player-full .player-controls-panel {
-  padding: 6px 22px calc(56px + var(--safe-bottom, 0px) + 8px) !important;
+  padding: 6px 22px calc(42px + var(--safe-bottom, 0px)) !important;
   z-index: 30 !important;
+}
+
+/* 心选页面进度条两端略微变短内缩，更显雅致精巧 */
+#paneFav .progress-container {
+  padding: 0 10px !important;
+  box-sizing: border-box !important;
 }
 
 /* 心选页面隐藏播放顺序与播放列表按钮，核心播控居中排列 */

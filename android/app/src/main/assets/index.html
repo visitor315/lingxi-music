@@ -3802,8 +3802,8 @@ gap: 8px;
 .ctrl-btn:active { opacity: 0.45; transform: scale(0.92); }
 .ctrl-btn svg { width: 23px; height: 23px; stroke-width: 1.4; stroke: currentColor; fill: none; opacity: 0.70; }
 .ctrl-btn.filled svg { fill: currentColor; stroke: none; }
-.play-pause-big { width: 54px !important; height: 54px !important; }
-.play-pause-big svg { width: 40px !important; height: 40px !important; fill: #ffffff !important; stroke: none !important; opacity: 0.80; }
+.play-pause-big { width: 60px !important; height: 60px !important; }
+.play-pause-big svg { width: 44px !important; height: 44px !important; fill: #ffffff !important; stroke: none !important; opacity: 0.85; }
 /* 网易云评论预览抽屉（宣纸水墨风） */
 .comment-drawer-backdrop {
 position: fixed;
@@ -4134,8 +4134,13 @@ padding-bottom: 0 !important;
 flex: 1 !important;
 }
 .home-page-pane.fav-page-pane.view-player-full .player-controls-panel {
-padding: 6px 22px calc(56px + var(--safe-bottom, 0px) + 8px) !important;
+padding: 6px 22px calc(42px + var(--safe-bottom, 0px)) !important;
 z-index: 30 !important;
+}
+/* 心选页面进度条两端略微变短内缩，更显雅致精巧 */
+#paneFav .progress-container {
+padding: 0 10px !important;
+box-sizing: border-box !important;
 }
 /* 心选页面隐藏播放顺序与播放列表按钮，核心播控居中排列 */
 #paneFav .main-buttons-row #playModeBtn,
@@ -6462,19 +6467,25 @@ body.apk-mode.home-on-fav .listen-header-bar,
 body.home-on-fav .listen-header-bar {
 background: transparent !important;
 }
-/* 在发现模式下：顶栏具有柔和宣纸背景以在滚动时遮盖推荐卡片 */
-body.on-home-view:not(.home-on-fav) .listen-header-bar {
+/* 首页 Header 在心选以及横滑转场期间保持完全透明，深浅色随滑动自然平移，绝不提前闪白覆盖唱片 */
+body.home-on-fav .listen-header-bar,
+body.delay-mini-player .listen-header-bar {
+background: transparent !important;
+}
+/* 仅在完全落定在发现页且非切屏中时，顶栏才拥有浅色宣纸背景以在后续滚动时遮盖推荐卡片 */
+body.on-home-view:not(.home-on-fav):not(.delay-mini-player) .listen-header-bar {
 background: var(--bg-page) !important;
 }
 /* 顶栏图标与文字 0.28s 平滑同步过渡，绝不分步跳动 */
 .listen-header-bar .header-menu-btn.icon-btn,
 .listen-header-bar .header-search-btn.icon-btn,
 .listen-header-bar .nav-tag-btn {
-transition: color 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
+transition: color 0.24s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 .listen-header-bar .nav-tag-btn::after {
-transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
+transition: opacity 0.22s ease, background-color 0.22s ease !important;
 }
+/* 心选状态下顶栏图标与文字反白 */
 body.home-on-fav .listen-header-bar .header-menu-btn.icon-btn,
 body.home-on-fav .listen-header-bar .header-search-btn.icon-btn,
 body.home-on-fav .listen-header-bar #tabNavFav {
@@ -6486,15 +6497,25 @@ background: #FFFFFF !important;
 body.home-on-fav .listen-header-bar #tabNavDiscover {
 color: rgba(255, 255, 255, 0.65) !important;
 }
-/* 底栏元素平滑过渡：遮罩蒙层、悬浮胶囊播控条与文字颜色在 0.28s 内与整屏左滑同步演进 */
-.xianyin-bottom-chrome::before {
-transition: opacity 0.24s cubic-bezier(0.25, 1, 0.5, 1) 0.08s !important;
+/* 发现状态下顶栏图标与文字恢复水墨黑，对称声明 !important 消除离散瞬闪 */
+body.on-home-view:not(.home-on-fav) .listen-header-bar .header-menu-btn.icon-btn,
+body.on-home-view:not(.home-on-fav) .listen-header-bar .header-search-btn.icon-btn,
+body.on-home-view:not(.home-on-fav) .listen-header-bar #tabNavDiscover {
+color: var(--ink-black) !important;
 }
-body.home-on-fav .xianyin-bottom-chrome::before,
-body.delay-mini-player .xianyin-bottom-chrome::before {
+body.on-home-view:not(.home-on-fav) .listen-header-bar #tabNavDiscover::after {
+background: var(--ink-black) !important;
+}
+body.on-home-view:not(.home-on-fav) .listen-header-bar #tabNavFav {
+color: var(--ink-light) !important;
+}
+/* 底栏遮罩蒙层平滑淡入淡出（切回发现时即刻平滑淡入，严禁延迟导致露底） */
+.xianyin-bottom-chrome::before {
+transition: opacity 0.24s cubic-bezier(0.25, 1, 0.5, 1) !important;
+}
+body.home-on-fav .xianyin-bottom-chrome::before {
 opacity: 0 !important;
 pointer-events: none !important;
-transition: opacity 0.15s ease 0s !important;
 }
 /* 导航上方的歌曲卡片（悬浮迷你播控条）：物理坐标绝对静止，严禁任何上下滑动与位移动画 */
 .mini-player-float {
@@ -6715,7 +6736,7 @@ font-weight: 600 !important;
                 </div>
                 <div class="progress-time-row">
                   <span class="time-label cur" id="curTime">00:00</span>
-                  <span class="player-quality-text player-source-text" onclick="openSourceSwitchModal()" title="点击切换音源" id="playerSourceTag"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.35" style="margin-right:2px; vertical-align:-1px;"><path d="M21 16v5h-5M3 8V3h5M21 3l-7.5 7.5M3 21l7.5-7.5"/></svg><span id="playerSourceLabel">网易云</span></span>
+                  <span class="player-quality-text player-source-text" onclick="openSourceSwitchModal()" title="点击切换音源" id="playerSourceTag"><span id="playerSourceLabel">网易云</span></span>
                   <span class="time-label total" id="totalTime">03:06</span>
                 </div>
               </div>

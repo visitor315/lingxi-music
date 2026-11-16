@@ -457,8 +457,14 @@ body.home-on-fav .listen-header-bar {
   background: transparent !important;
 }
 
-/* 在发现模式下：顶栏具有柔和宣纸背景以在滚动时遮盖推荐卡片 */
-body.on-home-view:not(.home-on-fav) .listen-header-bar {
+/* 首页 Header 在心选以及横滑转场期间保持完全透明，深浅色随滑动自然平移，绝不提前闪白覆盖唱片 */
+body.home-on-fav .listen-header-bar,
+body.delay-mini-player .listen-header-bar {
+  background: transparent !important;
+}
+
+/* 仅在完全落定在发现页且非切屏中时，顶栏才拥有浅色宣纸背景以在后续滚动时遮盖推荐卡片 */
+body.on-home-view:not(.home-on-fav):not(.delay-mini-player) .listen-header-bar {
   background: var(--bg-page) !important;
 }
 
@@ -466,13 +472,14 @@ body.on-home-view:not(.home-on-fav) .listen-header-bar {
 .listen-header-bar .header-menu-btn.icon-btn,
 .listen-header-bar .header-search-btn.icon-btn,
 .listen-header-bar .nav-tag-btn {
-  transition: color 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  transition: color 0.24s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 .listen-header-bar .nav-tag-btn::after {
-  transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  transition: opacity 0.22s ease, background-color 0.22s ease !important;
 }
 
+/* 心选状态下顶栏图标与文字反白 */
 body.home-on-fav .listen-header-bar .header-menu-btn.icon-btn,
 body.home-on-fav .listen-header-bar .header-search-btn.icon-btn,
 body.home-on-fav .listen-header-bar #tabNavFav {
@@ -487,16 +494,29 @@ body.home-on-fav .listen-header-bar #tabNavDiscover {
   color: rgba(255, 255, 255, 0.65) !important;
 }
 
-/* 底栏元素平滑过渡：遮罩蒙层、悬浮胶囊播控条与文字颜色在 0.28s 内与整屏左滑同步演进 */
-.xianyin-bottom-chrome::before {
-  transition: opacity 0.24s cubic-bezier(0.25, 1, 0.5, 1) 0.08s !important;
+/* 发现状态下顶栏图标与文字恢复水墨黑，对称声明 !important 消除离散瞬闪 */
+body.on-home-view:not(.home-on-fav) .listen-header-bar .header-menu-btn.icon-btn,
+body.on-home-view:not(.home-on-fav) .listen-header-bar .header-search-btn.icon-btn,
+body.on-home-view:not(.home-on-fav) .listen-header-bar #tabNavDiscover {
+  color: var(--ink-black) !important;
 }
 
-body.home-on-fav .xianyin-bottom-chrome::before,
-body.delay-mini-player .xianyin-bottom-chrome::before {
+body.on-home-view:not(.home-on-fav) .listen-header-bar #tabNavDiscover::after {
+  background: var(--ink-black) !important;
+}
+
+body.on-home-view:not(.home-on-fav) .listen-header-bar #tabNavFav {
+  color: var(--ink-light) !important;
+}
+
+/* 底栏遮罩蒙层平滑淡入淡出（切回发现时即刻平滑淡入，严禁延迟导致露底） */
+.xianyin-bottom-chrome::before {
+  transition: opacity 0.24s cubic-bezier(0.25, 1, 0.5, 1) !important;
+}
+
+body.home-on-fav .xianyin-bottom-chrome::before {
   opacity: 0 !important;
   pointer-events: none !important;
-  transition: opacity 0.15s ease 0s !important;
 }
 
 /* 导航上方的歌曲卡片（悬浮迷你播控条）：物理坐标绝对静止，严禁任何上下滑动与位移动画 */
