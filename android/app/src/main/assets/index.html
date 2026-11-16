@@ -3810,13 +3810,13 @@ gap: 8px;
 }
 .view-player-full .main-buttons-row { margin: 2px -10px; padding: 9px 0; }
 }
-.ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: rgba(255, 255, 255, 0.80); display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; }
-.ctrl-btn:active { opacity: 0.45; transform: scale(0.92); }
-.ctrl-btn svg { width: 23px; height: 23px; stroke-width: 1.4; stroke: currentColor; fill: none; opacity: 0.70; }
-#playModeBtn svg, #favPlayModeBtn svg { width: 25.5px !important; height: 25.5px !important; stroke-width: 1.5 !important; opacity: 0.78 !important; }
-.ctrl-btn.filled svg { fill: currentColor; stroke: none; }
+.ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: rgba(255, 255, 255, 0.82) !important; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+.ctrl-btn:active { opacity: 0.55; transform: scale(0.92); }
+.ctrl-btn svg { width: 25px; height: 25px; stroke-width: 1.5; stroke: currentColor; fill: none; opacity: 0.85 !important; }
+#playModeBtn svg, #favPlayModeBtn svg { width: 25.5px !important; height: 25.5px !important; stroke-width: 1.5 !important; opacity: 0.85 !important; }
+.ctrl-btn.filled svg { fill: currentColor !important; stroke: none !important; opacity: 0.85 !important; }
 .play-pause-big { width: 66px !important; height: 66px !important; }
-.play-pause-big svg { width: 49px !important; height: 49px !important; fill: rgba(255, 255, 255, 0.82) !important; stroke: none !important; opacity: 0.84; }
+.play-pause-big svg { width: 50px !important; height: 50px !important; fill: currentColor !important; stroke: none !important; opacity: 0.85 !important; }
 /* 网易云评论预览抽屉（宣纸水墨风） */
 .comment-drawer-backdrop {
 position: fixed;
@@ -4150,7 +4150,15 @@ flex: 1 !important;
 padding: 6px 22px calc(58px + var(--safe-bottom, 0px)) !important;
 z-index: 30 !important;
 }
+/* 心选页面隐藏播放顺序与播放列表按钮，核心播控居中排列，留白匀称呼吸感 */
+#paneFav #favPlayModeBtn,
+#paneFav #favPlaylistBtn {
+display: none !important;
+}
 #paneFav .fav-buttons-row {
+display: flex !important;
+justify-content: center !important;
+gap: 48px !important;
 margin: 4px -10px 2px !important;
 padding: 8px 0 !important;
 }
@@ -6650,7 +6658,7 @@ font-weight: 600 !important;
 
           <!-- 第一页：心选唱片机（原版歌曲详情/唱片页面翻版，常驻底部导航栏） -->
           <div id="paneFav" class="home-page-pane fav-page-pane active">
-            <section class="disc-stage" id="favDiscStage">
+            <section class="disc-stage" id="favDiscStage" onclick="handleFavDiscStageClick(event)">
               <div class="turntable-assembly" id="favTurntableBox">
                 <div class="tonearm-wrapper" id="favTonearm">
                   <svg class="tonearm-svg" viewBox="0 0 168 150" fill="none">
@@ -6688,6 +6696,10 @@ font-weight: 600 !important;
                   <div class="lyric-row-main" id="favPreviewMainLyric"><span class="lyric-text-body">灵犀音乐</span></div>
                   <div class="lyric-row-sub" id="favPreviewSubLyric" style="display:none;"></div>
                 </div>
+              </div>
+
+              <div class="pure-lyrics-scroll-container" id="favPureLyricsContainer">
+                <div class="lyrics-items-list" id="favLyricsItemsList"></div>
               </div>
             </section>
 
@@ -6736,13 +6748,13 @@ font-weight: 600 !important;
                   </svg>
                 </button>
                 <button class="ctrl-btn filled" onclick="playFavPrev()" title="上一首">
-                  <svg viewBox="0 0 24 24"><polygon points="18.5 19 9.5 12 18.5 5 18.5 19" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                  <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="18.5 19 9.5 12 18.5 5" fill="currentColor"/><rect x="4.5" y="5" width="2.5" height="14" rx="1.2" fill="currentColor"/></svg>
                 </button>
                 <button class="ctrl-btn play-pause-big" onclick="toggleFavPlayState()" id="favBigPlayBtn" title="播放/暂停">
                   <svg id="favPlayIcon" viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
                 </button>
                 <button class="ctrl-btn filled" onclick="playFavNext()" title="下一首">
-                  <svg viewBox="0 0 24 24"><polygon points="5.5 5 14.5 12 5.5 19 5.5 5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                  <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5.5 5 14.5 12 5.5 19" fill="currentColor"/><rect x="17" y="5" width="2.5" height="14" rx="1.2" fill="currentColor"/></svg>
                 </button>
                 <button class="ctrl-btn" onclick="openPlaylistDrawer()" id="favPlaylistBtn" title="播放列表">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
@@ -7996,13 +8008,13 @@ font-weight: 600 !important;
           </svg>
         </button>
         <button class="ctrl-btn filled" onclick="playPrev()" title="上一首">
-          <svg viewBox="0 0 24 24"><polygon points="18.5 19 9.5 12 18.5 5 18.5 19" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="18.5 19 9.5 12 18.5 5" fill="currentColor"/><rect x="4.5" y="5" width="2.5" height="14" rx="1.2" fill="currentColor"/></svg>
         </button>
         <button class="ctrl-btn play-pause-big" onclick="togglePlayState()" id="bigPlayBtn" title="播放/暂停">
           <svg id="playIcon" viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
         </button>
         <button class="ctrl-btn filled" onclick="playNext()" title="下一首">
-          <svg viewBox="0 0 24 24"><polygon points="5.5 5 14.5 12 5.5 19 5.5 5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5.5 5 14.5 12 5.5 19 5.5 5" fill="currentColor"/><rect x="17" y="5" width="2.5" height="14" rx="1.2" fill="currentColor"/></svg>
         </button>
         <button class="ctrl-btn" onclick="openPlaylistDrawer()" title="播放列表">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
@@ -13245,6 +13257,7 @@ function switchHomeNavTab(tab, immediate = false) {
     if (tabNavDiscover) tabNavDiscover.classList.remove('active');
     renderFavPane();
   } else {
+    if (typeof closeFavPureLyricsView === 'function') closeFavPureLyricsView();
     const wasFav = document.body.classList.contains('home-on-fav');
     document.body.classList.remove('home-on-fav');
     if (wasFav && !immediate) {
@@ -17966,6 +17979,11 @@ function resetLyricStateOnSongSwitch(song) {
     container.innerHTML = '<div class="lyric-line-item active" style="pointer-events:none; opacity:0.7;"><span class="lyric-text-body">歌词正在加载中…</span></div>';
     container.scrollTop = 0;
   }
+  const favContainer = document.getElementById('favLyricsItemsList');
+  if (favContainer) {
+    favContainer.innerHTML = '<div class="lyric-line-item active" style="pointer-events:none; opacity:0.7;"><span class="lyric-text-body">歌词正在加载中…</span></div>';
+    favContainer.scrollTop = 0;
+  }
 
   if (window.AndroidBridge && window.AndroidBridge.setNativeLyrics) {
     try {
@@ -18019,6 +18037,15 @@ function setNoLyricsState(song, reasonText = '此歌曲暂无同步歌词') {
     `;
     container.scrollTop = 0;
   }
+  const favContainer = document.getElementById('favLyricsItemsList');
+  if (favContainer) {
+    favContainer.innerHTML = `
+      <div class="lyric-line-item active" style="pointer-events:none; opacity:0.6; text-align:center;">
+        <span class="lyric-text-body">${reasonText}</span>
+      </div>
+    `;
+    favContainer.scrollTop = 0;
+  }
 
   if (window.AndroidBridge && window.AndroidBridge.setNativeLyrics) {
     try {
@@ -18054,11 +18081,21 @@ function initLyricsList() {
     previewSub.style.display = (LYRICS_DATA.length > 1) ? '' : 'none';
   }
   const container = document.getElementById('lyricsItemsList');
-  container.innerHTML = LYRICS_DATA.map((item, idx) => `
-    <div class="lyric-line-item" data-time="${item.time}" data-index="${idx}" id="lyricLine${idx}" onclick="seekToLyricLineByIndex(${idx}, event)">
-      ${formatLyricItemHtml(item)}
-    </div>
-  `).join('');
+  if (container) {
+    container.innerHTML = LYRICS_DATA.map((item, idx) => `
+      <div class="lyric-line-item" data-time="${item.time}" data-index="${idx}" id="lyricLine${idx}" onclick="seekToLyricLineByIndex(${idx}, event)">
+        ${formatLyricItemHtml(item)}
+      </div>
+    `).join('');
+  }
+  const favContainer = document.getElementById('favLyricsItemsList');
+  if (favContainer) {
+    favContainer.innerHTML = LYRICS_DATA.map((item, idx) => `
+      <div class="lyric-line-item" data-time="${item.time}" data-index="${idx}" id="favLyricLine${idx}" onclick="seekToLyricLineByIndex(${idx}, event)">
+        ${formatLyricItemHtml(item)}
+      </div>
+    `).join('');
+  }
   activeLyricLineEl = null;
   appliedActiveIdx = -99;
 
@@ -18148,11 +18185,87 @@ function handleDiscStageClick(e) {
   openPureLyricsView();
 }
 
+let isFavPureLyrics = false;
+let lastFavPureLyricsCloseAt = 0;
+let lastFavPureLyricsDragAt = 0;
+
 function handleFavDiscStageClick(e) {
-  // 心选为独立常驻主页标签，点击空白处与唱盘保持静止，严禁触发跳转全屏播放详情页
-  if (e && e.stopPropagation) {
-    e.stopPropagation();
+  if (e && e.target && e.target.closest('.crossline-play-btn, .ctrl-btn, .player-action-btn, .player-quality-text, .seek-bar-wrap')) return;
+  if (isFavPureLyrics) {
+    if (Date.now() - lastFavPureLyricsDragAt < 350) return;
+    if (!e || !e.target || !e.target.closest('.lyric-line-item')) {
+      closeFavPureLyricsView();
+    }
+    return;
   }
+  if (Date.now() - lastFavPureLyricsCloseAt < 350) return;
+  openFavPureLyricsView();
+}
+
+function openFavPureLyricsView() {
+  bindFavPureLyricsContainerEvents();
+  isFavPureLyrics = true;
+  const favTurntable = document.getElementById('favTurntableBox');
+  if (favTurntable) favTurntable.style.display = 'none';
+  const favSimple = document.getElementById('favSimpleLyricsBox');
+  if (favSimple) favSimple.style.display = 'none';
+  const favPure = document.getElementById('favPureLyricsContainer');
+  if (favPure) favPure.classList.add('active');
+
+  const container = document.getElementById('favLyricsItemsList');
+  if (container && (!container.children || container.children.length === 0)) {
+    if (isLyricLoadingTransition) {
+      container.innerHTML = '<div class="lyric-line-item active" style="pointer-events:none; opacity:0.7;"><span class="lyric-text-body">歌词正在加载中…</span></div>';
+    } else if (LYRICS_DATA && LYRICS_DATA.length > 0) {
+      container.innerHTML = LYRICS_DATA.map((item, idx) => `
+        <div class="lyric-line-item" data-time="${item.time}" data-index="${idx}" id="favLyricLine${idx}" onclick="seekToLyricLineByIndex(${idx}, event)">
+          ${formatLyricItemHtml(item)}
+        </div>
+      `).join('');
+      if (lastActiveIdx >= 0) applyLyricLineChange(lastActiveIdx);
+    } else {
+      container.innerHTML = '<div class="lyric-line-item active" style="pointer-events:none; opacity:0.6; text-align:center;"><span class="lyric-text-body">此歌曲暂无同步歌词</span></div>';
+    }
+  }
+  setTimeout(() => scrollActiveLyricToCenter(), 60);
+}
+
+function closeFavPureLyricsView() {
+  isFavPureLyrics = false;
+  lastFavPureLyricsCloseAt = Date.now();
+  const favPure = document.getElementById('favPureLyricsContainer');
+  if (favPure) favPure.classList.remove('active');
+  const favTurntable = document.getElementById('favTurntableBox');
+  if (favTurntable) favTurntable.style.display = 'flex';
+  const favSimple = document.getElementById('favSimpleLyricsBox');
+  if (favSimple) favSimple.style.display = 'block';
+}
+
+function bindFavPureLyricsContainerEvents() {
+  const scrollBox = document.getElementById('favPureLyricsContainer');
+  if (!scrollBox || scrollBox.dataset.lyricsBound === '1') return;
+  scrollBox.dataset.lyricsBound = '1';
+
+  let startY = 0;
+  let moved = false;
+
+  scrollBox.addEventListener('touchstart', (e) => {
+    startY = e.touches[0].clientY;
+    moved = false;
+  }, { passive: true });
+
+  scrollBox.addEventListener('touchmove', (e) => {
+    if (Math.abs(e.touches[0].clientY - startY) > 6) {
+      moved = true;
+      lastFavPureLyricsDragAt = Date.now();
+    }
+  }, { passive: true });
+
+  scrollBox.addEventListener('touchend', (e) => {
+    if (!moved && !e.target.closest('.lyric-line-item') && !e.target.closest('.crossline-play-btn')) {
+      closeFavPureLyricsView();
+    }
+  }, { passive: true });
 }
 
 function openPureLyricsView() {
@@ -18522,15 +18635,24 @@ function updateLyricProgressSmooth(forcedIdx, sampledSec) {
       applyLyricLineChange(0);
     }
     let activeLine = activeLyricLineEl;
-    if (!activeLine) activeLine = document.querySelector('.lyric-line-item.active');
+    if (!activeLine) activeLine = document.querySelector('#lyricsItemsList .lyric-line-item.active');
     if (activeLine) {
       activeLine.style.setProperty('--fill-pct', '0%');
+    }
+    const favActiveLine = document.querySelector('#favLyricsItemsList .lyric-line-item.active');
+    if (favActiveLine) {
+      favActiveLine.style.setProperty('--fill-pct', '0%');
     }
     if (!previewMainLyricEl) previewMainLyricEl = document.getElementById('previewMainLyric');
     const previewMain = previewMainLyricEl;
     if (previewMain) {
       previewMain.classList.remove('pending');
       previewMain.style.setProperty('--fill-pct', '0%');
+    }
+    const favPreviewMain = document.getElementById('favPreviewMainLyric');
+    if (favPreviewMain) {
+      favPreviewMain.classList.remove('pending');
+      favPreviewMain.style.setProperty('--fill-pct', '0%');
     }
     return;
   }
@@ -18546,15 +18668,24 @@ function updateLyricProgressSmooth(forcedIdx, sampledSec) {
   if (inInterlude) {
     // 间奏期间锁定停在当前句，保持100%全高亮状态，绝不跳到下一句或提前染蓝
     let activeLine = activeLyricLineEl;
-    if (!activeLine) activeLine = document.querySelector('.lyric-line-item.active');
+    if (!activeLine) activeLine = document.querySelector('#lyricsItemsList .lyric-line-item.active');
     if (activeLine) {
       activeLine.style.setProperty('--fill-pct', '100%');
+    }
+    const favActiveLine = document.querySelector('#favLyricsItemsList .lyric-line-item.active');
+    if (favActiveLine) {
+      favActiveLine.style.setProperty('--fill-pct', '100%');
     }
     if (!previewMainLyricEl) previewMainLyricEl = document.getElementById('previewMainLyric');
     const previewMain = previewMainLyricEl;
     if (previewMain) {
       previewMain.classList.remove('pending');
       previewMain.style.setProperty('--fill-pct', '100%');
+    }
+    const favPreviewMain = document.getElementById('favPreviewMainLyric');
+    if (favPreviewMain) {
+      favPreviewMain.classList.remove('pending');
+      favPreviewMain.style.setProperty('--fill-pct', '100%');
     }
     return;
   }
@@ -18610,15 +18741,24 @@ function updateLyricProgressSmooth(forcedIdx, sampledSec) {
 
   // 高频精准更新当前活跃行颜色渐变（60fps 丝滑无跳跃，活跃行元素走缓存避免每帧查询）
   let activeLine = activeLyricLineEl;
-  if (!activeLine) activeLine = document.querySelector('.lyric-line-item.active');
+  if (!activeLine) activeLine = document.querySelector('#lyricsItemsList .lyric-line-item.active');
   if (activeLine) {
     activeLine.style.setProperty('--fill-pct', `${fillPct.toFixed(2)}%`);
+  }
+  const favActiveLine = document.querySelector('#favLyricsItemsList .lyric-line-item.active');
+  if (favActiveLine) {
+    favActiveLine.style.setProperty('--fill-pct', `${fillPct.toFixed(2)}%`);
   }
   if (!previewMainLyricEl) previewMainLyricEl = document.getElementById('previewMainLyric');
   const previewMain = previewMainLyricEl;
   if (previewMain) {
     previewMain.classList.remove('pending');
     previewMain.style.setProperty('--fill-pct', `${fillPct.toFixed(2)}%`);
+  }
+  const favPreviewMain = document.getElementById('favPreviewMainLyric');
+  if (favPreviewMain) {
+    favPreviewMain.classList.remove('pending');
+    favPreviewMain.style.setProperty('--fill-pct', `${fillPct.toFixed(2)}%`);
   }
 }
 
@@ -18627,7 +18767,7 @@ function applyLyricLineChange(activeIdx) {
     lastActiveIdx = -1;
     activeLyricLineEl = null;
     appliedActiveIdx = -1;
-    const lines = document.querySelectorAll('.lyric-line-item');
+    const lines = document.querySelectorAll('#lyricsItemsList .lyric-line-item, #favLyricsItemsList .lyric-line-item');
     lines.forEach(line => {
       line.classList.remove('active');
       line.style.removeProperty('--fill-pct');
@@ -18651,25 +18791,31 @@ function applyLyricLineChange(activeIdx) {
   lastActiveIdx = activeIdx;
   appliedActiveIdx = activeIdx;
 
-  const lines = document.querySelectorAll('.lyric-line-item');
-  lines.forEach((line, idx) => {
-    if (idx < activeIdx) {
-      if (!line.classList.contains('passed')) {
-        line.className = 'lyric-line-item passed';
-        line.style.removeProperty('--fill-pct');
+  const updateList = (listId) => {
+    const lines = document.querySelectorAll(`#${listId} .lyric-line-item`);
+    if (!lines || lines.length === 0) return null;
+    lines.forEach((line, idx) => {
+      if (idx < activeIdx) {
+        if (!line.classList.contains('passed')) {
+          line.className = 'lyric-line-item passed';
+          line.style.removeProperty('--fill-pct');
+        }
+      } else if (idx === activeIdx) {
+        line.className = 'lyric-line-item active';
+      } else {
+        if (line.classList.contains('active') || line.classList.contains('passed')) {
+          line.className = 'lyric-line-item';
+          line.style.removeProperty('--fill-pct');
+        }
       }
-    } else if (idx === activeIdx) {
-      line.className = 'lyric-line-item active';
-    } else {
-      if (line.classList.contains('active') || line.classList.contains('passed')) {
-        line.className = 'lyric-line-item';
-        line.style.removeProperty('--fill-pct');
-      }
-    }
-  });
-  activeLyricLineEl = (activeIdx >= 0 && activeIdx < lines.length) ? lines[activeIdx] : null;
+    });
+    return (activeIdx >= 0 && activeIdx < lines.length) ? lines[activeIdx] : null;
+  };
 
-  if (!isUserInteractingWithLyrics && isPureLyrics) {
+  activeLyricLineEl = updateList('lyricsItemsList');
+  updateList('favLyricsItemsList');
+
+  if (!isUserInteractingWithLyrics && (isPureLyrics || isFavPureLyrics)) {
     scrollActiveLyricToCenter();
   }
 
@@ -18847,13 +18993,28 @@ function scrollLyricItemToCenter(targetIdx) {
 }
 
 function scrollActiveLyricToCenter() {
-  const container = document.getElementById('pureLyricsContainer');
-  if (!container) return;
-  const activeLine = container.querySelector('.lyric-line-item.active');
-  if (!activeLine) return;
-  const containerHeight = container.clientHeight;
-  const targetTop = activeLine.offsetTop - (containerHeight * 0.42) + (activeLine.clientHeight / 2);
-  container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+  if (isPureLyrics) {
+    const container = document.getElementById('pureLyricsContainer');
+    if (container) {
+      const activeLine = container.querySelector('.lyric-line-item.active');
+      if (activeLine) {
+        const containerHeight = container.clientHeight;
+        const targetTop = activeLine.offsetTop - (containerHeight * 0.42) + (activeLine.clientHeight / 2);
+        container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+      }
+    }
+  }
+  if (isFavPureLyrics) {
+    const favContainer = document.getElementById('favPureLyricsContainer');
+    if (favContainer) {
+      const favActiveLine = favContainer.querySelector('.lyric-line-item.active');
+      if (favActiveLine) {
+        const favContainerHeight = favContainer.clientHeight;
+        const favTargetTop = favActiveLine.offsetTop - (favContainerHeight * 0.42) + (favActiveLine.clientHeight / 2);
+        favContainer.scrollTo({ top: Math.max(0, favTargetTop), behavior: 'smooth' });
+      }
+    }
+  }
 }
 
 /* ================== 页面导航与弹窗控制 ================== */
@@ -21706,7 +21867,11 @@ function handleSystemBack() {
   } else if (document.getElementById('paneLibrary') && document.getElementById('paneLibrary').classList.contains('active')) {
     switchBottomTab('discover');
   } else if (typeof currentHomeTab !== 'undefined' && currentHomeTab === 'fav') {
-    switchHomeNavTab('discover');
+    if (typeof isFavPureLyrics !== 'undefined' && isFavPureLyrics) {
+      closeFavPureLyricsView();
+    } else {
+      switchHomeNavTab('discover');
+    }
   } else {
     // 已经位于应用主界面，按返回键直接退回手机桌面
     if (window.AndroidBridge && window.AndroidBridge.minimizeApp) {

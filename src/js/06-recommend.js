@@ -448,6 +448,7 @@ function switchHomeNavTab(tab, immediate = false) {
     if (tabNavDiscover) tabNavDiscover.classList.remove('active');
     renderFavPane();
   } else {
+    if (typeof closeFavPureLyricsView === 'function') closeFavPureLyricsView();
     const wasFav = document.body.classList.contains('home-on-fav');
     document.body.classList.remove('home-on-fav');
     if (wasFav && !immediate) {

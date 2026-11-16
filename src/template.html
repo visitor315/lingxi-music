@@ -131,7 +131,7 @@
 
           <!-- 第一页：心选唱片机（原版歌曲详情/唱片页面翻版，常驻底部导航栏） -->
           <div id="paneFav" class="home-page-pane fav-page-pane active">
-            <section class="disc-stage" id="favDiscStage">
+            <section class="disc-stage" id="favDiscStage" onclick="handleFavDiscStageClick(event)">
               <div class="turntable-assembly" id="favTurntableBox">
                 <div class="tonearm-wrapper" id="favTonearm">
                   <svg class="tonearm-svg" viewBox="0 0 168 150" fill="none">
@@ -169,6 +169,10 @@
                   <div class="lyric-row-main" id="favPreviewMainLyric"><span class="lyric-text-body">灵犀音乐</span></div>
                   <div class="lyric-row-sub" id="favPreviewSubLyric" style="display:none;"></div>
                 </div>
+              </div>
+
+              <div class="pure-lyrics-scroll-container" id="favPureLyricsContainer">
+                <div class="lyrics-items-list" id="favLyricsItemsList"></div>
               </div>
             </section>
 
@@ -217,13 +221,13 @@
                   </svg>
                 </button>
                 <button class="ctrl-btn filled" onclick="playFavPrev()" title="上一首">
-                  <svg viewBox="0 0 24 24"><polygon points="18.5 19 9.5 12 18.5 5 18.5 19" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                  <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="18.5 19 9.5 12 18.5 5" fill="currentColor"/><rect x="4.5" y="5" width="2.5" height="14" rx="1.2" fill="currentColor"/></svg>
                 </button>
                 <button class="ctrl-btn play-pause-big" onclick="toggleFavPlayState()" id="favBigPlayBtn" title="播放/暂停">
                   <svg id="favPlayIcon" viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
                 </button>
                 <button class="ctrl-btn filled" onclick="playFavNext()" title="下一首">
-                  <svg viewBox="0 0 24 24"><polygon points="5.5 5 14.5 12 5.5 19 5.5 5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                  <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5.5 5 14.5 12 5.5 19" fill="currentColor"/><rect x="17" y="5" width="2.5" height="14" rx="1.2" fill="currentColor"/></svg>
                 </button>
                 <button class="ctrl-btn" onclick="openPlaylistDrawer()" id="favPlaylistBtn" title="播放列表">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
@@ -1477,13 +1481,13 @@
           </svg>
         </button>
         <button class="ctrl-btn filled" onclick="playPrev()" title="上一首">
-          <svg viewBox="0 0 24 24"><polygon points="18.5 19 9.5 12 18.5 5 18.5 19" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="18.5 19 9.5 12 18.5 5" fill="currentColor"/><rect x="4.5" y="5" width="2.5" height="14" rx="1.2" fill="currentColor"/></svg>
         </button>
         <button class="ctrl-btn play-pause-big" onclick="togglePlayState()" id="bigPlayBtn" title="播放/暂停">
           <svg id="playIcon" viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
         </button>
         <button class="ctrl-btn filled" onclick="playNext()" title="下一首">
-          <svg viewBox="0 0 24 24"><polygon points="5.5 5 14.5 12 5.5 19 5.5 5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5.5 5 14.5 12 5.5 19 5.5 5" fill="currentColor"/><rect x="17" y="5" width="2.5" height="14" rx="1.2" fill="currentColor"/></svg>
         </button>
         <button class="ctrl-btn" onclick="openPlaylistDrawer()" title="播放列表">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">

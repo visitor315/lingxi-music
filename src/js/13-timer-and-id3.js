@@ -330,7 +330,11 @@ function handleSystemBack() {
   } else if (document.getElementById('paneLibrary') && document.getElementById('paneLibrary').classList.contains('active')) {
     switchBottomTab('discover');
   } else if (typeof currentHomeTab !== 'undefined' && currentHomeTab === 'fav') {
-    switchHomeNavTab('discover');
+    if (typeof isFavPureLyrics !== 'undefined' && isFavPureLyrics) {
+      closeFavPureLyricsView();
+    } else {
+      switchHomeNavTab('discover');
+    }
   } else {
     // 已经位于应用主界面，按返回键直接退回手机桌面
     if (window.AndroidBridge && window.AndroidBridge.minimizeApp) {

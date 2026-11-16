@@ -687,19 +687,19 @@ body.night .view-player-full {
   .view-player-full .main-buttons-row { margin: 2px -10px; padding: 9px 0; }
 }
 
-.ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: rgba(255, 255, 255, 0.80); display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; }
+.ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: rgba(255, 255, 255, 0.82) !important; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
 
-.ctrl-btn:active { opacity: 0.45; transform: scale(0.92); }
+.ctrl-btn:active { opacity: 0.55; transform: scale(0.92); }
 
-.ctrl-btn svg { width: 23px; height: 23px; stroke-width: 1.4; stroke: currentColor; fill: none; opacity: 0.70; }
+.ctrl-btn svg { width: 25px; height: 25px; stroke-width: 1.5; stroke: currentColor; fill: none; opacity: 0.85 !important; }
 
-#playModeBtn svg, #favPlayModeBtn svg { width: 25.5px !important; height: 25.5px !important; stroke-width: 1.5 !important; opacity: 0.78 !important; }
+#playModeBtn svg, #favPlayModeBtn svg { width: 25.5px !important; height: 25.5px !important; stroke-width: 1.5 !important; opacity: 0.85 !important; }
 
-.ctrl-btn.filled svg { fill: currentColor; stroke: none; }
+.ctrl-btn.filled svg { fill: currentColor !important; stroke: none !important; opacity: 0.85 !important; }
 
 .play-pause-big { width: 66px !important; height: 66px !important; }
 
-.play-pause-big svg { width: 49px !important; height: 49px !important; fill: rgba(255, 255, 255, 0.82) !important; stroke: none !important; opacity: 0.84; }
+.play-pause-big svg { width: 50px !important; height: 50px !important; fill: currentColor !important; stroke: none !important; opacity: 0.85 !important; }
 
 
 
@@ -1347,7 +1347,16 @@ body.night .home-page-pane.fav-page-pane {
   z-index: 30 !important;
 }
 
+/* 心选页面隐藏播放顺序与播放列表按钮，核心播控居中排列，留白匀称呼吸感 */
+#paneFav #favPlayModeBtn,
+#paneFav #favPlaylistBtn {
+  display: none !important;
+}
+
 #paneFav .fav-buttons-row {
+  display: flex !important;
+  justify-content: center !important;
+  gap: 48px !important;
   margin: 4px -10px 2px !important;
   padding: 8px 0 !important;
 }
