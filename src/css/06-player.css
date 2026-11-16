@@ -81,6 +81,9 @@ body.night .view-player-full {
 
 .header-btn.header-share-btn svg { width: 22px; height: 22px; stroke-width: 1.45; stroke: currentColor; fill: none; }
 
+/* 顶部返回/分享：比正文图标再压暗一档 */
+.full-player-header .header-btn { color: rgba(255, 255, 255, 0.62); }
+
 .header-title-box { text-align: center; flex: 1; min-width: 0; padding: 0 10px; display: flex; align-items: center; justify-content: center; }
 
 .header-right-placeholder { width: 40px; height: 40px; }
@@ -779,7 +782,12 @@ body.night .view-player-full {
 .bottom-nav-row .ctrl-btn svg {
   width: 23px !important;
   height: 23px !important;
-  opacity: 0.5 !important;
+  opacity: 0.42 !important;
+}
+/* 切换音源（repeat）图形占满 24 视窗，视觉上偏大，单独缩一档 */
+.bottom-nav-row .btn-source svg {
+  width: 20px !important;
+  height: 20px !important;
 }
 .bottom-nav-row .btn-more svg {
   fill: currentColor !important;

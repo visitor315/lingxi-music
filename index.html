@@ -3398,6 +3398,8 @@ align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.76); 
 }
 .header-btn.back-large-btn svg { width: 28px; height: 28px; stroke-width: 1.25; stroke: currentColor; fill: none; }
 .header-btn.header-share-btn svg { width: 22px; height: 22px; stroke-width: 1.45; stroke: currentColor; fill: none; }
+/* 顶部返回/分享：比正文图标再压暗一档 */
+.full-player-header .header-btn { color: rgba(255, 255, 255, 0.62); }
 .header-title-box { text-align: center; flex: 1; min-width: 0; padding: 0 10px; display: flex; align-items: center; justify-content: center; }
 .header-right-placeholder { width: 40px; height: 40px; }
 .disc-stage {
@@ -3876,7 +3878,12 @@ height: 44px;
 .bottom-nav-row .ctrl-btn svg {
 width: 23px !important;
 height: 23px !important;
-opacity: 0.5 !important;
+opacity: 0.42 !important;
+}
+/* 切换音源（repeat）图形占满 24 视窗，视觉上偏大，单独缩一档 */
+.bottom-nav-row .btn-source svg {
+width: 20px !important;
+height: 20px !important;
 }
 .bottom-nav-row .btn-more svg {
 fill: currentColor !important;
@@ -8155,28 +8162,21 @@ font-weight: 600 !important;
         </button>
       </div>
 
-      <!-- 底部操作栏：切换音源 / 音效 / 定时关闭 / AI 助手 / 更多（最右） -->
+      <!-- 底部操作栏：定时关闭 / 切换音源 / AI 助手 / 音效 / 更多（最右） -->
       <div class="bottom-nav-row">
-        <button class="ctrl-btn btn-source" onclick="openSourceSwitchModal()" title="切换音源">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3.8 8.4h16.4"/>
-            <path d="M16.8 5.2l3.4 3.2-3.4 3.2"/>
-            <path d="M20.2 15.6H3.8"/>
-            <path d="M7.2 12.4l-3.4 3.2 3.4 3.2"/>
-          </svg>
-        </button>
-        <button class="ctrl-btn btn-eq" onclick="toast('音效：沉浸环绕')" title="音效">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-            <path d="M6 3.6v6.2"/><path d="M6 14.2v6.2"/><circle cx="6" cy="12" r="2.15"/>
-            <path d="M12 3.6v3.2"/><path d="M12 11.2v9.2"/><circle cx="12" cy="9" r="2.15"/>
-            <path d="M18 3.6v9.2"/><path d="M18 17.2v3.2"/><circle cx="18" cy="15" r="2.15"/>
-          </svg>
-        </button>
         <button class="ctrl-btn btn-timer" onclick="toast('定时关闭：30 分钟后')" title="定时关闭">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12.6" r="8"/>
             <path d="M12 8.4v4.4l3 1.8"/>
             <path d="M9.2 2.6h5.6"/>
+          </svg>
+        </button>
+        <button class="ctrl-btn btn-source" onclick="openSourceSwitchModal()" title="切换音源">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m17 2 4 4-4 4" fill="none"/>
+            <path d="M3 11v-1a4 4 0 0 1 4-4h14" fill="none"/>
+            <path d="m7 22-4-4 4-4" fill="none"/>
+            <path d="M21 13v1a4 4 0 0 1-4 4H3" fill="none"/>
           </svg>
         </button>
         <button class="ctrl-btn btn-ai" onclick="toast('AI 助手即将上线')" title="AI 助手">
@@ -8185,11 +8185,20 @@ font-weight: 600 !important;
             <path d="M18.7 3l.95 2.5 2.5.95-2.5.95-.95 2.5-.95-2.5-2.5-.95 2.5-.95z" fill="currentColor" stroke="none"/>
           </svg>
         </button>
+        <button class="ctrl-btn btn-eq" onclick="toast('音效：沉浸环绕')" title="音效">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10v3" fill="none"/>
+            <path d="M7.2 6v11" fill="none"/>
+            <path d="M11.4 3v18" fill="none"/>
+            <path d="M15.6 8v7" fill="none"/>
+            <path d="M19.8 5v13" fill="none"/>
+          </svg>
+        </button>
         <button class="ctrl-btn btn-more" onclick="openSongMenu(event)" title="更多操作">
           <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
-            <circle cx="3.7" cy="12" r="2.05"/>
-            <circle cx="12" cy="12" r="2.05"/>
-            <circle cx="20.3" cy="12" r="2.05"/>
+            <circle cx="4.7" cy="12" r="1.56"/>
+            <circle cx="12" cy="12" r="1.56"/>
+            <circle cx="19.3" cy="12" r="1.56"/>
           </svg>
         </button>
       </div>
