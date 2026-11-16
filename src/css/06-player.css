@@ -635,15 +635,16 @@ body.night .view-player-full {
   right: 0;
   pointer-events: auto;
 }
-.seek-track { width: 100%; height: 2px; background: rgba(255, 255, 255, 0.16); border-radius: 1px; position: relative; overflow: hidden; pointer-events: none; }
+.seek-track { width: 100%; height: 2px; background: rgba(255, 255, 255, 0.16); border-radius: 1px; position: relative; overflow: hidden; pointer-events: none; transition: height 0.1s ease; }
 .seek-fill { height: 100%; width: 0%; background: rgba(255, 255, 255, 0.46); border-radius: 1px; pointer-events: none; }
 .seek-thumb {
   position: absolute; left: 0%; top: 50%; transform: translate(-50%, -50%);
-  width: 7px; height: 7px; border-radius: 50%; background: #FFFFFF; border: none;
-  box-shadow: none; pointer-events: none; transition: transform 0.1s ease;
+  width: 6px; height: 6px; border-radius: 50%; background: #FFFFFF; border: none;
+  box-shadow: none; pointer-events: none;
 }
-.seek-bar-wrap:active .seek-thumb {
-  transform: translate(-50%, -50%) scale(1.45);
+/* 点按进度条时轨道瞬间变粗给出反馈，滑块本身绝对静止，严禁任何缩放跳动 */
+.seek-bar-wrap:active .seek-track {
+  height: 4px;
 }
 .progress-time-row {
   display: flex;
