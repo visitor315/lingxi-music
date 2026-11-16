@@ -852,13 +852,13 @@ body.night .library-album-pill.active {
 
 /* 绝对修复：确保所有封面中的音乐 SVG 拥有透明填充与标准细描边，彻底根除黑色块 */
 .song-cover-mini {
-  width: 42px; height: 42px; border-radius: 5px; background: var(--claude-pill-bg);
+  width: 42px; height: 42px; border-radius: 3px; background: var(--claude-pill-bg);
   position: relative; overflow: hidden; flex-shrink: 0;
   display: flex !important; align-items: center !important; justify-content: center !important;
   color: var(--ink-dark); padding: 0 !important;
 }
 .song-cover-thumb {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 5px;
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 3px;
   z-index: 2; display: block;
 }
 .song-cover-mini .static-icon {

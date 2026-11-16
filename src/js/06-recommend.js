@@ -2432,6 +2432,63 @@ const PLAY_MODES = [
   }
 ];
 
+/* 全屏播放页歌名/歌手：文本溢出时以两个点分隔并自动横向滚动 */
+function setSongMetaMarquee(el, text) {
+  if (!el) return;
+  const raw = (text === null || text === undefined) ? '' : String(text);
+  if (el._marqueeRaw === raw && el.querySelector('.marquee-inner')) {
+    if (typeof el._marqueeMeasure === 'function') el._marqueeMeasure();
+    return;
+  }
+  el._marqueeRaw = raw;
+  el._marqueeDone = false;
+  el._marqueeAvail = 0;
+  el.classList.remove('is-marquee');
+  el.style.removeProperty('--marquee-shift');
+  el.style.removeProperty('--marquee-duration');
+  el.innerHTML = '<span class="marquee-inner"></span>';
+  const inner = el.firstElementChild;
+  if (!inner) return;
+  inner.textContent = raw;
+  el._marqueeMeasure = function (force) {
+    const avail = el.clientWidth;
+    if (!avail) return;
+    // 同一文本、同一可用宽度下不重复重算，避免 updateUI 反复调用把滚动动画打回起点
+    if (!force && el._marqueeDone && el._marqueeAvail === avail) return;
+    el._marqueeAvail = avail;
+    el._marqueeDone = true;
+    el.classList.remove('is-marquee');
+    el.style.removeProperty('--marquee-shift');
+    el.style.removeProperty('--marquee-duration');
+    inner.textContent = raw;
+    if (inner.scrollWidth <= avail + 1) return;
+    inner.textContent = raw + '  ..  ' + raw;
+    const total = inner.scrollWidth;
+    const segPx = total / 2;
+    const durSec = Math.max(8, segPx / 22);
+    el.style.setProperty('--marquee-shift', (-segPx).toFixed(1) + 'px');
+    el.style.setProperty('--marquee-duration', durSec.toFixed(2) + 's');
+    el.classList.add('is-marquee');
+  };
+  el._marqueeMeasure();
+  setTimeout(function () {
+    if (typeof el._marqueeMeasure === 'function') el._marqueeMeasure();
+  }, 80);
+  if (!window._songMetaMarqueeResizeBound) {
+    window._songMetaMarqueeResizeBound = true;
+    let resizeTimer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        ['fullPlayerSongTitle', 'fullPlayerArtist'].forEach(function (id) {
+          const node = document.getElementById(id);
+          if (node && typeof node._marqueeMeasure === 'function') node._marqueeMeasure();
+        });
+      }, 200);
+    });
+  }
+}
+
 function applyPlayModeUI(modeKey) {
   const modeObj = PLAY_MODES.find(m => m.key === modeKey) || PLAY_MODES[0];
   const playBtn = document.getElementById('playModeBtn');
@@ -2692,9 +2749,9 @@ function updateUI() {
   }
 
   const fullTitle = document.getElementById('fullPlayerSongTitle');
-  if (fullTitle && song) fullTitle.textContent = song.title;
+  if (fullTitle && song) setSongMetaMarquee(fullTitle, song.title);
   const fullArtist = document.getElementById('fullPlayerArtist');
-  if (fullArtist && song) fullArtist.textContent = song.artist;
+  if (fullArtist && song) setSongMetaMarquee(fullArtist, song.artist);
   const totTime = document.getElementById('totalTime');
   if (totTime && song) totTime.textContent = formatTime(song.duration);
 

@@ -1375,13 +1375,6 @@
         <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
       <div class="header-title-box"></div>
-      <button class="header-btn btn-more" onclick="openSongMenu(event)" title="更多操作">
-        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
-          <circle cx="5" cy="12" r="1.75"/>
-          <circle cx="12" cy="12" r="1.75"/>
-          <circle cx="19" cy="12" r="1.75"/>
-        </svg>
-      </button>
     </nav>
 
     <section class="disc-stage" id="discStage" onclick="handleDiscStageClick(event)">
@@ -1446,8 +1439,8 @@
     <footer class="player-controls-panel">
       <div class="player-song-meta-box">
         <div class="player-song-info-col">
-          <div class="song-main-title" id="fullPlayerSongTitle">灵犀音乐</div>
-          <div class="song-main-artist" id="fullPlayerArtist">随心聆听</div>
+          <div class="song-main-title" id="fullPlayerSongTitle"><span class="marquee-inner">灵犀音乐</span></div>
+          <div class="song-main-artist" id="fullPlayerArtist"><span class="marquee-inner">随心聆听</span></div>
         </div>
         <div class="player-song-actions">
           <button class="player-action-btn btn-heart unfav" id="bottomHeartBtn" onclick="toggleFavCurrent()" title="收藏">
@@ -1482,11 +1475,6 @@
       </div>
 
       <div class="main-buttons-row">
-        <button class="ctrl-btn" onclick="togglePlayMode()" id="playModeBtn" title="播放模式">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M 16.0 5.0 H 9.2 A 6.0 6.0 0 0 0 3.2 11.0 V 13.8 A 6.0 6.0 0 0 0 9.2 19.8 H 14.2 A 6.0 6.0 0 0 0 20.2 13.8" fill="none"/><path d="M 15.4 2.1 L 21.4 5.0 L 15.4 7.9 Z" fill="currentColor" stroke="none"/>
-          </svg>
-        </button>
         <button class="ctrl-btn filled" onclick="playPrev()" title="上一首">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M 18.5 6.2 C 18.5 5.3 17.5 4.7 16.7 5.2 L 9.6 11.1 C 8.9 11.6 8.9 12.4 9.6 12.9 L 16.7 18.8 C 17.5 19.3 18.5 18.7 18.5 17.8 Z" fill="currentColor"/><rect x="4.5" y="5" width="2.5" height="14" rx="1.25" fill="currentColor"/></svg>
         </button>
@@ -1495,6 +1483,22 @@
         </button>
         <button class="ctrl-btn filled" onclick="playNext()" title="下一首">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M 5.5 6.2 C 5.5 5.3 6.5 4.7 7.3 5.2 L 14.4 11.1 C 15.1 11.6 15.1 12.4 14.4 12.9 L 7.3 18.8 C 6.5 19.3 5.5 18.7 5.5 17.8 Z" fill="currentColor"/><rect x="17" y="5" width="2.5" height="14" rx="1.25" fill="currentColor"/></svg>
+        </button>
+      </div>
+
+      <!-- 播放模式与播放列表：播放键下方次级行，贴近播放键 -->
+      <div class="secondary-buttons-row">
+        <button class="ctrl-btn btn-more" onclick="openSongMenu(event)" title="更多操作">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+            <circle cx="4.6" cy="12" r="1.9"/>
+            <circle cx="12" cy="12" r="1.9"/>
+            <circle cx="19.4" cy="12" r="1.9"/>
+          </svg>
+        </button>
+        <button class="ctrl-btn" onclick="togglePlayMode()" id="playModeBtn" title="播放模式">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 16.0 5.0 H 9.2 A 6.0 6.0 0 0 0 3.2 11.0 V 13.8 A 6.0 6.0 0 0 0 9.2 19.8 H 14.2 A 6.0 6.0 0 0 0 20.2 13.8" fill="none"/><path d="M 15.4 2.1 L 21.4 5.0 L 15.4 7.9 Z" fill="currentColor" stroke="none"/>
+          </svg>
         </button>
         <button class="ctrl-btn" onclick="openPlaylistDrawer()" title="播放列表">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
