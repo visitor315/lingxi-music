@@ -683,6 +683,8 @@ body.night .view-player-full {
 
 .ctrl-btn svg { width: 23px; height: 23px; stroke-width: 1.4; stroke: currentColor; fill: none; opacity: 0.70; }
 
+#playModeBtn svg { width: 25.5px !important; height: 25.5px !important; stroke-width: 1.5 !important; opacity: 0.78 !important; }
+
 .ctrl-btn.filled svg { fill: currentColor; stroke: none; }
 
 .play-pause-big { width: 60px !important; height: 60px !important; }
