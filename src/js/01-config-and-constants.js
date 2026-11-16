@@ -279,23 +279,28 @@ function forceResetViewportScroll() {
     }
   }
   if (typeof document !== 'undefined') {
-    if (document.body && document.body.scrollTop !== 0) {
+    if (document.body && (document.body.scrollTop !== 0 || document.body.scrollLeft !== 0)) {
       document.body.scrollTop = 0;
+      document.body.scrollLeft = 0;
     }
-    if (document.documentElement && document.documentElement.scrollTop !== 0) {
+    if (document.documentElement && (document.documentElement.scrollTop !== 0 || document.documentElement.scrollLeft !== 0)) {
       document.documentElement.scrollTop = 0;
+      document.documentElement.scrollLeft = 0;
     }
     const vp = document.querySelector('.phone-viewport');
-    if (vp && vp.scrollTop !== 0) {
+    if (vp && (vp.scrollTop !== 0 || vp.scrollLeft !== 0)) {
       vp.scrollTop = 0;
+      vp.scrollLeft = 0;
     }
     const pf = document.getElementById('viewPlayerFull');
-    if (pf && pf.scrollTop !== 0) {
+    if (pf && (pf.scrollTop !== 0 || pf.scrollLeft !== 0)) {
       pf.scrollTop = 0;
+      pf.scrollLeft = 0;
     }
     const px = document.getElementById('viewXianyin');
-    if (px && px.scrollTop !== 0) {
+    if (px && (px.scrollTop !== 0 || px.scrollLeft !== 0)) {
       px.scrollTop = 0;
+      px.scrollLeft = 0;
     }
   }
 }

@@ -1301,3 +1301,74 @@ body.night .view-player-full {
 
 }
 
+/* ================== 首页「心选」直接引用原版歌曲详情/唱片页面 ================== */
+.home-page-pane.fav-page-pane.view-player-full {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  width: 50% !important;
+  height: 100% !important;
+  z-index: 10 !important;
+  transform: none !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  padding-bottom: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  background: linear-gradient(180deg, var(--player-bg-top, #6B5233) 0%, var(--player-bg-mid, #523D25) 48%, var(--player-bg-bot, #362717) 100%) !important;
+}
+
+body.night .home-page-pane.fav-page-pane.view-player-full {
+  background: linear-gradient(180deg, var(--player-bg-top-night, #523E27) 0%, var(--player-bg-mid-night, #3D2E1C) 48%, var(--player-bg-bot-night, #261C11) 100%) !important;
+}
+
+.home-page-pane.fav-page-pane.view-player-full .disc-stage {
+  padding-top: calc(var(--safe-top, 38px) + 52px) !important;
+  padding-bottom: 0 !important;
+  flex: 1 !important;
+}
+
+.home-page-pane.fav-page-pane.view-player-full .player-controls-panel {
+  padding: 6px 22px calc(56px + var(--safe-bottom, 0px) + 8px) !important;
+  z-index: 30 !important;
+}
+
+/* 当首页在心选唱片机面板时，顶栏与底栏适配为沉浸式高雅通透风，悬浮播放胶囊自动隐去 */
+body.home-on-fav .mini-player-float {
+  display: none !important;
+}
+
+body.home-on-fav .listen-header-bar {
+  background: transparent !important;
+}
+
+body.home-on-fav .listen-header-bar .header-menu-btn.icon-btn,
+body.home-on-fav .listen-header-bar .header-search-btn.icon-btn {
+  color: #FFFFFF !important;
+}
+
+body.home-on-fav .listen-header-bar #tabNavFav {
+  color: #FFFFFF !important;
+}
+
+body.home-on-fav .listen-header-bar #tabNavDiscover {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+body.home-on-fav .xianyin-bottom-nav {
+  background: rgba(26, 22, 18, 0.65) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-top: none !important;
+}
+
+body.home-on-fav .xianyin-bottom-nav .bottom-tab-title {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+body.home-on-fav .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}

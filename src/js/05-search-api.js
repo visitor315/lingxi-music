@@ -1590,8 +1590,7 @@ function buildMoodyPlayerPalette(imgEl) {
 }
 
 function setFullPlayerBgPalette(palette) {
-  const player = document.getElementById('viewPlayerFull');
-  if (!player) return;
+  const player = document.getElementById('viewPlayerFull') || document.getElementById('paneFav');
   const props = [
     ['--player-bg-top', 'top'],
     ['--player-bg-mid', 'mid'],
@@ -1602,9 +1601,11 @@ function setFullPlayerBgPalette(palette) {
   ];
   for (const [cssVar, key] of props) {
     if (palette && palette[key]) {
-      player.style.setProperty(cssVar, palette[key]);
+      if (player) player.style.setProperty(cssVar, palette[key]);
+      document.documentElement.style.setProperty(cssVar, palette[key]);
     } else {
-      player.style.removeProperty(cssVar);
+      if (player) player.style.removeProperty(cssVar);
+      document.documentElement.style.removeProperty(cssVar);
     }
   }
 }

@@ -547,43 +547,66 @@ function switchBottomTab(tab, targetHomeTab) {
   const paneSettings = document.getElementById('paneSettings');
   const headerBar = document.getElementById('listenHeaderBar');
   const homeNavTitles = document.getElementById('homeNavTitles');
+  const squareNavTitles = document.getElementById('squareNavTitles');
+  const libraryAlbumPills = document.getElementById('libraryAlbumPills');
   const settingsNavTitles = document.getElementById('settingsNavTitles');
   const headerActions = document.getElementById('headerRightActions') || document.querySelector('.listen-header-actions');
   const homeTabSlider = document.getElementById('homeTabSlider');
 
+  if (headerBar) headerBar.style.display = 'flex';
+
   if (tab === 'square') {
+    document.body.classList.remove('home-on-fav');
     if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
     if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
     if (homeTabSlider) homeTabSlider.style.display = 'none';
-    if (headerBar) headerBar.style.display = 'none';
     if (paneSettings) paneSettings.classList.remove('active');
     if (paneLibrary) paneLibrary.classList.remove('active');
     if (panePlaylistSquare) panePlaylistSquare.classList.add('active');
+
+    if (homeNavTitles) homeNavTitles.style.display = 'none';
+    if (squareNavTitles) squareNavTitles.style.display = 'flex';
+    if (libraryAlbumPills) libraryAlbumPills.style.display = 'none';
+    if (settingsNavTitles) settingsNavTitles.style.display = 'none';
+    if (headerActions) headerActions.style.display = 'flex';
 
     if (typeof renderPlaylistSquare === 'function') renderPlaylistSquare();
     syncBottomNavActiveState();
     if (typeof updateUI === 'function') updateUI();
   } else if (tab === 'library') {
+    document.body.classList.remove('home-on-fav');
     if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
     if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
     if (homeTabSlider) homeTabSlider.style.display = 'none';
-    if (headerBar) headerBar.style.display = 'none';
     if (panePlaylistSquare) panePlaylistSquare.classList.remove('active');
     if (paneSettings) paneSettings.classList.remove('active');
     if (paneLibrary) paneLibrary.classList.add('active');
+
+    if (homeNavTitles) homeNavTitles.style.display = 'none';
+    if (squareNavTitles) squareNavTitles.style.display = 'none';
+    if (libraryAlbumPills) libraryAlbumPills.style.display = 'flex';
+    if (settingsNavTitles) settingsNavTitles.style.display = 'none';
+    if (headerActions) headerActions.style.display = 'flex';
 
     if (typeof renderLibraryAlbumPills === 'function') renderLibraryAlbumPills();
     if (typeof renderSongList === 'function') renderSongList();
     syncBottomNavActiveState();
     if (typeof updateUI === 'function') updateUI();
   } else if (tab === 'settings') {
+    document.body.classList.remove('home-on-fav');
     if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
     if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
     if (homeTabSlider) homeTabSlider.style.display = 'none';
-    if (headerBar) headerBar.style.display = 'none';
     if (panePlaylistSquare) panePlaylistSquare.classList.remove('active');
     if (paneLibrary) paneLibrary.classList.remove('active');
     if (paneSettings) paneSettings.classList.add('active');
+
+    if (homeNavTitles) homeNavTitles.style.display = 'none';
+    if (squareNavTitles) squareNavTitles.style.display = 'none';
+    if (libraryAlbumPills) libraryAlbumPills.style.display = 'none';
+    if (settingsNavTitles) settingsNavTitles.style.display = 'flex';
+    if (headerActions) headerActions.style.display = 'none';
+
     syncBottomNavActiveState();
     triggerSettingsGearSpin();
     updateCacheStorageDisplay();
@@ -596,9 +619,11 @@ function switchBottomTab(tab, targetHomeTab) {
   } else {
     // 首页（包含心选与发现）
     if (homeNavTitles) homeNavTitles.style.display = 'flex';
+    if (squareNavTitles) squareNavTitles.style.display = 'none';
+    if (libraryAlbumPills) libraryAlbumPills.style.display = 'none';
     if (settingsNavTitles) settingsNavTitles.style.display = 'none';
     if (headerActions) headerActions.style.display = 'flex';
-    if (headerBar) headerBar.style.display = 'flex';
+
     if (panePlaylistSquare) panePlaylistSquare.classList.remove('active');
     if (paneSettings) paneSettings.classList.remove('active');
     if (paneLibrary) paneLibrary.classList.remove('active');

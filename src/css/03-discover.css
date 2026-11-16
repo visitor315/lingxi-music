@@ -495,14 +495,6 @@ body.night .square-cover-wrap {
 }
 .view-square-page::-webkit-scrollbar { display: none; }
 
-.square-header-bar {
-  flex-shrink: 0 !important;
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 50 !important;
-  background: var(--bg-page) !important;
-}
-
 .square-grid-scroll {
   flex: 1;
   overflow-y: auto;
@@ -525,14 +517,6 @@ body.night .square-cover-wrap {
   display: flex;
 }
 .view-library-page::-webkit-scrollbar { display: none; }
-
-.library-header-bar {
-  flex-shrink: 0 !important;
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 50 !important;
-  background: var(--bg-page) !important;
-}
 
 .view-library-page .song-list-panel {
   flex: 1;
