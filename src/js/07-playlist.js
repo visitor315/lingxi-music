@@ -157,7 +157,7 @@ function renderVinylDiscs() {
     const curPlayingSong = currentPlaybackQueue[currentIndex];
     const target = topRecommendedTracks[activeTopTrackIndex];
     const isDailyPlaying = isPlaying && curPlayingSong && target && isSameSongIdentifier(curPlayingSong, target);
-    const pauseSvg = '<svg viewBox="0 0 24 24"><rect x="5.8" y="4.4" width="3.6" height="15.2" rx="1.6" fill="currentColor"/><rect x="14.6" y="4.4" width="3.6" height="15.2" rx="1.6" fill="currentColor"/></svg>';
+    const pauseSvg = '<svg viewBox="0 0 24 24"><rect x="5.8" y="4.5" width="3.6" height="15" rx="0.85" fill="currentColor"/><rect x="14.6" y="4.5" width="3.6" height="15" rx="0.85" fill="currentColor"/></svg>';
     const playSvg = '<svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>';
 
     heroContainer.innerHTML = cards.map(c => {
