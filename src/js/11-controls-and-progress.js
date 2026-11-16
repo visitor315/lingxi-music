@@ -585,5 +585,17 @@ function updateSongRowCover(song) {
       img.src = song.cover;
     }
   });
+
+  if (typeof getCurFavRecommendSong === 'function') {
+    const favSong = getCurFavRecommendSong();
+    if (favSong && (favSong.id === song.id || favSong.onlineId === song.onlineId)) {
+      favSong.cover = song.cover;
+      const favCenterEl = document.getElementById('favTurntableCenter');
+      if (favCenterEl && song.cover) {
+        favCenterEl.style.background = `url('${song.cover}') center/cover no-repeat`;
+        favCenterEl.innerHTML = '';
+      }
+    }
+  }
 }
 

@@ -6,6 +6,8 @@
 
 <meta charset="UTF-8">
 
+<meta name="referrer" content="no-referrer">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 
 <title>灵犀音乐</title>
@@ -175,7 +177,7 @@
                 <div class="player-title-actions-row">
                   <div class="song-main-title" id="favFullPlayerSongTitle">灵犀音乐</div>
                   <div class="player-song-actions">
-                    <button class="player-action-btn btn-heart unfav" id="favBottomHeartBtn" onclick="toggleFavCurrent()" title="收藏">
+                    <button class="player-action-btn btn-heart unfav" id="favBottomHeartBtn" onclick="toggleFavRecommendHeart()" title="收藏">
                       <svg class="action-svg" viewBox="0 0 24 24">
                         <path class="heart-unfav-path" d="M 13.0 4.8 C 12.5 5.2 12.2 5.7 12 6.3 C 11.2 4.8 9.7 3.7 7.8 3.7 C 4.9 3.7 2.7 5.8 2.7 8.8 C 2.7 13.5 7.4 17.4 12 20.4 C 15.8 17.9 19.6 15.0 20.8 11.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                         <path class="heart-fav-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.8 3.5 C 9.8 3.5 11.2 4.6 12 6.1 C 12.6 4.9 13.4 4.1 14.3 3.9 A 5.3 5.3 0 0 0 21.3 9.8 C 20.5 14.2 16.0 17.8 12 20.6 Z" fill="#FF2B3A" stroke="none" />
@@ -183,7 +185,7 @@
                       </svg>
                       <span class="action-count-badge" id="favPlayerFavCount">150w+</span>
                     </button>
-                    <button class="player-action-btn btn-comment" id="favPlayerCommentBtn" onclick="openCommentPreviewDrawer()" title="评论">
+                    <button class="player-action-btn btn-comment" id="favPlayerCommentBtn" onclick="openFavCommentDrawer()" title="评论">
                       <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M 12.3 4.4 C 12.0 4.35 11.7 4.3 11.4 4.3 C 7.1 4.3 3.7 7.6 3.7 11.8 C 3.7 13.4 4.2 14.9 5.0 16.1 L 4.0 18.9 Q 3.8 19.4 4.4 19.4 L 8.1 19.0 C 9.1 19.4 10.3 19.6 11.4 19.6 C 15.4 19.6 18.8 16.7 19.2 13.0" />
                         <line x1="8.4" y1="10.5" x2="12.0" y2="10.5" />
@@ -209,13 +211,13 @@
               </div>
 
               <div class="main-buttons-row fav-buttons-row">
-                <button class="ctrl-btn filled" onclick="playPrev()" title="上一首">
+                <button class="ctrl-btn filled" onclick="playFavPrev()" title="上一首">
                   <svg viewBox="0 0 24 24"><polygon points="18.5 19 9.5 12 18.5 5 18.5 19" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
                 </button>
-                <button class="ctrl-btn play-pause-big" onclick="togglePlayState()" id="favBigPlayBtn" title="播放/暂停">
+                <button class="ctrl-btn play-pause-big" onclick="toggleFavPlayState()" id="favBigPlayBtn" title="播放/暂停">
                   <svg id="favPlayIcon" viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
                 </button>
-                <button class="ctrl-btn filled" onclick="playNext()" title="下一首">
+                <button class="ctrl-btn filled" onclick="playFavNext()" title="下一首">
                   <svg viewBox="0 0 24 24"><polygon points="5.5 5 14.5 12 5.5 19 5.5 5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
                 </button>
               </div>
@@ -1386,7 +1388,7 @@
         </div>
 
         <div class="turntable-plate" id="plate">
-          <div class="turntable-center">
+          <div class="turntable-center" id="playerTurntableCenter">
             <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.90)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
             </svg>

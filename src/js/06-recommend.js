@@ -170,10 +170,237 @@ function selectLibraryAlbum(idx) {
 
 let isHomeTabAnimating = false;
 
-/* ================== 心选唱片机（直接引用原版歌曲详情/唱片页面 + 底部导航） ================== */
+/* ================== 心选唱片机独立体系（专属精选推荐曲库与独立播控） ================== */
+const DEFAULT_FAV_RECOMMEND_SONGS = [
+  {
+    id: 'fav_rec_1',
+    title: '水星记',
+    artist: '郭顶',
+    album: '飞行器的执行周期',
+    onlineId: '444269135',
+    source: 'netease',
+    duration: 325,
+    cover: 'https://p2.music.126.net/wSMfGvXiNWiBT80uh9Xdgw==/109951165793268480.jpg?param=800y800',
+    isFav: false
+  },
+  {
+    id: 'fav_rec_2',
+    title: '晴天',
+    artist: '周杰伦',
+    album: '叶惠美',
+    onlineId: '186016',
+    source: 'netease',
+    duration: 269,
+    cover: 'https://p2.music.126.net/c-nC4gG2g9hJzLp6vW7E8A==/109951163111195527.jpg?param=800y800',
+    isFav: false
+  },
+  {
+    id: 'fav_rec_3',
+    title: '起风了',
+    artist: '买辣椒也用券',
+    album: '起风了',
+    onlineId: '1330348068',
+    source: 'netease',
+    duration: 325,
+    cover: 'https://p2.music.126.net/diGA0IdOiSm84R-CGHostg==/109951163699673355.jpg?param=800y800',
+    isFav: false
+  },
+  {
+    id: 'fav_rec_4',
+    title: '漠河舞厅',
+    artist: '柳爽',
+    album: '1st.星球',
+    onlineId: '1456890009',
+    source: 'netease',
+    duration: 312,
+    cover: 'https://p2.music.126.net/2p4m-dG6JkGz7gZl5A0U_Q==/109951165074213753.jpg?param=800y800',
+    isFav: false
+  },
+  {
+    id: 'fav_rec_5',
+    title: '空谷幽兰',
+    artist: '阿鲲',
+    album: '新萧十一郎 电视剧原声带',
+    onlineId: '405485307',
+    source: 'netease',
+    duration: 186,
+    cover: '',
+    isFav: true
+  }
+];
+
+let curatedFavRecommendSongs = JSON.parse(JSON.stringify(DEFAULT_FAV_RECOMMEND_SONGS));
+let currentFavRecommendIndex = 0;
+
+function getCurFavRecommendSong() {
+  if (!curatedFavRecommendSongs || curatedFavRecommendSongs.length === 0) {
+    curatedFavRecommendSongs = JSON.parse(JSON.stringify(DEFAULT_FAV_RECOMMEND_SONGS));
+  }
+  if (currentFavRecommendIndex < 0 || currentFavRecommendIndex >= curatedFavRecommendSongs.length) {
+    currentFavRecommendIndex = 0;
+  }
+  return curatedFavRecommendSongs[currentFavRecommendIndex];
+}
+
+function isCurFavSongActivePlaying() {
+  if (!isPlaying) return false;
+  const curPlaying = currentPlaybackQueue[currentIndex];
+  const favSong = getCurFavRecommendSong();
+  if (!curPlaying || !favSong) return false;
+  return (curPlaying.id === favSong.id || curPlaying.onlineId === favSong.onlineId || (curPlaying.title === favSong.title && curPlaying.artist === favSong.artist));
+}
+
+function renderFavTurntableUI() {
+  const favSong = getCurFavRecommendSong();
+  if (!favSong) return;
+
+  if (typeof batchFillNetEaseCovers === 'function' && curatedFavRecommendSongs.some(s => !s.cover || (typeof isLowResCoverUrl === 'function' && isLowResCoverUrl(s.cover)))) {
+    batchFillNetEaseCovers(curatedFavRecommendSongs);
+  }
+
+  const favTitle = document.getElementById('favFullPlayerSongTitle');
+  if (favTitle) favTitle.textContent = favSong.title || '灵犀音乐';
+
+  const favArtist = document.getElementById('favFullPlayerArtist');
+  if (favArtist) favArtist.textContent = favSong.artist || '随心聆听';
+
+  const favTotTime = document.getElementById('favTotalTime');
+  if (favTotTime) favTotTime.textContent = formatTime(favSong.duration || 180);
+
+  const favHeart = document.getElementById('favBottomHeartBtn');
+  if (favHeart) favHeart.classList.toggle('unfav', !favSong.isFav);
+
+  const favSrcTag = document.getElementById('favPlayerSourceTag');
+  const favSrcLbl = document.getElementById('favPlayerSourceLabel');
+  if (favSrcTag) {
+    favSrcTag.style.display = 'inline-flex';
+    if (favSrcLbl) favSrcLbl.textContent = '网易云';
+  }
+
+  const favCenterEl = document.getElementById('favTurntableCenter');
+  if (favCenterEl) {
+    if (favSong.cover) {
+      favCenterEl.style.background = `url('${favSong.cover}') center/cover no-repeat`;
+      favCenterEl.innerHTML = '';
+    } else {
+      favCenterEl.style.background = '#222326';
+      favCenterEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.90)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+      </svg>`;
+      if (favSong.onlineId && typeof fetchSongCoverAsync === 'function') {
+        fetchSongCoverAsync(favSong, (url) => {
+          if (url && getCurFavRecommendSong().id === favSong.id) {
+            favSong.cover = url;
+            favCenterEl.style.background = `url('${url}') center/cover no-repeat`;
+            favCenterEl.innerHTML = '';
+          }
+        });
+      }
+    }
+  }
+
+  syncFavTurntableState();
+}
+
+function syncFavTurntableState() {
+  const active = isCurFavSongActivePlaying();
+  const pauseSvg = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="3.5" height="16" fill="currentColor"/><rect x="14.5" y="4" width="3.5" height="16" fill="currentColor"/></svg>';
+  const playSvg = '<svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>';
+
+  const favPlayBtn = document.getElementById('favBigPlayBtn');
+  if (favPlayBtn) favPlayBtn.innerHTML = active ? pauseSvg : playSvg;
+
+  const favPlate = document.getElementById('favPlate');
+  if (favPlate) favPlate.classList.toggle('paused', !active);
+
+  const favTonearm = document.getElementById('favTonearm');
+  if (favTonearm) favTonearm.classList.toggle('paused', !active);
+
+  if (!active) {
+    const favSeekFill = document.getElementById('favSeekFill');
+    if (favSeekFill) favSeekFill.style.width = '0%';
+    const favSeekThumb = document.getElementById('favSeekThumb');
+    if (favSeekThumb) favSeekThumb.style.left = '0%';
+    const favCurTime = document.getElementById('favCurTime');
+    if (favCurTime) favCurTime.textContent = '00:00';
+  }
+}
+
+function playCurFavSong() {
+  const favSong = getCurFavRecommendSong();
+  if (!favSong) return;
+
+  const songToPlay = {
+    id: favSong.id || ('fav_rec_' + Date.now()),
+    onlineId: String(favSong.onlineId || favSong.id || '').replace('online_', ''),
+    url_id: String(favSong.onlineId || favSong.id || '').replace('online_', ''),
+    pic_id: favSong.pic_id || '',
+    source: favSong.source || 'netease',
+    title: favSong.title,
+    artist: favSong.artist,
+    album: favSong.album || '心选推荐',
+    duration: favSong.duration || 240,
+    fileUrl: '',
+    urlFetchedAt: 0,
+    cover: favSong.cover || '',
+    isFav: !!favSong.isFav,
+    isFavTrack: true
+  };
+
+  const existIdx = currentPlaybackQueue.findIndex(s => s && (s.id === songToPlay.id || s.onlineId === songToPlay.onlineId || (s.title === songToPlay.title && s.artist === songToPlay.artist)));
+  if (existIdx !== -1) {
+    currentIndex = existIdx;
+  } else {
+    currentPlaybackQueue.unshift(songToPlay);
+    currentIndex = 0;
+  }
+
+  playSongAtQueue(currentIndex);
+  syncFavTurntableState();
+}
+
+function toggleFavPlayState() {
+  if (isCurFavSongActivePlaying()) {
+    togglePlayState();
+    syncFavTurntableState();
+  } else {
+    playCurFavSong();
+  }
+}
+
+function playFavPrev() {
+  if (curatedFavRecommendSongs.length <= 1) return;
+  currentFavRecommendIndex = (currentFavRecommendIndex - 1 + curatedFavRecommendSongs.length) % curatedFavRecommendSongs.length;
+  renderFavTurntableUI();
+  playCurFavSong();
+}
+
+function playFavNext() {
+  if (curatedFavRecommendSongs.length <= 1) return;
+  currentFavRecommendIndex = (currentFavRecommendIndex + 1) % curatedFavRecommendSongs.length;
+  renderFavTurntableUI();
+  playCurFavSong();
+}
+
+function toggleFavRecommendHeart() {
+  const favSong = getCurFavRecommendSong();
+  if (!favSong) return;
+  favSong.isFav = !favSong.isFav;
+  const favHeart = document.getElementById('favBottomHeartBtn');
+  if (favHeart) favHeart.classList.toggle('unfav', !favSong.isFav);
+  toast(favSong.isFav ? '已收藏到心选好歌' : '已取消收藏');
+}
+
+function openFavCommentDrawer() {
+  const favSong = getCurFavRecommendSong();
+  if (!favSong) return;
+  if (typeof openCommentPreviewDrawer === 'function') {
+    openCommentPreviewDrawer(favSong);
+  }
+}
+
 function renderFavPane() {
-  if (typeof updateUI === 'function') updateUI();
-  if (typeof syncProgress === 'function') syncProgress();
+  renderFavTurntableUI();
 }
 
 function switchHomeNavTab(tab, immediate = false) {
@@ -2337,13 +2564,15 @@ function syncProgress(sampledSec) {
   const curTime = document.getElementById('curTime');
   if (curTime) curTime.textContent = formatTime(Math.min(currentSec, duration));
 
-  // 同步心选页面独立进度条
-  const favSeekFill = document.getElementById('favSeekFill');
-  if (favSeekFill) favSeekFill.style.width = pct + '%';
-  const favSeekThumb = document.getElementById('favSeekThumb');
-  if (favSeekThumb) favSeekThumb.style.left = pct + '%';
-  const favCurTime = document.getElementById('favCurTime');
-  if (favCurTime) favCurTime.textContent = formatTime(Math.min(currentSec, duration));
+  // 仅在当前播放的是心选曲目时，同步心选页面独立进度条
+  if (typeof isCurFavSongActivePlaying === 'function' && isCurFavSongActivePlaying()) {
+    const favSeekFill = document.getElementById('favSeekFill');
+    if (favSeekFill) favSeekFill.style.width = pct + '%';
+    const favSeekThumb = document.getElementById('favSeekThumb');
+    if (favSeekThumb) favSeekThumb.style.left = pct + '%';
+    const favCurTime = document.getElementById('favCurTime');
+    if (favCurTime) favCurTime.textContent = formatTime(Math.min(currentSec, duration));
+  }
 
   const ring = document.getElementById('bottomDiscRing');
   if (ring) {
@@ -2364,14 +2593,6 @@ function updateUI() {
   if (plate) plate.classList.toggle('paused', !isPlaying);
   const tonearm = document.getElementById('tonearm');
   if (tonearm) tonearm.classList.toggle('paused', !isPlaying);
-
-  // 同步心选页面独立唱片机与核心播控
-  const favPlayBtn = document.getElementById('favBigPlayBtn');
-  if (favPlayBtn) favPlayBtn.innerHTML = isPlaying ? pauseSvg : playSvg;
-  const favPlate = document.getElementById('favPlate');
-  if (favPlate) favPlate.classList.toggle('paused', !isPlaying);
-  const favTonearm = document.getElementById('favTonearm');
-  if (favTonearm) favTonearm.classList.toggle('paused', !isPlaying);
 
   const bDisc = document.getElementById('bottomDisc');
   if (bDisc) bDisc.classList.toggle('playing', isPlaying);
@@ -2424,26 +2645,8 @@ function updateUI() {
   const totTime = document.getElementById('totalTime');
   if (totTime && song) totTime.textContent = formatTime(song.duration);
 
-  // 同步心选页面独立歌曲名与歌手
-  const favTitle = document.getElementById('favFullPlayerSongTitle');
-  if (favTitle && song) favTitle.textContent = song.title;
-  const favArtist = document.getElementById('favFullPlayerArtist');
-  if (favArtist && song) favArtist.textContent = song.artist;
-  const favTotTime = document.getElementById('favTotalTime');
-  if (favTotTime && song) favTotTime.textContent = formatTime(song.duration);
-  const favHeart = document.getElementById('favBottomHeartBtn');
-  if (favHeart && song) favHeart.classList.toggle('unfav', !song.isFav);
-  const favSrcTag = document.getElementById('favPlayerSourceTag');
-  const favSrcLbl = document.getElementById('favPlayerSourceLabel');
-  if (favSrcTag) {
-    if (song && !song.isLocal && song.title) {
-      favSrcTag.style.display = 'inline-flex';
-      const srcTxt = (typeof SOURCE_DISPLAY_NAMES !== 'undefined' && SOURCE_DISPLAY_NAMES[song.source]) ? SOURCE_DISPLAY_NAMES[song.source] : '网易云';
-      if (favSrcLbl) favSrcLbl.textContent = srcTxt;
-      else favSrcTag.textContent = srcTxt;
-    } else {
-      favSrcTag.style.display = 'none';
-    }
+  if (typeof syncFavTurntableState === 'function') {
+    syncFavTurntableState();
   }
   const heartBtn = document.getElementById('topHeartBtn') || document.getElementById('bottomHeartBtn');
   if (heartBtn) heartBtn.classList.toggle('unfav', !song.isFav);
