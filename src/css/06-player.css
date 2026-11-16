@@ -239,7 +239,7 @@ body.night .view-player-full {
 
 .lyric-row-main .lyric-text-body {
 
-  background: linear-gradient(to right, #FFFFFF var(--fill-pct, 0%), rgba(255, 255, 255, 0.44) var(--fill-pct, 0%));
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.85) var(--fill-pct, 0%), rgba(255, 255, 255, 0.44) var(--fill-pct, 0%));
 
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 
@@ -247,9 +247,9 @@ body.night .view-player-full {
 
 .lyric-row-main.pending {
 
-  color: #FFFFFF !important;
+  color: rgba(255, 255, 255, 0.85) !important;
 
-  -webkit-text-fill-color: #FFFFFF !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.85) !important;
 
   transform: none !important;
 
@@ -257,9 +257,9 @@ body.night .view-player-full {
 
 .lyric-row-main.pending .lyric-singer-tag {
 
-  color: #FFFFFF !important;
+  color: rgba(255, 255, 255, 0.85) !important;
 
-  -webkit-text-fill-color: #FFFFFF !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.85) !important;
 
   background: none !important;
 
@@ -273,9 +273,9 @@ body.night .view-player-full {
 
   -webkit-background-clip: initial !important;
 
-  -webkit-text-fill-color: #FFFFFF !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.85) !important;
 
-  color: #FFFFFF !important;
+  color: rgba(255, 255, 255, 0.85) !important;
 
 }
 
@@ -347,9 +347,9 @@ body.night .view-player-full {
 
 .lyric-line-item.active .lyric-singer-tag {
 
-  color: #FFFFFF;
+  color: rgba(255, 255, 255, 0.85);
 
-  -webkit-text-fill-color: #FFFFFF;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.85);
 
 }
 
@@ -365,9 +365,9 @@ body.night .view-player-full {
 
   letter-spacing: inherit;
 
-  color: #FFFFFF;
+  color: rgba(255, 255, 255, 0.85);
 
-  -webkit-text-fill-color: #FFFFFF;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.85);
 
 }
 
@@ -395,7 +395,7 @@ body.night .view-player-full {
 
 .lyric-line-item.active .lyric-text-body {
 
-  background: linear-gradient(to right, #FFFFFF var(--fill-pct, 0%), rgba(255, 255, 255, 0.44) var(--fill-pct, 0%));
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.85) var(--fill-pct, 0%), rgba(255, 255, 255, 0.44) var(--fill-pct, 0%));
 
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 
@@ -403,7 +403,7 @@ body.night .view-player-full {
 
 .lyric-line-item.active:not(:has(.lyric-text-body)) {
 
-  background: linear-gradient(to right, #FFFFFF var(--fill-pct, 0%), rgba(255, 255, 255, 0.44) var(--fill-pct, 0%));
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.85) var(--fill-pct, 0%), rgba(255, 255, 255, 0.44) var(--fill-pct, 0%));
 
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 
@@ -602,11 +602,11 @@ body.night .view-player-full {
   user-select: none;
   -webkit-user-select: none;
 }
-.seek-track { width: 100%; height: 2px; background: rgba(255, 255, 255, 0.18); border-radius: 1px; position: relative; overflow: hidden; pointer-events: none; }
-.seek-fill { height: 100%; width: 0%; background: rgba(255, 255, 255, 0.66); border-radius: 1px; pointer-events: none; }
+.seek-track { width: 100%; height: 2px; background: rgba(255, 255, 255, 0.16); border-radius: 1px; position: relative; overflow: hidden; pointer-events: none; }
+.seek-fill { height: 100%; width: 0%; background: rgba(255, 255, 255, 0.58); border-radius: 1px; pointer-events: none; }
 .seek-thumb {
   position: absolute; left: 0%; top: 50%; transform: translate(-50%, -50%);
-  width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.84); border: none;
+  width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.76); border: none;
   box-shadow: none; pointer-events: none; transition: transform 0.1s ease;
 }
 .seek-bar-wrap:active .seek-thumb {
@@ -678,19 +678,19 @@ body.night .view-player-full {
   .view-player-full .main-buttons-row { margin: 2px -10px; padding: 9px 0; }
 }
 
-.ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: #ffffff; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; }
+.ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: rgba(255, 255, 255, 0.80); display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; }
 
 .ctrl-btn:active { opacity: 0.45; transform: scale(0.92); }
 
 .ctrl-btn svg { width: 23px; height: 23px; stroke-width: 1.4; stroke: currentColor; fill: none; opacity: 0.70; }
 
-#playModeBtn svg { width: 25.5px !important; height: 25.5px !important; stroke-width: 1.5 !important; opacity: 0.78 !important; }
+#playModeBtn svg, #favPlayModeBtn svg { width: 25.5px !important; height: 25.5px !important; stroke-width: 1.5 !important; opacity: 0.78 !important; }
 
 .ctrl-btn.filled svg { fill: currentColor; stroke: none; }
 
 .play-pause-big { width: 66px !important; height: 66px !important; }
 
-.play-pause-big svg { width: 49px !important; height: 49px !important; fill: #ffffff !important; stroke: none !important; opacity: 0.86; }
+.play-pause-big svg { width: 49px !important; height: 49px !important; fill: rgba(255, 255, 255, 0.82) !important; stroke: none !important; opacity: 0.84; }
 
 
 
@@ -1338,20 +1338,6 @@ body.night .home-page-pane.fav-page-pane {
   z-index: 30 !important;
 }
 
-/* 心选页面进度条两端长度回调微缩，精致与开阔兼备 */
-#paneFav .progress-container {
-  padding: 0 4px !important;
-  box-sizing: border-box !important;
-}
-
-/* 心选页面核心播控居中排列，上下边距视觉对称均等 */
-#paneFav .main-buttons-row {
-  justify-content: center !important;
-  gap: 40px !important;
-  margin: 8px 0 4px !important;
-  padding: 6px 0 !important;
-}
-
 /* 当首页在心选唱片机面板时，顶栏与底栏适配为沉浸式高雅通透风，悬浮播放胶囊自动隐去（物理绝对静止，严禁位移动画） */
 body.home-on-fav .mini-player-float {
   opacity: 0 !important;
@@ -1365,15 +1351,15 @@ body.home-on-fav .listen-header-bar {
 
 body.home-on-fav .listen-header-bar .header-menu-btn.icon-btn,
 body.home-on-fav .listen-header-bar .header-search-btn.icon-btn {
-  color: #FFFFFF !important;
+  color: rgba(255, 255, 255, 0.78) !important;
 }
 
 body.home-on-fav .listen-header-bar #tabNavFav {
-  color: #FFFFFF !important;
+  color: rgba(255, 255, 255, 0.82) !important;
 }
 
 body.home-on-fav .listen-header-bar #tabNavDiscover {
-  color: rgba(255, 255, 255, 0.65) !important;
+  color: rgba(255, 255, 255, 0.52) !important;
 }
 
 body.home-on-fav .xianyin-bottom-nav {
@@ -1384,10 +1370,10 @@ body.home-on-fav .xianyin-bottom-nav {
 }
 
 body.home-on-fav .xianyin-bottom-nav .bottom-tab-title {
-  color: rgba(255, 255, 255, 0.65) !important;
+  color: rgba(255, 255, 255, 0.56) !important;
 }
 
 body.home-on-fav .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
-  color: #FFFFFF !important;
+  color: rgba(255, 255, 255, 0.82) !important;
   font-weight: 600 !important;
 }

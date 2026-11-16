@@ -2401,6 +2401,11 @@ function applyPlayModeUI(modeKey) {
     playBtn.innerHTML = modeObj.svg;
     playBtn.title = `播放模式: ${modeObj.name}`;
   }
+  const favPlayBtn = document.getElementById('favPlayModeBtn');
+  if (favPlayBtn) {
+    favPlayBtn.innerHTML = modeObj.svg;
+    favPlayBtn.title = `播放模式: ${modeObj.name}`;
+  }
   const drawerIcon = document.getElementById('drawerPlayModeIcon');
   const drawerModeWrap = document.getElementById('drawerModeIconWrap');
   const drawerText = document.getElementById('drawerPlayModeText');
