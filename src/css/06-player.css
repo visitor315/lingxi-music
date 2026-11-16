@@ -1342,6 +1342,10 @@ body.night .home-page-pane.fav-page-pane {
   flex: 1 !important;
 }
 
+#favTurntableBox {
+  margin-top: 44px !important;
+}
+
 .home-page-pane.fav-page-pane .player-controls-panel {
   padding: 6px 22px calc(58px + var(--safe-bottom, 0px)) !important;
   z-index: 30 !important;
