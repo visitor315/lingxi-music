@@ -170,9 +170,314 @@ function selectLibraryAlbum(idx) {
 
 let isHomeTabAnimating = false;
 
+/* ================== 心选推荐（歌单详情复刻版 + 每日智能甄选好歌） ================== */
+let curatedFavRecommendSongs = [];
+let favSortOrder = 'default'; // 'default', 'title', 'artist'
+let isFavMultiSelectActive = false;
+let selectedFavSongIndices = new Set();
+
+function initCuratedFavRecommendSongs() {
+  if (curatedFavRecommendSongs && curatedFavRecommendSongs.length > 0) return;
+  const pool = (typeof DIVERSE_INITIAL_SONG_POOL !== 'undefined' && Array.isArray(DIVERSE_INITIAL_SONG_POOL) && DIVERSE_INITIAL_SONG_POOL.length > 0)
+    ? [...DIVERSE_INITIAL_SONG_POOL]
+    : [];
+  const shuffled = pool.sort(() => 0.5 - Math.random());
+  curatedFavRecommendSongs = shuffled.slice(0, 20).map((s, idx) => ({
+    id: 'fav_rec_' + (s.url_id || s.id || idx),
+    onlineId: s.url_id || s.id,
+    source: s.source || 'netease',
+    title: s.name || s.title || '精选推荐',
+    artist: s.artist || '未知歌手',
+    album: s.album || '心选好歌',
+    duration: s.duration || 240,
+    cover: s.cover || '',
+    pic_id: s.pic_id || s.url_id || s.id,
+    lyric_id: s.lyric_id || s.url_id || s.id
+  }));
+}
+
+function refreshFavRecommendSongs() {
+  const refreshText = document.getElementById('favRefreshText');
+  if (refreshText) refreshText.textContent = '正在换一批...';
+
+  const pool = (typeof DIVERSE_INITIAL_SONG_POOL !== 'undefined' && Array.isArray(DIVERSE_INITIAL_SONG_POOL) && DIVERSE_INITIAL_SONG_POOL.length > 0)
+    ? [...DIVERSE_INITIAL_SONG_POOL]
+    : [];
+  const shuffled = pool.sort(() => 0.5 - Math.random());
+  curatedFavRecommendSongs = shuffled.slice(0, 20).map((s, idx) => ({
+    id: 'fav_rec_' + (s.url_id || s.id || idx) + '_' + Date.now().toString(36).slice(-4),
+    onlineId: s.url_id || s.id,
+    source: s.source || 'netease',
+    title: s.name || s.title || '精选推荐',
+    artist: s.artist || '未知歌手',
+    album: s.album || '心选好歌',
+    duration: s.duration || 240,
+    cover: s.cover || '',
+    pic_id: s.pic_id || s.url_id || s.id,
+    lyric_id: s.lyric_id || s.url_id || s.id
+  }));
+
+  if (typeof batchFillNetEaseCovers === 'function') {
+    batchFillNetEaseCovers(curatedFavRecommendSongs).then(() => {
+      renderFavPane();
+    });
+  }
+
+  setTimeout(() => {
+    if (refreshText) refreshText.textContent = '换一批好歌';
+    renderFavPane();
+    if (typeof toast === 'function') toast('已为你换一批心选好歌');
+  }, 280);
+}
+
+function getSortedFavSongs() {
+  if (!curatedFavRecommendSongs || curatedFavRecommendSongs.length === 0) return [];
+  const list = [...curatedFavRecommendSongs];
+  if (favSortOrder === 'title') {
+    list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'zh-Hans-CN'));
+  } else if (favSortOrder === 'artist') {
+    list.sort((a, b) => (a.artist || '').localeCompare(b.artist || '', 'zh-Hans-CN'));
+  }
+  return list;
+}
+
+function toggleFavSortOrder() {
+  if (favSortOrder === 'default') {
+    favSortOrder = 'title';
+    if (typeof toast === 'function') toast('按歌名排序');
+  } else if (favSortOrder === 'title') {
+    favSortOrder = 'artist';
+    if (typeof toast === 'function') toast('按歌手排序');
+  } else {
+    favSortOrder = 'default';
+    if (typeof toast === 'function') toast('恢复默认排序');
+  }
+  renderFavSongsOnly();
+}
+
+function renderFavPane() {
+  initCuratedFavRecommendSongs();
+  const countLabel = document.getElementById('favTotalCountLabel');
+  if (countLabel) {
+    countLabel.textContent = `共${curatedFavRecommendSongs.length}首`;
+  }
+
+  const heroArtBox = document.getElementById('favHeroArtBox');
+  if (heroArtBox && curatedFavRecommendSongs.length > 0) {
+    const firstCover = curatedFavRecommendSongs[0].cover;
+    if (firstCover) {
+      heroArtBox.style.backgroundImage = `url('${firstCover}')`;
+      heroArtBox.style.backgroundSize = 'cover';
+      heroArtBox.style.backgroundPosition = 'center';
+      const icon = heroArtBox.querySelector('.cover-note-icon');
+      if (icon) icon.style.display = 'none';
+    }
+  }
+
+  renderFavSongsOnly();
+}
+
+function renderFavSongsOnly() {
+  const fSongsBox = document.getElementById('favSongsBox');
+  if (!fSongsBox) return;
+
+  const songs = getSortedFavSongs();
+  if (songs.length === 0) {
+    fSongsBox.innerHTML = `
+      <div style="padding: 42px 20px; text-align: center; color: var(--ink-light);">
+        <div style="font-size: 14.5px; font-weight: 500; margin-bottom: 8px; color: var(--ink-dark);">心选曲目暂空</div>
+        <div style="font-size: 12px; line-height: 1.5; margin-bottom: 18px; color: var(--ink-gray);">点击上方可立即换一批好歌</div>
+        <button onclick="refreshFavRecommendSongs()" style="background:var(--brand-red); color:#FFFFFF; border:none; padding:8px 20px; border-radius:20px; font-size:12.5px; font-weight:500; cursor:pointer;">换一批好歌</button>
+      </div>
+    `;
+    return;
+  }
+
+  const curPlayingSong = currentPlaybackQueue[currentIndex];
+
+  fSongsBox.innerHTML = songs.map((s, sIdx) => {
+    const isCurSong = curPlayingSong && isSameSongIdentifier(curPlayingSong, s);
+    const isSelected = selectedFavSongIndices.has(sIdx);
+    const coverUrl = s.cover || '';
+    const safeTitle = escapeHtml(formatCleanTitle(s.title || '精选曲目'));
+    const safeArtist = escapeHtml(formatCleanArtist(s.artist || '未知歌手'));
+
+    return `
+      <div class="song-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''} ${isSelected ? 'selected' : ''}" data-song-id="${escapeHtml(s.id || '')}" data-song-idx="${sIdx}" onclick="handleFavSongRowClick(${sIdx})">
+        <div class="multi-select-check-box ${isSelected ? 'checked' : ''}" onclick="event.stopPropagation(); toggleFavSongSelection(${sIdx})">
+          <svg viewBox="0 0 24 24" class="multi-check-svg"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="song-cover-mini" data-song-id="${escapeHtml(s.id || '')}" data-cover="${escapeHtml(coverUrl)}" onclick="event.stopPropagation(); if(isFavMultiSelectActive){toggleFavSongSelection(${sIdx});}else{playFavSongByIndex(${sIdx});}" title="${isFavMultiSelectActive ? '勾选歌曲' : '点击播放'}">
+          <div class="static-icon">
+            <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          ${coverUrl ? `
+            <img src="${coverUrl}" class="song-cover-thumb" alt="cover" onerror="this.remove()">
+          ` : ''}
+          <div class="playing-bars ${isCurSong && !isPlaying ? 'paused' : ''}"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+        </div>
+        <div class="song-info">
+          <div class="song-title">${safeTitle}</div>
+          <div class="song-meta-line">
+            <span class="song-quality-tag">母带</span>
+            <div class="song-artist">${safeArtist}</div>
+          </div>
+        </div>
+        <div class="song-actions-cluster">
+          <div class="more-dots-btn" onclick="openFavSongMenu(event, ${sIdx})">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="7" r="2.2"></circle>
+              <circle cx="12" cy="17" r="2.2"></circle>
+            </svg>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function handleFavSongRowClick(idx) {
+  if (isFavMultiSelectActive) {
+    toggleFavSongSelection(idx);
+    return;
+  }
+  playFavSongByIndex(idx);
+}
+
+function playFavSongByIndex(idx) {
+  const songs = getSortedFavSongs();
+  if (!songs || idx < 0 || idx >= songs.length) return;
+
+  currentPlaybackQueue = songs.map((s, i) => convertSongToQueueTrack(s, i));
+  currentIndex = idx;
+  isDiscoverRecommendationQueue = true;
+  playCurrentSong();
+  renderFavSongsOnly();
+}
+
+function playCuratedFavSongs() {
+  playFavSongByIndex(0);
+}
+
+function openFavSongMenu(e, idx) {
+  if (e) {
+    e.stopPropagation();
+    e.preventDefault();
+  }
+  const songs = getSortedFavSongs();
+  if (!songs || idx < 0 || idx >= songs.length) return;
+  const song = songs[idx];
+  const track = convertSongToQueueTrack(song, idx);
+  if (typeof openUniversalSongMenu === 'function') {
+    openUniversalSongMenu(track, e);
+  } else if (typeof openSongMenuFromTrack === 'function') {
+    openSongMenuFromTrack(track, e);
+  } else if (typeof openSongMenu === 'function') {
+    window._curMenuSong = track;
+    const menu = document.getElementById('songMenuOverlay');
+    if (menu) menu.classList.add('active');
+  }
+}
+
+/* ================== 心选批量多选管理 ================== */
+function enterFavMultiSelectMode() {
+  isFavMultiSelectActive = true;
+  selectedFavSongIndices.clear();
+
+  const normalBar = document.getElementById('favNormalControlBar');
+  const multiBar = document.getElementById('favMultiControlBar');
+  const actionDock = document.getElementById('multiSelectActionDock');
+
+  if (normalBar) normalBar.style.display = 'none';
+  if (multiBar) multiBar.style.display = 'flex';
+  if (actionDock) actionDock.classList.add('active');
+
+  const paneFav = document.getElementById('paneFav');
+  if (paneFav) {
+    paneFav.classList.add('multi-mode');
+    paneFav.classList.add('in-multi-select');
+  }
+
+  syncFavMultiSelectUi();
+  renderFavSongsOnly();
+}
+
+function exitFavMultiSelectMode() {
+  isFavMultiSelectActive = false;
+  selectedFavSongIndices.clear();
+
+  const normalBar = document.getElementById('favNormalControlBar');
+  const multiBar = document.getElementById('favMultiControlBar');
+  const actionDock = document.getElementById('multiSelectActionDock');
+
+  if (normalBar) normalBar.style.display = 'flex';
+  if (multiBar) multiBar.style.display = 'none';
+  if (actionDock) actionDock.classList.remove('active');
+
+  const paneFav = document.getElementById('paneFav');
+  if (paneFav) {
+    paneFav.classList.remove('multi-mode');
+    paneFav.classList.remove('in-multi-select');
+  }
+
+  renderFavSongsOnly();
+}
+
+function toggleFavSongSelection(idx) {
+  if (selectedFavSongIndices.has(idx)) {
+    selectedFavSongIndices.delete(idx);
+  } else {
+    selectedFavSongIndices.add(idx);
+  }
+  syncFavMultiSelectUi();
+  renderFavSongsOnly();
+}
+
+function toggleSelectAllFavSongs() {
+  const songs = getSortedFavSongs();
+  if (selectedFavSongIndices.size === songs.length) {
+    selectedFavSongIndices.clear();
+  } else {
+    songs.forEach((_, i) => selectedFavSongIndices.add(i));
+  }
+  syncFavMultiSelectUi();
+  renderFavSongsOnly();
+}
+
+function syncFavMultiSelectUi() {
+  const songs = getSortedFavSongs();
+  const selectAllBox = document.getElementById('favHeaderSelectAllBox');
+  const toggleBtn = document.getElementById('favSelectAllToggleBtn');
+  const isAll = (songs.length > 0 && selectedFavSongIndices.size === songs.length);
+
+  if (selectAllBox) selectAllBox.classList.toggle('active', isAll);
+  if (toggleBtn) toggleBtn.textContent = isAll ? '取消全选' : '全选';
+
+  const actionDock = document.getElementById('multiSelectActionDock');
+  if (actionDock) {
+    const hasSelection = selectedFavSongIndices.size > 0;
+    actionDock.querySelectorAll('.multi-dock-action-btn').forEach(btn => {
+      btn.classList.toggle('disabled', !hasSelection);
+    });
+  }
+}
+
+function downloadFavSongs() {
+  const songs = getSortedFavSongs();
+  if (!songs || songs.length === 0) return;
+  if (typeof toast === 'function') toast(`已加入下载任务，共 ${songs.length} 首`);
+}
+
 function switchHomeNavTab(tab, immediate = false) {
   const homeNavTitles = document.getElementById('homeNavTitles');
   if (homeNavTitles) homeNavTitles.style.display = 'flex';
+
+  if (tab === 'square' || tab === 'playlistSquare') {
+    if (typeof switchBottomTab === 'function') {
+      switchBottomTab('square');
+    }
+    return;
+  }
 
   if (tab === 'library') {
     if (typeof switchBottomTab === 'function') {
@@ -181,29 +486,31 @@ function switchHomeNavTab(tab, immediate = false) {
     return;
   }
 
-  const targetTab = (tab === 'square' || tab === 'playlistSquare') ? 'square' : 'discover';
+  const targetTab = (tab === 'fav') ? 'fav' : 'discover';
   if (targetTab === currentHomeTab && !immediate) return;
   currentHomeTab = targetTab;
 
-  const tabNavPlaylistSquare = document.getElementById('tabNavPlaylistSquare');
+  const tabNavFav = document.getElementById('tabNavFav');
   const tabNavDiscover = document.getElementById('tabNavDiscover');
   const homeTabTrack = document.getElementById('homeTabTrack');
 
-  if (targetTab === 'square') {
-    if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
-    if (tabNavPlaylistSquare) tabNavPlaylistSquare.classList.add('active');
+  if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
+  if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
+
+  if (targetTab === 'fav') {
+    if (tabNavFav) tabNavFav.classList.add('active');
     if (tabNavDiscover) tabNavDiscover.classList.remove('active');
-    renderPlaylistSquare();
+    renderFavPane();
   } else {
-    if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
-    if (tabNavPlaylistSquare) tabNavPlaylistSquare.classList.remove('active');
+    if (tabNavFav) tabNavFav.classList.remove('active');
     if (tabNavDiscover) tabNavDiscover.classList.add('active');
+    renderDiscoverPane();
   }
   if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
 
   if (!homeTabTrack) return;
 
-  const targetTranslate = (targetTab === 'square') ? '-50%' : '0%';
+  const targetTranslate = (targetTab === 'fav') ? '0%' : '-50%';
 
   if (immediate) {
     homeTabTrack.style.transition = 'none';

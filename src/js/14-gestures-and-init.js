@@ -103,6 +103,7 @@ window.addEventListener('load', () => {
       if (!e.touches || e.touches.length !== 1) return;
 
       const paneSettings = document.getElementById('paneSettings');
+      const paneSquare = document.getElementById('panePlaylistSquare');
       const sideDrawer = document.getElementById('homeSideDrawer');
       const fullP = document.getElementById('viewPlayerFull');
       const searchP = document.getElementById('viewSearchFull');
@@ -111,6 +112,7 @@ window.addEventListener('load', () => {
       const editP = document.getElementById('viewEditPlaylist');
       if (
         (paneSettings && paneSettings.classList.contains('active')) ||
+        (paneSquare && paneSquare.classList.contains('active')) ||
         (sideDrawer && sideDrawer.classList.contains('open')) ||
         (fullP && fullP.classList.contains('active')) ||
         (searchP && searchP.classList.contains('active')) ||
@@ -173,12 +175,12 @@ window.addEventListener('load', () => {
       const absX = Math.abs(diffX);
       const absY = Math.abs(diffY);
 
-      // 横向滑动意图判定：水平距离大于 45px 且横向位移明显大于纵向位移（有效防止上下浏览时误触切页）
+      // 横向滑动意图判定：水平距离大于 45px 且横向位移明显大于纵向位移（心选与发现横滑互通）
       if (absX > 45 && absX > absY * 1.3) {
-        if (currentHomeTab === 'discover' && diffX < -45) {
-          switchHomeNavTab('square');
-        } else if (currentHomeTab === 'square' && diffX > 45) {
+        if (currentHomeTab === 'fav' && diffX < -45) {
           switchHomeNavTab('discover');
+        } else if (currentHomeTab === 'discover' && diffX > 45) {
+          switchHomeNavTab('fav');
         }
       }
     }, { passive: true });

@@ -85,11 +85,8 @@
       </button>
 
       <div class="listen-nav-titles" id="homeNavTitles">
-
+        <span class="nav-tag-btn" id="tabNavFav" onclick="switchHomeNavTab('fav')">心选</span>
         <span class="nav-tag-btn active" id="tabNavDiscover" onclick="switchHomeNavTab('discover')">发现</span>
-
-        <span class="nav-tag-btn" id="tabNavPlaylistSquare" onclick="switchHomeNavTab('square')">歌单</span>
-
       </div>
 
       <div class="listen-nav-titles" id="settingsNavTitles" style="display:none;"><span class="nav-tag-btn active nav-single-title">我的</span></div>
@@ -122,7 +119,88 @@
 
         <div class="home-tab-track" id="homeTabTrack">
 
-          <!-- 第一页：发现与灵犀推荐（独立自滚动容器） -->
+          <!-- 第一页：心选好歌（独立自滚动容器，1:1 复刻歌单详情页版面，常驻底栏） -->
+          <div id="paneFav" class="home-page-pane fav-page-pane">
+            <div class="album-hero-presentation" style="padding-top: 10px;">
+              <div class="playlist-hero-bg-backdrop" id="favHeroBgBackdrop"></div>
+              <div class="playlist-hero-main-row">
+                <!-- 封面：左侧正方形大封面，右下角内嵌播放角标 -->
+                <div class="hero-cover-container" onclick="playCuratedFavSongs()" title="播放心选好歌">
+                  <div class="hero-main-cover-frame" id="favHeroArtBox">
+                    <svg class="cover-note-icon" viewBox="0 0 24 24">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="none" stroke="currentColor" stroke-width="1.35"/>
+                    </svg>
+                  </div>
+                  <div class="hero-cover-play-badge" title="播放全部">
+                    <svg viewBox="0 0 24 24" width="14" height="14"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="#FFFFFF"/></svg>
+                  </div>
+                </div>
+
+                <!-- 右侧歌单信息 -->
+                <div class="playlist-hero-meta-col">
+                  <div class="album-headline-wrap">
+                    <span class="album-headline-title" id="favHeroTitle">心选好歌</span>
+                  </div>
+                  <div class="album-creator-row">
+                    <div class="creator-avatar-dot lingxi" id="favCreatorDot"></div>
+                    <span class="creator-name-text" id="favHeroAuthor">灵犀甄选</span>
+                  </div>
+                  <div class="playlist-edit-link-row" onclick="refreshFavRecommendSongs()" title="换一批推荐好歌">
+                    <span id="favRefreshText">换一批好歌</span>
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="album-songs-drawer-card">
+              <!-- 默认控制栏：左侧共X首，右侧排序、下载、多选 -->
+              <div class="album-drawer-control-bar" id="favNormalControlBar">
+                <div class="playlist-total-count-label" id="favTotalCountLabel">共0首</div>
+
+                <div class="drawer-toolbar-right">
+                  <button class="drawer-tool-icon-btn ripple-btn" onclick="toggleFavSortOrder()" title="排序">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 6h9"/>
+                      <path d="M4 12h9"/>
+                      <path d="M4 18h9"/>
+                      <path d="M16 15l3 3 3-3"/>
+                      <path d="M19 6v12"/>
+                    </svg>
+                  </button>
+                  <button class="drawer-tool-icon-btn ripple-btn" onclick="downloadFavSongs()" title="下载歌曲">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="12" y1="3.5" x2="12" y2="14"/>
+                      <polyline points="8.5 10.5 12 14 15.5 10.5"/>
+                      <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
+                    </svg>
+                  </button>
+                  <button class="drawer-tool-icon-btn ripple-btn" onclick="enterFavMultiSelectMode()" title="批量管理">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 多选控制栏（方框勾选） -->
+              <div class="album-drawer-control-bar multi-select-header-bar" id="favMultiControlBar" style="display:none;">
+                <div class="drawer-multi-header-left" onclick="toggleSelectAllFavSongs()">
+                  <div class="multi-select-check-box header-check-box" id="favHeaderSelectAllBox">
+                    <svg class="multi-check-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                  <span class="drawer-select-all-btn" id="favSelectAllToggleBtn">全选</span>
+                </div>
+                <button class="drawer-multi-cancel-btn" onclick="exitFavMultiSelectMode()">完成</button>
+              </div>
+
+              <div id="favSongsBox"></div>
+            </div>
+          </div>
+
+          <!-- 第二页：发现与灵犀推荐（独立自滚动容器） -->
 
           <div id="paneDiscover" class="home-page-pane">
 
@@ -167,19 +245,35 @@
 
           </div>
 
-
-
-          <!-- 第二页：歌单广场（原乐库位置，独立自滚动容器） -->
-
-          <div id="panePlaylistSquare" class="home-page-pane">
-
-            <!-- 歌单广场网格卡片瀑布流 -->
-            <div class="square-grid-container" id="squareGridContainer"></div>
-
-          </div>
-
         </div>
 
+      </div>
+
+      <!-- 独立歌单广场页面（在首页和乐库中间的独立歌单视图） -->
+      <div class="view-square-page" id="panePlaylistSquare">
+        <header class="listen-header-bar square-header-bar" id="squareHeaderBar">
+          <button type="button" class="icon-btn header-menu-btn ripple-btn" onclick="openHomeSideDrawer()" title="菜单">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="18" x2="12" y2="18"/>
+            </svg>
+          </button>
+          <div class="listen-nav-titles">
+            <span class="nav-tag-btn active nav-single-title">歌单广场</span>
+          </div>
+          <div class="listen-header-actions">
+            <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" onclick="openSearchView()" title="全网搜歌">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7.2"/>
+                <line x1="16.4" y1="16.4" x2="20.8" y2="20.8"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+        <div class="square-grid-scroll">
+          <div class="square-grid-container" id="squareGridContainer"></div>
+        </div>
       </div>
 
 
@@ -517,25 +611,18 @@
     </div>
 
     <nav class="xianyin-bottom-nav">
-
       <div class="bottom-tab-item active" id="tabBtnDiscover" onclick="handleDiscoverNavClick();">
-
         <span class="bottom-tab-title">首页</span>
-
       </div>
-
+      <div class="bottom-tab-item" id="tabBtnSquare" onclick="handleSquareNavClick();">
+        <span class="bottom-tab-title">歌单</span>
+      </div>
       <div class="bottom-tab-item" id="tabBtnLibrary" onclick="handleLibraryNavClick();">
-
         <span class="bottom-tab-title">乐库</span>
-
       </div>
-
       <div class="bottom-tab-item" id="tabBtnSettings" onclick="switchBottomTab('settings');">
-
         <span class="bottom-tab-title">我的</span>
-
       </div>
-
     </nav>
 
   </div>

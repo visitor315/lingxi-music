@@ -480,6 +480,37 @@ body.night .square-cover-wrap {
   text-overflow: ellipsis;
 }
 
+/* ================== 独立歌单广场页面视图 ================== */
+.view-square-page {
+  display: none;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-page);
+  box-sizing: border-box;
+}
+.view-square-page.active {
+  display: flex;
+}
+.view-square-page::-webkit-scrollbar { display: none; }
+
+.square-header-bar {
+  flex-shrink: 0 !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 50 !important;
+  background: var(--bg-page) !important;
+}
+
+.square-grid-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(122px + var(--safe-bottom, 0px));
+}
+.square-grid-scroll::-webkit-scrollbar { display: none; }
+
 /* ================== 独立乐库页面视图（顶部栏严格钉死在最上方，绝不随列表滚动被划掉） ================== */
 .view-library-page {
   display: none;

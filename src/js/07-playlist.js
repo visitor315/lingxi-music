@@ -636,6 +636,19 @@ function handlePlaylistSongClick(sIdx) {
 }
 
 function executeBatchPlayNext() {
+  if (typeof isFavMultiSelectActive !== 'undefined' && isFavMultiSelectActive) {
+    if (selectedFavSongIndices.size === 0) {
+      toast('请先选择要操作的歌曲');
+      return;
+    }
+    const songs = (typeof getSortedFavSongs === 'function') ? getSortedFavSongs() : [];
+    const selectedSongs = Array.from(selectedFavSongIndices).sort((a,b)=>a-b).map(i => convertSongToQueueTrack(songs[i], i)).filter(Boolean);
+    currentPlaybackQueue.splice(currentIndex + 1, 0, ...selectedSongs);
+    if (typeof renderDrawerList === 'function') renderDrawerList();
+    toast(`已将 ${selectedSongs.length} 首歌曲添加至下一首播放`);
+    if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
+    return;
+  }
   if (selectedSongIndices.size === 0) {
     toast('请先选择要操作的歌曲');
     return;
@@ -651,6 +664,16 @@ function executeBatchPlayNext() {
 }
 
 function executeBatchAddToPlaylist() {
+  if (typeof isFavMultiSelectActive !== 'undefined' && isFavMultiSelectActive) {
+    if (selectedFavSongIndices.size === 0) {
+      toast('请先选择要操作的歌曲');
+      return;
+    }
+    const songs = (typeof getSortedFavSongs === 'function') ? getSortedFavSongs() : [];
+    window._batchAddSongs = Array.from(selectedFavSongIndices).sort((a,b)=>a-b).map(i => convertSongToQueueTrack(songs[i], i)).filter(Boolean);
+    openChoosePlaylistModal();
+    return;
+  }
   if (selectedSongIndices.size === 0) {
     toast('请先选择要操作的歌曲');
     return;
@@ -662,6 +685,26 @@ function executeBatchAddToPlaylist() {
 }
 
 async function executeBatchDownload() {
+  if (typeof isFavMultiSelectActive !== 'undefined' && isFavMultiSelectActive) {
+    if (selectedFavSongIndices.size === 0) {
+      toast('请先选择要操作的歌曲');
+      return;
+    }
+    const songs = (typeof getSortedFavSongs === 'function') ? getSortedFavSongs() : [];
+    const selectedSongs = Array.from(selectedFavSongIndices).sort((a,b)=>a-b).map(i => songs[i]).filter(Boolean);
+    toast(`开始批量下载选中的 ${selectedSongs.length} 首歌曲`);
+    for (const s of selectedSongs) {
+      if (typeof downloadSongFile === 'function') {
+        try {
+          await downloadSongFile(s);
+        } catch(e) {
+          console.warn('Batch download item error:', e);
+        }
+      }
+    }
+    if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
+    return;
+  }
   if (selectedSongIndices.size === 0) {
     toast('请先选择要操作的歌曲');
     return;
@@ -682,6 +725,10 @@ async function executeBatchDownload() {
 }
 
 function executeBatchRemoveFromPlaylist() {
+  if (typeof isFavMultiSelectActive !== 'undefined' && isFavMultiSelectActive) {
+    toast('心选推荐歌曲不支持从曲库中移除');
+    return;
+  }
   if (selectedSongIndices.size === 0) {
     toast('请先选择要操作的歌曲');
     return;

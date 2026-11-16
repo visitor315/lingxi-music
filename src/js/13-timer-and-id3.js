@@ -293,6 +293,10 @@ function handleSystemBack() {
   const detailP = document.getElementById('viewPlaylistDetail');
   const paneSettings = document.getElementById('paneSettings');
 
+  if (typeof isFavMultiSelectActive !== 'undefined' && isFavMultiSelectActive) {
+    if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
+    return;
+  }
   if (typeof isMultiSelectActive !== 'undefined' && isMultiSelectActive) {
     if (typeof exitMultiSelectMode === 'function') exitMultiSelectMode();
     if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
@@ -321,9 +325,11 @@ function handleSystemBack() {
   else if (detailP && detailP.classList.contains('active')) closePlaylistDetail();
   else if (paneSettings && paneSettings.classList.contains('active')) {
     switchBottomTab('discover');
+  } else if (document.getElementById('panePlaylistSquare') && document.getElementById('panePlaylistSquare').classList.contains('active')) {
+    switchBottomTab('discover');
   } else if (document.getElementById('paneLibrary') && document.getElementById('paneLibrary').classList.contains('active')) {
     switchBottomTab('discover');
-  } else if (typeof currentHomeTab !== 'undefined' && currentHomeTab === 'square') {
+  } else if (typeof currentHomeTab !== 'undefined' && currentHomeTab === 'fav') {
     switchHomeNavTab('discover');
   } else {
     // 已经位于应用主界面，按返回键直接退回手机桌面
@@ -513,17 +519,22 @@ function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
 function syncBottomNavActiveState() {
   const paneSettings = document.getElementById('paneSettings');
   const paneLibrary = document.getElementById('paneLibrary');
+  const paneSquare = document.getElementById('panePlaylistSquare');
   const btnDiscover = document.getElementById('tabBtnDiscover') || document.getElementById('tabBtnListen');
+  const btnSquare = document.getElementById('tabBtnSquare');
   const btnLibrary = document.getElementById('tabBtnLibrary');
   const btnSettings = document.getElementById('tabBtnSettings');
+
   const inSettings = paneSettings && paneSettings.classList.contains('active');
   const inLibrary = paneLibrary && paneLibrary.classList.contains('active');
+  const inSquare = paneSquare && paneSquare.classList.contains('active');
   const playerEl = document.getElementById('viewPlayerFull');
   const inPlayer = Boolean(playerEl && playerEl.classList.contains('active'));
   const searchEl = document.getElementById('viewSearchFull');
   const inSearch = !inPlayer && Boolean(searchEl && searchEl.classList.contains('active'));
 
-  if (btnDiscover) btnDiscover.classList.toggle('active', !inPlayer && !inSearch && !inSettings && !inLibrary);
+  if (btnDiscover) btnDiscover.classList.toggle('active', !inPlayer && !inSearch && !inSettings && !inLibrary && !inSquare);
+  if (btnSquare) btnSquare.classList.toggle('active', !inPlayer && !inSearch && inSquare);
   if (btnLibrary) btnLibrary.classList.toggle('active', !inPlayer && !inSearch && inLibrary);
   if (btnSettings) btnSettings.classList.toggle('active', !inPlayer && !inSearch && inSettings);
 }
@@ -531,7 +542,6 @@ function syncBottomNavActiveState() {
 function switchBottomTab(tab, targetHomeTab) {
   const exitDir = (tab === 'settings') ? 'to-left' : 'to-right';
   dismissSubpagesForBottomNav(false, exitDir);
-  const paneDiscover = document.getElementById('paneDiscover');
   const panePlaylistSquare = document.getElementById('panePlaylistSquare');
   const paneLibrary = document.getElementById('paneLibrary');
   const paneSettings = document.getElementById('paneSettings');
@@ -541,10 +551,24 @@ function switchBottomTab(tab, targetHomeTab) {
   const headerActions = document.getElementById('headerRightActions') || document.querySelector('.listen-header-actions');
   const homeTabSlider = document.getElementById('homeTabSlider');
 
-  if (tab === 'library') {
-    exitHomeMultiSelectMode();
+  if (tab === 'square') {
+    if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
+    if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
     if (homeTabSlider) homeTabSlider.style.display = 'none';
     if (headerBar) headerBar.style.display = 'none';
+    if (paneSettings) paneSettings.classList.remove('active');
+    if (paneLibrary) paneLibrary.classList.remove('active');
+    if (panePlaylistSquare) panePlaylistSquare.classList.add('active');
+
+    if (typeof renderPlaylistSquare === 'function') renderPlaylistSquare();
+    syncBottomNavActiveState();
+    if (typeof updateUI === 'function') updateUI();
+  } else if (tab === 'library') {
+    if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
+    if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
+    if (homeTabSlider) homeTabSlider.style.display = 'none';
+    if (headerBar) headerBar.style.display = 'none';
+    if (panePlaylistSquare) panePlaylistSquare.classList.remove('active');
     if (paneSettings) paneSettings.classList.remove('active');
     if (paneLibrary) paneLibrary.classList.add('active');
 
@@ -553,9 +577,11 @@ function switchBottomTab(tab, targetHomeTab) {
     syncBottomNavActiveState();
     if (typeof updateUI === 'function') updateUI();
   } else if (tab === 'settings') {
-    exitHomeMultiSelectMode();
+    if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
+    if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
     if (homeTabSlider) homeTabSlider.style.display = 'none';
     if (headerBar) headerBar.style.display = 'none';
+    if (panePlaylistSquare) panePlaylistSquare.classList.remove('active');
     if (paneLibrary) paneLibrary.classList.remove('active');
     if (paneSettings) paneSettings.classList.add('active');
     syncBottomNavActiveState();
@@ -568,18 +594,19 @@ function switchBottomTab(tab, targetHomeTab) {
     if (typeof renderMinePage === 'function') renderMinePage();
     if (typeof updateUI === 'function') updateUI();
   } else {
-    // 发现页（原 listen，包含发现与歌单广场）
+    // 首页（包含心选与发现）
     if (homeNavTitles) homeNavTitles.style.display = 'flex';
     if (settingsNavTitles) settingsNavTitles.style.display = 'none';
     if (headerActions) headerActions.style.display = 'flex';
     if (headerBar) headerBar.style.display = 'flex';
+    if (panePlaylistSquare) panePlaylistSquare.classList.remove('active');
     if (paneSettings) paneSettings.classList.remove('active');
     if (paneLibrary) paneLibrary.classList.remove('active');
     triggerListenWaveTap();
 
-    if (targetHomeTab === 'discover' || targetHomeTab === 'square' || targetHomeTab === 'playlistSquare') {
+    if (targetHomeTab === 'fav' || targetHomeTab === 'discover') {
       currentHomeTab = targetHomeTab;
-    } else if (currentHomeTab !== 'square') {
+    } else if (currentHomeTab !== 'fav') {
       currentHomeTab = 'discover';
     }
     if (homeTabSlider) homeTabSlider.style.display = 'block';
@@ -596,16 +623,34 @@ function handleDiscoverNavClick() {
   triggerListenWaveTap();
   const paneSettings = document.getElementById('paneSettings');
   const paneLibrary = document.getElementById('paneLibrary');
+  const paneSquare = document.getElementById('panePlaylistSquare');
   const inSettings = paneSettings && paneSettings.classList.contains('active');
   const inLibrary = paneLibrary && paneLibrary.classList.contains('active');
+  const inSquare = paneSquare && paneSquare.classList.contains('active');
 
-  if (inSettings || inLibrary) {
+  if (inSettings || inLibrary || inSquare) {
     switchBottomTab('discover');
   } else if (!leftOverlay) {
-    const activeId = (typeof currentHomeTab !== 'undefined' && currentHomeTab === 'square')
-      ? 'panePlaylistSquare'
+    const activeId = (typeof currentHomeTab !== 'undefined' && currentHomeTab === 'fav')
+      ? 'paneFav'
       : 'paneDiscover';
     const scroller = document.getElementById(activeId);
+    if (scroller && scroller.scrollTop > 20) {
+      scroller.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+  syncBottomNavActiveState();
+}
+
+function handleSquareNavClick() {
+  const leftOverlay = dismissSubpagesForBottomNav(false, 'to-left');
+  const paneSquare = document.getElementById('panePlaylistSquare');
+  const inSquare = paneSquare && paneSquare.classList.contains('active');
+
+  if (!inSquare) {
+    switchBottomTab('square');
+  } else if (!leftOverlay) {
+    const scroller = paneSquare ? (paneSquare.querySelector('.square-grid-scroll') || paneSquare) : null;
     if (scroller && scroller.scrollTop > 20) {
       scroller.scrollTo({ top: 0, behavior: 'smooth' });
     }

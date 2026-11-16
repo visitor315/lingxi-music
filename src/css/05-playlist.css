@@ -236,28 +236,28 @@ body.night .drawer-tool-icon-btn:active {
 }
 
 /* 歌单列表项专属优化：正方形圆角封面、超清母带品质微标、紧凑间距（1:1 对标参考图） */
-#playlistSongsBox .song-row {
+#playlistSongsBox .song-row, #favSongsBox .song-row {
   display: flex; align-items: center; padding: 8px 10px !important;
   margin: 0 -10px !important; width: calc(100% + 20px) !important; gap: 12px;
   border-radius: 8px; box-sizing: border-box; background: transparent;
   position: relative; overflow: hidden !important;
 }
-#playlistSongsBox .song-cover-mini {
+#playlistSongsBox .song-cover-mini, #favSongsBox .song-cover-mini {
   width: 48px; height: 48px; border-radius: 5px;
   background: var(--claude-pill-bg, rgba(0, 0, 0, 0.04));
   position: relative; overflow: hidden; flex-shrink: 0;
 }
-body.night #playlistSongsBox .song-cover-mini {
+body.night #playlistSongsBox .song-cover-mini, body.night #favSongsBox .song-cover-mini {
   background: rgba(255, 255, 255, 0.06);
 }
-#playlistSongsBox .song-info {
+#playlistSongsBox .song-info, #favSongsBox .song-info {
   flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3.5px;
 }
-#playlistSongsBox .song-title {
+#playlistSongsBox .song-title, #favSongsBox .song-title {
   font-size: 15.5px; font-weight: 500; color: var(--ink-black);
   line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-#playlistSongsBox .song-meta-line {
+#playlistSongsBox .song-meta-line, #favSongsBox .song-meta-line {
   display: flex; align-items: center; gap: 6px;
 }
 .song-quality-tag {
@@ -272,14 +272,14 @@ body.night .song-quality-tag {
   color: #D47B5A; border-color: rgba(212, 123, 90, 0.5);
   background: transparent;
 }
-#playlistSongsBox .song-artist {
+#playlistSongsBox .song-artist, #favSongsBox .song-artist {
   font-size: 12px; color: var(--ink-gray);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-#playlistSongsBox .song-actions-cluster {
+#playlistSongsBox .song-actions-cluster, #favSongsBox .song-actions-cluster {
   display: flex; align-items: center; gap: 0; flex-shrink: 0;
 }
-#playlistSongsBox .more-dots-btn {
+#playlistSongsBox .more-dots-btn, #favSongsBox .more-dots-btn {
   width: 36px; height: 36px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   color: var(--ink-light); cursor: pointer;

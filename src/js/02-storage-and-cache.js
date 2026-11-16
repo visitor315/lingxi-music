@@ -195,6 +195,8 @@ function init() {
   renderSongList();
   renderLibraryAlbumPills();
   renderDiscoverPane();
+  if (typeof renderFavPane === 'function') renderFavPane();
+  if (typeof renderPlaylistSquare === 'function') renderPlaylistSquare();
   if (typeof renderMinePage === 'function') renderMinePage();
 
   setTimeout(() => {
