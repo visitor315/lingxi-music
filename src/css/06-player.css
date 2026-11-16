@@ -1346,9 +1346,11 @@ body.night .home-page-pane.fav-page-pane.view-player-full {
   gap: 40px !important;
 }
 
-/* 当首页在心选唱片机面板时，顶栏与底栏适配为沉浸式高雅通透风，悬浮播放胶囊自动隐去 */
+/* 当首页在心选唱片机面板时，顶栏与底栏适配为沉浸式高雅通透风，悬浮播放胶囊自动隐去（物理绝对静止，严禁位移动画） */
 body.home-on-fav .mini-player-float {
-  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: none !important;
 }
 
 body.home-on-fav .listen-header-bar {

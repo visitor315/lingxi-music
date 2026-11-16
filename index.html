@@ -4146,9 +4146,11 @@ display: none !important;
 justify-content: center !important;
 gap: 40px !important;
 }
-/* 当首页在心选唱片机面板时，顶栏与底栏适配为沉浸式高雅通透风，悬浮播放胶囊自动隐去 */
+/* 当首页在心选唱片机面板时，顶栏与底栏适配为沉浸式高雅通透风，悬浮播放胶囊自动隐去（物理绝对静止，严禁位移动画） */
 body.home-on-fav .mini-player-float {
-display: none !important;
+opacity: 0 !important;
+pointer-events: none !important;
+transform: none !important;
 }
 body.home-on-fav .listen-header-bar {
 background: transparent !important;
@@ -6494,17 +6496,18 @@ opacity: 0 !important;
 pointer-events: none !important;
 transition: opacity 0.15s ease 0s !important;
 }
-/* 导航上方的歌曲卡片（悬浮迷你播控条）：切回发现时延后出现，先让全屏左滑流畅进行，快到位时再优雅浮现 */
+/* 导航上方的歌曲卡片（悬浮迷你播控条）：物理坐标绝对静止，严禁任何上下滑动与位移动画 */
 .mini-player-float {
-transition: opacity 0.24s cubic-bezier(0.25, 1, 0.5, 1), transform 0.26s cubic-bezier(0.25, 1, 0.5, 1) !important;
+transform: none !important;
+transition: opacity 0.2s ease !important;
 }
-/* 进入心选页或正在切回发现页前 260ms 内，卡片绝对隐藏，GPU 专注于全屏滑动流畅度 */
+/* 进入心选页或正在切回发现页前 260ms 内，卡片原位静默隐藏，严禁任何位移动画 */
 body.home-on-fav .mini-player-float,
 body.delay-mini-player .mini-player-float {
 opacity: 0 !important;
-transform: translateY(18px) !important;
+transform: none !important;
 pointer-events: none !important;
-transition: opacity 0.12s ease 0s, transform 0.12s ease 0s !important;
+transition: opacity 0.12s ease 0s !important;
 }
 .xianyin-bottom-nav,
 body.apk-mode .xianyin-bottom-nav {
