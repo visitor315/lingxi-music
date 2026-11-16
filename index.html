@@ -4107,8 +4107,8 @@ transition: opacity 0.2s ease;
 .comment-send-btn:active {
 opacity: 0.75;
 }
-/* ================== 首页「心选」直接引用原版歌曲详情/唱片页面 ================== */
-.home-page-pane.fav-page-pane.view-player-full {
+/* ================== 首页「心选」独立常驻唱片机页面（带底部导航） ================== */
+.home-page-pane.fav-page-pane {
 position: relative !important;
 top: auto !important;
 left: auto !important;
@@ -4125,15 +4125,15 @@ flex-direction: column !important;
 justify-content: space-between !important;
 background: linear-gradient(180deg, var(--player-bg-top, #6B5233) 0%, var(--player-bg-mid, #523D25) 48%, var(--player-bg-bot, #362717) 100%) !important;
 }
-body.night .home-page-pane.fav-page-pane.view-player-full {
+body.night .home-page-pane.fav-page-pane {
 background: linear-gradient(180deg, var(--player-bg-top-night, #523E27) 0%, var(--player-bg-mid-night, #3D2E1C) 48%, var(--player-bg-bot-night, #261C11) 100%) !important;
 }
-.home-page-pane.fav-page-pane.view-player-full .disc-stage {
+.home-page-pane.fav-page-pane .disc-stage {
 padding-top: calc(var(--safe-top, 38px) + 52px) !important;
 padding-bottom: 0 !important;
 flex: 1 !important;
 }
-.home-page-pane.fav-page-pane.view-player-full .player-controls-panel {
+.home-page-pane.fav-page-pane .player-controls-panel {
 padding: 6px 22px calc(66px + var(--safe-bottom, 0px)) !important;
 z-index: 30 !important;
 }
@@ -4142,11 +4142,7 @@ z-index: 30 !important;
 padding: 0 4px !important;
 box-sizing: border-box !important;
 }
-/* 心选页面隐藏播放顺序与播放列表按钮，核心播控居中排列，上下边距视觉对称均等 */
-#paneFav .main-buttons-row #playModeBtn,
-#paneFav .main-buttons-row button[onclick*="openPlaylistDrawer"] {
-display: none !important;
-}
+/* 心选页面核心播控居中排列，上下边距视觉对称均等 */
 #paneFav .main-buttons-row {
 justify-content: center !important;
 gap: 40px !important;
@@ -6647,20 +6643,20 @@ font-weight: 600 !important;
 
         <div class="home-tab-track" id="homeTabTrack">
 
-          <!-- 第一页：心选唱片机（原版歌曲详情/唱片页面，常驻底部导航栏） -->
-          <div id="paneFav" class="home-page-pane fav-page-pane view-player-full active">
-            <section class="disc-stage" id="discStage" onclick="handleDiscStageClick(event)">
-              <div class="turntable-assembly" id="turntableBox">
-                <div class="tonearm-wrapper" id="tonearm">
+          <!-- 第一页：心选唱片机（原版歌曲详情/唱片页面翻版，常驻底部导航栏） -->
+          <div id="paneFav" class="home-page-pane fav-page-pane active">
+            <section class="disc-stage" id="favDiscStage" onclick="handleFavDiscStageClick(event)">
+              <div class="turntable-assembly" id="favTurntableBox">
+                <div class="tonearm-wrapper" id="favTonearm">
                   <svg class="tonearm-svg" viewBox="0 0 168 150" fill="none">
                     <defs>
-                      <filter id="tonearmShadow" x="-20%" y="-20%" width="150%" height="150%">
+                      <filter id="favTonearmShadow" x="-20%" y="-20%" width="150%" height="150%">
                         <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="rgba(0,0,0,0.28)"/>
                       </filter>
                     </defs>
                     <circle cx="24" cy="20" r="16" fill="rgba(255, 255, 255, 0.16)"/>
-                    <circle cx="24" cy="20" r="10.2" fill="#FFFFFF" filter="url(#tonearmShadow)"/>
-                    <g filter="url(#tonearmShadow)">
+                    <circle cx="24" cy="20" r="10.2" fill="#FFFFFF" filter="url(#favTonearmShadow)"/>
+                    <g filter="url(#favTonearmShadow)">
                       <path d="M 24 20 L 46 86 Q 51 101 64 110 L 96 130" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
                       <g transform="translate(98 132) rotate(35)">
                         <rect x="-2" y="-3.8" width="9" height="7.6" rx="1.6" fill="#FFFFFF"/>
@@ -6673,8 +6669,8 @@ font-weight: 600 !important;
                   </svg>
                 </div>
 
-                <div class="turntable-plate" id="plate">
-                  <div class="turntable-center">
+                <div class="turntable-plate" id="favPlate">
+                  <div class="turntable-center fav-turntable-center" id="favTurntableCenter">
                     <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.90)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
                     </svg>
@@ -6682,93 +6678,61 @@ font-weight: 600 !important;
                 </div>
               </div>
 
-              <div class="lyrics-simple-preview" id="simpleLyricsBox">
-                <div class="preview-scroll-track" id="previewScrollTrack">
-                  <div class="lyric-row-main" id="previewMainLyric"><span class="lyric-text-body">灵犀音乐</span></div>
-                  <div class="lyric-row-sub" id="previewSubLyric" style="display:none;"></div>
-                </div>
-              </div>
-
-              <div class="pure-lyrics-scroll-container" id="pureLyricsContainer">
-                <div class="lyrics-items-list" id="lyricsItemsList"></div>
-              </div>
-
-              <div class="lyrics-seek-crossline" id="lyricsSeekCrossline">
-                <div style="display:flex; align-items:center;">
-                  <span class="crossline-time-tag" id="crosslineTimeText">00:05</span>
-                  <div class="crossline-gradient-left"></div>
-                </div>
-                <div style="flex:1;"></div>
-                <div style="display:flex; align-items:center;">
-                  <div class="crossline-gradient-right"></div>
-                  <div class="crossline-play-btn" onclick="playAtTargetLyric(event)" title="从此处播放">
-                    <svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
-                  </div>
+              <div class="lyrics-simple-preview" id="favSimpleLyricsBox">
+                <div class="preview-scroll-track" id="favPreviewScrollTrack">
+                  <div class="lyric-row-main" id="favPreviewMainLyric"><span class="lyric-text-body">灵犀音乐</span></div>
+                  <div class="lyric-row-sub" id="favPreviewSubLyric" style="display:none;"></div>
                 </div>
               </div>
             </section>
 
-            <footer class="player-controls-panel">
+            <footer class="player-controls-panel fav-controls-panel">
               <div class="player-song-meta-box">
                 <div class="player-title-actions-row">
-                  <div class="song-main-title" id="fullPlayerSongTitle">灵犀音乐</div>
+                  <div class="song-main-title" id="favFullPlayerSongTitle">灵犀音乐</div>
                   <div class="player-song-actions">
-                    <button class="player-action-btn btn-heart unfav" id="bottomHeartBtn" onclick="toggleFavCurrent()" title="收藏">
+                    <button class="player-action-btn btn-heart unfav" id="favBottomHeartBtn" onclick="toggleFavCurrent()" title="收藏">
                       <svg class="action-svg" viewBox="0 0 24 24">
                         <path class="heart-unfav-path" d="M 13.0 4.8 C 12.5 5.2 12.2 5.7 12 6.3 C 11.2 4.8 9.7 3.7 7.8 3.7 C 4.9 3.7 2.7 5.8 2.7 8.8 C 2.7 13.5 7.4 17.4 12 20.4 C 15.8 17.9 19.6 15.0 20.8 11.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                         <path class="heart-fav-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.8 3.5 C 9.8 3.5 11.2 4.6 12 6.1 C 12.6 4.9 13.4 4.1 14.3 3.9 A 5.3 5.3 0 0 0 21.3 9.8 C 20.5 14.2 16.0 17.8 12 20.6 Z" fill="#FF2B3A" stroke="none" />
-                        <path class="heart-fav-full-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.8 3.5 C 9.8 3.5 11.2 4.6 12 6.1 C 12.8 4.6 14.2 3.5 16.2 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z" fill="#FF2B3A" stroke="none" />
+                        <path class="heart-fav-full-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.8 3.5 C 12.8 4.6 14.2 3.5 16.2 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z" fill="#FF2B3A" stroke="none" />
                       </svg>
-                      <span class="action-count-badge" id="playerFavCount">150w+</span>
+                      <span class="action-count-badge" id="favPlayerFavCount">150w+</span>
                     </button>
-                    <button class="player-action-btn btn-comment" id="playerCommentBtn" onclick="openCommentPreviewDrawer()" title="评论">
+                    <button class="player-action-btn btn-comment" id="favPlayerCommentBtn" onclick="openCommentPreviewDrawer()" title="评论">
                       <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M 12.3 4.4 C 12.0 4.35 11.7 4.3 11.4 4.3 C 7.1 4.3 3.7 7.6 3.7 11.8 C 3.7 13.4 4.2 14.9 5.0 16.1 L 4.0 18.9 Q 3.8 19.4 4.4 19.4 L 8.1 19.0 C 9.1 19.4 10.3 19.6 11.4 19.6 C 15.4 19.6 18.8 16.7 19.2 13.0" />
                         <line x1="8.4" y1="10.5" x2="12.0" y2="10.5" />
                         <line x1="8.4" y1="13.8" x2="14.4" y2="13.8" />
                       </svg>
-                      <span class="action-count-badge" id="playerCommentCount">3w+</span>
+                      <span class="action-count-badge" id="favPlayerCommentCount">3w+</span>
                     </button>
                   </div>
                 </div>
-                <div class="song-main-artist" id="fullPlayerArtist">随心聆听</div>
+                <div class="song-main-artist" id="favFullPlayerArtist">随心聆听</div>
               </div>
 
               <div class="progress-container">
-                <div class="seek-bar-wrap" id="seekBarWrap">
-                  <div class="seek-track"><div class="seek-fill" id="seekFill"></div></div>
-                  <div class="seek-thumb" id="seekThumb"></div>
+                <div class="seek-bar-wrap" id="favSeekBarWrap">
+                  <div class="seek-track"><div class="seek-fill" id="favSeekFill"></div></div>
+                  <div class="seek-thumb" id="favSeekThumb"></div>
                 </div>
                 <div class="progress-time-row">
-                  <span class="time-label cur" id="curTime">00:00</span>
-                  <span class="player-quality-text player-source-text" onclick="openSourceSwitchModal()" title="点击切换音源" id="playerSourceTag"><span id="playerSourceLabel">网易云</span></span>
-                  <span class="time-label total" id="totalTime">03:06</span>
+                  <span class="time-label cur" id="favCurTime">00:00</span>
+                  <span class="player-quality-text player-source-text" onclick="openSourceSwitchModal()" title="点击切换音源" id="favPlayerSourceTag"><span id="favPlayerSourceLabel">网易云</span></span>
+                  <span class="time-label total" id="favTotalTime">03:06</span>
                 </div>
               </div>
 
-              <div class="main-buttons-row">
-                <button class="ctrl-btn" onclick="togglePlayMode()" id="playModeBtn" title="播放模式">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M 16.0 5.0 H 9.2 A 6.0 6.0 0 0 0 3.2 11.0 V 13.8 A 6.0 6.0 0 0 0 9.2 19.8 H 14.2 A 6.0 6.0 0 0 0 20.2 13.8" fill="none"/><path d="M 15.4 2.1 L 21.4 5.0 L 15.4 7.9 Z" fill="currentColor" stroke="none"/>
-                  </svg>
-                </button>
+              <div class="main-buttons-row fav-buttons-row">
                 <button class="ctrl-btn filled" onclick="playPrev()" title="上一首">
                   <svg viewBox="0 0 24 24"><polygon points="18.5 19 9.5 12 18.5 5 18.5 19" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
                 </button>
-                <button class="ctrl-btn play-pause-big" onclick="togglePlayState()" id="bigPlayBtn" title="播放/暂停">
-                  <svg id="playIcon" viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
+                <button class="ctrl-btn play-pause-big" onclick="togglePlayState()" id="favBigPlayBtn" title="播放/暂停">
+                  <svg id="favPlayIcon" viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
                 </button>
                 <button class="ctrl-btn filled" onclick="playNext()" title="下一首">
                   <svg viewBox="0 0 24 24"><polygon points="5.5 5 14.5 12 5.5 19 5.5 5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
-                </button>
-                <button class="ctrl-btn" onclick="openPlaylistDrawer()" title="播放列表">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 5H3"/>
-                    <path d="M11 12H3"/>
-                    <path d="M11 19H3"/>
-                    <path d="M21 16V5"/>
-                    <circle cx="18" cy="16" r="3"/>
-                  </svg>
                 </button>
               </div>
             </footer>
@@ -7896,6 +7860,143 @@ font-weight: 600 !important;
 
 
 
+
+  <!-- 6. 歌曲内部（全屏播放详情页） -->
+  <div class="view-player-full" id="viewPlayerFull">
+    <nav class="full-player-header">
+      <button class="header-btn back-large-btn" onclick="handleHeaderBackClick()" title="返回">
+        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="header-title-box"></div>
+      <button class="header-btn btn-more" onclick="openSongMenu(event)" title="更多操作">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+          <circle cx="5" cy="12" r="1.75"/>
+          <circle cx="12" cy="12" r="1.75"/>
+          <circle cx="19" cy="12" r="1.75"/>
+        </svg>
+      </button>
+    </nav>
+
+    <section class="disc-stage" id="discStage" onclick="handleDiscStageClick(event)">
+      <div class="turntable-assembly" id="turntableBox">
+        <div class="tonearm-wrapper" id="tonearm">
+          <svg class="tonearm-svg" viewBox="0 0 168 150" fill="none">
+            <defs>
+              <filter id="tonearmShadow" x="-20%" y="-20%" width="150%" height="150%">
+                <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="rgba(0,0,0,0.28)"/>
+              </filter>
+            </defs>
+            <circle cx="24" cy="20" r="16" fill="rgba(255, 255, 255, 0.16)"/>
+            <circle cx="24" cy="20" r="10.2" fill="#FFFFFF" filter="url(#tonearmShadow)"/>
+            <g filter="url(#tonearmShadow)">
+              <path d="M 24 20 L 46 86 Q 51 101 64 110 L 96 130" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <g transform="translate(98 132) rotate(35)">
+                <rect x="-2" y="-3.8" width="9" height="7.6" rx="1.6" fill="#FFFFFF"/>
+                <rect x="6" y="-5.6" width="16.5" height="11.2" rx="2.2" fill="#FFFFFF"/>
+                <line x1="12" y1="-2.8" x2="12" y2="2.8" stroke="rgba(130, 118, 102, 0.55)" stroke-width="1.35" stroke-linecap="round"/>
+                <line x1="16.5" y1="-2.8" x2="16.5" y2="2.8" stroke="rgba(130, 118, 102, 0.55)" stroke-width="1.35" stroke-linecap="round"/>
+              </g>
+            </g>
+            <circle cx="24" cy="20" r="3.6" fill="rgba(116, 98, 78, 0.58)"/>
+          </svg>
+        </div>
+
+        <div class="turntable-plate" id="plate">
+          <div class="turntable-center">
+            <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.90)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="lyrics-simple-preview" id="simpleLyricsBox">
+        <div class="preview-scroll-track" id="previewScrollTrack">
+          <div class="lyric-row-main" id="previewMainLyric"><span class="lyric-text-body">灵犀音乐</span></div>
+          <div class="lyric-row-sub" id="previewSubLyric" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="pure-lyrics-scroll-container" id="pureLyricsContainer">
+        <div class="lyrics-items-list" id="lyricsItemsList"></div>
+      </div>
+
+      <div class="lyrics-seek-crossline" id="lyricsSeekCrossline">
+        <div style="display:flex; align-items:center;">
+          <span class="crossline-time-tag" id="crosslineTimeText">00:05</span>
+          <div class="crossline-gradient-left"></div>
+        </div>
+        <div style="flex:1;"></div>
+        <div style="display:flex; align-items:center;">
+          <div class="crossline-gradient-right"></div>
+          <div class="crossline-play-btn" onclick="playAtTargetLyric(event)" title="从此处播放">
+            <svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="player-controls-panel">
+      <div class="player-song-meta-box">
+        <div class="player-title-actions-row">
+          <div class="song-main-title" id="fullPlayerSongTitle">灵犀音乐</div>
+          <div class="player-song-actions">
+            <button class="player-action-btn btn-heart unfav" id="bottomHeartBtn" onclick="toggleFavCurrent()" title="收藏">
+              <svg class="action-svg" viewBox="0 0 24 24">
+                <path class="heart-unfav-path" d="M 13.0 4.8 C 12.5 5.2 12.2 5.7 12 6.3 C 11.2 4.8 9.7 3.7 7.8 3.7 C 4.9 3.7 2.7 5.8 2.7 8.8 C 2.7 13.5 7.4 17.4 12 20.4 C 15.8 17.9 19.6 15.0 20.8 11.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                <path class="heart-fav-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.8 3.5 C 9.8 3.5 11.2 4.6 12 6.1 C 12.6 4.9 13.4 4.1 14.3 3.9 A 5.3 5.3 0 0 0 21.3 9.8 C 20.5 14.2 16.0 17.8 12 20.6 Z" fill="#FF2B3A" stroke="none" />
+                <path class="heart-fav-full-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.8 3.5 C 12.8 4.6 14.2 3.5 16.2 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z" fill="#FF2B3A" stroke="none" />
+              </svg>
+              <span class="action-count-badge" id="playerFavCount">150w+</span>
+            </button>
+            <button class="player-action-btn btn-comment" id="playerCommentBtn" onclick="openCommentPreviewDrawer()" title="评论">
+              <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M 12.3 4.4 C 12.0 4.35 11.7 4.3 11.4 4.3 C 7.1 4.3 3.7 7.6 3.7 11.8 C 3.7 13.4 4.2 14.9 5.0 16.1 L 4.0 18.9 Q 3.8 19.4 4.4 19.4 L 8.1 19.0 C 9.1 19.4 10.3 19.6 11.4 19.6 C 15.4 19.6 18.8 16.7 19.2 13.0" />
+                <line x1="8.4" y1="10.5" x2="12.0" y2="10.5" />
+                <line x1="8.4" y1="13.8" x2="14.4" y2="13.8" />
+              </svg>
+              <span class="action-count-badge" id="playerCommentCount">3w+</span>
+            </button>
+          </div>
+        </div>
+        <div class="song-main-artist" id="fullPlayerArtist">随心聆听</div>
+      </div>
+
+      <div class="progress-container">
+        <div class="seek-bar-wrap" id="seekBarWrap">
+          <div class="seek-track"><div class="seek-fill" id="seekFill"></div></div>
+          <div class="seek-thumb" id="seekThumb"></div>
+        </div>
+        <div class="progress-time-row">
+          <span class="time-label cur" id="curTime">00:00</span>
+          <span class="player-quality-text player-source-text" onclick="openSourceSwitchModal()" title="点击切换音源" id="playerSourceTag"><span id="playerSourceLabel">网易云</span></span>
+          <span class="time-label total" id="totalTime">03:06</span>
+        </div>
+      </div>
+
+      <div class="main-buttons-row">
+        <button class="ctrl-btn" onclick="togglePlayMode()" id="playModeBtn" title="播放模式">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 16.0 5.0 H 9.2 A 6.0 6.0 0 0 0 3.2 11.0 V 13.8 A 6.0 6.0 0 0 0 9.2 19.8 H 14.2 A 6.0 6.0 0 0 0 20.2 13.8" fill="none"/><path d="M 15.4 2.1 L 21.4 5.0 L 15.4 7.9 Z" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+        <button class="ctrl-btn filled" onclick="playPrev()" title="上一首">
+          <svg viewBox="0 0 24 24"><polygon points="18.5 19 9.5 12 18.5 5 18.5 19" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </button>
+        <button class="ctrl-btn play-pause-big" onclick="togglePlayState()" id="bigPlayBtn" title="播放/暂停">
+          <svg id="playIcon" viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
+        </button>
+        <button class="ctrl-btn filled" onclick="playNext()" title="下一首">
+          <svg viewBox="0 0 24 24"><polygon points="5.5 5 14.5 12 5.5 19 5.5 5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </button>
+        <button class="ctrl-btn" onclick="openPlaylistDrawer()" title="播放列表">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 5H3"/><path d="M11 12H3"/><path d="M11 19H3"/><path d="M21 16V5"/><circle cx="18" cy="16" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
 
   <!-- 7.5 网易云评论预览抽屉 -->
 
@@ -12535,12 +12636,19 @@ function applySongCoverToUI(coverUrl) {
   const plate = document.getElementById('plate');
   const bottomDiscCover = document.getElementById('bottomDiscCover');
   const centerEl = document.querySelector('.turntable-center');
+  const favCenterEl = document.getElementById('favTurntableCenter');
 
   function renderDefaultSvg() {
     if (plate) plate.style.background = '';
     if (centerEl) {
       centerEl.style.background = '#222326';
       centerEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.90)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+      </svg>`;
+    }
+    if (favCenterEl) {
+      favCenterEl.style.background = '#222326';
+      favCenterEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.90)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
       </svg>`;
     }
@@ -12558,6 +12666,10 @@ function applySongCoverToUI(coverUrl) {
     if (centerEl) {
       centerEl.style.background = `url('${url}') center/cover no-repeat`;
       centerEl.innerHTML = '';
+    }
+    if (favCenterEl) {
+      favCenterEl.style.background = `url('${url}') center/cover no-repeat`;
+      favCenterEl.innerHTML = '';
     }
     if (bottomDiscCover) {
       bottomDiscCover.style.background = `url('${url}') center/cover no-repeat`;
@@ -15008,6 +15120,14 @@ function syncProgress(sampledSec) {
   const curTime = document.getElementById('curTime');
   if (curTime) curTime.textContent = formatTime(Math.min(currentSec, duration));
 
+  // 同步心选页面独立进度条
+  const favSeekFill = document.getElementById('favSeekFill');
+  if (favSeekFill) favSeekFill.style.width = pct + '%';
+  const favSeekThumb = document.getElementById('favSeekThumb');
+  if (favSeekThumb) favSeekThumb.style.left = pct + '%';
+  const favCurTime = document.getElementById('favCurTime');
+  if (favCurTime) favCurTime.textContent = formatTime(Math.min(currentSec, duration));
+
   const ring = document.getElementById('bottomDiscRing');
   if (ring) {
     ring.style.strokeDashoffset = RING_PERIMETER * (1 - ratio);
@@ -15021,9 +15141,20 @@ function updateUI() {
   const pauseSvg = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="3.5" height="16" fill="currentColor"/><rect x="14.5" y="4" width="3.5" height="16" fill="currentColor"/></svg>';
   const playSvg = '<svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>';
 
-  document.getElementById('bigPlayBtn').innerHTML = isPlaying ? pauseSvg : playSvg;
-  document.getElementById('plate').classList.toggle('paused', !isPlaying);
-  document.getElementById('tonearm').classList.toggle('paused', !isPlaying);
+  const bigPlayBtn = document.getElementById('bigPlayBtn');
+  if (bigPlayBtn) bigPlayBtn.innerHTML = isPlaying ? pauseSvg : playSvg;
+  const plate = document.getElementById('plate');
+  if (plate) plate.classList.toggle('paused', !isPlaying);
+  const tonearm = document.getElementById('tonearm');
+  if (tonearm) tonearm.classList.toggle('paused', !isPlaying);
+
+  // 同步心选页面独立唱片机与核心播控
+  const favPlayBtn = document.getElementById('favBigPlayBtn');
+  if (favPlayBtn) favPlayBtn.innerHTML = isPlaying ? pauseSvg : playSvg;
+  const favPlate = document.getElementById('favPlate');
+  if (favPlate) favPlate.classList.toggle('paused', !isPlaying);
+  const favTonearm = document.getElementById('favTonearm');
+  if (favTonearm) favTonearm.classList.toggle('paused', !isPlaying);
 
   const bDisc = document.getElementById('bottomDisc');
   if (bDisc) bDisc.classList.toggle('playing', isPlaying);
@@ -15069,9 +15200,34 @@ function updateUI() {
     syncCurrentLyricToDesktop();
   }
 
-  document.getElementById('fullPlayerSongTitle').textContent = song.title;
-  document.getElementById('fullPlayerArtist').textContent = song.artist;
-  document.getElementById('totalTime').textContent = formatTime(song.duration);
+  const fullTitle = document.getElementById('fullPlayerSongTitle');
+  if (fullTitle && song) fullTitle.textContent = song.title;
+  const fullArtist = document.getElementById('fullPlayerArtist');
+  if (fullArtist && song) fullArtist.textContent = song.artist;
+  const totTime = document.getElementById('totalTime');
+  if (totTime && song) totTime.textContent = formatTime(song.duration);
+
+  // 同步心选页面独立歌曲名与歌手
+  const favTitle = document.getElementById('favFullPlayerSongTitle');
+  if (favTitle && song) favTitle.textContent = song.title;
+  const favArtist = document.getElementById('favFullPlayerArtist');
+  if (favArtist && song) favArtist.textContent = song.artist;
+  const favTotTime = document.getElementById('favTotalTime');
+  if (favTotTime && song) favTotTime.textContent = formatTime(song.duration);
+  const favHeart = document.getElementById('favBottomHeartBtn');
+  if (favHeart && song) favHeart.classList.toggle('unfav', !song.isFav);
+  const favSrcTag = document.getElementById('favPlayerSourceTag');
+  const favSrcLbl = document.getElementById('favPlayerSourceLabel');
+  if (favSrcTag) {
+    if (song && !song.isLocal && song.title) {
+      favSrcTag.style.display = 'inline-flex';
+      const srcTxt = (typeof SOURCE_DISPLAY_NAMES !== 'undefined' && SOURCE_DISPLAY_NAMES[song.source]) ? SOURCE_DISPLAY_NAMES[song.source] : '网易云';
+      if (favSrcLbl) favSrcLbl.textContent = srcTxt;
+      else favSrcTag.textContent = srcTxt;
+    } else {
+      favSrcTag.style.display = 'none';
+    }
+  }
   const heartBtn = document.getElementById('topHeartBtn') || document.getElementById('bottomHeartBtn');
   if (heartBtn) heartBtn.classList.toggle('unfav', !song.isFav);
   const bHeart = document.getElementById('bottomHeartBtn');
@@ -17763,6 +17919,11 @@ function handleDiscStageClick(e) {
   openPureLyricsView();
 }
 
+function handleFavDiscStageClick(e) {
+  if (e && e.target && e.target.closest('.ctrl-btn, .player-action-btn, .player-quality-text, .seek-bar-wrap')) return;
+  openPlayerFull();
+}
+
 function openPureLyricsView() {
   bindPureLyricsContainerEvents();
   isPureLyrics = true;
@@ -18246,6 +18407,12 @@ function applyLyricLineChange(activeIdx) {
       previewMain.innerHTML = '';
       previewMain.style.removeProperty('--fill-pct');
     }
+    const favPreviewMain = document.getElementById('favPreviewMainLyric');
+    if (favPreviewMain) {
+      favPreviewMain.classList.remove('pending');
+      favPreviewMain.innerHTML = '';
+      favPreviewMain.style.removeProperty('--fill-pct');
+    }
     return;
   }
 
@@ -18296,6 +18463,7 @@ function updateSimplePreviewLyric(targetIdx, isPending = false) {
   const previewMain = document.getElementById('previewMainLyric');
   const previewSub = document.getElementById('previewSubLyric');
   const track = document.getElementById('previewScrollTrack');
+  const favMain = document.getElementById('favPreviewMainLyric');
   if (!previewMain || !track) return;
 
   if (targetIdx === -1) {
@@ -18308,6 +18476,11 @@ function updateSimplePreviewLyric(targetIdx, isPending = false) {
     previewMain.style.opacity = '1';
     previewMain.innerHTML = '';
     previewMain.classList.remove('pending');
+    if (favMain) {
+      favMain.style.opacity = '1';
+      favMain.innerHTML = '';
+      favMain.classList.remove('pending');
+    }
     if (previewSub) {
       previewSub.style.transition = 'none';
       previewSub.style.transform = 'none';
@@ -18318,6 +18491,7 @@ function updateSimplePreviewLyric(targetIdx, isPending = false) {
   }
 
   const mainHtml = formatLyricItemHtml(LYRICS_DATA[targetIdx]);
+  if (favMain) favMain.innerHTML = mainHtml;
   const subItem = LYRICS_DATA[targetIdx + 1];
   const subTxt = subItem ? (subItem.text || subItem.cleanText || '') : '';
 
@@ -18471,10 +18645,30 @@ function openPlayerFull(options) {
   if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();
   collapseIslandCard();
   if (typeof setDragProgressState === 'function') setDragProgressState(false);
-
-  // 心选即为原版歌曲详情（唱片页面），直接平滑切入首页心选Tab
-  if (typeof switchBottomTab === 'function') {
-    switchBottomTab('home', 'fav');
+  const playerEl = document.getElementById('viewPlayerFull');
+  if (playerEl) {
+    const slideDir = options && options.slideDirection;
+    const wasActive = playerEl.classList.contains('active');
+    playerEl.classList.remove('player-enter-left', 'player-enter-right');
+    if (slideDir === 'from-right' || slideDir === 'from-left') {
+      const enterCls = slideDir === 'from-left' ? 'player-enter-left' : 'player-enter-right';
+      if (!wasActive) {
+        playerEl.style.transition = 'none';
+        playerEl.classList.add(enterCls);
+        void playerEl.offsetWidth;
+        playerEl.style.transition = '';
+      }
+    } else if (!wasActive) {
+      playerEl.style.transition = 'none';
+      void playerEl.offsetWidth;
+      playerEl.style.transition = '';
+    }
+    playerEl.classList.add('active');
+  }
+  document.body.classList.add('in-player-full');
+  if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
+  if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
+    try { window.AndroidBridge.setSystemBarsDarkBackground(true); } catch(e) {}
   }
 
   if (typeof updateUI === 'function') updateUI();

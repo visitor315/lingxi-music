@@ -18,10 +18,30 @@ function openPlayerFull(options) {
   if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();
   collapseIslandCard();
   if (typeof setDragProgressState === 'function') setDragProgressState(false);
-
-  // 心选即为原版歌曲详情（唱片页面），直接平滑切入首页心选Tab
-  if (typeof switchBottomTab === 'function') {
-    switchBottomTab('home', 'fav');
+  const playerEl = document.getElementById('viewPlayerFull');
+  if (playerEl) {
+    const slideDir = options && options.slideDirection;
+    const wasActive = playerEl.classList.contains('active');
+    playerEl.classList.remove('player-enter-left', 'player-enter-right');
+    if (slideDir === 'from-right' || slideDir === 'from-left') {
+      const enterCls = slideDir === 'from-left' ? 'player-enter-left' : 'player-enter-right';
+      if (!wasActive) {
+        playerEl.style.transition = 'none';
+        playerEl.classList.add(enterCls);
+        void playerEl.offsetWidth;
+        playerEl.style.transition = '';
+      }
+    } else if (!wasActive) {
+      playerEl.style.transition = 'none';
+      void playerEl.offsetWidth;
+      playerEl.style.transition = '';
+    }
+    playerEl.classList.add('active');
+  }
+  document.body.classList.add('in-player-full');
+  if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
+  if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
+    try { window.AndroidBridge.setSystemBarsDarkBackground(true); } catch(e) {}
   }
 
   if (typeof updateUI === 'function') updateUI();

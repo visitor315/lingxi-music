@@ -2337,6 +2337,14 @@ function syncProgress(sampledSec) {
   const curTime = document.getElementById('curTime');
   if (curTime) curTime.textContent = formatTime(Math.min(currentSec, duration));
 
+  // 同步心选页面独立进度条
+  const favSeekFill = document.getElementById('favSeekFill');
+  if (favSeekFill) favSeekFill.style.width = pct + '%';
+  const favSeekThumb = document.getElementById('favSeekThumb');
+  if (favSeekThumb) favSeekThumb.style.left = pct + '%';
+  const favCurTime = document.getElementById('favCurTime');
+  if (favCurTime) favCurTime.textContent = formatTime(Math.min(currentSec, duration));
+
   const ring = document.getElementById('bottomDiscRing');
   if (ring) {
     ring.style.strokeDashoffset = RING_PERIMETER * (1 - ratio);
@@ -2350,9 +2358,20 @@ function updateUI() {
   const pauseSvg = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="3.5" height="16" fill="currentColor"/><rect x="14.5" y="4" width="3.5" height="16" fill="currentColor"/></svg>';
   const playSvg = '<svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>';
 
-  document.getElementById('bigPlayBtn').innerHTML = isPlaying ? pauseSvg : playSvg;
-  document.getElementById('plate').classList.toggle('paused', !isPlaying);
-  document.getElementById('tonearm').classList.toggle('paused', !isPlaying);
+  const bigPlayBtn = document.getElementById('bigPlayBtn');
+  if (bigPlayBtn) bigPlayBtn.innerHTML = isPlaying ? pauseSvg : playSvg;
+  const plate = document.getElementById('plate');
+  if (plate) plate.classList.toggle('paused', !isPlaying);
+  const tonearm = document.getElementById('tonearm');
+  if (tonearm) tonearm.classList.toggle('paused', !isPlaying);
+
+  // 同步心选页面独立唱片机与核心播控
+  const favPlayBtn = document.getElementById('favBigPlayBtn');
+  if (favPlayBtn) favPlayBtn.innerHTML = isPlaying ? pauseSvg : playSvg;
+  const favPlate = document.getElementById('favPlate');
+  if (favPlate) favPlate.classList.toggle('paused', !isPlaying);
+  const favTonearm = document.getElementById('favTonearm');
+  if (favTonearm) favTonearm.classList.toggle('paused', !isPlaying);
 
   const bDisc = document.getElementById('bottomDisc');
   if (bDisc) bDisc.classList.toggle('playing', isPlaying);
@@ -2398,9 +2417,34 @@ function updateUI() {
     syncCurrentLyricToDesktop();
   }
 
-  document.getElementById('fullPlayerSongTitle').textContent = song.title;
-  document.getElementById('fullPlayerArtist').textContent = song.artist;
-  document.getElementById('totalTime').textContent = formatTime(song.duration);
+  const fullTitle = document.getElementById('fullPlayerSongTitle');
+  if (fullTitle && song) fullTitle.textContent = song.title;
+  const fullArtist = document.getElementById('fullPlayerArtist');
+  if (fullArtist && song) fullArtist.textContent = song.artist;
+  const totTime = document.getElementById('totalTime');
+  if (totTime && song) totTime.textContent = formatTime(song.duration);
+
+  // 同步心选页面独立歌曲名与歌手
+  const favTitle = document.getElementById('favFullPlayerSongTitle');
+  if (favTitle && song) favTitle.textContent = song.title;
+  const favArtist = document.getElementById('favFullPlayerArtist');
+  if (favArtist && song) favArtist.textContent = song.artist;
+  const favTotTime = document.getElementById('favTotalTime');
+  if (favTotTime && song) favTotTime.textContent = formatTime(song.duration);
+  const favHeart = document.getElementById('favBottomHeartBtn');
+  if (favHeart && song) favHeart.classList.toggle('unfav', !song.isFav);
+  const favSrcTag = document.getElementById('favPlayerSourceTag');
+  const favSrcLbl = document.getElementById('favPlayerSourceLabel');
+  if (favSrcTag) {
+    if (song && !song.isLocal && song.title) {
+      favSrcTag.style.display = 'inline-flex';
+      const srcTxt = (typeof SOURCE_DISPLAY_NAMES !== 'undefined' && SOURCE_DISPLAY_NAMES[song.source]) ? SOURCE_DISPLAY_NAMES[song.source] : '网易云';
+      if (favSrcLbl) favSrcLbl.textContent = srcTxt;
+      else favSrcTag.textContent = srcTxt;
+    } else {
+      favSrcTag.style.display = 'none';
+    }
+  }
   const heartBtn = document.getElementById('topHeartBtn') || document.getElementById('bottomHeartBtn');
   if (heartBtn) heartBtn.classList.toggle('unfav', !song.isFav);
   const bHeart = document.getElementById('bottomHeartBtn');

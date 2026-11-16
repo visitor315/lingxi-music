@@ -1301,8 +1301,8 @@ body.night .view-player-full {
 
 }
 
-/* ================== 首页「心选」直接引用原版歌曲详情/唱片页面 ================== */
-.home-page-pane.fav-page-pane.view-player-full {
+/* ================== 首页「心选」独立常驻唱片机页面（带底部导航） ================== */
+.home-page-pane.fav-page-pane {
   position: relative !important;
   top: auto !important;
   left: auto !important;
@@ -1320,17 +1320,17 @@ body.night .view-player-full {
   background: linear-gradient(180deg, var(--player-bg-top, #6B5233) 0%, var(--player-bg-mid, #523D25) 48%, var(--player-bg-bot, #362717) 100%) !important;
 }
 
-body.night .home-page-pane.fav-page-pane.view-player-full {
+body.night .home-page-pane.fav-page-pane {
   background: linear-gradient(180deg, var(--player-bg-top-night, #523E27) 0%, var(--player-bg-mid-night, #3D2E1C) 48%, var(--player-bg-bot-night, #261C11) 100%) !important;
 }
 
-.home-page-pane.fav-page-pane.view-player-full .disc-stage {
+.home-page-pane.fav-page-pane .disc-stage {
   padding-top: calc(var(--safe-top, 38px) + 52px) !important;
   padding-bottom: 0 !important;
   flex: 1 !important;
 }
 
-.home-page-pane.fav-page-pane.view-player-full .player-controls-panel {
+.home-page-pane.fav-page-pane .player-controls-panel {
   padding: 6px 22px calc(66px + var(--safe-bottom, 0px)) !important;
   z-index: 30 !important;
 }
@@ -1341,12 +1341,7 @@ body.night .home-page-pane.fav-page-pane.view-player-full {
   box-sizing: border-box !important;
 }
 
-/* 心选页面隐藏播放顺序与播放列表按钮，核心播控居中排列，上下边距视觉对称均等 */
-#paneFav .main-buttons-row #playModeBtn,
-#paneFav .main-buttons-row button[onclick*="openPlaylistDrawer"] {
-  display: none !important;
-}
-
+/* 心选页面核心播控居中排列，上下边距视觉对称均等 */
 #paneFav .main-buttons-row {
   justify-content: center !important;
   gap: 40px !important;

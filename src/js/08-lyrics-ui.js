@@ -238,6 +238,11 @@ function handleDiscStageClick(e) {
   openPureLyricsView();
 }
 
+function handleFavDiscStageClick(e) {
+  if (e && e.target && e.target.closest('.ctrl-btn, .player-action-btn, .player-quality-text, .seek-bar-wrap')) return;
+  openPlayerFull();
+}
+
 function openPureLyricsView() {
   bindPureLyricsContainerEvents();
   isPureLyrics = true;
@@ -721,6 +726,12 @@ function applyLyricLineChange(activeIdx) {
       previewMain.innerHTML = '';
       previewMain.style.removeProperty('--fill-pct');
     }
+    const favPreviewMain = document.getElementById('favPreviewMainLyric');
+    if (favPreviewMain) {
+      favPreviewMain.classList.remove('pending');
+      favPreviewMain.innerHTML = '';
+      favPreviewMain.style.removeProperty('--fill-pct');
+    }
     return;
   }
 
@@ -771,6 +782,7 @@ function updateSimplePreviewLyric(targetIdx, isPending = false) {
   const previewMain = document.getElementById('previewMainLyric');
   const previewSub = document.getElementById('previewSubLyric');
   const track = document.getElementById('previewScrollTrack');
+  const favMain = document.getElementById('favPreviewMainLyric');
   if (!previewMain || !track) return;
 
   if (targetIdx === -1) {
@@ -783,6 +795,11 @@ function updateSimplePreviewLyric(targetIdx, isPending = false) {
     previewMain.style.opacity = '1';
     previewMain.innerHTML = '';
     previewMain.classList.remove('pending');
+    if (favMain) {
+      favMain.style.opacity = '1';
+      favMain.innerHTML = '';
+      favMain.classList.remove('pending');
+    }
     if (previewSub) {
       previewSub.style.transition = 'none';
       previewSub.style.transform = 'none';
@@ -793,6 +810,7 @@ function updateSimplePreviewLyric(targetIdx, isPending = false) {
   }
 
   const mainHtml = formatLyricItemHtml(LYRICS_DATA[targetIdx]);
+  if (favMain) favMain.innerHTML = mainHtml;
   const subItem = LYRICS_DATA[targetIdx + 1];
   const subTxt = subItem ? (subItem.text || subItem.cleanText || '') : '';
 
