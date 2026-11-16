@@ -51,7 +51,7 @@ body.apk-mode .xianyin-bottom-chrome {
 body.apk-mode .xianyin-bottom-nav {
   position: relative !important;
   height: calc(50px + var(--safe-bottom, 0px)) !important;
-  padding: 0 16px calc(14px + var(--safe-bottom, 0px)) !important;
+  padding: 0 2px calc(14px + var(--safe-bottom, 0px)) !important;
   background: transparent !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -116,7 +116,7 @@ body.apk-mode .xianyin-content-scroll {
   .xianyin-bottom-nav {
     position: relative !important;
     height: calc(50px + var(--safe-bottom, 0px)) !important;
-    padding: 0 16px calc(14px + var(--safe-bottom, 0px)) !important;
+    padding: 0 2px calc(14px + var(--safe-bottom, 0px)) !important;
     background: transparent !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -413,24 +413,68 @@ body.night .fine-back svg {
   border-radius: 18px !important;
 }
 
-/* ================= 心选唱片机沉浸式全屏通顶通底（彻底消除上下露白断层） ================= */
-body.home-on-fav .listen-header-bar:not(.mine-cloud-top-bar),
-body.apk-mode.home-on-fav .listen-header-bar:not(.mine-cloud-top-bar),
+/* ================= 首页全屏沉浸一体化转场（心选与发现整屏左滑同步入场） ================= */
+
+/* 1. 首页处于激活状态时（心选与发现），Header 永久保持绝对悬浮定位，绝不在切换时在 relative/absolute 之间跳变引起布局颠簸 */
+body.on-home-view .listen-header-bar,
+body.apk-mode.on-home-view .listen-header-bar,
 body.home-on-fav .listen-header-bar,
 body.apk-mode.home-on-fav .listen-header-bar {
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
-  background: transparent !important;
   z-index: 50 !important;
+  box-sizing: border-box !important;
+  transition: background-color 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
+}
+
+/* 首页模式下，主滚动容器撑满屏幕全高（0 到 100%），心选与发现各自独立滚动 */
+body.on-home-view .xianyin-content-scroll,
+body.apk-mode.on-home-view .xianyin-content-scroll,
+body.home-on-fav .xianyin-content-scroll,
+body.apk-mode.home-on-fav .xianyin-content-scroll {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 100% !important;
+}
+
+/* 发现页面自身通顶浅色宣纸背景，自带顶部与底部内边距，滚动顺畅 */
+#paneDiscover.home-page-pane {
+  background: var(--bg-page) !important;
+  padding-top: calc(var(--safe-top, 38px) + 52px) !important;
+  padding-bottom: calc(122px + var(--safe-bottom, 0px)) !important;
+}
+
+/* 在心选模式下：顶栏完全透明，底栏完全透明（选择器高权重覆盖默认日间白底） */
+body.apk-mode.home-on-fav .listen-header-bar:not(.mine-cloud-top-bar),
+body.home-on-fav .listen-header-bar:not(.mine-cloud-top-bar),
+body.apk-mode.home-on-fav .listen-header-bar,
+body.home-on-fav .listen-header-bar {
+  background: transparent !important;
+}
+
+/* 在发现模式下：顶栏具有柔和宣纸背景以在滚动时遮盖推荐卡片 */
+body.on-home-view:not(.home-on-fav) .listen-header-bar {
+  background: var(--bg-page) !important;
+}
+
+/* 顶栏图标与文字 0.28s 平滑同步过渡，绝不分步跳动 */
+.listen-header-bar .header-menu-btn.icon-btn,
+.listen-header-bar .header-search-btn.icon-btn,
+.listen-header-bar .nav-tag-btn {
+  transition: color 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
+}
+
+.listen-header-bar .nav-tag-btn::after {
+  transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 body.home-on-fav .listen-header-bar .header-menu-btn.icon-btn,
-body.home-on-fav .listen-header-bar .header-search-btn.icon-btn {
-  color: #FFFFFF !important;
-}
-
+body.home-on-fav .listen-header-bar .header-search-btn.icon-btn,
 body.home-on-fav .listen-header-bar #tabNavFav {
   color: #FFFFFF !important;
 }
@@ -443,15 +487,33 @@ body.home-on-fav .listen-header-bar #tabNavDiscover {
   color: rgba(255, 255, 255, 0.65) !important;
 }
 
-/* 彻底隐去底栏白色宣纸渐变背景遮罩 */
-body.home-on-fav .xianyin-bottom-chrome::before {
-  opacity: 0 !important;
-  display: none !important;
+/* 底栏元素平滑过渡：遮罩蒙层、悬浮胶囊播控条与文字颜色在 0.28s 内与整屏左滑同步演进 */
+.xianyin-bottom-chrome::before {
+  transition: opacity 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
-body.home-on-fav .xianyin-bottom-nav,
-body.apk-mode.home-on-fav .xianyin-bottom-nav {
+body.home-on-fav .xianyin-bottom-chrome::before {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.mini-player-float {
+  transition: opacity 0.28s cubic-bezier(0.25, 1, 0.5, 1), transform 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
+}
+
+body.home-on-fav .mini-player-float {
+  opacity: 0 !important;
+  transform: translateY(18px) !important;
+  pointer-events: none !important;
+}
+
+.xianyin-bottom-nav,
+body.apk-mode .xianyin-bottom-nav {
   background: transparent !important;
+}
+
+.xianyin-bottom-nav .bottom-tab-title {
+  transition: color 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 body.home-on-fav .xianyin-bottom-nav .bottom-tab-title {
@@ -461,15 +523,5 @@ body.home-on-fav .xianyin-bottom-nav .bottom-tab-title {
 body.home-on-fav .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
   color: #FFFFFF !important;
   font-weight: 600 !important;
-}
-
-/* 让滑动主容器在心选模式下直接从最顶部 0 坐标铺到最底部 100% 坐标 */
-body.home-on-fav .xianyin-content-scroll {
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  height: 100% !important;
 }
 

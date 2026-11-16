@@ -556,6 +556,7 @@ function switchBottomTab(tab, targetHomeTab) {
   if (headerBar) headerBar.style.display = 'flex';
 
   if (tab === 'square') {
+    document.body.classList.remove('on-home-view');
     document.body.classList.remove('home-on-fav');
     if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
     if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
@@ -574,6 +575,7 @@ function switchBottomTab(tab, targetHomeTab) {
     syncBottomNavActiveState();
     if (typeof updateUI === 'function') updateUI();
   } else if (tab === 'library') {
+    document.body.classList.remove('on-home-view');
     document.body.classList.remove('home-on-fav');
     if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
     if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
@@ -593,6 +595,7 @@ function switchBottomTab(tab, targetHomeTab) {
     syncBottomNavActiveState();
     if (typeof updateUI === 'function') updateUI();
   } else if (tab === 'settings') {
+    document.body.classList.remove('on-home-view');
     document.body.classList.remove('home-on-fav');
     if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
     if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
@@ -618,6 +621,7 @@ function switchBottomTab(tab, targetHomeTab) {
     if (typeof updateUI === 'function') updateUI();
   } else {
     // 首页（包含心选与发现）
+    document.body.classList.add('on-home-view');
     if (homeNavTitles) homeNavTitles.style.display = 'flex';
     if (squareNavTitles) squareNavTitles.style.display = 'none';
     if (libraryAlbumPills) libraryAlbumPills.style.display = 'none';

@@ -953,7 +953,7 @@ body.night .mini-progress-track {
   z-index: 2;
   width: 100%;
   height: calc(50px + var(--safe-bottom, 0px));
-  padding: 0 16px calc(14px + var(--safe-bottom, 0px));
+  padding: 0 2px calc(14px + var(--safe-bottom, 0px));
   box-sizing: border-box;
   background: transparent;
   backdrop-filter: none;
