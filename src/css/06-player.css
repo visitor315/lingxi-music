@@ -77,7 +77,9 @@ body.night .view-player-full {
 
 }
 
-.header-btn.back-large-btn svg { width: 24px; height: 24px; stroke-width: 1.65; stroke: currentColor; fill: none; }
+.header-btn.back-large-btn svg { width: 28px; height: 28px; stroke-width: 1.25; stroke: currentColor; fill: none; }
+
+.header-btn.header-share-btn svg { width: 22px; height: 22px; stroke-width: 1.45; stroke: currentColor; fill: none; }
 
 .header-title-box { text-align: center; flex: 1; min-width: 0; padding: 0 10px; display: flex; align-items: center; justify-content: center; }
 
@@ -723,57 +725,84 @@ body.night .view-player-full {
 
 .main-buttons-row { display: flex; align-items: center; justify-content: space-between; margin: 0 6px 2px; padding: 4px 0; }
 
-/* 全屏播放页：三键居中，播放模式与播放列表在播放键下方次级行，贴近播放键 */
+/* 全屏播放页：播放键居中，播放顺序与播放记录分列上下曲两侧 */
 .view-player-full .disc-stage {
-  padding-bottom: 8px;
+  padding-bottom: 28px;
 }
 .view-player-full .main-buttons-row {
-  justify-content: center;
-  gap: 20px;
-  margin: 0 -10px 2px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0;
+  margin: 6px -9px 2px;
   padding: 4px 0;
 }
-.secondary-buttons-row {
+.view-player-full .transport-group {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 30px;
-  margin: -4px 0 0;
+  gap: 20px;
+  flex: 1 1 auto;
+}
+.view-player-full .main-buttons-row > #playModeBtn,
+.view-player-full .main-buttons-row > .ctrl-btn:last-child {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+}
+.view-player-full .main-buttons-row > #playModeBtn svg,
+.view-player-full .main-buttons-row > .ctrl-btn:last-child svg {
+  width: 22px !important;
+  height: 22px !important;
+  opacity: 0.5 !important;
+  stroke-width: 1.75 !important;
+}
+.view-player-full .main-buttons-row > #playModeBtn svg {
+  width: 25px !important;
+  height: 25px !important;
+}
+
+/* 底部操作栏：五个图标整行均分，三点更多落最右 */
+.bottom-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0 -10px;
   padding: 0;
   position: relative;
-  top: -26px;
+  top: -8px;
 }
-.secondary-buttons-row .ctrl-btn {
-  width: 32px;
-  height: 32px;
+.bottom-nav-row .ctrl-btn {
+  width: 44px;
+  height: 44px;
 }
-.secondary-buttons-row .ctrl-btn svg {
-  width: 20px !important;
-  height: 20px !important;
-  opacity: 0.72 !important;
+.bottom-nav-row .ctrl-btn svg {
+  width: 23px !important;
+  height: 23px !important;
+  opacity: 0.5 !important;
 }
-.secondary-buttons-row #playModeBtn svg {
-  width: 21px !important;
-  height: 21px !important;
-}
-.secondary-buttons-row .btn-more svg {
-  width: 21px !important;
-  height: 21px !important;
+.bottom-nav-row .btn-more svg {
   fill: currentColor !important;
   stroke: none !important;
-  opacity: 0.72 !important;
+}
+.bottom-nav-row .btn-ai svg path:last-of-type {
+  fill: currentColor !important;
+  stroke: none !important;
+}
+.view-player-full .player-controls-panel {
+  padding-bottom: calc(8px + var(--safe-bottom, 0px));
+  gap: 8px;
 }
 
 @media (max-height: 760px) {
-  .view-player-full .disc-stage { padding-top: 42px; }
+  .view-player-full .disc-stage { padding-top: 42px; padding-bottom: 8px; }
   .view-player-full .tonearm-wrapper { top: -54px; transform: scale(0.82); }
   .view-player-full .tonearm-wrapper.paused { transform: scale(0.82) rotate(-15deg); }
   .view-player-full .player-controls-panel {
-    padding: 4px 22px calc(22px + var(--safe-bottom, 0px));
+    padding: 4px 22px calc(10px + var(--safe-bottom, 0px));
     gap: 8px;
   }
   .view-player-full .main-buttons-row { margin: 2px -10px; padding: 9px 0; }
-  .secondary-buttons-row { gap: 26px; margin-top: -2px; top: -24px; }
 }
 
 .ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: rgba(255, 255, 255, 0.68) !important; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
@@ -790,6 +819,26 @@ body.night .view-player-full {
 .play-pause-big { width: 72px !important; height: 72px !important; color: rgba(255, 255, 255, 0.70) !important; }
 
 .play-pause-big svg { width: 56px !important; height: 56px !important; fill: currentColor !important; stroke: none !important; opacity: 0.85 !important; }
+
+/* 图标一律用「纯白 + 整组透明度」：线条与箭头重叠时不会二次叠加出更亮的接缝 */
+#viewPlayerFull .ctrl-btn,
+#viewPlayerFull .play-pause-big,
+#paneFav .ctrl-btn,
+#paneFav .play-pause-big {
+  color: #FFFFFF !important;
+}
+#viewPlayerFull .ctrl-btn.filled svg,
+#paneFav .ctrl-btn.filled svg {
+  opacity: 0.58 !important;
+}
+#viewPlayerFull .play-pause-big svg,
+#paneFav .play-pause-big svg {
+  opacity: 0.6 !important;
+}
+#paneFav .ctrl-btn:not(.filled):not(.play-pause-big) svg {
+  opacity: 0.58 !important;
+}
+
 
 
 
