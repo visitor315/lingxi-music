@@ -581,7 +581,7 @@ body.night .view-player-full {
 .player-song-info-col .song-main-title {
   font-size: 19.5px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.80);
+  color: rgba(255, 255, 255, 0.60);
   letter-spacing: 0.3px;
   white-space: nowrap;
   overflow: hidden;
@@ -747,16 +747,17 @@ body.night .view-player-full {
   right: 0;
   pointer-events: auto;
 }
-.seek-track { width: 100%; height: 2.5px; background: rgba(255, 255, 255, 0.18); border-radius: 2px; position: relative; overflow: hidden; pointer-events: none; transition: height 0.12s ease; }
-.seek-fill { height: 100%; width: 0%; background: rgba(255, 255, 255, 0.62); border-radius: 2px; pointer-events: none; }
+/* 进度条与播放键同亮度：已完成段 0.42 叠在 0.30 轨道上，等效为 0.60 纯白（直接写 0.6 会叠成 0.84 偏亮）；小圆点保持纯白不动 */
+.seek-track { width: 100%; height: 2px; background: rgba(255, 255, 255, 0.30); border-radius: 2px; position: relative; overflow: hidden; pointer-events: none; transition: height 0.12s ease; }
+.seek-fill { height: 100%; width: 0%; background: rgba(255, 255, 255, 0.42); border-radius: 2px; pointer-events: none; }
 .seek-thumb {
   position: absolute; left: 0%; top: 50%; transform: translate(-50%, -50%);
-  width: 9px; height: 9px; border-radius: 50%; background: #FFFFFF; border: none;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28); pointer-events: none;
+  width: 6px; height: 6px; border-radius: 50%; background: #FFFFFF; border: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22); pointer-events: none;
 }
 /* 点按进度条时轨道瞬间变粗给出反馈，滑块本身绝对静止，严禁任何缩放跳动 */
 .seek-bar-wrap:active .seek-track {
-  height: 4px;
+  height: 3px;
 }
 .progress-time-row {
   display: flex;
@@ -815,83 +816,105 @@ body.night .view-player-full {
   padding-bottom: 54px;
   overflow: visible;
 }
+/* 全屏播放页：播放键居中，播放顺序与播放记录分列上下曲两侧 */
 .view-player-full .main-buttons-row {
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
   gap: 0;
-  margin: 0;
-  padding: 0;
+  margin: 6px -9px 2px;
+  padding: 4px 0;
 }
 .view-player-full .transport-group {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 34px;
+  gap: 22px;
+  flex: 1 1 auto;
+}
+.view-player-full .main-buttons-row > #playModeBtn,
+.view-player-full .main-buttons-row > .ctrl-btn:last-child {
   flex: 0 0 auto;
-}
-
-/* 主播放键：半透明圆盘 + 墨色图标，淡度与两侧上下曲同一档 */
-.play-pause-big {
-  width: 62px !important; height: 62px !important;
-  border-radius: 50%;
-  color: #1A1613 !important;
-  background: rgba(255, 255, 255, 0.80) !important;
-  box-shadow: none;
-  flex: 0 0 auto;
-}
-.play-pause-big svg { width: 39px !important; height: 39px !important; fill: currentColor !important; stroke: none !important; opacity: 1 !important; }
-/* 只把播放三角单独放大，暂停的双竖条保持原尺寸；以自身中心缩放，居中不受影响 */
-.play-pause-big svg path[d^="M7.5"] { transform: scale(1.17); transform-box: fill-box; transform-origin: center; }
-
-/* 上一首 / 下一首：无底无框，仅留墨色图标 */
-.view-player-full .transport-group .ctrl-btn.filled,
-#paneFav .fav-buttons-row .ctrl-btn.filled {
-  width: 46px !important; height: 46px !important;
-  color: rgba(255, 255, 255, 0.85) !important;
-}
-.view-player-full .transport-group .ctrl-btn.filled svg,
-#paneFav .fav-buttons-row .ctrl-btn.filled svg {
-  width: 27px !important; height: 27px !important; opacity: 0.74 !important;
-}
-
-/* 底部轻操作栏：居中成组，间距克制，低调墨色，点击绝不变形跳位 */
-.bottom-nav-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 23px;
-  margin: 0;
-  padding: 0;
-}
-/* 播放大键与下方播放列表键所在行的纵向间距收紧，整行再略微上移 */
-.view-player-full .bottom-nav-row { margin-top: -12px; }
-.bottom-nav-row .ctrl-btn {
   width: 42px;
   height: 42px;
 }
-.bottom-nav-row .ctrl-btn svg {
-  width: 21px !important;
-  height: 21px !important;
-  opacity: 0.50 !important;
-  stroke-width: 1.6 !important;
-}
-.bottom-nav-row #playModeBtn svg {
+.view-player-full .main-buttons-row > #playModeBtn svg,
+.view-player-full .main-buttons-row > .ctrl-btn:last-child svg {
   width: 22px !important;
   height: 22px !important;
-  opacity: 0.50 !important;
+  opacity: 0.42 !important;
+  stroke-width: 1.75 !important;
 }
-.bottom-nav-row .btn-more svg {
-  width: 21px !important;
-  height: 21px !important;
-  fill: currentColor !important;
-  stroke: none !important;
-  opacity: 0.50 !important;
+.view-player-full .main-buttons-row > #playModeBtn svg {
+  width: 25px !important;
+  height: 25px !important;
 }
 
-/* 普通全屏页播控区：面板内边距、块间距全部对齐心选页（6/24、16px） */
+/* 主播放键：无底大键，只用半透明白三角，淡度与两侧上下曲同一档 */
+.play-pause-big {
+  width: 72px !important; height: 72px !important;
+  border-radius: 50%;
+  color: #FFFFFF !important;
+  background: transparent !important;
+  box-shadow: none;
+  flex: 0 0 auto;
+}
+.play-pause-big svg { width: 56px !important; height: 56px !important; fill: currentColor !important; stroke: none !important; opacity: 0.6 !important; }
+
+/* 上一首 / 下一首：无底无框，仅留墨色图标，全屏页与心选页同一档大小 */
+#viewPlayerFull .transport-group .ctrl-btn.filled,
+#paneFav .fav-buttons-row .ctrl-btn.filled {
+  width: 48px !important; height: 48px !important;
+  color: #FFFFFF !important;
+}
+#viewPlayerFull .transport-group .ctrl-btn.filled svg,
+#paneFav .fav-buttons-row .ctrl-btn.filled svg {
+  width: 32px !important; height: 32px !important; opacity: 0.6 !important;
+}
+
+/* 播放键必须压过第 948 行通用的 .ctrl-btn svg 透明度，否则又是 0.85 的亮白 */
+#viewPlayerFull .play-pause-big svg,
+#paneFav .play-pause-big svg {
+  opacity: 0.6 !important;
+}
+
+/* 底部操作栏：五个图标整行均分，三点更多落最右，与上方播放键之间收紧 */
+.bottom-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0 -10px;
+  padding: 0;
+  position: relative;
+  top: -10px;
+}
+.bottom-nav-row .ctrl-btn {
+  width: 44px;
+  height: 44px;
+}
+.bottom-nav-row .ctrl-btn svg {
+  width: 23px !important;
+  height: 23px !important;
+  opacity: 0.42 !important;
+}
+/* 切换音源（repeat）图形占满 24 视窗，视觉上偏大，单独缩一档 */
+.bottom-nav-row .btn-source svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+.bottom-nav-row .btn-more svg {
+  fill: currentColor !important;
+  stroke: none !important;
+}
+.bottom-nav-row .btn-ai svg path:last-of-type {
+  fill: currentColor !important;
+  stroke: none !important;
+}
+
+/* 普通全屏页播控区：面板内边距、块间距按五行信息收束，底部留白与安全区贴合 */
 .view-player-full .player-controls-panel {
-  padding: 6px 24px calc(58px + var(--safe-bottom, 0px));
-  gap: 16px;
+  padding: 6px 22px calc(8px + var(--safe-bottom, 0px));
+  gap: 10px;
 }
 .view-player-full .player-song-meta-box {
   margin-bottom: 0;
@@ -903,11 +926,12 @@ body.night .view-player-full {
   .view-player-full .tonearm-wrapper { top: -54px; transform: scale(0.82); }
   .view-player-full .tonearm-wrapper.paused { transform: scale(0.82) rotate(-15deg); }
   .view-player-full .player-controls-panel {
-    padding: 6px 22px calc(40px + var(--safe-bottom, 0px));
-    gap: 12px;
+    padding: 4px 22px calc(6px + var(--safe-bottom, 0px));
+    gap: 6px;
   }
-  .play-pause-big { width: 58px !important; height: 58px !important; }
-  .play-pause-big svg { width: 36px !important; height: 36px !important; }
+  .view-player-full .main-buttons-row { margin: 2px -10px; padding: 9px 0; }
+  .play-pause-big { width: 64px !important; height: 64px !important; }
+  .play-pause-big svg { width: 50px !important; height: 50px !important; }
 }
 
 .ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: rgba(255, 255, 255, 0.68) !important; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
@@ -940,19 +964,9 @@ body.night .view-player-full {
 #paneFav .ctrl-btn {
   color: #FFFFFF !important;
 }
-#viewPlayerFull .play-pause-big,
-#paneFav .play-pause-big {
-  color: #1A1613 !important;
-  background: rgba(255, 255, 255, 0.80) !important;
-  box-shadow: none !important;
-}
 #viewPlayerFull .ctrl-btn.filled svg,
 #paneFav .ctrl-btn.filled svg {
-  opacity: 0.74 !important;
-}
-#viewPlayerFull .play-pause-big svg,
-#paneFav .play-pause-big svg {
-  opacity: 1 !important;
+  opacity: 0.6 !important;
 }
 #paneFav .ctrl-btn:not(.filled):not(.play-pause-big) svg {
   opacity: 0.58 !important;
@@ -1614,7 +1628,7 @@ body.night .home-page-pane.fav-page-pane {
 }
 
 .home-page-pane.fav-page-pane .player-controls-panel {
-  padding: 6px 24px calc(98px + var(--safe-bottom, 0px)) !important;
+  padding: 6px 24px calc(66px + var(--safe-bottom, 0px)) !important;
   gap: 14px !important;
   z-index: 30 !important;
 }
