@@ -734,7 +734,7 @@ text-overflow: ellipsis;
 min-width: 0;
 }
 .discover-card-play-btn {
-width: 32px;
+width: 46px;
 height: 34px;
 display: flex;
 align-items: center;
@@ -742,6 +742,7 @@ justify-content: flex-end;
 color: #5C626B;
 cursor: pointer;
 flex-shrink: 0;
+padding-right: 8px;
 }
 body.night .discover-card-play-btn {
 color: #8F8D84;
@@ -751,6 +752,14 @@ width: 19px;
 height: 19px;
 fill: currentColor;
 stroke: none;
+}
+/* 单曲推荐爱心：项目原生描边笔触，尺寸收小 */
+.discover-card-play-btn svg.discover-song-heart {
+width: 15px;
+height: 15px;
+fill: none;
+stroke: currentColor;
+stroke-width: 1.4;
 }
 /* 推荐歌单横滑方形卡阵 */
 .discover-playlists-scroll {
@@ -14429,7 +14438,7 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
                     </div>
                   </div>
                   <div class="discover-card-play-btn" title="播放">
-                    <svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>
+                    <svg class="discover-song-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                   </div>
                 </div>
               `;

@@ -253,7 +253,7 @@ body.night .discover-card-tag {
   min-width: 0;
 }
 .discover-card-play-btn {
-  width: 32px;
+  width: 46px;
   height: 34px;
   display: flex;
   align-items: center;
@@ -261,6 +261,7 @@ body.night .discover-card-tag {
   color: #5C626B;
   cursor: pointer;
   flex-shrink: 0;
+  padding-right: 8px;
 }
 body.night .discover-card-play-btn {
   color: #8F8D84;
@@ -270,6 +271,14 @@ body.night .discover-card-play-btn {
   height: 19px;
   fill: currentColor;
   stroke: none;
+}
+/* 单曲推荐爱心：项目原生描边笔触，尺寸收小 */
+.discover-card-play-btn svg.discover-song-heart {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
 }
 
 /* 推荐歌单横滑方形卡阵 */
