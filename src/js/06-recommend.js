@@ -136,13 +136,16 @@ function handlePillLongPress(idx) {
 
 function selectLibraryTab(type) {
   if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
+  let tabIdx = libraryTabIndex;
   if (type === 'all') {
-    activeRadioIndex = 0;
+    tabIdx = 0;
   } else if (type === 'fav') {
-    activeRadioIndex = 1;
+    tabIdx = 1;
   } else if (type === 'local') {
-    activeRadioIndex = 2;
+    tabIdx = 2;
   }
+  libraryTabIndex = tabIdx;
+  activeRadioIndex = tabIdx;
   renderLibraryAlbumPills();
   renderSongList();
 }
@@ -151,19 +154,20 @@ function renderLibraryAlbumPills() {
   const tabAll = document.getElementById('libTabAll');
   const tabFav = document.getElementById('libTabFav');
   const tabLocal = document.getElementById('libTabLocal');
-  if (tabAll) tabAll.classList.toggle('active', activeRadioIndex === 0);
-  if (tabFav) tabFav.classList.toggle('active', activeRadioIndex === 1);
-  if (tabLocal) tabLocal.classList.toggle('active', activeRadioIndex === 2);
+  if (tabAll) tabAll.classList.toggle('active', libraryTabIndex === 0);
+  if (tabFav) tabFav.classList.toggle('active', libraryTabIndex === 1);
+  if (tabLocal) tabLocal.classList.toggle('active', libraryTabIndex === 2);
 
   const panelTitle = document.getElementById('songListPanelTitle');
-  if (panelTitle && Array.isArray(VINYL_ALBUMS) && VINYL_ALBUMS[activeRadioIndex]) {
-    panelTitle.textContent = VINYL_ALBUMS[activeRadioIndex].title || '我的曲库';
+  if (panelTitle && Array.isArray(VINYL_ALBUMS) && VINYL_ALBUMS[libraryTabIndex]) {
+    panelTitle.textContent = VINYL_ALBUMS[libraryTabIndex].title || '我的曲库';
   }
 }
 
 function selectLibraryAlbum(idx) {
   if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
   activeRadioIndex = idx;
+  if (idx >= 0 && idx <= 2) libraryTabIndex = idx;
   renderLibraryAlbumPills();
   renderSongList();
 }

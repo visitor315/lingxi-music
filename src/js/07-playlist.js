@@ -342,6 +342,7 @@ function playTopRecommendedTrack(idx, openFull = true) {
 /* ================== 乐库歌单切换与播放（第二页：我的曲库） ================== */
 function scrollVinylToAlbum(idx, smooth = true) {
   activeRadioIndex = Math.min(VINYL_ALBUMS.length - 1, Math.max(0, idx));
+  if (activeRadioIndex >= 0 && activeRadioIndex <= 2) libraryTabIndex = activeRadioIndex;
   renderLibraryAlbumPills();
   renderSongList();
 }
@@ -1060,6 +1061,10 @@ function closePlaylistDetail() {
   exitMultiSelectMode();
   closePlaylistMenu();
   document.getElementById('viewPlaylistDetail').classList.remove('active');
+  /* 退出歌单详情后把当前索引交还给乐库 tab，杜绝歌单标题与 tab 高亮被歌单索引带偏 */
+  activeRadioIndex = libraryTabIndex;
+  if (typeof renderLibraryAlbumPills === 'function') renderLibraryAlbumPills();
+  if (typeof renderSongList === 'function') renderSongList();
 }
 
 function playSongFromAlbum(sIdx) {

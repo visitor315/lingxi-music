@@ -27,6 +27,9 @@ let playProgressTimer = null;
 let islandEnabled = true;
 let isPureLyrics = false;
 let activeRadioIndex = 0;
+/* 乐库顶部三个 tab（全部 / 收藏 / 本地）独立索引：与 activeRadioIndex（当前浏览的歌单）解耦，
+   避免打开自建歌单详情时把乐库头部标题与 tab 高亮污染成歌单名 */
+let libraryTabIndex = 0;
 let currentPlayingAlbumIndex = -1;
 let activeMenuIdx = null;
 
@@ -300,7 +303,7 @@ function renderSongList() {
   if (!container) return;
 
   const curPlayingSong = currentPlaybackQueue[currentIndex];
-  const activeAlb = VINYL_ALBUMS[activeRadioIndex] || VINYL_ALBUMS[0];
+  const activeAlb = VINYL_ALBUMS[libraryTabIndex] || VINYL_ALBUMS[0];
   const songs = activeAlb.songs || [];
 
   const titleEl = document.getElementById('songListPanelTitle');
@@ -466,11 +469,11 @@ function toggleQueueSongFav(idx, btn, event) {
 
 function switchNavTab(tabIdx) {}
 
-/* 从激活歌单点播某首歌曲 */
+/* 从激活歌单点播某首歌曲（乐库行语境，跟随顶部 tab 索引而非当前浏览歌单） */
 function playSongFromActivePlaylist(idx) {
   isDiscoverRecommendationQueue = false;
-  currentPlayingAlbumIndex = activeRadioIndex;
-  const activeAlb = VINYL_ALBUMS[activeRadioIndex] || VINYL_ALBUMS[0];
+  currentPlayingAlbumIndex = libraryTabIndex;
+  const activeAlb = VINYL_ALBUMS[libraryTabIndex] || VINYL_ALBUMS[0];
   currentPlaybackQueue = [...activeAlb.songs];
   playSongAtQueue(idx);
 }
