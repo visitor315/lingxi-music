@@ -153,9 +153,39 @@
 }
 .discover-section-title {
   font-size: 16.5px;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--ink-black);
   letter-spacing: -0.2px;
+}
+/* 分区标题行最右端的进入键：复用返回键形状水平翻转（细线尖角箭头指向右），
+   34px 透明圆、图标 20px、描边 1.4，与项目 fine-back 同一视觉语言；按压只降透明度绝不缩放 */
+.discover-section-enter-btn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0 -8px 0 0;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: var(--ink-black);
+  cursor: pointer;
+  flex-shrink: 0;
+  transform: none !important;
+  transition: opacity 0.12s ease;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.discover-section-enter-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.4 !important;
+  flex-shrink: 0;
+}
+.discover-section-enter-btn:active {
+  opacity: 0.55;
+  transform: none !important;
 }
 .discover-section-chevron {
   color: var(--ink-dark);
@@ -219,7 +249,7 @@
   gap: 4px;
 }
 .discover-card-title {
-  font-size: 14.5px;
+  font-size: 15.5px;
   font-weight: 500;
   color: var(--ink-black);
   line-height: 1.25;
@@ -244,7 +274,7 @@ body.night .discover-card-tag {
   display: none !important;
 }
 .discover-card-artist {
-  font-size: 12px;
+  font-size: 12.8px;
   color: var(--ink-gray);
   line-height: 1.2;
   white-space: nowrap;

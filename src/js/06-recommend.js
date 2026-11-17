@@ -1310,6 +1310,9 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
         <div class="discover-section-title-wrap" onclick="playDiscoverSection(${secIdx})">
           <span class="discover-section-title">${escapeHtml(sec.title)}</span>
         </div>
+        <button class="discover-section-enter-btn ripple-btn" onclick="event.stopPropagation(); playDiscoverSection(${secIdx})" title="播放全部">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18.5L15.5 12.5C15.8 12.2 15.8 11.8 15.5 11.5L9.5 5.5"/></svg>
+        </button>
       </div>
       <div class="discover-columns-scroll">
         ${cols.map((colSongs, colIdx) => `
