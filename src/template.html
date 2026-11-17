@@ -103,6 +103,20 @@
 
       <div class="listen-header-actions" id="headerRightActions">
 
+        <!-- 歌单分类切换入口（100% 对齐 hhznx 世界书顶栏分类：纯文字 + 下箭头，无外框无底色） -->
+
+        <div class="square-cat-entry" id="squareCategoryEntry" onclick="toggleSquareFilterMenu(event)" title="歌单分类">
+
+          <span class="square-cat-label" id="squareFilterLabel">全部</span>
+
+          <svg class="square-cat-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+
+            <polyline points="6 9.4 12 15.4 18 9.4"/>
+
+          </svg>
+
+        </div>
+
         <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" id="headerSearchBtn" onclick="openSearchView()" title="全网搜歌">
 
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
@@ -116,6 +130,9 @@
         </button>
 
       </div>
+
+      <!-- 歌单分类下拉浮层（100% 对齐 hhznx 世界书顶栏分类切换：零描边三层墨影 + 选中勾选） -->
+      <div class="square-filter-menu" id="squareFilterMenu" onclick="event.stopPropagation()"></div>
 
       <!-- 多选态顶部操作栏：整行替换顶部 tab 行（返回箭头 + 已选数量 + 批量操作图标） -->
       <div id="homeMultiHeader" class="header-multi-bar">
@@ -363,7 +380,24 @@
 
       <!-- 独立歌单广场页面（在首页和乐库中间的独立歌单视图） -->
       <div class="view-square-page" id="panePlaylistSquare">
-        <div class="square-grid-scroll">
+        <!-- 顶部检索栏：整行搜索药丸（分类切换已上移至顶栏右上角） -->
+        <div class="square-search-row">
+          <div class="square-search-pill">
+            <svg class="square-search-lens" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+            </svg>
+            <input class="square-search-input" id="squareSearchInput" type="text" placeholder="搜索歌单..." autocomplete="off" oninput="handleSquareSearchInput(this.value)">
+            <span class="square-search-clear" id="squareSearchClearBtn" onclick="clearSquareSearch()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div class="square-grid-scroll" onscroll="if (typeof closeSquareFilterMenu === 'function') closeSquareFilterMenu()">
           <div class="square-grid-container" id="squareGridContainer"></div>
         </div>
       </div>

@@ -2998,39 +2998,141 @@ function getPlaylistSquareDatasets() {
   return list;
 }
 
+/* ---- 歌单广场顶部检索与分类筛选 ---- */
+window._squareSearchKeyword = '';
+window._squareFilterCategory = '全部';
+window._squareFilterCategories = ['全部'];
+
+function getSquareFilteredItems(items) {
+  const kw = (window._squareSearchKeyword || '').trim().toLowerCase();
+  const cat = window._squareFilterCategory || '全部';
+  return (items || []).filter(item => {
+    if (!item) return false;
+    if (cat !== '全部' && (item.category || '') !== cat) return false;
+    if (!kw) return true;
+    const hay = `${item.title || ''} ${item.sub || ''} ${item.category || ''}`.toLowerCase();
+    return hay.indexOf(kw) !== -1;
+  });
+}
+
+function renderSquareFilterMenu(items) {
+  const menu = document.getElementById('squareFilterMenu');
+  const label = document.getElementById('squareFilterLabel');
+  const cats = ['全部'];
+  (items || []).forEach(item => {
+    const c = (item && item.category) ? String(item.category).trim() : '';
+    if (c && cats.indexOf(c) === -1) cats.push(c);
+  });
+  window._squareFilterCategories = cats;
+  if (cats.indexOf(window._squareFilterCategory) === -1) window._squareFilterCategory = '全部';
+  if (label) label.textContent = window._squareFilterCategory;
+  if (!menu) return;
+  menu.innerHTML = cats.map((cat, i) => `
+    <div class="square-filter-option${cat === window._squareFilterCategory ? ' active' : ''}" onclick="selectSquareFilterByIndex(${i}, event)">
+      <span class="square-filter-option-text">${escapeHtml(cat)}</span>
+      <svg class="square-filter-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+  `).join('');
+}
+
+function toggleSquareFilterMenu(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('squareFilterMenu');
+  const entry = document.getElementById('squareCategoryEntry');
+  if (!menu) return;
+  const willOpen = !menu.classList.contains('open');
+  menu.classList.toggle('open', willOpen);
+  if (entry) entry.classList.toggle('open', willOpen);
+}
+
+function closeSquareFilterMenu() {
+  const menu = document.getElementById('squareFilterMenu');
+  const entry = document.getElementById('squareCategoryEntry');
+  if (menu) menu.classList.remove('open');
+  if (entry) entry.classList.remove('open');
+}
+
+function selectSquareFilterByIndex(idx, event) {
+  if (event) event.stopPropagation();
+  const cats = window._squareFilterCategories || ['全部'];
+  window._squareFilterCategory = cats[idx] || '全部';
+  closeSquareFilterMenu();
+  renderPlaylistSquare();
+  const gridScroll = document.querySelector('.square-grid-scroll');
+  if (gridScroll) gridScroll.scrollTop = 0;
+}
+
+function handleSquareSearchInput(value) {
+  window._squareSearchKeyword = value || '';
+  const clearBtn = document.getElementById('squareSearchClearBtn');
+  if (clearBtn) clearBtn.classList.toggle('show', Boolean((value || '').trim()));
+  renderPlaylistSquare();
+}
+
+function clearSquareSearch() {
+  const input = document.getElementById('squareSearchInput');
+  if (input) {
+    input.value = '';
+    input.focus();
+  }
+  window._squareSearchKeyword = '';
+  const clearBtn = document.getElementById('squareSearchClearBtn');
+  if (clearBtn) clearBtn.classList.remove('show');
+  renderPlaylistSquare();
+}
+
+document.addEventListener('click', function () {
+  if (typeof closeSquareFilterMenu === 'function') closeSquareFilterMenu();
+});
+
+function getSquareAuthorName(item) {
+  const raw = (item && item.sub) ? String(item.sub).trim() : '';
+  if (!raw) return '';
+  const parts = raw.split(/\s+-\s+/);
+  return (parts[0] || raw).trim();
+}
+
 function renderPlaylistSquare() {
   const container = document.getElementById('squareGridContainer');
   if (!container) return;
 
   const allItems = getPlaylistSquareDatasets();
-  window._squareItemsCache = allItems;
+  renderSquareFilterMenu(allItems);
 
-  if (allItems.length === 0) {
-    container.innerHTML = `
-      <div style="grid-column: 1 / -1; padding: 48px 16px; text-align: center; color: var(--ink-light); font-size: 13px;">
-        暂无精选歌单
-      </div>
-    `;
+  const visibleItems = getSquareFilteredItems(allItems);
+  window._squareItemsCache = visibleItems;
+
+  const clearBtn = document.getElementById('squareSearchClearBtn');
+  if (clearBtn) clearBtn.classList.toggle('show', Boolean((window._squareSearchKeyword || '').trim()));
+
+  if (visibleItems.length === 0) {
+    const filtered = Boolean((window._squareSearchKeyword || '').trim()) || (window._squareFilterCategory || '全部') !== '全部';
+    container.innerHTML = `<div class="square-empty-state">${filtered ? '没有找到相关歌单' : '暂无精选歌单'}</div>`;
     return;
   }
 
-  container.innerHTML = allItems.map((item, idx) => `
-    <div class="square-card ripple-btn" onclick="handleSquareCardClick(${idx})">
-      <div class="square-cover-wrap">
-        ${item.cover ? `<img src="${item.cover}" class="square-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
-        <div class="square-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
-          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-        </div>
-        <div class="square-play-count">
-          <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
-          <span>${escapeHtml(item.playCount)}</span>
-        </div>
-        <div class="square-play-dot-btn" onclick="event.stopPropagation(); handleSquarePlayClick(${idx});" title="播放歌单">
-          <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
+  container.innerHTML = visibleItems.map((item, idx) => `
+    <div class="square-row ripple-btn" onclick="handleSquareCardClick(${idx})">
+      <div class="square-row-cover-wrap">
+        ${item.cover ? `<img src="${item.cover}" class="square-row-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
+        <div class="square-row-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         </div>
       </div>
-      <div class="square-card-title">${escapeHtml(item.title)}</div>
-      <div class="square-card-sub">${escapeHtml(item.sub)}</div>
+      <div class="square-row-info">
+        <div class="square-row-title">${escapeHtml(item.title)}</div>
+        <div class="square-row-author">${escapeHtml(getSquareAuthorName(item))}</div>
+        <div class="square-row-play">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor">
+            <path d="M4.4 15.4v-1.6a7.6 7.6 0 0 1 15.2 0v1.6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="3" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
+            <rect x="16.8" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>${escapeHtml(item.playCount)}</span>
+        </div>
+      </div>
     </div>
   `).join('');
 }

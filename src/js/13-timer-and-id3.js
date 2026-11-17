@@ -302,6 +302,11 @@ function handleSystemBack() {
     if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
     return;
   }
+  const squareFilterMenu = document.getElementById('squareFilterMenu');
+  if (squareFilterMenu && squareFilterMenu.classList.contains('open')) {
+    if (typeof closeSquareFilterMenu === 'function') closeSquareFilterMenu();
+    return;
+  }
 
   if (mineProfileM && mineProfileM.classList.contains('active')) closeMineProfileEditModal();
   else if (neteaseLoginM && neteaseLoginM.classList.contains('active')) closeNeteaseLoginModal();
@@ -545,6 +550,12 @@ function syncBottomNavActiveState() {
 
 function switchBottomTab(tab, targetHomeTab) {
   const exitDir = (tab === 'settings') ? 'to-left' : 'to-right';
+  if (typeof closeSquareFilterMenu === 'function') closeSquareFilterMenu();
+  /* 歌单页把顶栏右侧让给分类切换入口（该页已有独立搜索药丸，全局搜歌图标在此页收起） */
+  const squareCatEntry = document.getElementById('squareCategoryEntry');
+  const headerSearchBtn = document.getElementById('headerSearchBtn');
+  if (squareCatEntry) squareCatEntry.style.display = (tab === 'square') ? 'inline-flex' : 'none';
+  if (headerSearchBtn) headerSearchBtn.style.display = (tab === 'square') ? 'none' : '';
   dismissSubpagesForBottomNav(false, exitDir);
   const panePlaylistSquare = document.getElementById('panePlaylistSquare');
   const paneLibrary = document.getElementById('paneLibrary');
