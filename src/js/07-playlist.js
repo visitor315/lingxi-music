@@ -424,14 +424,9 @@ function enterHomeMultiSelectMode() {
   selectedSongIndices.clear();
   const panel = document.querySelector('.song-list-panel');
   if (panel) panel.classList.add('multi-mode');
-  const normalHeader = document.getElementById('homeNormalHeader');
-  if (normalHeader) normalHeader.style.display = 'none';
-  const multiHeader = document.getElementById('homeMultiHeader');
-  if (multiHeader) multiHeader.style.display = 'flex';
-  const dock = document.getElementById('homeMultiSelectActionDock');
-  if (dock) dock.classList.add('active');
-  const bottomChrome = document.getElementById('xianyinBottomChrome');
-  if (bottomChrome) bottomChrome.classList.add('multi-hidden');
+  /* 列表内标头（全部歌曲 + 播放按钮）在多选态保持可见，不隐藏 */
+  /* 顶部 tab 行整行让位给多选操作栏（由 body class 驱动 CSS） */
+  document.body.classList.add('home-multi-select-on');
   updateMultiSelectUI();
   syncMultiSelectRowsUi();
 }
@@ -442,14 +437,7 @@ function exitHomeMultiSelectMode() {
   window._batchAddSongs = null;
   const panel = document.querySelector('.song-list-panel');
   if (panel) panel.classList.remove('multi-mode');
-  const normalHeader = document.getElementById('homeNormalHeader');
-  if (normalHeader) normalHeader.style.display = 'flex';
-  const multiHeader = document.getElementById('homeMultiHeader');
-  if (multiHeader) multiHeader.style.display = 'none';
-  const dock = document.getElementById('homeMultiSelectActionDock');
-  if (dock) dock.classList.remove('active');
-  const bottomChrome = document.getElementById('xianyinBottomChrome');
-  if (bottomChrome) bottomChrome.classList.remove('multi-hidden');
+  document.body.classList.remove('home-multi-select-on');
   syncMultiSelectRowsUi();
 }
 
@@ -585,8 +573,6 @@ function updateMultiSelectUI() {
   }
 
   const isAllSelected = (alb && alb.songs && alb.songs.length > 0 && count === alb.songs.length);
-  const homeHeaderBox = document.getElementById('homeHeaderSelectAllBox');
-  if (homeHeaderBox) homeHeaderBox.classList.toggle('checked', isAllSelected);
   const playlistHeaderBox = document.getElementById('playlistHeaderSelectAllBox');
   if (playlistHeaderBox) playlistHeaderBox.classList.toggle('checked', isAllSelected);
 
@@ -604,11 +590,9 @@ function updateMultiSelectUI() {
   if (downloadBtn) downloadBtn.classList.toggle('disabled', !hasSelection);
   if (removeBtn) removeBtn.classList.toggle('disabled', !hasSelection);
 
-  // 2. 首页私人专属曲目多选控件
-  const homeToggleBtn = document.getElementById('homeMultiSelectAllToggleBtn');
-  if (homeToggleBtn) homeToggleBtn.textContent = selectBtnLabel;
-  const homeRemoveBtnText = document.getElementById('homeMultiDockRemoveBtnText');
-  if (homeRemoveBtnText) homeRemoveBtnText.textContent = removeLabel;
+  // 2. 首页私人专属曲目多选顶栏：已选数量 + 操作图标禁用态
+  const homeCount = document.getElementById('homeMultiSelectCount');
+  if (homeCount) homeCount.textContent = String(count);
   const homeNextBtn = document.getElementById('homeMultiDockPlayNextBtn');
   const homeAddBtn = document.getElementById('homeMultiDockAddPlaylistBtn');
   const homeDownloadBtn = document.getElementById('homeMultiDockDownloadBtn');
@@ -847,9 +831,10 @@ function renderPlaylistDetailSongsOnly() {
           </div>
           <div class="song-actions-cluster">
             <div class="more-dots-btn" onclick="openSongMenu(event, ${sIdx})">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
-                <circle cx="12" cy="7" r="2.2"></circle>
-                <circle cx="12" cy="17" r="2.2"></circle>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">
+                <circle cx="12" cy="5" r="1.75"></circle>
+                <circle cx="12" cy="12" r="1.75"></circle>
+                <circle cx="12" cy="19" r="1.75"></circle>
               </svg>
             </div>
           </div>

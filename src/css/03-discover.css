@@ -951,9 +951,8 @@ body.night .discover-card-row.playing .discover-card-title {
 .more-dots-btn svg {
   width: 18px;
   height: 18px;
-  stroke-width: 1.8;
-  stroke: var(--ink-light) !important;
-  fill: none !important;
+  stroke: none;
+  fill: currentColor;
   transform: none !important;
   transition: none !important;
 }
@@ -964,6 +963,6 @@ body.night .more-dots-btn:focus {
   color: var(--ink-light) !important;
 }
 body.night .more-dots-btn svg {
-  stroke: var(--ink-light) !important;
+  fill: currentColor;
 }
 

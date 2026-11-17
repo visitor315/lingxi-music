@@ -286,6 +286,131 @@ body.night .song-quality-tag {
   transition: none !important; transform: none !important;
 }
 
+/* 乐库多选态顶部操作栏：整行替换顶部 tab 行（返回箭头 + 已选数量 + 右侧批量操作图标，不弹底部 dock）
+   动画统一对齐 hhznx 世界书页规范：0.35s cubic-bezier(0.2, 0, 0, 1) */
+.header-multi-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--safe-top, 38px) + 6px) 16px 8px;
+  background: var(--bg-page);
+  box-sizing: border-box;
+  z-index: 4;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition: opacity 0.35s cubic-bezier(0.2, 0, 0, 1),
+              transform 0.35s cubic-bezier(0.2, 0, 0, 1),
+              visibility 0s linear 0.35s;
+}
+body.home-multi-select-on .header-multi-bar {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 0.35s cubic-bezier(0.2, 0, 0, 1),
+              transform 0.35s cubic-bezier(0.2, 0, 0, 1),
+              visibility 0s linear 0s;
+}
+/* 多选时顶部原有的菜单、tab、搜索按钮整行淡出（保持占位，避免 header 高度跳动） */
+.listen-header-bar .header-menu-btn,
+.listen-header-bar .listen-nav-titles,
+.listen-header-bar .listen-header-actions {
+  transition: opacity 0.35s cubic-bezier(0.2, 0, 0, 1);
+}
+body.home-multi-select-on .listen-header-bar .header-menu-btn,
+body.home-multi-select-on .listen-header-bar .listen-nav-titles,
+body.home-multi-select-on .listen-header-bar .listen-header-actions {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+/* 多选态下列表头右侧的多选入口隐藏（避免重复入口与误触清空选择），行内标题与播放按钮保留 */
+body.home-multi-select-on #homeMultiSelectBtn {
+  visibility: hidden !important;
+}
+.header-multi-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.header-multi-count {
+  font-size: 17px;
+  font-weight: 500;
+  color: #5C5F62;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.header-multi-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.header-multi-icon {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-black, #161718);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+  outline: none !important;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent !important;
+  transform: none !important;
+  transition: opacity 0.12s ease;
+}
+.header-multi-icon svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  stroke-width: 1.35 !important;
+}
+/* 复用现有 fine-back 返回键：整体放大到 44px 圆、图标 24px（全局 fine-back 规则用 !important
+   锁死 40px/20px，这里必须同等权重覆盖）。左侧多让 5px，使圆心仍落在顶部菜单键的 23px 轴线上。
+   图标微右移 1.5px，修正尖角箭头在 24 视框内的视觉重心偏左。 */
+.header-multi-left .nav-btn.fine-back {
+  width: 44px !important;
+  height: 44px !important;
+  margin-left: -15px !important;
+}
+.header-multi-left .nav-btn.fine-back svg {
+  width: 24px !important;
+  height: 24px !important;
+  stroke-width: 1.4 !important;
+  transform: none !important;
+}
+.header-multi-icon:active {
+  transform: none !important;
+  opacity: 0.6;
+}
+.header-multi-icon.disabled {
+  opacity: 0.88;
+  pointer-events: none;
+  color: #4E5154;
+}
+body.night .header-multi-count,
+body.night .header-multi-icon {
+  color: var(--ink-black, #FAF9F5);
+}
+body.night .header-multi-count {
+  color: #B5B4AE;
+}
+body.night .header-multi-icon.disabled {
+  color: #3F3F3B;
+}
+
 /* 多选顶部控制栏与方形复选标记（严格对齐常规标头24px高度杜绝列表下沉、水平绝对对齐下方勾选框、微圆角精致方框、陶土色高亮完成、彻底删除计数、点击绝不弹跳） */
 .multi-select-header-bar {
   display: none;
@@ -375,7 +500,8 @@ body.night .drawer-multi-cancel-btn {
   color: var(--modal-input-focus, #C6613F) !important;
 }
 
-/* 精致方框复选：缩小精致方框（15px 微圆角方形、选中填充深陶土色 #C6613F、纯白精细对勾） */
+/* 精致方框复选：缩小精致方框（15px 微圆角方形、选中填充深陶土色 #C6613F、纯白精细对勾）
+   滑入与文字推送统一 0.35s cubic-bezier(0.2, 0, 0, 1)，对齐世界书页同频移速 */
 .multi-select-check-box {
   width: 15px !important;
   min-width: 15px !important;
@@ -389,7 +515,7 @@ body.night .drawer-multi-cancel-btn {
   justify-content: center !important;
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
-  margin-left: -27px !important;
+  margin-left: -29px !important;
   margin-right: 0 !important;
   opacity: 0 !important;
   pointer-events: none !important;
@@ -414,6 +540,7 @@ body.night .multi-select-check-box {
   margin-right: 0 !important;
   opacity: 1 !important;
   pointer-events: auto !important;
+  transform: none !important;
 }
 .song-row.selected .multi-select-check-box,
 .multi-select-check-box.checked {
@@ -447,8 +574,15 @@ body.night .multi-select-check-box {
   outline: none !important;
   -webkit-tap-highlight-color: transparent !important;
 }
+/* 右侧三点常驻占位，仅统一淡出：布局宽度不变，标题与勾选框同步连续滑动，绝无横向跳变 */
+.song-actions-cluster {
+  transition: opacity 0.35s cubic-bezier(0.2, 0, 0, 1);
+}
 .view-playlist-detail.multi-mode .song-actions-cluster,
-.song-list-panel.multi-mode .song-actions-cluster { display: none !important; }
+.song-list-panel.multi-mode .song-actions-cluster {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 
 /* 多选底部操作栏：改背景色并抬高（背景色100%对齐宣纸背景var(--bg-page)、按钮显著上抬、贴底无阴影、上图下字、点击绝对无弹跳） */
 .multi-select-action-dock {

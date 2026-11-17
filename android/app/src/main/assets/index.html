@@ -1395,9 +1395,8 @@ background: transparent !important;
 .more-dots-btn svg {
 width: 18px;
 height: 18px;
-stroke-width: 1.8;
-stroke: var(--ink-light) !important;
-fill: none !important;
+stroke: none;
+fill: currentColor;
 transform: none !important;
 transition: none !important;
 }
@@ -1408,7 +1407,7 @@ body.night .more-dots-btn:focus {
 color: var(--ink-light) !important;
 }
 body.night .more-dots-btn svg {
-stroke: var(--ink-light) !important;
+fill: currentColor;
 }
 /* ================== 6. 我的主页 (Spotify 风格沉浸式水墨宣纸架构) ================== */
 .view-settings-page {
@@ -2829,6 +2828,130 @@ display: flex; align-items: center; justify-content: center;
 color: var(--ink-light); cursor: pointer;
 transition: none !important; transform: none !important;
 }
+/* 乐库多选态顶部操作栏：整行替换顶部 tab 行（返回箭头 + 已选数量 + 右侧批量操作图标，不弹底部 dock）
+动画统一对齐 hhznx 世界书页规范：0.35s cubic-bezier(0.2, 0, 0, 1) */
+.header-multi-bar {
+position: absolute;
+left: 0;
+right: 0;
+top: 0;
+bottom: 0;
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: calc(var(--safe-top, 38px) + 6px) 16px 8px;
+background: var(--bg-page);
+box-sizing: border-box;
+z-index: 4;
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+transform: translateY(-8px);
+transition: opacity 0.35s cubic-bezier(0.2, 0, 0, 1),
+transform 0.35s cubic-bezier(0.2, 0, 0, 1),
+visibility 0s linear 0.35s;
+}
+body.home-multi-select-on .header-multi-bar {
+opacity: 1;
+visibility: visible;
+pointer-events: auto;
+transform: none;
+transition: opacity 0.35s cubic-bezier(0.2, 0, 0, 1),
+transform 0.35s cubic-bezier(0.2, 0, 0, 1),
+visibility 0s linear 0s;
+}
+/* 多选时顶部原有的菜单、tab、搜索按钮整行淡出（保持占位，避免 header 高度跳动） */
+.listen-header-bar .header-menu-btn,
+.listen-header-bar .listen-nav-titles,
+.listen-header-bar .listen-header-actions {
+transition: opacity 0.35s cubic-bezier(0.2, 0, 0, 1);
+}
+body.home-multi-select-on .listen-header-bar .header-menu-btn,
+body.home-multi-select-on .listen-header-bar .listen-nav-titles,
+body.home-multi-select-on .listen-header-bar .listen-header-actions {
+opacity: 0 !important;
+pointer-events: none !important;
+}
+/* 多选态下列表头右侧的多选入口隐藏（避免重复入口与误触清空选择），行内标题与播放按钮保留 */
+body.home-multi-select-on #homeMultiSelectBtn {
+visibility: hidden !important;
+}
+.header-multi-left {
+display: inline-flex;
+align-items: center;
+gap: 2px;
+min-width: 0;
+}
+.header-multi-count {
+font-size: 17px;
+font-weight: 500;
+color: #5C5F62;
+line-height: 1;
+flex-shrink: 0;
+}
+.header-multi-actions {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+flex-shrink: 0;
+}
+.header-multi-icon {
+width: 38px;
+height: 38px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+color: var(--ink-black, #161718);
+background: transparent;
+border: none;
+border-radius: 50%;
+padding: 0;
+cursor: pointer;
+outline: none !important;
+user-select: none;
+-webkit-tap-highlight-color: transparent !important;
+transform: none !important;
+transition: opacity 0.12s ease;
+}
+.header-multi-icon svg {
+width: 22px;
+height: 22px;
+flex-shrink: 0;
+stroke-width: 1.35 !important;
+}
+/* 复用现有 fine-back 返回键：整体放大到 44px 圆、图标 24px（全局 fine-back 规则用 !important
+锁死 40px/20px，这里必须同等权重覆盖）。左侧多让 5px，使圆心仍落在顶部菜单键的 23px 轴线上。
+图标微右移 1.5px，修正尖角箭头在 24 视框内的视觉重心偏左。 */
+.header-multi-left .nav-btn.fine-back {
+width: 44px !important;
+height: 44px !important;
+margin-left: -15px !important;
+}
+.header-multi-left .nav-btn.fine-back svg {
+width: 24px !important;
+height: 24px !important;
+stroke-width: 1.4 !important;
+transform: none !important;
+}
+.header-multi-icon:active {
+transform: none !important;
+opacity: 0.6;
+}
+.header-multi-icon.disabled {
+opacity: 0.88;
+pointer-events: none;
+color: #4E5154;
+}
+body.night .header-multi-count,
+body.night .header-multi-icon {
+color: var(--ink-black, #FAF9F5);
+}
+body.night .header-multi-count {
+color: #B5B4AE;
+}
+body.night .header-multi-icon.disabled {
+color: #3F3F3B;
+}
 /* 多选顶部控制栏与方形复选标记（严格对齐常规标头24px高度杜绝列表下沉、水平绝对对齐下方勾选框、微圆角精致方框、陶土色高亮完成、彻底删除计数、点击绝不弹跳） */
 .multi-select-header-bar {
 display: none;
@@ -2917,7 +3040,8 @@ opacity: 0.6 !important;
 body.night .drawer-multi-cancel-btn {
 color: var(--modal-input-focus, #C6613F) !important;
 }
-/* 精致方框复选：缩小精致方框（15px 微圆角方形、选中填充深陶土色 #C6613F、纯白精细对勾） */
+/* 精致方框复选：缩小精致方框（15px 微圆角方形、选中填充深陶土色 #C6613F、纯白精细对勾）
+滑入与文字推送统一 0.35s cubic-bezier(0.2, 0, 0, 1)，对齐世界书页同频移速 */
 .multi-select-check-box {
 width: 15px !important;
 min-width: 15px !important;
@@ -2931,7 +3055,7 @@ align-items: center !important;
 justify-content: center !important;
 flex-shrink: 0 !important;
 box-sizing: border-box !important;
-margin-left: -27px !important;
+margin-left: -29px !important;
 margin-right: 0 !important;
 opacity: 0 !important;
 pointer-events: none !important;
@@ -2956,6 +3080,7 @@ margin-left: 0 !important;
 margin-right: 0 !important;
 opacity: 1 !important;
 pointer-events: auto !important;
+transform: none !important;
 }
 .song-row.selected .multi-select-check-box,
 .multi-select-check-box.checked {
@@ -2989,8 +3114,15 @@ background: transparent !important;
 outline: none !important;
 -webkit-tap-highlight-color: transparent !important;
 }
+/* 右侧三点常驻占位，仅统一淡出：布局宽度不变，标题与勾选框同步连续滑动，绝无横向跳变 */
+.song-actions-cluster {
+transition: opacity 0.35s cubic-bezier(0.2, 0, 0, 1);
+}
 .view-playlist-detail.multi-mode .song-actions-cluster,
-.song-list-panel.multi-mode .song-actions-cluster { display: none !important; }
+.song-list-panel.multi-mode .song-actions-cluster {
+opacity: 0 !important;
+pointer-events: none !important;
+}
 /* 多选底部操作栏：改背景色并抬高（背景色100%对齐宣纸背景var(--bg-page)、按钮显著上抬、贴底无阴影、上图下字、点击绝对无弹跳） */
 .multi-select-action-dock {
 position: absolute;
@@ -3632,7 +3764,7 @@ transform: translateY(calc(-50% + 2.5px));
 opacity: 0;
 visibility: hidden;
 pointer-events: none;
-transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+transition: opacity 0.26s ease, visibility 0s linear 0.26s;
 width: 22px;
 height: 22px;
 padding: 0;
@@ -3645,16 +3777,16 @@ justify-content: center;
 cursor: pointer;
 -webkit-tap-highlight-color: transparent;
 }
-/* 外圈与三点同处一个 24×24 SVG：描边宽度按 22px 渲染后约 1.6px，与右侧 svg 同一粗细 */
+/* 外圈与三点同处一个 24×24 SVG：描边宽度按 22px 渲染后约 1.28px，比右侧 svg 稍细 */
 .player-lyrics-more-btn .action-svg { width: 22px; height: 22px; display: block; transform: none !important; }
 .player-lyrics-more-btn:active { opacity: 0.6; }
 /* 进入歌词页：歌名歌手隐去（保留占位，避免整条信息栏上移），
-原位换成圆框三点；右侧收藏/评论压灰缩小 */
+原位换成圆框三点；右侧收藏/评论原地保留，切换时只闪隐再淡入 */
 /* 歌名歌手渐隐让位给三点按钮：只淡出，占位不变，避免信息栏跳动 */
 #viewPlayerFull .player-song-info-col,
 #paneFav .player-song-info-col {
 /* 歌名渐隐全幅度（1→0），收紧时长与右侧小幅度变灰的观感对齐 */
-transition: opacity 0.45s ease;
+transition: opacity 0.26s ease;
 }
 #viewPlayerFull.lyrics-mode .player-song-info-col,
 #paneFav.fav-lyrics-mode .player-song-info-col {
@@ -3667,17 +3799,16 @@ color: rgba(255, 255, 255, 0.62);
 opacity: 0.52;
 visibility: visible;
 pointer-events: auto;
-transition: opacity 0.45s ease, visibility 0s;
+transition: opacity 0.26s ease, visibility 0s;
 }
 #viewPlayerFull .player-song-actions,
 #paneFav .player-song-actions,
 #viewPlayerFull .player-lyrics-more-btn,
 #paneFav .player-lyrics-more-btn {
-/* 位置直接切换，不参与过渡；透明度做可见的渐隐渐出，左右两侧同步 */
-transition: opacity 0.72s ease;
-transform-origin: right center;
+/* 只对透明度做过渡；位移与尺寸在不可见的那一瞬间直接换掉，避免看到滑动 */
+transition: opacity 0.18s ease;
 }
-/* 歌词页里的收藏/评论回到原本 24px，不跟着普通态一起放大 */
+/* 歌词态：收藏与评论压灰、下沉 4px、图标回 24px，切换时先隐后现 */
 #viewPlayerFull.lyrics-mode .player-song-actions .action-svg,
 #paneFav.fav-lyrics-mode .player-song-actions .action-svg {
 width: 24px;
@@ -3685,7 +3816,7 @@ height: 24px;
 }
 #viewPlayerFull.lyrics-mode .player-song-actions,
 #paneFav.fav-lyrics-mode .player-song-actions {
-opacity: 0.32;
+opacity: 0.42;
 transform: translateY(4px);
 }
 .player-song-info-col {
@@ -6902,6 +7033,52 @@ font-weight: 600 !important;
 
       </div>
 
+      <!-- 多选态顶部操作栏：整行替换顶部 tab 行（返回箭头 + 已选数量 + 批量操作图标） -->
+      <div id="homeMultiHeader" class="header-multi-bar">
+        <div class="header-multi-left">
+          <button class="nav-btn fine-back ripple-btn" onclick="exitHomeMultiSelectMode()" title="返回">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 18.5L8.5 12.5C8.2 12.2 8.2 11.8 8.5 11.5L14.5 5.5"/>
+            </svg>
+          </button>
+          <span class="header-multi-count" id="homeMultiSelectCount">0</span>
+        </div>
+        <div class="header-multi-actions">
+          <button class="header-multi-icon disabled" id="homeMultiDockPlayNextBtn" onclick="executeBatchPlayNext()" title="下一首播放">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3.5" y1="6" x2="11" y2="6"/>
+              <line x1="17.5" y1="2.5" x2="17.5" y2="9.5"/>
+              <line x1="14" y1="6" x2="21" y2="6"/>
+              <line x1="3.5" y1="12" x2="20.5" y2="12"/>
+              <line x1="3.5" y1="18" x2="20.5" y2="18"/>
+            </svg>
+          </button>
+          <button class="header-multi-icon disabled" id="homeMultiDockAddPlaylistBtn" onclick="executeBatchAddToPlaylist()" title="收藏到歌单">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="3.5" x2="17" y2="3.5"/>
+              <path d="M5.5 7h13a2.2 2.2 0 0 1 2.2 2l-.8 9.5a2.5 2.5 0 0 1-2.5 2.5H6.6a2.5 2.5 0 0 1-2.5-2.5l-.8-9.5A2.2 2.2 0 0 1 5.5 7z"/>
+              <line x1="12" y1="10.5" x2="12" y2="17.5"/>
+              <line x1="8.5" y1="14" x2="15.5" y2="14"/>
+            </svg>
+          </button>
+          <button class="header-multi-icon disabled" id="homeMultiDockDownloadBtn" onclick="executeBatchDownload()" title="下载">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="3.5" x2="12" y2="14"/>
+              <polyline points="8.5 10.5 12 14 15.5 10.5"/>
+              <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
+            </svg>
+          </button>
+          <button class="header-multi-icon disabled" id="homeMultiDockRemoveBtn" onclick="executeBatchRemoveFromPlaylist()" title="删除">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              <line x1="10" y1="11" x2="10" y2="17"/>
+              <line x1="14" y1="11" x2="14" y2="17"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
     </header>
 
 
@@ -6979,7 +7156,7 @@ font-weight: 600 !important;
               <div class="player-song-meta-box">
                 <button class="player-lyrics-more-btn" onclick="openFavSongMenu(event)" title="更多操作">
                   <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="none">
-  <circle cx="12" cy="12" r="10.2" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.75"/>
+  <circle cx="12" cy="12" r="10.2" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.4"/>
   <circle cx="6.4" cy="12" r="1.4" fill="currentColor" stroke="none"/>
   <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
   <circle cx="17.6" cy="12" r="1.4" fill="currentColor" stroke="none"/>
@@ -7133,51 +7310,18 @@ font-weight: 600 !important;
 
               <div style="display:flex; align-items:center; gap:8px;">
 
-                <button class="icon-btn" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; color:var(--ink-gray); padding:0; background:none; border:none; cursor:pointer;" onclick="openCreatePlaylistPrompt(event)" title="新建歌单">
-
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-
-                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-
-                    <line x1="12" y1="11" x2="12" y2="17"/>
-
-                    <line x1="9" y1="14" x2="15" y2="14"/>
-
-                  </svg>
-
-                </button>
-
                 <button class="icon-btn" id="homeMultiSelectBtn" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; color:var(--ink-gray); padding:0; background:none; border:none; cursor:pointer;" onclick="enterHomeMultiSelectMode()" title="多选管理">
 
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 
-                    <path d="M9 6h11M9 12h11M9 18h11M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>
+                    <path d="m9 11 3 3L22 4"/>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
 
                   </svg>
 
                 </button>
 
               </div>
-
-            </div>
-
-            <!-- 多选状态控制栏 -->
-
-            <div id="homeMultiHeader" class="multi-select-header-bar" style="display:none;">
-
-              <div class="drawer-multi-header-left" onclick="toggleHomeSelectAllSongs()">
-
-                <div class="multi-select-check-box header-check-box" id="homeHeaderSelectAllBox">
-
-                  <svg class="multi-check-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-
-                </div>
-
-                <span class="drawer-select-all-btn" id="homeMultiSelectAllToggleBtn">全选</span>
-
-              </div>
-
-              <button class="drawer-multi-cancel-btn" onclick="exitHomeMultiSelectMode()">完成</button>
 
             </div>
 
@@ -7289,64 +7433,6 @@ font-weight: 600 !important;
     </div>
 
 
-
-    <!-- 首页专属曲目多选底部操作底栏 (复用歌曲编辑弹窗原生SVG：下一首播放、收藏到歌单、下载、删除) -->
-
-    <div class="multi-select-action-dock home-dock" id="homeMultiSelectActionDock">
-
-      <button class="multi-dock-action-btn disabled" id="homeMultiDockPlayNextBtn" onclick="executeBatchPlayNext()">
-
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="3.5" y1="6" x2="11" y2="6"/>
-          <line x1="17.5" y1="2.5" x2="17.5" y2="9.5"/>
-          <line x1="14" y1="6" x2="21" y2="6"/>
-          <line x1="3.5" y1="12" x2="20.5" y2="12"/>
-          <line x1="3.5" y1="18" x2="20.5" y2="18"/>
-        </svg>
-
-        <span>下一首播放</span>
-
-      </button>
-
-      <button class="multi-dock-action-btn disabled" id="homeMultiDockAddPlaylistBtn" onclick="executeBatchAddToPlaylist()">
-
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="7" y1="3.5" x2="17" y2="3.5"/>
-          <path d="M5.5 7h13a2.2 2.2 0 0 1 2.2 2l-.8 9.5a2.5 2.5 0 0 1-2.5 2.5H6.6a2.5 2.5 0 0 1-2.5-2.5l-.8-9.5A2.2 2.2 0 0 1 5.5 7z"/>
-          <line x1="12" y1="10.5" x2="12" y2="17.5"/>
-          <line x1="8.5" y1="14" x2="15.5" y2="14"/>
-        </svg>
-
-        <span>收藏到歌单</span>
-
-      </button>
-
-      <button class="multi-dock-action-btn disabled" id="homeMultiDockDownloadBtn" onclick="executeBatchDownload()">
-
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="3.5" x2="12" y2="14"/>
-          <polyline points="8.5 10.5 12 14 15.5 10.5"/>
-          <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
-        </svg>
-
-        <span>下载</span>
-
-      </button>
-
-      <button class="multi-dock-action-btn disabled" id="homeMultiDockRemoveBtn" onclick="executeBatchRemoveFromPlaylist()">
-
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="3 6 5 6 21 6"/>
-          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-          <line x1="10" y1="11" x2="10" y2="17"/>
-          <line x1="14" y1="11" x2="14" y2="17"/>
-        </svg>
-
-        <span id="homeMultiDockRemoveBtnText">删除</span>
-
-      </button>
-
-    </div>
 
   </div>
 
@@ -8253,7 +8339,7 @@ font-weight: 600 !important;
       <div class="player-song-meta-box">
         <button class="player-lyrics-more-btn" onclick="openSongMenu(event)" title="更多操作">
           <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="none">
-  <circle cx="12" cy="12" r="10.2" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.75"/>
+  <circle cx="12" cy="12" r="10.2" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.4"/>
   <circle cx="6.4" cy="12" r="1.4" fill="currentColor" stroke="none"/>
   <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
   <circle cx="17.6" cy="12" r="1.4" fill="currentColor" stroke="none"/>
@@ -10221,7 +10307,6 @@ function renderSongList() {
   const curPlayingSong = currentPlaybackQueue[currentIndex];
   const activeAlb = VINYL_ALBUMS[activeRadioIndex] || VINYL_ALBUMS[0];
   const songs = activeAlb.songs || [];
-  const isFavAlbum = (activeAlb.id === 'alb_fav' || activeAlb.hasRose);
 
   const titleEl = document.getElementById('songListPanelTitle');
   if (titleEl) {
@@ -10256,14 +10341,11 @@ function renderSongList() {
           <div class="song-artist">${escapeHtml(song.artist)}</div>
         </div>
         <div class="song-actions-cluster">
-          ${isFavAlbum ? '' : `
-          <div class="fav-btn ${song.isFav ? 'active' : ''}" data-song-id="${escapeHtml(song.id || '')}" onclick="event.stopPropagation(); toggleSongFav('${escapeHtml(song.id || '')}', this, event)">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="${song.isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-          </div>`}
           <div class="more-dots-btn" onclick="openSongMenu(event, ${idx})" title="更多操作">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="12" cy="7" r="2.2"></circle>
-              <circle cx="12" cy="17" r="2.2"></circle>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">
+              <circle cx="12" cy="5" r="1.75"></circle>
+              <circle cx="12" cy="12" r="1.75"></circle>
+              <circle cx="12" cy="19" r="1.75"></circle>
             </svg>
           </div>
         </div>
@@ -11796,9 +11878,10 @@ function renderSearchResults() {
       </div>
       <div class="song-actions-cluster">
         <div class="more-dots-btn" onclick="openSearchResultMenu(event, ${idx})" title="更多选项">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="7" r="2.2"></circle>
-            <circle cx="12" cy="17" r="2.2"></circle>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">
+            <circle cx="12" cy="5" r="1.75"></circle>
+            <circle cx="12" cy="12" r="1.75"></circle>
+            <circle cx="12" cy="19" r="1.75"></circle>
           </svg>
         </div>
       </div>
@@ -16613,14 +16696,9 @@ function enterHomeMultiSelectMode() {
   selectedSongIndices.clear();
   const panel = document.querySelector('.song-list-panel');
   if (panel) panel.classList.add('multi-mode');
-  const normalHeader = document.getElementById('homeNormalHeader');
-  if (normalHeader) normalHeader.style.display = 'none';
-  const multiHeader = document.getElementById('homeMultiHeader');
-  if (multiHeader) multiHeader.style.display = 'flex';
-  const dock = document.getElementById('homeMultiSelectActionDock');
-  if (dock) dock.classList.add('active');
-  const bottomChrome = document.getElementById('xianyinBottomChrome');
-  if (bottomChrome) bottomChrome.classList.add('multi-hidden');
+  /* 列表内标头（全部歌曲 + 播放按钮）在多选态保持可见，不隐藏 */
+  /* 顶部 tab 行整行让位给多选操作栏（由 body class 驱动 CSS） */
+  document.body.classList.add('home-multi-select-on');
   updateMultiSelectUI();
   syncMultiSelectRowsUi();
 }
@@ -16631,14 +16709,7 @@ function exitHomeMultiSelectMode() {
   window._batchAddSongs = null;
   const panel = document.querySelector('.song-list-panel');
   if (panel) panel.classList.remove('multi-mode');
-  const normalHeader = document.getElementById('homeNormalHeader');
-  if (normalHeader) normalHeader.style.display = 'flex';
-  const multiHeader = document.getElementById('homeMultiHeader');
-  if (multiHeader) multiHeader.style.display = 'none';
-  const dock = document.getElementById('homeMultiSelectActionDock');
-  if (dock) dock.classList.remove('active');
-  const bottomChrome = document.getElementById('xianyinBottomChrome');
-  if (bottomChrome) bottomChrome.classList.remove('multi-hidden');
+  document.body.classList.remove('home-multi-select-on');
   syncMultiSelectRowsUi();
 }
 
@@ -16774,8 +16845,6 @@ function updateMultiSelectUI() {
   }
 
   const isAllSelected = (alb && alb.songs && alb.songs.length > 0 && count === alb.songs.length);
-  const homeHeaderBox = document.getElementById('homeHeaderSelectAllBox');
-  if (homeHeaderBox) homeHeaderBox.classList.toggle('checked', isAllSelected);
   const playlistHeaderBox = document.getElementById('playlistHeaderSelectAllBox');
   if (playlistHeaderBox) playlistHeaderBox.classList.toggle('checked', isAllSelected);
 
@@ -16793,11 +16862,9 @@ function updateMultiSelectUI() {
   if (downloadBtn) downloadBtn.classList.toggle('disabled', !hasSelection);
   if (removeBtn) removeBtn.classList.toggle('disabled', !hasSelection);
 
-  // 2. 首页私人专属曲目多选控件
-  const homeToggleBtn = document.getElementById('homeMultiSelectAllToggleBtn');
-  if (homeToggleBtn) homeToggleBtn.textContent = selectBtnLabel;
-  const homeRemoveBtnText = document.getElementById('homeMultiDockRemoveBtnText');
-  if (homeRemoveBtnText) homeRemoveBtnText.textContent = removeLabel;
+  // 2. 首页私人专属曲目多选顶栏：已选数量 + 操作图标禁用态
+  const homeCount = document.getElementById('homeMultiSelectCount');
+  if (homeCount) homeCount.textContent = String(count);
   const homeNextBtn = document.getElementById('homeMultiDockPlayNextBtn');
   const homeAddBtn = document.getElementById('homeMultiDockAddPlaylistBtn');
   const homeDownloadBtn = document.getElementById('homeMultiDockDownloadBtn');
@@ -17036,9 +17103,10 @@ function renderPlaylistDetailSongsOnly() {
           </div>
           <div class="song-actions-cluster">
             <div class="more-dots-btn" onclick="openSongMenu(event, ${sIdx})">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
-                <circle cx="12" cy="7" r="2.2"></circle>
-                <circle cx="12" cy="17" r="2.2"></circle>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">
+                <circle cx="12" cy="5" r="1.75"></circle>
+                <circle cx="12" cy="12" r="1.75"></circle>
+                <circle cx="12" cy="19" r="1.75"></circle>
               </svg>
             </div>
           </div>
@@ -18776,7 +18844,7 @@ function openFavPureLyricsView() {
     syncFavCrosslinePos();
   }
   const favPane = document.getElementById('paneFav');
-  if (favPane) favPane.classList.add('fav-lyrics-mode');
+  swapSongActionsWithMode(favPane, 'fav-lyrics-mode', true);
 
   const container = document.getElementById('favLyricsItemsList');
   if (container && (!container.children || container.children.length === 0)) {
@@ -18802,7 +18870,7 @@ function closeFavPureLyricsView() {
   const favPure = document.getElementById('favPureLyricsContainer');
   if (favPure) favPure.classList.remove('active');
   const favPane = document.getElementById('paneFav');
-  if (favPane) favPane.classList.remove('fav-lyrics-mode');
+  swapSongActionsWithMode(favPane, 'fav-lyrics-mode', false);
   const favCrossline = document.getElementById('favLyricsSeekCrossline');
   if (favCrossline) favCrossline.classList.remove('visible');
   if (favScrollEndTimer) { clearTimeout(favScrollEndTimer); favScrollEndTimer = null; }
@@ -18858,6 +18926,26 @@ function bindFavPureLyricsContainerEvents() {
   }, { passive: true });
 }
 
+/* 进歌词页时收藏与评论先原地消失，再在新位置和新颜色上淡入回来；退出时同样先消失，
+   再回到普通态的位置与颜色。位移和缩放都在不可见的那一瞬间换掉，看不到滑动过程 */
+function swapSongActionsWithMode(target, cls, on) {
+  const els = document.querySelectorAll('.player-song-actions');
+  els.forEach((el) => {
+    el.style.transition = 'none';
+    el.style.opacity = '0';
+  });
+  void document.body.offsetWidth;
+  if (target) {
+    if (on) target.classList.add(cls);
+    else target.classList.remove(cls);
+  }
+  requestAnimationFrame(() => {
+    els.forEach((el) => { el.style.transition = ''; });
+    void document.body.offsetWidth;
+    els.forEach((el) => { el.style.opacity = ''; });
+  });
+}
+
 function openPureLyricsView() {
   bindPureLyricsContainerEvents();
   isPureLyrics = true;
@@ -18874,7 +18962,7 @@ function openPureLyricsView() {
   document.getElementById('pureLyricsContainer').classList.add('active');
   /* 歌词模式：歌名歌手让位给圆框三点，右侧互动按钮压灰缩小 */
   const fullView = document.getElementById('viewPlayerFull');
-  if (fullView) fullView.classList.add('lyrics-mode');
+  swapSongActionsWithMode(fullView, 'lyrics-mode', true);
   const container = document.getElementById('lyricsItemsList');
   if (container && (!container.children || container.children.length === 0)) {
     if (isLyricLoadingTransition) {
@@ -18900,7 +18988,7 @@ function closePureLyricsView() {
   document.getElementById('pureLyricsContainer').classList.remove('active');
   document.getElementById('lyricsSeekCrossline').classList.remove('visible');
   const fullView = document.getElementById('viewPlayerFull');
-  if (fullView) fullView.classList.remove('lyrics-mode');
+  swapSongActionsWithMode(fullView, 'lyrics-mode', false);
   const turntable = document.getElementById('turntableBox');
   if (turntable) {
     turntable.style.visibility = '';

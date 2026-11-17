@@ -514,7 +514,7 @@ body.night .view-player-full {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+  transition: opacity 0.26s ease, visibility 0s linear 0.26s;
   width: 22px;
   height: 22px;
   padding: 0;
@@ -527,17 +527,17 @@ body.night .view-player-full {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* 外圈与三点同处一个 24×24 SVG：描边宽度按 22px 渲染后约 1.6px，与右侧 svg 同一粗细 */
+/* 外圈与三点同处一个 24×24 SVG：描边宽度按 22px 渲染后约 1.28px，比右侧 svg 稍细 */
 .player-lyrics-more-btn .action-svg { width: 22px; height: 22px; display: block; transform: none !important; }
 .player-lyrics-more-btn:active { opacity: 0.6; }
 
 /* 进入歌词页：歌名歌手隐去（保留占位，避免整条信息栏上移），
-   原位换成圆框三点；右侧收藏/评论压灰缩小 */
+   原位换成圆框三点；右侧收藏/评论原地保留，切换时只闪隐再淡入 */
 /* 歌名歌手渐隐让位给三点按钮：只淡出，占位不变，避免信息栏跳动 */
 #viewPlayerFull .player-song-info-col,
 #paneFav .player-song-info-col {
   /* 歌名渐隐全幅度（1→0），收紧时长与右侧小幅度变灰的观感对齐 */
-  transition: opacity 0.45s ease;
+  transition: opacity 0.26s ease;
 }
 #viewPlayerFull.lyrics-mode .player-song-info-col,
 #paneFav.fav-lyrics-mode .player-song-info-col {
@@ -550,17 +550,16 @@ body.night .view-player-full {
   opacity: 0.52;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 0.45s ease, visibility 0s;
+  transition: opacity 0.26s ease, visibility 0s;
 }
 #viewPlayerFull .player-song-actions,
 #paneFav .player-song-actions,
 #viewPlayerFull .player-lyrics-more-btn,
 #paneFav .player-lyrics-more-btn {
-  /* 位置直接切换，不参与过渡；透明度做可见的渐隐渐出，左右两侧同步 */
-  transition: opacity 0.72s ease;
-  transform-origin: right center;
+  /* 只对透明度做过渡；位移与尺寸在不可见的那一瞬间直接换掉，避免看到滑动 */
+  transition: opacity 0.18s ease;
 }
-/* 歌词页里的收藏/评论回到原本 24px，不跟着普通态一起放大 */
+/* 歌词态：收藏与评论压灰、下沉 4px、图标回 24px，切换时先隐后现 */
 #viewPlayerFull.lyrics-mode .player-song-actions .action-svg,
 #paneFav.fav-lyrics-mode .player-song-actions .action-svg {
   width: 24px;
@@ -568,7 +567,7 @@ body.night .view-player-full {
 }
 #viewPlayerFull.lyrics-mode .player-song-actions,
 #paneFav.fav-lyrics-mode .player-song-actions {
-  opacity: 0.32;
+  opacity: 0.42;
   transform: translateY(4px);
 }
 .player-song-info-col {

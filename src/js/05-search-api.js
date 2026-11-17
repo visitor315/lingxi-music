@@ -483,9 +483,10 @@ function renderSearchResults() {
       </div>
       <div class="song-actions-cluster">
         <div class="more-dots-btn" onclick="openSearchResultMenu(event, ${idx})" title="更多选项">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="7" r="2.2"></circle>
-            <circle cx="12" cy="17" r="2.2"></circle>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">
+            <circle cx="12" cy="5" r="1.75"></circle>
+            <circle cx="12" cy="12" r="1.75"></circle>
+            <circle cx="12" cy="19" r="1.75"></circle>
           </svg>
         </div>
       </div>

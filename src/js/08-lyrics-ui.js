@@ -384,7 +384,7 @@ function openFavPureLyricsView() {
     syncFavCrosslinePos();
   }
   const favPane = document.getElementById('paneFav');
-  if (favPane) favPane.classList.add('fav-lyrics-mode');
+  swapSongActionsWithMode(favPane, 'fav-lyrics-mode', true);
 
   const container = document.getElementById('favLyricsItemsList');
   if (container && (!container.children || container.children.length === 0)) {
@@ -410,7 +410,7 @@ function closeFavPureLyricsView() {
   const favPure = document.getElementById('favPureLyricsContainer');
   if (favPure) favPure.classList.remove('active');
   const favPane = document.getElementById('paneFav');
-  if (favPane) favPane.classList.remove('fav-lyrics-mode');
+  swapSongActionsWithMode(favPane, 'fav-lyrics-mode', false);
   const favCrossline = document.getElementById('favLyricsSeekCrossline');
   if (favCrossline) favCrossline.classList.remove('visible');
   if (favScrollEndTimer) { clearTimeout(favScrollEndTimer); favScrollEndTimer = null; }
@@ -466,6 +466,26 @@ function bindFavPureLyricsContainerEvents() {
   }, { passive: true });
 }
 
+/* 进歌词页时收藏与评论先原地消失，再在新位置和新颜色上淡入回来；退出时同样先消失，
+   再回到普通态的位置与颜色。位移和缩放都在不可见的那一瞬间换掉，看不到滑动过程 */
+function swapSongActionsWithMode(target, cls, on) {
+  const els = document.querySelectorAll('.player-song-actions');
+  els.forEach((el) => {
+    el.style.transition = 'none';
+    el.style.opacity = '0';
+  });
+  void document.body.offsetWidth;
+  if (target) {
+    if (on) target.classList.add(cls);
+    else target.classList.remove(cls);
+  }
+  requestAnimationFrame(() => {
+    els.forEach((el) => { el.style.transition = ''; });
+    void document.body.offsetWidth;
+    els.forEach((el) => { el.style.opacity = ''; });
+  });
+}
+
 function openPureLyricsView() {
   bindPureLyricsContainerEvents();
   isPureLyrics = true;
@@ -482,7 +502,7 @@ function openPureLyricsView() {
   document.getElementById('pureLyricsContainer').classList.add('active');
   /* 歌词模式：歌名歌手让位给圆框三点，右侧互动按钮压灰缩小 */
   const fullView = document.getElementById('viewPlayerFull');
-  if (fullView) fullView.classList.add('lyrics-mode');
+  swapSongActionsWithMode(fullView, 'lyrics-mode', true);
   const container = document.getElementById('lyricsItemsList');
   if (container && (!container.children || container.children.length === 0)) {
     if (isLyricLoadingTransition) {
@@ -508,7 +528,7 @@ function closePureLyricsView() {
   document.getElementById('pureLyricsContainer').classList.remove('active');
   document.getElementById('lyricsSeekCrossline').classList.remove('visible');
   const fullView = document.getElementById('viewPlayerFull');
-  if (fullView) fullView.classList.remove('lyrics-mode');
+  swapSongActionsWithMode(fullView, 'lyrics-mode', false);
   const turntable = document.getElementById('turntableBox');
   if (turntable) {
     turntable.style.visibility = '';

@@ -117,6 +117,52 @@
 
       </div>
 
+      <!-- 多选态顶部操作栏：整行替换顶部 tab 行（返回箭头 + 已选数量 + 批量操作图标） -->
+      <div id="homeMultiHeader" class="header-multi-bar">
+        <div class="header-multi-left">
+          <button class="nav-btn fine-back ripple-btn" onclick="exitHomeMultiSelectMode()" title="返回">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 18.5L8.5 12.5C8.2 12.2 8.2 11.8 8.5 11.5L14.5 5.5"/>
+            </svg>
+          </button>
+          <span class="header-multi-count" id="homeMultiSelectCount">0</span>
+        </div>
+        <div class="header-multi-actions">
+          <button class="header-multi-icon disabled" id="homeMultiDockPlayNextBtn" onclick="executeBatchPlayNext()" title="下一首播放">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3.5" y1="6" x2="11" y2="6"/>
+              <line x1="17.5" y1="2.5" x2="17.5" y2="9.5"/>
+              <line x1="14" y1="6" x2="21" y2="6"/>
+              <line x1="3.5" y1="12" x2="20.5" y2="12"/>
+              <line x1="3.5" y1="18" x2="20.5" y2="18"/>
+            </svg>
+          </button>
+          <button class="header-multi-icon disabled" id="homeMultiDockAddPlaylistBtn" onclick="executeBatchAddToPlaylist()" title="收藏到歌单">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="3.5" x2="17" y2="3.5"/>
+              <path d="M5.5 7h13a2.2 2.2 0 0 1 2.2 2l-.8 9.5a2.5 2.5 0 0 1-2.5 2.5H6.6a2.5 2.5 0 0 1-2.5-2.5l-.8-9.5A2.2 2.2 0 0 1 5.5 7z"/>
+              <line x1="12" y1="10.5" x2="12" y2="17.5"/>
+              <line x1="8.5" y1="14" x2="15.5" y2="14"/>
+            </svg>
+          </button>
+          <button class="header-multi-icon disabled" id="homeMultiDockDownloadBtn" onclick="executeBatchDownload()" title="下载">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="3.5" x2="12" y2="14"/>
+              <polyline points="8.5 10.5 12 14 15.5 10.5"/>
+              <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
+            </svg>
+          </button>
+          <button class="header-multi-icon disabled" id="homeMultiDockRemoveBtn" onclick="executeBatchRemoveFromPlaylist()" title="删除">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              <line x1="10" y1="11" x2="10" y2="17"/>
+              <line x1="14" y1="11" x2="14" y2="17"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
     </header>
 
 
@@ -194,7 +240,7 @@
               <div class="player-song-meta-box">
                 <button class="player-lyrics-more-btn" onclick="openFavSongMenu(event)" title="更多操作">
                   <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="none">
-  <circle cx="12" cy="12" r="10.2" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.75"/>
+  <circle cx="12" cy="12" r="10.2" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.4"/>
   <circle cx="6.4" cy="12" r="1.4" fill="currentColor" stroke="none"/>
   <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
   <circle cx="17.6" cy="12" r="1.4" fill="currentColor" stroke="none"/>
@@ -348,51 +394,18 @@
 
               <div style="display:flex; align-items:center; gap:8px;">
 
-                <button class="icon-btn" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; color:var(--ink-gray); padding:0; background:none; border:none; cursor:pointer;" onclick="openCreatePlaylistPrompt(event)" title="新建歌单">
-
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-
-                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-
-                    <line x1="12" y1="11" x2="12" y2="17"/>
-
-                    <line x1="9" y1="14" x2="15" y2="14"/>
-
-                  </svg>
-
-                </button>
-
                 <button class="icon-btn" id="homeMultiSelectBtn" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; color:var(--ink-gray); padding:0; background:none; border:none; cursor:pointer;" onclick="enterHomeMultiSelectMode()" title="多选管理">
 
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 
-                    <path d="M9 6h11M9 12h11M9 18h11M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>
+                    <path d="m9 11 3 3L22 4"/>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
 
                   </svg>
 
                 </button>
 
               </div>
-
-            </div>
-
-            <!-- 多选状态控制栏 -->
-
-            <div id="homeMultiHeader" class="multi-select-header-bar" style="display:none;">
-
-              <div class="drawer-multi-header-left" onclick="toggleHomeSelectAllSongs()">
-
-                <div class="multi-select-check-box header-check-box" id="homeHeaderSelectAllBox">
-
-                  <svg class="multi-check-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-
-                </div>
-
-                <span class="drawer-select-all-btn" id="homeMultiSelectAllToggleBtn">全选</span>
-
-              </div>
-
-              <button class="drawer-multi-cancel-btn" onclick="exitHomeMultiSelectMode()">完成</button>
 
             </div>
 
@@ -504,64 +517,6 @@
     </div>
 
 
-
-    <!-- 首页专属曲目多选底部操作底栏 (复用歌曲编辑弹窗原生SVG：下一首播放、收藏到歌单、下载、删除) -->
-
-    <div class="multi-select-action-dock home-dock" id="homeMultiSelectActionDock">
-
-      <button class="multi-dock-action-btn disabled" id="homeMultiDockPlayNextBtn" onclick="executeBatchPlayNext()">
-
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="3.5" y1="6" x2="11" y2="6"/>
-          <line x1="17.5" y1="2.5" x2="17.5" y2="9.5"/>
-          <line x1="14" y1="6" x2="21" y2="6"/>
-          <line x1="3.5" y1="12" x2="20.5" y2="12"/>
-          <line x1="3.5" y1="18" x2="20.5" y2="18"/>
-        </svg>
-
-        <span>下一首播放</span>
-
-      </button>
-
-      <button class="multi-dock-action-btn disabled" id="homeMultiDockAddPlaylistBtn" onclick="executeBatchAddToPlaylist()">
-
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="7" y1="3.5" x2="17" y2="3.5"/>
-          <path d="M5.5 7h13a2.2 2.2 0 0 1 2.2 2l-.8 9.5a2.5 2.5 0 0 1-2.5 2.5H6.6a2.5 2.5 0 0 1-2.5-2.5l-.8-9.5A2.2 2.2 0 0 1 5.5 7z"/>
-          <line x1="12" y1="10.5" x2="12" y2="17.5"/>
-          <line x1="8.5" y1="14" x2="15.5" y2="14"/>
-        </svg>
-
-        <span>收藏到歌单</span>
-
-      </button>
-
-      <button class="multi-dock-action-btn disabled" id="homeMultiDockDownloadBtn" onclick="executeBatchDownload()">
-
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="3.5" x2="12" y2="14"/>
-          <polyline points="8.5 10.5 12 14 15.5 10.5"/>
-          <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
-        </svg>
-
-        <span>下载</span>
-
-      </button>
-
-      <button class="multi-dock-action-btn disabled" id="homeMultiDockRemoveBtn" onclick="executeBatchRemoveFromPlaylist()">
-
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="3 6 5 6 21 6"/>
-          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-          <line x1="10" y1="11" x2="10" y2="17"/>
-          <line x1="14" y1="11" x2="14" y2="17"/>
-        </svg>
-
-        <span id="homeMultiDockRemoveBtnText">删除</span>
-
-      </button>
-
-    </div>
 
   </div>
 
@@ -1468,7 +1423,7 @@
       <div class="player-song-meta-box">
         <button class="player-lyrics-more-btn" onclick="openSongMenu(event)" title="更多操作">
           <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="none">
-  <circle cx="12" cy="12" r="10.2" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.75"/>
+  <circle cx="12" cy="12" r="10.2" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.4"/>
   <circle cx="6.4" cy="12" r="1.4" fill="currentColor" stroke="none"/>
   <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
   <circle cx="17.6" cy="12" r="1.4" fill="currentColor" stroke="none"/>
