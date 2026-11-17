@@ -495,9 +495,9 @@ body.night .square-search-pill:focus-within {
   stroke: currentColor;
 }
 
-/* 歌单分类切换入口（顶栏右上角，100% 对齐 hhznx 世界书顶栏分类切换）：纯文字 + 下箭头 SVG，无外框无底色 */
-.square-cat-entry {
-  display: none;
+/* 歌单分类下拉入口（搜索药丸右侧，纯文字 + 下箭头 SVG，无外框无底色） */
+.square-filter-entry {
+  display: inline-flex;
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
@@ -511,7 +511,7 @@ body.night .square-search-pill:focus-within {
   -webkit-tap-highlight-color: transparent;
 }
 
-.square-cat-label {
+.square-filter-label {
   font-size: 15px;
   font-weight: 500;
   line-height: 1.2;
@@ -522,7 +522,7 @@ body.night .square-search-pill:focus-within {
   text-overflow: ellipsis;
 }
 
-.square-cat-caret {
+.square-filter-caret {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
@@ -532,13 +532,46 @@ body.night .square-search-pill:focus-within {
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.square-cat-entry.open .square-cat-caret { transform: rotate(180deg); }
+.square-filter-entry.open .square-filter-caret { transform: rotate(180deg); }
+
+/* 歌单页顶栏右侧换一批按钮（仅歌单页显示，替代与搜索框重复的放大镜） */
+.listen-header-actions .header-square-refresh-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--ink-black);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.header-square-refresh-btn svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+  stroke-width: 1.45;
+}
+
+.header-square-refresh-btn.is-spinning svg {
+  animation: squareRefreshSpin 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes squareRefreshSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
 
 /* 下拉面板 100% 复用 hhznx 右上角 popover 规范：14px 大圆角、零描边、三层墨影、缩放淡入 */
 .square-filter-menu {
   position: absolute;
-  top: calc(100% - 4px);
-  right: 16px;
+  top: calc(100% - 6px);
+  right: 0;
   min-width: 124px;
   width: max-content;
   max-height: 480px;

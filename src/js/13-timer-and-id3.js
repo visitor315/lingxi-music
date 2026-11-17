@@ -551,10 +551,10 @@ function syncBottomNavActiveState() {
 function switchBottomTab(tab, targetHomeTab) {
   const exitDir = (tab === 'settings') ? 'to-left' : 'to-right';
   if (typeof closeSquareFilterMenu === 'function') closeSquareFilterMenu();
-  /* 歌单页把顶栏右侧让给分类切换入口（该页已有独立搜索药丸，全局搜歌图标在此页收起） */
-  const squareCatEntry = document.getElementById('squareCategoryEntry');
+  /* 歌单页顶栏右侧换成换一批按钮（放大镜与页内搜索药丸重复，此页收起） */
+  const squareRefreshBtn = document.getElementById('squareRefreshBtn');
   const headerSearchBtn = document.getElementById('headerSearchBtn');
-  if (squareCatEntry) squareCatEntry.style.display = (tab === 'square') ? 'inline-flex' : 'none';
+  if (squareRefreshBtn) squareRefreshBtn.style.display = (tab === 'square') ? 'flex' : 'none';
   if (headerSearchBtn) headerSearchBtn.style.display = (tab === 'square') ? 'none' : '';
   dismissSubpagesForBottomNav(false, exitDir);
   const panePlaylistSquare = document.getElementById('panePlaylistSquare');

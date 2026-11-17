@@ -103,19 +103,18 @@
 
       <div class="listen-header-actions" id="headerRightActions">
 
-        <!-- 歌单分类切换入口（100% 对齐 hhznx 世界书顶栏分类：纯文字 + 下箭头，无外框无底色） -->
+        <!-- 歌单页顶栏右侧操作：换一批（搜索已由页内搜索药丸承担，此处不再重复放放大镜） -->
 
-        <div class="square-cat-entry" id="squareCategoryEntry" onclick="toggleSquareFilterMenu(event)" title="歌单分类">
+        <button type="button" class="icon-btn ripple-btn header-square-refresh-btn" id="squareRefreshBtn" onclick="rotateSquarePlaylistBatch(event)" title="换一批">
 
-          <span class="square-cat-label" id="squareFilterLabel">全部</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
 
-          <svg class="square-cat-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-
-            <polyline points="6 9.4 12 15.4 18 9.4"/>
+            <path d="M20.4 12a8.4 8.4 0 1 1-2.46-5.94"/>
+            <polyline points="20.4 4.6 20.4 9.6 15.4 9.6"/>
 
           </svg>
 
-        </div>
+        </button>
 
         <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" id="headerSearchBtn" onclick="openSearchView()" title="全网搜歌">
 
@@ -130,9 +129,6 @@
         </button>
 
       </div>
-
-      <!-- 歌单分类下拉浮层（100% 对齐 hhznx 世界书顶栏分类切换：零描边三层墨影 + 选中勾选） -->
-      <div class="square-filter-menu" id="squareFilterMenu" onclick="event.stopPropagation()"></div>
 
       <!-- 多选态顶部操作栏：整行替换顶部 tab 行（返回箭头 + 已选数量 + 批量操作图标） -->
       <div id="homeMultiHeader" class="header-multi-bar">
@@ -380,7 +376,7 @@
 
       <!-- 独立歌单广场页面（在首页和乐库中间的独立歌单视图） -->
       <div class="view-square-page" id="panePlaylistSquare">
-        <!-- 顶部检索栏：整行搜索药丸（分类切换已上移至顶栏右上角） -->
+        <!-- 顶部检索栏：左侧标准搜索药丸 + 右侧纯文字分类下拉（无外框） -->
         <div class="square-search-row">
           <div class="square-search-pill">
             <svg class="square-search-lens" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -395,6 +391,13 @@
               </svg>
             </span>
           </div>
+          <div class="square-filter-entry" id="squareFilterEntry" onclick="toggleSquareFilterMenu(event)">
+            <span class="square-filter-label" id="squareFilterLabel">全部</span>
+            <svg class="square-filter-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9.4 12 15.4 18 9.4"/>
+            </svg>
+          </div>
+          <div class="square-filter-menu" id="squareFilterMenu" onclick="event.stopPropagation()"></div>
         </div>
 
         <div class="square-grid-scroll" onscroll="if (typeof closeSquareFilterMenu === 'function') closeSquareFilterMenu()">

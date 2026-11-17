@@ -3002,6 +3002,7 @@ function getPlaylistSquareDatasets() {
 window._squareSearchKeyword = '';
 window._squareFilterCategory = '全部';
 window._squareFilterCategories = ['全部'];
+window._squareBatchOffset = 0;
 
 function getSquareFilteredItems(items) {
   const kw = (window._squareSearchKeyword || '').trim().toLowerCase();
@@ -3040,7 +3041,7 @@ function renderSquareFilterMenu(items) {
 function toggleSquareFilterMenu(event) {
   if (event) event.stopPropagation();
   const menu = document.getElementById('squareFilterMenu');
-  const entry = document.getElementById('squareCategoryEntry');
+  const entry = document.getElementById('squareFilterEntry');
   if (!menu) return;
   const willOpen = !menu.classList.contains('open');
   menu.classList.toggle('open', willOpen);
@@ -3049,7 +3050,7 @@ function toggleSquareFilterMenu(event) {
 
 function closeSquareFilterMenu() {
   const menu = document.getElementById('squareFilterMenu');
-  const entry = document.getElementById('squareCategoryEntry');
+  const entry = document.getElementById('squareFilterEntry');
   if (menu) menu.classList.remove('open');
   if (entry) entry.classList.remove('open');
 }
@@ -3098,7 +3099,12 @@ function renderPlaylistSquare() {
   const container = document.getElementById('squareGridContainer');
   if (!container) return;
 
-  const allItems = getPlaylistSquareDatasets();
+  let allItems = getPlaylistSquareDatasets();
+  const batchOffset = window._squareBatchOffset || 0;
+  if (batchOffset > 0 && allItems.length > 1) {
+    const off = batchOffset % allItems.length;
+    allItems = allItems.slice(off).concat(allItems.slice(0, off));
+  }
   renderSquareFilterMenu(allItems);
 
   const visibleItems = getSquareFilteredItems(allItems);
@@ -3137,8 +3143,28 @@ function renderPlaylistSquare() {
   `).join('');
 }
 
-function handleSquareCardClick(idx) {
-  const item = window._squareItemsCache && window._squareItemsCache[idx];
+/* 顶栏换一批：整体轮换歌单批次，保留当前搜索词与分类筛选 */
+function rotateSquarePlaylistBatch(event) {
+  if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+  closeSquareFilterMenu();
+  const total = (getPlaylistSquareDatasets() || []).length;
+  if (total > 1) {
+    const step = Math.min(3, total - 1);
+    window._squareBatchOffset = ((window._squareBatchOffset || 0) + step) % total;
+  }
+  renderPlaylistSquare();
+  const scroller = document.querySelector('.square-grid-scroll');
+  if (scroller) scroller.scrollTop = 0;
+  const btn = document.getElementById('squareRefreshBtn');
+  if (btn) {
+    btn.classList.remove('is-spinning');
+    void btn.offsetWidth;
+    btn.classList.add('is-spinning');
+    setTimeout(() => btn.classList.remove('is-spinning'), 520);
+  }
+}
+
+function handleSquareCardClick(idx) {  const item = window._squareItemsCache && window._squareItemsCache[idx];
   if (item && typeof item.action === 'function') {
     item.action();
   }

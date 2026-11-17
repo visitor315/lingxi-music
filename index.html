@@ -961,9 +961,9 @@ height: 14px;
 display: block;
 stroke: currentColor;
 }
-/* 歌单分类切换入口（顶栏右上角，100% 对齐 hhznx 世界书顶栏分类切换）：纯文字 + 下箭头 SVG，无外框无底色 */
-.square-cat-entry {
-display: none;
+/* 歌单分类下拉入口（搜索药丸右侧，纯文字 + 下箭头 SVG，无外框无底色） */
+.square-filter-entry {
+display: inline-flex;
 align-items: center;
 gap: 4px;
 flex-shrink: 0;
@@ -976,7 +976,7 @@ box-shadow: none;
 color: var(--ink-dark);
 -webkit-tap-highlight-color: transparent;
 }
-.square-cat-label {
+.square-filter-label {
 font-size: 15px;
 font-weight: 500;
 line-height: 1.2;
@@ -986,7 +986,7 @@ max-width: 96px;
 overflow: hidden;
 text-overflow: ellipsis;
 }
-.square-cat-caret {
+.square-filter-caret {
 width: 16px;
 height: 16px;
 flex-shrink: 0;
@@ -995,12 +995,41 @@ stroke: var(--ink-dark);
 stroke-width: 1.7;
 transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.square-cat-entry.open .square-cat-caret { transform: rotate(180deg); }
+.square-filter-entry.open .square-filter-caret { transform: rotate(180deg); }
+/* 歌单页顶栏右侧换一批按钮（仅歌单页显示，替代与搜索框重复的放大镜） */
+.listen-header-actions .header-square-refresh-btn {
+display: none;
+align-items: center;
+justify-content: center;
+width: 34px;
+height: 34px;
+flex-shrink: 0;
+border-radius: 50%;
+background: none;
+border: none;
+box-shadow: none;
+color: var(--ink-black);
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+}
+.header-square-refresh-btn svg {
+width: 19px;
+height: 19px;
+display: block;
+stroke-width: 1.45;
+}
+.header-square-refresh-btn.is-spinning svg {
+animation: squareRefreshSpin 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes squareRefreshSpin {
+from { transform: rotate(0deg); }
+to { transform: rotate(360deg); }
+}
 /* 下拉面板 100% 复用 hhznx 右上角 popover 规范：14px 大圆角、零描边、三层墨影、缩放淡入 */
 .square-filter-menu {
 position: absolute;
-top: calc(100% - 4px);
-right: 16px;
+top: calc(100% - 6px);
+right: 0;
 min-width: 124px;
 width: max-content;
 max-height: 480px;
@@ -7241,19 +7270,18 @@ font-weight: 600 !important;
 
       <div class="listen-header-actions" id="headerRightActions">
 
-        <!-- 歌单分类切换入口（100% 对齐 hhznx 世界书顶栏分类：纯文字 + 下箭头，无外框无底色） -->
+        <!-- 歌单页顶栏右侧操作：换一批（搜索已由页内搜索药丸承担，此处不再重复放放大镜） -->
 
-        <div class="square-cat-entry" id="squareCategoryEntry" onclick="toggleSquareFilterMenu(event)" title="歌单分类">
+        <button type="button" class="icon-btn ripple-btn header-square-refresh-btn" id="squareRefreshBtn" onclick="rotateSquarePlaylistBatch(event)" title="换一批">
 
-          <span class="square-cat-label" id="squareFilterLabel">全部</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
 
-          <svg class="square-cat-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-
-            <polyline points="6 9.4 12 15.4 18 9.4"/>
+            <path d="M20.4 12a8.4 8.4 0 1 1-2.46-5.94"/>
+            <polyline points="20.4 4.6 20.4 9.6 15.4 9.6"/>
 
           </svg>
 
-        </div>
+        </button>
 
         <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" id="headerSearchBtn" onclick="openSearchView()" title="全网搜歌">
 
@@ -7268,9 +7296,6 @@ font-weight: 600 !important;
         </button>
 
       </div>
-
-      <!-- 歌单分类下拉浮层（100% 对齐 hhznx 世界书顶栏分类切换：零描边三层墨影 + 选中勾选） -->
-      <div class="square-filter-menu" id="squareFilterMenu" onclick="event.stopPropagation()"></div>
 
       <!-- 多选态顶部操作栏：整行替换顶部 tab 行（返回箭头 + 已选数量 + 批量操作图标） -->
       <div id="homeMultiHeader" class="header-multi-bar">
@@ -7518,7 +7543,7 @@ font-weight: 600 !important;
 
       <!-- 独立歌单广场页面（在首页和乐库中间的独立歌单视图） -->
       <div class="view-square-page" id="panePlaylistSquare">
-        <!-- 顶部检索栏：整行搜索药丸（分类切换已上移至顶栏右上角） -->
+        <!-- 顶部检索栏：左侧标准搜索药丸 + 右侧纯文字分类下拉（无外框） -->
         <div class="square-search-row">
           <div class="square-search-pill">
             <svg class="square-search-lens" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -7533,6 +7558,13 @@ font-weight: 600 !important;
               </svg>
             </span>
           </div>
+          <div class="square-filter-entry" id="squareFilterEntry" onclick="toggleSquareFilterMenu(event)">
+            <span class="square-filter-label" id="squareFilterLabel">全部</span>
+            <svg class="square-filter-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9.4 12 15.4 18 9.4"/>
+            </svg>
+          </div>
+          <div class="square-filter-menu" id="squareFilterMenu" onclick="event.stopPropagation()"></div>
         </div>
 
         <div class="square-grid-scroll" onscroll="if (typeof closeSquareFilterMenu === 'function') closeSquareFilterMenu()">
@@ -16489,6 +16521,7 @@ function getPlaylistSquareDatasets() {
 window._squareSearchKeyword = '';
 window._squareFilterCategory = '全部';
 window._squareFilterCategories = ['全部'];
+window._squareBatchOffset = 0;
 
 function getSquareFilteredItems(items) {
   const kw = (window._squareSearchKeyword || '').trim().toLowerCase();
@@ -16527,7 +16560,7 @@ function renderSquareFilterMenu(items) {
 function toggleSquareFilterMenu(event) {
   if (event) event.stopPropagation();
   const menu = document.getElementById('squareFilterMenu');
-  const entry = document.getElementById('squareCategoryEntry');
+  const entry = document.getElementById('squareFilterEntry');
   if (!menu) return;
   const willOpen = !menu.classList.contains('open');
   menu.classList.toggle('open', willOpen);
@@ -16536,7 +16569,7 @@ function toggleSquareFilterMenu(event) {
 
 function closeSquareFilterMenu() {
   const menu = document.getElementById('squareFilterMenu');
-  const entry = document.getElementById('squareCategoryEntry');
+  const entry = document.getElementById('squareFilterEntry');
   if (menu) menu.classList.remove('open');
   if (entry) entry.classList.remove('open');
 }
@@ -16585,7 +16618,12 @@ function renderPlaylistSquare() {
   const container = document.getElementById('squareGridContainer');
   if (!container) return;
 
-  const allItems = getPlaylistSquareDatasets();
+  let allItems = getPlaylistSquareDatasets();
+  const batchOffset = window._squareBatchOffset || 0;
+  if (batchOffset > 0 && allItems.length > 1) {
+    const off = batchOffset % allItems.length;
+    allItems = allItems.slice(off).concat(allItems.slice(0, off));
+  }
   renderSquareFilterMenu(allItems);
 
   const visibleItems = getSquareFilteredItems(allItems);
@@ -16624,8 +16662,28 @@ function renderPlaylistSquare() {
   `).join('');
 }
 
-function handleSquareCardClick(idx) {
-  const item = window._squareItemsCache && window._squareItemsCache[idx];
+/* 顶栏换一批：整体轮换歌单批次，保留当前搜索词与分类筛选 */
+function rotateSquarePlaylistBatch(event) {
+  if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+  closeSquareFilterMenu();
+  const total = (getPlaylistSquareDatasets() || []).length;
+  if (total > 1) {
+    const step = Math.min(3, total - 1);
+    window._squareBatchOffset = ((window._squareBatchOffset || 0) + step) % total;
+  }
+  renderPlaylistSquare();
+  const scroller = document.querySelector('.square-grid-scroll');
+  if (scroller) scroller.scrollTop = 0;
+  const btn = document.getElementById('squareRefreshBtn');
+  if (btn) {
+    btn.classList.remove('is-spinning');
+    void btn.offsetWidth;
+    btn.classList.add('is-spinning');
+    setTimeout(() => btn.classList.remove('is-spinning'), 520);
+  }
+}
+
+function handleSquareCardClick(idx) {  const item = window._squareItemsCache && window._squareItemsCache[idx];
   if (item && typeof item.action === 'function') {
     item.action();
   }
@@ -23226,10 +23284,10 @@ function syncBottomNavActiveState() {
 function switchBottomTab(tab, targetHomeTab) {
   const exitDir = (tab === 'settings') ? 'to-left' : 'to-right';
   if (typeof closeSquareFilterMenu === 'function') closeSquareFilterMenu();
-  /* 歌单页把顶栏右侧让给分类切换入口（该页已有独立搜索药丸，全局搜歌图标在此页收起） */
-  const squareCatEntry = document.getElementById('squareCategoryEntry');
+  /* 歌单页顶栏右侧换成换一批按钮（放大镜与页内搜索药丸重复，此页收起） */
+  const squareRefreshBtn = document.getElementById('squareRefreshBtn');
   const headerSearchBtn = document.getElementById('headerSearchBtn');
-  if (squareCatEntry) squareCatEntry.style.display = (tab === 'square') ? 'inline-flex' : 'none';
+  if (squareRefreshBtn) squareRefreshBtn.style.display = (tab === 'square') ? 'flex' : 'none';
   if (headerSearchBtn) headerSearchBtn.style.display = (tab === 'square') ? 'none' : '';
   dismissSubpagesForBottomNav(false, exitDir);
   const panePlaylistSquare = document.getElementById('panePlaylistSquare');
