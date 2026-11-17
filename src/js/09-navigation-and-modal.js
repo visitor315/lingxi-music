@@ -502,6 +502,14 @@ function openSongMenuForSong(s, e, mode) {
 
 function closeSongMenu() { document.getElementById('songMenuOverlay').classList.remove('active'); }
 
+/* 播控区底部三点：唤起当前播放歌曲的操作菜单 */
+function openPlayingSongMenu(e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  const s = currentPlaybackQueue[currentIndex];
+  if (!s) { if (typeof toast === 'function') toast('当前没有播放中的歌曲'); return; }
+  openSongMenuForSong(s, e, 'drawer');
+}
+
 function triggerSheetAction(action) {
   const s = currentActionSong;
   closeSongMenu();

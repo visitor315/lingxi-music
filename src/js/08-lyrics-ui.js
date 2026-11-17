@@ -8,6 +8,12 @@ let isAnimatingPreviewRoll = false;
 let displayedPreviewIdx = -1;
 
 let targetSeekIndex = -1;
+/* 心选页专属的指示线寻道目标与显隐计时器，与普通页互不干扰 */
+let favTargetSeekTime = 5;
+let favTargetSeekIndex = -1;
+let favScrollEndTimer = null;
+/* 寻道触发的自动滚动会引发 scroll 事件，这段时间内不再弹指示线 */
+let favCrosslineSuppressUntil = 0;
 let activeLyricLineEl = null;
 let previewMainLyricEl = null;
 let appliedActiveIdx = -99;
@@ -191,6 +197,7 @@ function initLyricsList() {
   }
 
   bindPureLyricsContainerEvents();
+  if (isPureLyrics) syncPureLyricsPadding();
 }
 
 let lastPureLyricsCloseAt = 0;
@@ -239,6 +246,13 @@ function bindPureLyricsContainerEvents() {
       startAutoCenterCountdown();
     }
   }, { passive: true });
+
+  /* 横竖屏切换 / 软键盘弹出后重算留白，保证短歌词依然居中 */
+  window.addEventListener('resize', () => {
+    if (!isPureLyrics) return;
+    syncPureLyricsPadding();
+    setTimeout(() => scrollActiveLyricToCenter(), 80);
+  });
 }
 
 function startAutoCenterCountdown() {
@@ -291,6 +305,69 @@ function syncFavPureLyricsPadding() {
   box.style.setProperty('padding-bottom', pad + 'px', 'important');
 }
 
+/* 心选页指示线位置：心选歌词容器顶部被顶栏下压（safe-top + 54px），
+   不能直接用舞台 50%，否则会落得比歌词中心低一截 */
+function syncFavCrosslinePos() {
+  const stage = document.getElementById('favDiscStage');
+  const box = document.getElementById('favPureLyricsContainer');
+  const crossline = document.getElementById('favLyricsSeekCrossline');
+  if (!stage || !box || !crossline) return;
+  const sr = stage.getBoundingClientRect();
+  const br = box.getBoundingClientRect();
+  if (br.height <= 0) return;
+  crossline.style.top = Math.round(br.top + br.height / 2 - sr.top) + 'px';
+}
+
+/* 心选页长按/拖动歌词时显示指示线，并吸附到最近的一句 */
+function triggerFavSeekLineOnScroll() {
+  if (!isFavPureLyrics) return;
+  if (Date.now() < favCrosslineSuppressUntil) return;
+  const crossline = document.getElementById('favLyricsSeekCrossline');
+  const container = document.getElementById('favPureLyricsContainer');
+  if (!crossline || !container) return;
+  syncFavCrosslinePos();
+  crossline.classList.add('visible');
+
+  const cr = crossline.getBoundingClientRect();
+  const br = container.getBoundingClientRect();
+  const targetY = cr.height > 0 ? (cr.top + cr.height / 2) : (br.top + br.height / 2);
+  const lines = container.querySelectorAll('.lyric-line-item');
+  let closestLine = null;
+  let minDiff = Infinity;
+
+  lines.forEach(line => {
+    const rect = line.getBoundingClientRect();
+    const diff = Math.abs(rect.top + rect.height / 2 - targetY);
+    if (diff < minDiff) { minDiff = diff; closestLine = line; }
+  });
+
+  if (closestLine) {
+    const t = parseFloat(closestLine.getAttribute('data-time')) || 0;
+    const lineIdx = parseInt(closestLine.getAttribute('data-index'), 10);
+    favTargetSeekTime = t;
+    favTargetSeekIndex = isNaN(lineIdx) ? -1 : lineIdx;
+    const tag = document.getElementById('favCrosslineTimeText');
+    if (tag) tag.textContent = formatTime(Math.floor(t));
+  }
+
+  if (favScrollEndTimer) clearTimeout(favScrollEndTimer);
+  favScrollEndTimer = setTimeout(() => crossline.classList.remove('visible'), 1200);
+}
+
+function playAtFavTargetLyric(e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  /* 寻道后自动居中会滚动容器，短暂屏蔽指示线，避免刚点完又挂回来 */
+  favCrosslineSuppressUntil = Date.now() + 1500;
+  const crossline = document.getElementById('favLyricsSeekCrossline');
+  if (crossline) crossline.classList.remove('visible');
+  if (typeof favTargetSeekIndex === 'number' && favTargetSeekIndex >= 0) {
+    seekToLyricLineByIndex(favTargetSeekIndex, e);
+  } else {
+    const offsetComp = (typeof LYRIC_AUDIO_OFFSET === 'number') ? LYRIC_AUDIO_OFFSET : 0.0;
+    seekToLyricLine(Math.max(0, favTargetSeekTime - offsetComp + 0.02), e);
+  }
+}
+
 function openFavPureLyricsView() {
   bindFavPureLyricsContainerEvents();
   isFavPureLyrics = true;
@@ -304,7 +381,10 @@ function openFavPureLyricsView() {
     /* 上下留白按容器高度自适应（约半屏），这样第一句与最后一句也能滚到视觉中心，
        不会因为留白不足而被夹在顶部导致整块歌词看起来偏上 */
     syncFavPureLyricsPadding();
+    syncFavCrosslinePos();
   }
+  const favPane = document.getElementById('paneFav');
+  if (favPane) favPane.classList.add('fav-lyrics-mode');
 
   const container = document.getElementById('favLyricsItemsList');
   if (container && (!container.children || container.children.length === 0)) {
@@ -329,6 +409,11 @@ function closeFavPureLyricsView() {
   lastFavPureLyricsCloseAt = Date.now();
   const favPure = document.getElementById('favPureLyricsContainer');
   if (favPure) favPure.classList.remove('active');
+  const favPane = document.getElementById('paneFav');
+  if (favPane) favPane.classList.remove('fav-lyrics-mode');
+  const favCrossline = document.getElementById('favLyricsSeekCrossline');
+  if (favCrossline) favCrossline.classList.remove('visible');
+  if (favScrollEndTimer) { clearTimeout(favScrollEndTimer); favScrollEndTimer = null; }
   const favTurntable = document.getElementById('favTurntableBox');
   if (favTurntable) favTurntable.style.display = 'flex';
   const favSimple = document.getElementById('favSimpleLyricsBox');
@@ -344,22 +429,34 @@ function bindFavPureLyricsContainerEvents() {
   window.addEventListener('resize', () => {
     if (!isFavPureLyrics) return;
     syncFavPureLyricsPadding();
+    syncFavCrosslinePos();
     setTimeout(() => scrollActiveLyricToCenter(), 80);
   });
 
   let startY = 0;
   let moved = false;
+  /* 手指按住（含惯性滚动）期间才响应 scroll，自动居中滚动不会闪出指示线 */
+  let dragActiveUntil = 0;
 
   scrollBox.addEventListener('touchstart', (e) => {
     startY = e.touches[0].clientY;
     moved = false;
+    dragActiveUntil = Date.now() + 700;
   }, { passive: true });
 
   scrollBox.addEventListener('touchmove', (e) => {
     if (Math.abs(e.touches[0].clientY - startY) > 6) {
       moved = true;
       lastFavPureLyricsDragAt = Date.now();
+      dragActiveUntil = Date.now() + 700;
+      triggerFavSeekLineOnScroll();
     }
+  }, { passive: true });
+
+  scrollBox.addEventListener('scroll', () => {
+    if (!isFavPureLyrics) return;
+    if (Date.now() > dragActiveUntil) return;
+    triggerFavSeekLineOnScroll();
   }, { passive: true });
 
   scrollBox.addEventListener('touchend', (e) => {
@@ -373,10 +470,19 @@ function openPureLyricsView() {
   bindPureLyricsContainerEvents();
   isPureLyrics = true;
   isUserInteractingWithLyrics = false;
-  document.getElementById('turntableBox').style.display = 'none';
+  const turntable = document.getElementById('turntableBox');
+  /* 用 visibility 隐藏唱片而不是 display:none：布局尺寸保持不变，
+     否则舞台会因内容变矮而收缩，把底部歌名整体往上顶一段 */
+  if (turntable) {
+    turntable.style.visibility = 'hidden';
+    turntable.style.pointerEvents = 'none';
+  }
   const simpleBox = document.getElementById('simpleLyricsBox');
   if (simpleBox) simpleBox.style.display = 'none';
   document.getElementById('pureLyricsContainer').classList.add('active');
+  /* 歌词模式：歌名歌手让位给圆框三点，右侧互动按钮压灰缩小 */
+  const fullView = document.getElementById('viewPlayerFull');
+  if (fullView) fullView.classList.add('lyrics-mode');
   const container = document.getElementById('lyricsItemsList');
   if (container && (!container.children || container.children.length === 0)) {
     if (isLyricLoadingTransition) {
@@ -385,7 +491,13 @@ function openPureLyricsView() {
       container.innerHTML = '<div class="lyric-line-item active" style="pointer-events:none; opacity:0.6; text-align:center;"><span class="lyric-text-body">此歌曲暂无同步歌词</span></div>';
     }
   }
-  setTimeout(() => scrollActiveLyricToCenter(), 60);
+  /* 必须先有行再算留白：否则算出来的还是「半屏留白」，
+     短歌词永远不会铺开（这正是一点击就看不到变化的原因） */
+  syncPureLyricsPadding();
+  setTimeout(() => {
+    syncPureLyricsPadding();
+    scrollActiveLyricToCenter();
+  }, 60);
 }
 
 function closePureLyricsView() {
@@ -395,9 +507,36 @@ function closePureLyricsView() {
   if (autoCenterTimer) clearTimeout(autoCenterTimer);
   document.getElementById('pureLyricsContainer').classList.remove('active');
   document.getElementById('lyricsSeekCrossline').classList.remove('visible');
-  document.getElementById('turntableBox').style.display = 'flex';
+  const fullView = document.getElementById('viewPlayerFull');
+  if (fullView) fullView.classList.remove('lyrics-mode');
+  const turntable = document.getElementById('turntableBox');
+  if (turntable) {
+    turntable.style.visibility = '';
+    turntable.style.pointerEvents = '';
+  }
   const simpleBox = document.getElementById('simpleLyricsBox');
   if (simpleBox) simpleBox.style.display = 'none';
+}
+
+/* 普通页纯歌词容器：歌词不足一屏时不再把整列挤在中间的窄条里，
+   而是让整列撑满屏幕、行距自动拉开（下面留出真正可用于点按的行），
+   歌词超过一屏才回到「半屏留白 + 居中滚动」模式 */
+function syncPureLyricsPadding() {
+  const box = document.getElementById('pureLyricsContainer');
+  const list = document.getElementById('lyricsItemsList');
+  if (!box) return;
+  const h = box.clientHeight;
+  if (h <= 0) return;
+  const pad = Math.max(40, Math.round(h / 2 - 20));
+  const rows = list ? [...list.children].reduce((sum, el) => sum + el.offsetHeight, 0) : 0;
+  /* 只要整列歌词塞得进一屏就铺满，别让它一面顶在上半屏、一面把下面截掉 */
+  const fill = rows > 0 && rows + 24 < h;
+  /* 顶部留半屏用于「当前行居中」定位；底部只留 24px，
+     否则末句后面会多出小半屏空白（心选页没有这一截） */
+  box.style.setProperty('padding-top', (fill ? 16 : pad) + 'px', 'important');
+  box.style.setProperty('padding-bottom', (fill ? 16 : 24) + 'px', 'important');
+  box.classList.toggle('lyrics-fill-mode', fill);
+  if (list) list.classList.toggle('lyrics-fill', fill);
 }
 
 function triggerSeekLineOnScroll() {
@@ -407,7 +546,8 @@ function triggerSeekLineOnScroll() {
 
   const container = document.getElementById('pureLyricsContainer');
   const crosslineRect = crossline.getBoundingClientRect();
-  const targetY = crosslineRect.height > 0 ? (crosslineRect.top + crosslineRect.height / 2) : (container.getBoundingClientRect().top + container.clientHeight * 0.42);
+  /* 指示线固定在容器垂直正中，与「当前行居中」的 0.5 定位系数保持一致 */
+  const targetY = crosslineRect.height > 0 ? (crosslineRect.top + crosslineRect.height / 2) : (container.getBoundingClientRect().top + container.clientHeight * 0.5);
   const lines = document.querySelectorAll('.lyric-line-item');
   let closestLine = null;
   let minDiff = Infinity;
@@ -470,6 +610,9 @@ function seekToLyricLine(time, e, explicitIdx) {
   scrollActiveLyricToCenter();
   const crossline = document.getElementById('lyricsSeekCrossline');
   if (crossline) crossline.classList.remove('visible');
+  /* 心选页指示线同步收起，避免寻道后仍挂在中间 */
+  const favCrossline = document.getElementById('favLyricsSeekCrossline');
+  if (favCrossline) favCrossline.classList.remove('visible');
   if (!isPlaying) togglePlayState();
 }
 
@@ -1089,7 +1232,7 @@ function scrollLyricItemToCenter(targetIdx) {
   const targetLine = document.getElementById(`lyricLine${targetIdx}`);
   if (!targetLine) return;
   const containerHeight = container.clientHeight;
-  const targetTop = targetLine.offsetTop - (containerHeight * 0.42) + (targetLine.clientHeight / 2);
+  const targetTop = targetLine.offsetTop - (containerHeight * 0.5) + (targetLine.clientHeight / 2);
   container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
 }
 
@@ -1100,7 +1243,7 @@ function scrollActiveLyricToCenter() {
       const activeLine = container.querySelector('.lyric-line-item.active');
       if (activeLine) {
         const containerHeight = container.clientHeight;
-        const targetTop = activeLine.offsetTop - (containerHeight * 0.42) + (activeLine.clientHeight / 2);
+        const targetTop = activeLine.offsetTop - (containerHeight * 0.5) + (activeLine.clientHeight / 2);
         container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
       }
     }

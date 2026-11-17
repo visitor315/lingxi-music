@@ -307,9 +307,11 @@ body.night .view-player-full {
 
 .pure-lyrics-scroll-container {
 
-  position: absolute; top: 20px; bottom: 20px; left: 0; right: 0; display: none; opacity: 0; overflow-y: auto;
+  position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: none; opacity: 0; overflow-y: auto;
 
-  -webkit-overflow-scrolling: touch; padding: 220px 0 280px; z-index: 15; cursor: pointer; transition: opacity 0.28s ease;
+  /* 上下留白只负责首尾行的遮罩缓冲，取值必须小于舞台可用高度，
+     否则 border-box 下内边距会把盒子撑高并溢出到歌名区域 */
+  -webkit-overflow-scrolling: touch; padding: 148px 0 190px; z-index: 15; cursor: pointer; transition: opacity 0.28s ease;
 
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 72%, transparent 95%);
 
@@ -337,6 +339,18 @@ body.night .view-player-full {
 
 
 .lyrics-items-list { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; min-height: 100%; width: 100%; pointer-events: auto; }
+
+/* 歌词不足一屏：整列撑满容器，行距随可用高度均匀拉开，上下不再空出一大片 */
+.lyrics-items-list.lyrics-fill {
+  justify-content: space-evenly;
+  gap: 0;
+  min-height: 100%;
+}
+/* 普通页歌词遮罩：底部淡出收窄，末句贴着歌名上方时也看得清 */
+#viewPlayerFull .pure-lyrics-scroll-container {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 4%, black 92%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 4%, black 92%, transparent 100%);
+}
 
 
 
@@ -398,7 +412,7 @@ body.night .view-player-full {
 
 .lyric-line-item {
 
-  font-size: 15px; line-height: 1.5; letter-spacing: 0.4px; padding: 5px 14px; pointer-events: auto; cursor: pointer;
+  font-size: 16px; line-height: 1.5; letter-spacing: 0.4px; padding: 5px 14px; pointer-events: auto; cursor: pointer;
 
   color: rgba(255, 255, 255, 0.36);
 
@@ -438,7 +452,7 @@ body.night .view-player-full {
 
 .lyrics-seek-crossline {
 
-  position: absolute; left: 0; right: 0; top: 42%; transform: translateY(-50%); height: 32px;
+  position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); height: 32px;
 
   display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
 
@@ -462,30 +476,100 @@ body.night .view-player-full {
 
 }
 
-.crossline-play-btn svg { width: 10px; height: 10px; fill: currentColor; stroke: none; margin-left: 1.2px; }
+/* 播放三角的光学重心在 path 内部偏右约 0.57px，抹掉这处偏移后才能真正落在圆圈正中 */
+.crossline-play-btn svg { width: 10px; height: 10px; fill: currentColor; stroke: none; margin-left: 0; }
+.crossline-play-btn svg path { transform: translateX(-0.55px); }
 
 
 
 /* 详情页底部工具栏 */
-
 .player-controls-panel {
 
-  padding: 6px 22px calc(28px + var(--safe-bottom, 0px));
+  padding: 10px 26px calc(24px + var(--safe-bottom, 0px));
 
-  display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; z-index: 30;
+  display: flex; flex-direction: column; gap: 16px; flex-shrink: 0; z-index: 30;
 
 }
 
 
 
-/* 网易云同款歌曲信息与操作栏（左侧歌名与歌手两行垂直成组，右侧赞数评论，与左侧中线精准对齐） */
+/* 歌曲信息：左侧歌名与歌手两行成组，右侧收藏与评论 */
 .player-song-meta-box {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 0;
-  margin-bottom: 5px;
+  margin-bottom: 2px;
+}
+
+/* 歌词模式下顶替歌名的圆框三点按钮：用透明度+缩放柔顺切换，不用 display 硬切 */
+.player-lyrics-more-btn {
+  display: flex;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(calc(-50% + 2.5px));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.62);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 外圈与三点同处一个 24×24 SVG：描边宽度按 22px 渲染后约 1.6px，与右侧 svg 同一粗细 */
+.player-lyrics-more-btn .action-svg { width: 22px; height: 22px; display: block; transform: none !important; }
+.player-lyrics-more-btn:active { opacity: 0.6; }
+
+/* 进入歌词页：歌名歌手隐去（保留占位，避免整条信息栏上移），
+   原位换成圆框三点；右侧收藏/评论压灰缩小 */
+/* 歌名歌手渐隐让位给三点按钮：只淡出，占位不变，避免信息栏跳动 */
+#viewPlayerFull .player-song-info-col,
+#paneFav .player-song-info-col {
+  /* 歌名渐隐全幅度（1→0），收紧时长与右侧小幅度变灰的观感对齐 */
+  transition: opacity 0.45s ease;
+}
+#viewPlayerFull.lyrics-mode .player-song-info-col,
+#paneFav.fav-lyrics-mode .player-song-info-col {
+  opacity: 0;
+}
+#viewPlayerFull.lyrics-mode .player-lyrics-more-btn,
+#paneFav.fav-lyrics-mode .player-lyrics-more-btn {
+  /* 三点按钮比右侧互动键稍亮一档 */
+  color: rgba(255, 255, 255, 0.62);
+  opacity: 0.52;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.45s ease, visibility 0s;
+}
+#viewPlayerFull .player-song-actions,
+#paneFav .player-song-actions,
+#viewPlayerFull .player-lyrics-more-btn,
+#paneFav .player-lyrics-more-btn {
+  /* 位置直接切换，不参与过渡；透明度做可见的渐隐渐出，左右两侧同步 */
+  transition: opacity 0.72s ease;
+  transform-origin: right center;
+}
+/* 歌词页里的收藏/评论回到原本 24px，不跟着普通态一起放大 */
+#viewPlayerFull.lyrics-mode .player-song-actions .action-svg,
+#paneFav.fav-lyrics-mode .player-song-actions .action-svg {
+  width: 24px;
+  height: 24px;
+}
+#viewPlayerFull.lyrics-mode .player-song-actions,
+#paneFav.fav-lyrics-mode .player-song-actions {
+  opacity: 0.32;
+  transform: translateY(4px);
 }
 .player-song-info-col {
   display: flex;
@@ -495,24 +579,31 @@ body.night .view-player-full {
   min-width: 0;
 }
 .player-song-info-col .song-main-title {
-  font-size: 20px;
-  font-weight: 650;
-  color: rgba(255, 255, 255, 0.70);
-  letter-spacing: 0.2px;
+  font-size: 19.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.80);
+  letter-spacing: 0.3px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: left;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 .player-song-info-col .song-main-artist {
   font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.50);
+  color: rgba(255, 255, 255, 0.46);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: left;
   line-height: 1.2;
+}
+
+.player-song-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
 }
 
 /* 全屏播放页歌名与歌手：溢出时以两个点分隔并自动横向滚动（两端匀速循环） */
@@ -537,12 +628,6 @@ body.night .view-player-full {
   to { transform: translate3d(var(--marquee-shift, -50%), 0, 0); }
 }
 
-.player-song-actions {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-shrink: 0;
-}
 .player-action-btn {
   position: relative;
   background: transparent !important;
@@ -557,8 +642,8 @@ body.night .view-player-full {
   -webkit-user-select: none;
 }
 .player-action-btn .action-svg {
-  width: 24px;
-  height: 24px;
+  width: 27px;
+  height: 27px;
   display: block;
   flex-shrink: 0;
   transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -644,7 +729,7 @@ body.night .view-player-full {
 }
 .seek-bar-wrap {
   width: 100%;
-  height: 20px;
+  height: 22px;
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -656,18 +741,18 @@ body.night .view-player-full {
 .seek-bar-wrap::before {
   content: '';
   position: absolute;
-  top: -10px;
-  bottom: -10px;
+  top: -12px;
+  bottom: -12px;
   left: 0;
   right: 0;
   pointer-events: auto;
 }
-.seek-track { width: 100%; height: 2px; background: rgba(255, 255, 255, 0.16); border-radius: 1px; position: relative; overflow: hidden; pointer-events: none; transition: height 0.1s ease; }
-.seek-fill { height: 100%; width: 0%; background: rgba(255, 255, 255, 0.46); border-radius: 1px; pointer-events: none; }
+.seek-track { width: 100%; height: 2.5px; background: rgba(255, 255, 255, 0.18); border-radius: 2px; position: relative; overflow: hidden; pointer-events: none; transition: height 0.12s ease; }
+.seek-fill { height: 100%; width: 0%; background: rgba(255, 255, 255, 0.62); border-radius: 2px; pointer-events: none; }
 .seek-thumb {
   position: absolute; left: 0%; top: 50%; transform: translate(-50%, -50%);
-  width: 6px; height: 6px; border-radius: 50%; background: #FFFFFF; border: none;
-  box-shadow: none; pointer-events: none;
+  width: 9px; height: 9px; border-radius: 50%; background: #FFFFFF; border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28); pointer-events: none;
 }
 /* 点按进度条时轨道瞬间变粗给出反馈，滑块本身绝对静止，严禁任何缩放跳动 */
 .seek-bar-wrap:active .seek-track {
@@ -678,28 +763,29 @@ body.night .view-player-full {
   align-items: center;
   justify-content: space-between;
   padding: 0;
-  margin-top: -1px;
+  margin-top: -2px;
 }
 .time-label {
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.44);
-  min-width: 36px;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.38);
+  min-width: 42px;
+  letter-spacing: 0.3px;
   font-variant-numeric: tabular-nums;
 }
 .time-label.cur { text-align: left; }
 .time-label.total { text-align: right; }
 
-/* 音源纯文本，无边框，无描边，居中雅致 */
+/* 音源名：纯文字低调呈现，轻点即可切换音源 */
 .player-quality-text {
   background: transparent !important;
   border: none !important;
   outline: none;
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.44);
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.38);
   cursor: pointer;
   padding: 0;
   margin: 0;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.3px;
   user-select: none;
   -webkit-user-select: none;
   transition: opacity 0.15s ease;
@@ -708,114 +794,139 @@ body.night .view-player-full {
   opacity: 0.45;
 }
 
-/* 手动音源切换入口：精致素雅小胶囊，点击弹出音源选择弹窗 */
 .player-source-text {
-  padding: 1.5px 8px !important;
   white-space: nowrap;
-  font-size: 10px !important;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 3px;
 }
 .player-source-text:active {
-  opacity: 0.6;
-  background: rgba(255, 255, 255, 0.16);
+  opacity: 0.55;
 }
 
-.main-buttons-row { display: flex; align-items: center; justify-content: space-between; margin: 0 6px 2px; padding: 4px 0; }
+/* ================= 播控区：居中三键 + 单行轻操作 ================= */
 
-/* 全屏播放页：播放键居中，播放顺序与播放记录分列上下曲两侧 */
+.main-buttons-row { display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; }
+
+/* 唱臂向上探出舞台边界，舞台不可裁剪，否则圆盘与唱臂根部会被顶部栏切掉 */
+/* 唱片靠底排布：唱片底 → 歌名顶约 72px（比心选页略紧） */
 .view-player-full .disc-stage {
-  padding-bottom: 28px;
+  justify-content: flex-end;
+  padding-bottom: 54px;
+  overflow: visible;
 }
 .view-player-full .main-buttons-row {
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   gap: 0;
-  margin: 6px -9px 2px;
-  padding: 4px 0;
+  margin: 0;
+  padding: 0;
 }
 .view-player-full .transport-group {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  flex: 1 1 auto;
-}
-.view-player-full .main-buttons-row > #playModeBtn,
-.view-player-full .main-buttons-row > .ctrl-btn:last-child {
+  gap: 34px;
   flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
-}
-.view-player-full .main-buttons-row > #playModeBtn svg,
-.view-player-full .main-buttons-row > .ctrl-btn:last-child svg {
-  width: 22px !important;
-  height: 22px !important;
-  opacity: 0.5 !important;
-  stroke-width: 1.75 !important;
-}
-.view-player-full .main-buttons-row > #playModeBtn svg {
-  width: 25px !important;
-  height: 25px !important;
 }
 
-/* 底部操作栏：五个图标整行均分，三点更多落最右 */
+/* 主播放键：半透明圆盘 + 墨色图标，淡度与两侧上下曲同一档 */
+.play-pause-big {
+  width: 62px !important; height: 62px !important;
+  border-radius: 50%;
+  color: #1A1613 !important;
+  background: rgba(255, 255, 255, 0.80) !important;
+  box-shadow: none;
+  flex: 0 0 auto;
+}
+.play-pause-big svg { width: 39px !important; height: 39px !important; fill: currentColor !important; stroke: none !important; opacity: 1 !important; }
+/* 只把播放三角单独放大，暂停的双竖条保持原尺寸；以自身中心缩放，居中不受影响 */
+.play-pause-big svg path[d^="M7.5"] { transform: scale(1.17); transform-box: fill-box; transform-origin: center; }
+
+/* 上一首 / 下一首：无底无框，仅留墨色图标 */
+.view-player-full .transport-group .ctrl-btn.filled,
+#paneFav .fav-buttons-row .ctrl-btn.filled {
+  width: 46px !important; height: 46px !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+.view-player-full .transport-group .ctrl-btn.filled svg,
+#paneFav .fav-buttons-row .ctrl-btn.filled svg {
+  width: 27px !important; height: 27px !important; opacity: 0.74 !important;
+}
+
+/* 底部轻操作栏：居中成组，间距克制，低调墨色，点击绝不变形跳位 */
 .bottom-nav-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  margin: 0 -10px;
+  justify-content: center;
+  gap: 23px;
+  margin: 0;
   padding: 0;
-  position: relative;
-  top: -8px;
 }
+/* 播放大键与下方播放列表键所在行的纵向间距收紧，整行再略微上移 */
+.view-player-full .bottom-nav-row { margin-top: -12px; }
 .bottom-nav-row .ctrl-btn {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
 }
 .bottom-nav-row .ctrl-btn svg {
-  width: 23px !important;
-  height: 23px !important;
-  opacity: 0.42 !important;
+  width: 21px !important;
+  height: 21px !important;
+  opacity: 0.50 !important;
+  stroke-width: 1.6 !important;
 }
-/* 切换音源（repeat）图形占满 24 视窗，视觉上偏大，单独缩一档 */
-.bottom-nav-row .btn-source svg {
-  width: 20px !important;
-  height: 20px !important;
+.bottom-nav-row #playModeBtn svg {
+  width: 22px !important;
+  height: 22px !important;
+  opacity: 0.50 !important;
 }
 .bottom-nav-row .btn-more svg {
+  width: 21px !important;
+  height: 21px !important;
   fill: currentColor !important;
   stroke: none !important;
+  opacity: 0.50 !important;
 }
-.bottom-nav-row .btn-ai svg path:last-of-type {
-  fill: currentColor !important;
-  stroke: none !important;
-}
+
+/* 普通全屏页播控区：面板内边距、块间距全部对齐心选页（6/24、16px） */
 .view-player-full .player-controls-panel {
-  padding-bottom: calc(8px + var(--safe-bottom, 0px));
-  gap: 8px;
+  padding: 6px 24px calc(58px + var(--safe-bottom, 0px));
+  gap: 16px;
+}
+.view-player-full .player-song-meta-box {
+  margin-bottom: 0;
 }
 
 @media (max-height: 760px) {
-  .view-player-full .disc-stage { padding-top: 42px; padding-bottom: 8px; }
+  .view-player-full .disc-stage { padding-top: 42px; padding-bottom: 20px; }
+  .pure-lyrics-scroll-container { padding: 80px 0 104px; }
   .view-player-full .tonearm-wrapper { top: -54px; transform: scale(0.82); }
   .view-player-full .tonearm-wrapper.paused { transform: scale(0.82) rotate(-15deg); }
   .view-player-full .player-controls-panel {
-    padding: 4px 22px calc(10px + var(--safe-bottom, 0px));
-    gap: 8px;
+    padding: 6px 22px calc(40px + var(--safe-bottom, 0px));
+    gap: 12px;
   }
-  .view-player-full .main-buttons-row { margin: 2px -10px; padding: 9px 0; }
+  .play-pause-big { width: 58px !important; height: 58px !important; }
+  .play-pause-big svg { width: 36px !important; height: 36px !important; }
 }
 
 .ctrl-btn { background: transparent !important; border: none; cursor: pointer; color: rgba(255, 255, 255, 0.68) !important; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
 
 .ctrl-btn:active { opacity: 0.55; transform: scale(0.92); }
+
+/* 播放键与上下曲按下时物理静止：不缩放弹跳、不淡化，避免圆盘透出背景发黄 */
+#viewPlayerFull .play-pause-big:active,
+#paneFav .play-pause-big:active,
+.view-player-full .transport-group .ctrl-btn:active,
+#paneFav .fav-buttons-row .ctrl-btn:active {
+  transform: none !important;
+  opacity: 1 !important;
+  -webkit-tap-highlight-color: transparent;
+}
+#viewPlayerFull .play-pause-big,
+#paneFav .play-pause-big {
+  -webkit-tap-highlight-color: transparent;
+}
 
 .ctrl-btn svg { width: 25px; height: 25px; stroke-width: 1.5; stroke: currentColor; fill: none; opacity: 0.85 !important; }
 
@@ -824,24 +935,24 @@ body.night .view-player-full {
 .ctrl-btn.filled { width: 48px !important; height: 48px !important; }
 .ctrl-btn.filled svg { width: 32px !important; height: 32px !important; fill: currentColor !important; stroke: none !important; opacity: 0.85 !important; }
 
-.play-pause-big { width: 72px !important; height: 72px !important; color: rgba(255, 255, 255, 0.70) !important; }
-
-.play-pause-big svg { width: 56px !important; height: 56px !important; fill: currentColor !important; stroke: none !important; opacity: 0.85 !important; }
-
 /* 图标一律用「纯白 + 整组透明度」：线条与箭头重叠时不会二次叠加出更亮的接缝 */
 #viewPlayerFull .ctrl-btn,
-#viewPlayerFull .play-pause-big,
-#paneFav .ctrl-btn,
-#paneFav .play-pause-big {
+#paneFav .ctrl-btn {
   color: #FFFFFF !important;
+}
+#viewPlayerFull .play-pause-big,
+#paneFav .play-pause-big {
+  color: #1A1613 !important;
+  background: rgba(255, 255, 255, 0.80) !important;
+  box-shadow: none !important;
 }
 #viewPlayerFull .ctrl-btn.filled svg,
 #paneFav .ctrl-btn.filled svg {
-  opacity: 0.58 !important;
+  opacity: 0.74 !important;
 }
 #viewPlayerFull .play-pause-big svg,
 #paneFav .play-pause-big svg {
-  opacity: 0.6 !important;
+  opacity: 1 !important;
 }
 #paneFav .ctrl-btn:not(.filled):not(.play-pause-big) svg {
   opacity: 0.58 !important;
@@ -1503,7 +1614,8 @@ body.night .home-page-pane.fav-page-pane {
 }
 
 .home-page-pane.fav-page-pane .player-controls-panel {
-  padding: 6px 22px calc(58px + var(--safe-bottom, 0px)) !important;
+  padding: 6px 24px calc(98px + var(--safe-bottom, 0px)) !important;
+  gap: 14px !important;
   z-index: 30 !important;
 }
 
@@ -1516,9 +1628,9 @@ body.night .home-page-pane.fav-page-pane {
 #paneFav .fav-buttons-row {
   display: flex !important;
   justify-content: center !important;
-  gap: 20px !important;
-  margin: 0 -10px 2px !important;
-  padding: 4px 0 !important;
+  gap: 30px !important;
+  margin: 2px 0 0 !important;
+  padding: 0 !important;
 }
 
 /* 当首页在心选唱片机面板时，顶栏与底栏适配为沉浸式高雅通透风，悬浮播放胶囊自动隐去（物理绝对静止，严禁位移动画） */
