@@ -122,7 +122,7 @@
 .listen-header-bar {
   height: auto;
   min-height: 52px;
-  padding: calc(var(--safe-top, 38px) + 6px) 16px 8px;
+  padding: calc(var(--safe-top, 38px) + 12px) 16px 2px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -152,6 +152,7 @@
   display: flex;
   align-items: center;
   gap: 28px;
+  margin-top: 2px;
 }
 .nav-tag-btn {
   position: relative;

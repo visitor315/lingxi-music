@@ -1,4 +1,4 @@
-/* ================= 封装 APK 原生全屏与真机零配置自适应规范 ================= */
+﻿/* ================= 封装 APK 原生全屏与真机零配置自适应规范 ================= */
 body.apk-mode .status-bar,
 body.apk-mode .nav-bar,
 body.apk-mode .view-desktop {
@@ -35,7 +35,7 @@ body.apk-mode .view-xianyin {
 body.apk-mode .listen-header-bar:not(.mine-cloud-top-bar) {
   height: auto !important;
   min-height: 52px !important;
-  padding: calc(var(--safe-top, 38px) + 6px) 16px 8px !important;
+  padding: calc(var(--safe-top, 38px) + 12px) 16px 2px !important;
   background: var(--bg-page) !important;
   position: relative !important;
   z-index: 12 !important;
@@ -103,7 +103,7 @@ body.apk-mode .xianyin-content-scroll {
   .listen-header-bar {
     height: auto !important;
     min-height: 52px !important;
-    padding: calc(var(--safe-top, 38px) + 6px) 16px 8px !important;
+    padding: calc(var(--safe-top, 38px) + 12px) 16px 2px !important;
   }
 
   .xianyin-bottom-chrome {
@@ -253,7 +253,7 @@ body.in-pip-mode .view-player-full {
 .listen-header-bar:not(.mine-cloud-top-bar) {
   height: auto !important;
   min-height: 52px !important;
-  padding: calc(var(--safe-top, 38px) + 6px) 16px 8px !important;
+  padding: calc(var(--safe-top, 38px) + 12px) 16px 2px !important;
   background: var(--bg-page) !important;
   position: relative !important;
   z-index: 12 !important;

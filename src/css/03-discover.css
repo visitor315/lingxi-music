@@ -407,135 +407,90 @@ body.night .discover-card-play-btn {
 }
 #panePlaylistSquare::-webkit-scrollbar { display: none; }
 
-/* 歌单广场顶部检索栏：左侧搜索药丸（100% 对齐 hhznx 通讯录搜索框规范）+ 右侧纯文字分类下拉 */
-.square-search-row {
-  position: relative;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-  padding: 0 0 12px;
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.square-search-pill {
-  flex: 1 1 0%;
-  min-width: 0;
-  height: 38px;
-  border-radius: 9999px;
-  padding: 0 14px;
-  gap: 8px;
-  border: 1.25px solid #BCBBB4;
-  background: var(--card-bg, #FFFFFF);
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  box-sizing: border-box;
-  transition: box-shadow 0.12s ease, border-color 0.12s ease;
-}
-
-.square-search-pill:focus-within {
-  box-shadow: inset 0 0 0 0.85px #BCBBB4;
-}
-
-body.night .square-search-pill {
-  border-color: rgba(255, 255, 255, 0.22);
-}
-
-body.night .square-search-pill:focus-within {
-  box-shadow: inset 0 0 0 0.85px rgba(255, 255, 255, 0.22);
-}
-
-.square-search-lens {
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-  display: block;
-  color: var(--ink-gray);
-  stroke-width: 1.8;
-}
-
-.square-search-input {
-  flex: 1;
-  min-width: 0;
-  width: 100%;
-  font-size: 14px;
-  color: var(--ink-black);
-  caret-color: var(--ink-black);
-  border: none;
-  background: transparent;
-  outline: none;
-  box-shadow: none;
-  padding: 0;
-  margin: 0;
-  user-select: text;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.square-search-input::placeholder { color: var(--ink-light); }
-
-.square-search-clear {
-  display: none;
+/* 歌单页顶栏中央栏目 tab 条（推荐 最热 最新，超宽时可左右滑动） */
+.square-tabs-wrap {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 2px;
+  max-width: calc(100% - 152px);
   align-items: center;
   justify-content: center;
-  padding: 2px;
-  flex-shrink: 0;
-  color: var(--ink-light);
-  cursor: pointer;
+  overflow: hidden;
+  z-index: 2;
 }
 
-.square-search-clear.show { display: flex; }
-
-.square-search-clear svg {
-  width: 14px;
-  height: 14px;
-  display: block;
-  stroke: currentColor;
+.square-tab-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
-/* 歌单分类下拉入口（搜索药丸右侧，纯文字 + 下箭头 SVG，无外框无底色） */
-.square-filter-entry {
+.square-tab-scroll::-webkit-scrollbar { display: none; }
+
+.square-tab-strip {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 28px;
+  padding: 0;
+}
+
+.square-tab {
+  position: relative;
   flex-shrink: 0;
-  padding: 4px 2px;
+  padding: 3px 0 5px;
+  border: none;
+  background: none;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--ink-gray);
+  white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  background: none;
-  border: none;
-  box-shadow: none;
-  color: var(--ink-dark);
   -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s ease, font-size 0.18s ease, font-weight 0.18s ease;
 }
 
-.square-filter-label {
-  font-size: 15px;
+.square-tab.active {
+  font-size: 16.5px;
+  color: var(--ink-black);
   font-weight: 500;
-  line-height: 1.2;
-  color: var(--ink-dark);
-  white-space: nowrap;
-  max-width: 96px;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.square-filter-caret {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  display: block;
-  stroke: var(--ink-dark);
-  stroke-width: 1.7;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+/* 选中态仅用墨色加深与细底线区分，平移下划线 100% 对齐首页心选与发现 */
+.square-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink-black);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
 }
 
-.square-filter-entry.open .square-filter-caret { transform: rotate(180deg); }
+.square-tab.active::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
 
-/* 歌单页顶栏右侧换一批按钮（仅歌单页显示，替代与搜索框重复的放大镜） */
-.listen-header-actions .header-square-refresh-btn {
+/* 歌单页顶栏右侧筛选按钮 */
+.listen-header-actions .header-square-nav-btn,
+.listen-header-actions #squareSearchBtn {
+  display: none;
+}
+
+.listen-header-actions .header-square-nav-btn {
   display: none;
   align-items: center;
   justify-content: center;
@@ -551,31 +506,23 @@ body.night .square-search-pill:focus-within {
   -webkit-tap-highlight-color: transparent;
 }
 
-.header-square-refresh-btn svg {
+.header-square-nav-btn svg {
   width: 19px;
   height: 19px;
   display: block;
   stroke-width: 1.45;
+  stroke: currentColor;
 }
 
-.header-square-refresh-btn.is-spinning svg {
-  animation: squareRefreshSpin 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes squareRefreshSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-/* 下拉面板 100% 复用 hhznx 右上角 popover 规范：14px 大圆角、零描边、三层墨影、缩放淡入 */
-.square-filter-menu {
+/* 栏目设置浮层 100% 复用 hhznx 右上角 popover 规范：14px 大圆角、零描边、三层墨影、缩放淡入 */
+.square-nav-menu {
   position: absolute;
-  top: calc(100% - 6px);
-  right: 0;
-  min-width: 124px;
+  top: calc(100% - 4px);
+  right: 16px;
+  min-width: 132px;
   width: max-content;
   max-height: 480px;
-  padding: 6px 0;
+  padding: 4px 0 6px;
   border-radius: 14px;
   overflow-y: auto;
   overflow-x: hidden;
@@ -596,7 +543,7 @@ body.night .square-search-pill:focus-within {
   -webkit-overflow-scrolling: touch;
 }
 
-.square-filter-menu.open {
+.square-nav-menu.open {
   opacity: 1;
   visibility: visible;
   transform: scale(1);
@@ -606,7 +553,7 @@ body.night .square-search-pill:focus-within {
     transform 0.18s cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 
-body.night .square-filter-menu {
+body.night .square-nav-menu {
   background: #1E1E1D;
   border: none;
   box-shadow:
@@ -615,9 +562,19 @@ body.night .square-filter-menu {
     0 5px 10px -1px rgba(0, 0, 0, 0.45);
 }
 
-.square-filter-menu::-webkit-scrollbar { display: none; }
+.square-nav-menu::-webkit-scrollbar { display: none; }
 
-.square-filter-option {
+.square-nav-menu-caption {
+  padding: 9px 18px 3px;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.2px;
+  color: var(--ink-light);
+  white-space: nowrap;
+}
+
+.square-nav-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -637,15 +594,14 @@ body.night .square-filter-menu {
   transition: background 0.15s ease;
 }
 
-.square-filter-option-text {
+.square-nav-option-text {
   flex: 1;
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* 选中勾选（100% 对齐 hhznx 世界书分类弹层） */
-.square-filter-check {
+.square-nav-check {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
@@ -656,17 +612,17 @@ body.night .square-filter-menu {
   transition: opacity 0.16s ease;
 }
 
-.square-filter-option.active .square-filter-check { opacity: 1; }
+.square-nav-option.active .square-nav-check { opacity: 1; }
 
 @media (hover: hover) and (pointer: fine) {
-  .square-filter-option:hover { background: rgba(0, 0, 0, 0.035); }
+  .square-nav-option:hover { background: rgba(0, 0, 0, 0.035); }
 }
 
-.square-filter-option:active { background: rgba(0, 0, 0, 0.045); }
+.square-nav-option:active { background: rgba(0, 0, 0, 0.045); }
 
-body.night .square-filter-option:active { background: rgba(255, 255, 255, 0.06); }
+body.night .square-nav-option:active { background: rgba(255, 255, 255, 0.06); }
 
-.square-filter-option.active { font-weight: 500; }
+.square-nav-option.active { font-weight: 500; }
 
 .square-empty-state {
   padding: 48px 16px;

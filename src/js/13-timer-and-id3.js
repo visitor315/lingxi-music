@@ -550,11 +550,12 @@ function syncBottomNavActiveState() {
 
 function switchBottomTab(tab, targetHomeTab) {
   const exitDir = (tab === 'settings') ? 'to-left' : 'to-right';
-  if (typeof closeSquareFilterMenu === 'function') closeSquareFilterMenu();
-  /* 歌单页顶栏右侧换成换一批按钮（放大镜与页内搜索药丸重复，此页收起） */
-  const squareRefreshBtn = document.getElementById('squareRefreshBtn');
+  /* 歌单页顶栏右侧换成搜索与筛选按钮（页内搜索框已移除） */
+  const squareSearchBtn = document.getElementById('squareSearchBtn');
+  const squareFilterBtn = document.getElementById('squareFilterBtn');
   const headerSearchBtn = document.getElementById('headerSearchBtn');
-  if (squareRefreshBtn) squareRefreshBtn.style.display = (tab === 'square') ? 'flex' : 'none';
+  if (squareSearchBtn) squareSearchBtn.style.display = (tab === 'square') ? 'flex' : 'none';
+  if (squareFilterBtn) squareFilterBtn.style.display = (tab === 'square') ? 'flex' : 'none';
   if (headerSearchBtn) headerSearchBtn.style.display = (tab === 'square') ? 'none' : '';
   dismissSubpagesForBottomNav(false, exitDir);
   const panePlaylistSquare = document.getElementById('panePlaylistSquare');

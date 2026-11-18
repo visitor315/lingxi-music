@@ -2998,95 +2998,182 @@ function getPlaylistSquareDatasets() {
   return list;
 }
 
-/* ---- 歌单广场顶部检索与分类筛选 ---- */
+/* ---- 歌单广场栏目 tab、栏目设置与检索 ---- */
 window._squareSearchKeyword = '';
-window._squareFilterCategory = '全部';
-window._squareFilterCategories = ['全部'];
-window._squareBatchOffset = 0;
 
-function getSquareFilteredItems(items) {
-  const kw = (window._squareSearchKeyword || '').trim().toLowerCase();
-  const cat = window._squareFilterCategory || '全部';
-  return (items || []).filter(item => {
-    if (!item) return false;
-    if (cat !== '全部' && (item.category || '') !== cat) return false;
-    if (!kw) return true;
-    const hay = `${item.title || ''} ${item.sub || ''} ${item.category || ''}`.toLowerCase();
-    return hay.indexOf(kw) !== -1;
-  });
+const SQUARE_TAB_CATALOG = [
+  { id: 'recommend', label: '推荐', mode: 'all' },
+  { id: 'hot', label: '最热', mode: 'hot' },
+  { id: 'fresh', label: '最新', mode: 'fresh' },
+  { id: 'classic', label: '经典', mode: 'cat', cat: '精选' },
+  { id: 'gufeng', label: '古风', mode: 'cat', cat: '古风' },
+  { id: 'huayu', label: '华语', mode: 'cat', cat: '华语' },
+  { id: 'pop', label: '流行', mode: 'cat', cat: '流行' },
+  { id: 'folk', label: '民谣', mode: 'cat', cat: '民谣' },
+  { id: 'rock', label: '摇滚', mode: 'cat', cat: '摇滚' },
+  { id: 'light', label: '轻音乐', mode: 'cat', cat: '轻音乐' },
+  { id: 'cure', label: '治愈', mode: 'cat', cat: '治愈' }
+];
+
+const SQUARE_DEFAULT_TAB_IDS = ['recommend', 'hot', 'fresh'];
+window._squareTabIds = SQUARE_DEFAULT_TAB_IDS.slice();
+window._squareActiveTab = 'recommend';
+
+/* 右上角筛选浮层的分类清单：空字符串代表「全部」 */
+const SQUARE_FILTER_CATS = [
+  { cat: '', label: '全部' },
+  { cat: '精选', label: '精选' },
+  { cat: '古风', label: '古风' },
+  { cat: '华语', label: '华语' },
+  { cat: '流行', label: '流行' },
+  { cat: '民谣', label: '民谣' },
+  { cat: '摇滚', label: '摇滚' },
+  { cat: '轻音乐', label: '轻音乐' },
+  { cat: '治愈', label: '治愈' }
+];
+window._squareFilterCat = '';
+
+(function restoreSquareFilterCat() {
+  try {
+    const raw = localStorage.getItem('lingxi_square_filter_cat');
+    if (raw === null) return;
+    const valid = SQUARE_FILTER_CATS.some(function (c) { return c.cat === raw; });
+    if (valid) window._squareFilterCat = raw;
+  } catch (e) {}
+})();
+
+function getSquareTabDef(id) {
+  for (let i = 0; i < SQUARE_TAB_CATALOG.length; i++) {
+    if (SQUARE_TAB_CATALOG[i].id === id) return SQUARE_TAB_CATALOG[i];
+  }
+  return SQUARE_TAB_CATALOG[0];
 }
 
-function renderSquareFilterMenu(items) {
+function persistSquareTabIds() {
+  try { localStorage.setItem('lingxi_square_tab_ids', JSON.stringify(window._squareTabIds)); } catch (e) {}
+}
+
+function parseSquarePlayCount(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return 0;
+  const num = parseFloat(raw);
+  if (isNaN(num)) return 0;
+  if (raw.indexOf('亿') !== -1) return num * 100000000;
+  if (raw.indexOf('万') !== -1) return num * 10000;
+  return num;
+}
+
+function getSquareItemsForTab(items, tabId) {
+  const base = (items || []).slice();
+  const def = getSquareTabDef(tabId);
+  let list = base;
+  if (def.mode === 'cat') {
+    list = base.filter(function (item) { return item && (item.category || '') === def.cat; });
+  } else if (def.mode === 'hot') {
+    list = base.sort(function (a, b) { return parseSquarePlayCount(b.playCount) - parseSquarePlayCount(a.playCount); });
+  } else if (def.mode === 'fresh') {
+    list = base.reverse();
+  }
+  const cat = window._squareFilterCat || '';
+  if (cat) {
+    list = list.filter(function (item) { return item && (item.category || '') === cat; });
+  }
+  return list;
+}
+
+/* 顶栏中央 tab 条：文字 tab + 墨色细底线，超宽可左右滑动 */
+function renderSquareTabs() {
+  const strip = document.getElementById('squareTabStrip');
+  if (!strip) return;
+  strip.innerHTML = window._squareTabIds.map(function (id) {
+    const def = getSquareTabDef(id);
+    const cls = (id === window._squareActiveTab) ? 'square-tab active' : 'square-tab';
+    return '<button type="button" class="' + cls + '" data-tab="' + def.id + '" onclick="switchSquareTab(\'' + def.id + '\')">' + escapeHtml(def.label) + '</button>';
+  }).join('');
+  syncSquareTabInk();
+}
+
+/* 切换后把当前栏目滚入可视区域中间 */
+function syncSquareTabInk() {
+  const strip = document.getElementById('squareTabStrip');
+  const scroller = document.getElementById('squareTabScroll');
+  if (!strip || !scroller || scroller.clientWidth <= 0) return;
+  const active = strip.querySelector('.square-tab.active');
+  if (!active) return;
+  const target = active.offsetLeft - (scroller.clientWidth - active.offsetWidth) / 2;
+  if (Math.abs(scroller.scrollLeft - Math.max(0, target)) > 4) {
+    scroller.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+  }
+}
+
+function switchSquareTab(id) {
+  if (window._squareTabIds.indexOf(id) === -1) return;
+  const changed = id !== window._squareActiveTab;
+  window._squareActiveTab = id;
+  renderSquareTabs();
+  renderPlaylistSquare();
+  if (changed) {
+    const scroller = document.querySelector('.square-grid-scroll');
+    if (scroller) scroller.scrollTop = 0;
+  }
+}
+
+function switchSquareTabByOffset(offset) {
+  const ids = window._squareTabIds || [];
+  if (ids.length < 2) return;
+  const idx = ids.indexOf(window._squareActiveTab);
+  const next = ids[(idx + offset + ids.length) % ids.length];
+  if (next && next !== window._squareActiveTab) switchSquareTab(next);
+}
+
+/* 右上角筛选按钮：选一个分类过滤当前栏目 */
+function renderSquareFilterMenu() {
   const menu = document.getElementById('squareFilterMenu');
-  const label = document.getElementById('squareFilterLabel');
-  const cats = ['全部'];
-  (items || []).forEach(item => {
-    const c = (item && item.category) ? String(item.category).trim() : '';
-    if (c && cats.indexOf(c) === -1) cats.push(c);
-  });
-  window._squareFilterCategories = cats;
-  if (cats.indexOf(window._squareFilterCategory) === -1) window._squareFilterCategory = '全部';
-  if (label) label.textContent = window._squareFilterCategory;
   if (!menu) return;
-  menu.innerHTML = cats.map((cat, i) => `
-    <div class="square-filter-option${cat === window._squareFilterCategory ? ' active' : ''}" onclick="selectSquareFilterByIndex(${i}, event)">
-      <span class="square-filter-option-text">${escapeHtml(cat)}</span>
-      <svg class="square-filter-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="20 6 9 17 4 12"/>
-      </svg>
-    </div>
-  `).join('');
+  const caption = '<div class="square-nav-menu-caption">按分类筛选歌单</div>';
+  menu.innerHTML = caption + SQUARE_FILTER_CATS.map(function (def) {
+    const on = (window._squareFilterCat || '') === def.cat;
+    return '<div class="square-nav-option' + (on ? ' active' : '') + '" onclick="selectSquareFilterCat(\'' + def.cat + '\', event)">' +
+      '<span class="square-nav-option-text">' + escapeHtml(def.label) + '</span>' +
+      '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+      '</div>';
+  }).join('');
 }
 
 function toggleSquareFilterMenu(event) {
   if (event) event.stopPropagation();
   const menu = document.getElementById('squareFilterMenu');
-  const entry = document.getElementById('squareFilterEntry');
   if (!menu) return;
   const willOpen = !menu.classList.contains('open');
-  menu.classList.toggle('open', willOpen);
-  if (entry) entry.classList.toggle('open', willOpen);
+  if (willOpen) {
+    renderSquareFilterMenu();
+    menu.classList.add('open');
+    menu.scrollTop = 0;
+  } else {
+    menu.classList.remove('open');
+  }
 }
 
 function closeSquareFilterMenu() {
   const menu = document.getElementById('squareFilterMenu');
-  const entry = document.getElementById('squareFilterEntry');
   if (menu) menu.classList.remove('open');
-  if (entry) entry.classList.remove('open');
 }
 
-function selectSquareFilterByIndex(idx, event) {
+function selectSquareFilterCat(cat, event) {
   if (event) event.stopPropagation();
-  const cats = window._squareFilterCategories || ['全部'];
-  window._squareFilterCategory = cats[idx] || '全部';
+  window._squareFilterCat = cat || '';
+  try { localStorage.setItem('lingxi_square_filter_cat', window._squareFilterCat); } catch (e) {}
   closeSquareFilterMenu();
-  renderPlaylistSquare();
-  const gridScroll = document.querySelector('.square-grid-scroll');
-  if (gridScroll) gridScroll.scrollTop = 0;
-}
-
-function handleSquareSearchInput(value) {
-  window._squareSearchKeyword = value || '';
-  const clearBtn = document.getElementById('squareSearchClearBtn');
-  if (clearBtn) clearBtn.classList.toggle('show', Boolean((value || '').trim()));
-  renderPlaylistSquare();
-}
-
-function clearSquareSearch() {
-  const input = document.getElementById('squareSearchInput');
-  if (input) {
-    input.value = '';
-    input.focus();
-  }
-  window._squareSearchKeyword = '';
-  const clearBtn = document.getElementById('squareSearchClearBtn');
-  if (clearBtn) clearBtn.classList.remove('show');
+  const scroller = document.querySelector('.square-grid-scroll');
+  if (scroller) scroller.scrollTop = 0;
   renderPlaylistSquare();
 }
 
 document.addEventListener('click', function () {
   if (typeof closeSquareFilterMenu === 'function') closeSquareFilterMenu();
 });
+
+/* 顶栏栏目 tab 已禁用左右滑动切换，只保留点击切换 */
 
 function getSquareAuthorName(item) {
   const raw = (item && item.sub) ? String(item.sub).trim() : '';
@@ -3099,23 +3186,18 @@ function renderPlaylistSquare() {
   const container = document.getElementById('squareGridContainer');
   if (!container) return;
 
-  let allItems = getPlaylistSquareDatasets();
-  const batchOffset = window._squareBatchOffset || 0;
-  if (batchOffset > 0 && allItems.length > 1) {
-    const off = batchOffset % allItems.length;
-    allItems = allItems.slice(off).concat(allItems.slice(0, off));
+  if (window._squareTabIds.indexOf(window._squareActiveTab) === -1) {
+    window._squareActiveTab = window._squareTabIds[0] || 'recommend';
   }
-  renderSquareFilterMenu(allItems);
+  renderSquareTabs();
 
-  const visibleItems = getSquareFilteredItems(allItems);
+  const allItems = getPlaylistSquareDatasets();
+  const visibleItems = getSquareItemsForTab(allItems, window._squareActiveTab);
   window._squareItemsCache = visibleItems;
 
-  const clearBtn = document.getElementById('squareSearchClearBtn');
-  if (clearBtn) clearBtn.classList.toggle('show', Boolean((window._squareSearchKeyword || '').trim()));
 
   if (visibleItems.length === 0) {
-    const filtered = Boolean((window._squareSearchKeyword || '').trim()) || (window._squareFilterCategory || '全部') !== '全部';
-    container.innerHTML = `<div class="square-empty-state">${filtered ? '没有找到相关歌单' : '暂无精选歌单'}</div>`;
+    container.innerHTML = `<div class="square-empty-state">暂无该分类的歌单</div>`;
     return;
   }
 
@@ -3143,28 +3225,8 @@ function renderPlaylistSquare() {
   `).join('');
 }
 
-/* 顶栏换一批：整体轮换歌单批次，保留当前搜索词与分类筛选 */
-function rotateSquarePlaylistBatch(event) {
-  if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
-  closeSquareFilterMenu();
-  const total = (getPlaylistSquareDatasets() || []).length;
-  if (total > 1) {
-    const step = Math.min(3, total - 1);
-    window._squareBatchOffset = ((window._squareBatchOffset || 0) + step) % total;
-  }
-  renderPlaylistSquare();
-  const scroller = document.querySelector('.square-grid-scroll');
-  if (scroller) scroller.scrollTop = 0;
-  const btn = document.getElementById('squareRefreshBtn');
-  if (btn) {
-    btn.classList.remove('is-spinning');
-    void btn.offsetWidth;
-    btn.classList.add('is-spinning');
-    setTimeout(() => btn.classList.remove('is-spinning'), 520);
-  }
-}
-
-function handleSquareCardClick(idx) {  const item = window._squareItemsCache && window._squareItemsCache[idx];
+function handleSquareCardClick(idx) {
+  const item = window._squareItemsCache && window._squareItemsCache[idx];
   if (item && typeof item.action === 'function') {
     item.action();
   }
