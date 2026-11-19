@@ -1310,7 +1310,7 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
         <div class="discover-section-title-wrap" onclick="playDiscoverSection(${secIdx})">
           <span class="discover-section-title">${escapeHtml(sec.title)}</span>
         </div>
-        <button class="discover-section-enter-btn ripple-btn" onclick="event.stopPropagation(); playDiscoverSection(${secIdx})" title="播放全部">
+        <button class="discover-section-enter-btn" onclick="event.stopPropagation(); playDiscoverSection(${secIdx})" title="播放全部">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18.5L15.5 12.5C15.8 12.2 15.8 11.8 15.5 11.5L9.5 5.5"/></svg>
         </button>
       </div>
@@ -1734,9 +1734,6 @@ function buildDiscoverPlaylistShelfHtml() {
       <div class="discover-section-header">
         <div class="discover-section-title-wrap" onclick="switchHomeNavTab('square')">
           <span class="discover-section-title">推荐歌单</span>
-          <span class="discover-section-chevron">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-          </span>
         </div>
       </div>
       <div class="discover-playlists-scroll" id="discoverPlaylistsScrollContainer">

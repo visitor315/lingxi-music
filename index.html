@@ -488,7 +488,7 @@ background: rgba(255, 255, 255, 0.08);
 /* ================== 灵犀推荐模块样式（对齐网易云主界面层次秩序与宣纸水墨质感） ================== */
 .discover-hero-section {
 width: 100%;
-padding: 6px 0 4px;
+padding: 6px 0 16px;
 }
 .hero-cards-scroll {
 display: flex;
@@ -625,7 +625,7 @@ flex-direction: column;
 .discover-section-header {
 display: flex;
 align-items: center;
-justify-content: space-between;
+justify-content: flex-start;
 padding: 14px 16px 10px;
 }
 .discover-section-title-wrap {
@@ -644,13 +644,13 @@ letter-spacing: -0.2px;
 /* 分区标题行最右端的进入键：复用返回键形状水平翻转（细线尖角箭头指向右），
 34px 透明圆、图标 20px、描边 1.4，与项目 fine-back 同一视觉语言；按压只降透明度绝不缩放 */
 .discover-section-enter-btn {
-width: 34px;
-height: 34px;
+width: 28px;
+height: 28px;
 display: flex;
 align-items: center;
 justify-content: center;
 padding: 0;
-margin: 0 -8px 0 0;
+margin: 0 0 0 -4px;
 background: transparent;
 border: none;
 border-radius: 50%;
@@ -662,19 +662,14 @@ transition: opacity 0.12s ease;
 -webkit-tap-highlight-color: transparent !important;
 }
 .discover-section-enter-btn svg {
-width: 20px;
-height: 20px;
+width: 16px;
+height: 16px;
 stroke-width: 1.4 !important;
 flex-shrink: 0;
 }
 .discover-section-enter-btn:active {
 opacity: 0.55;
 transform: none !important;
-}
-.discover-section-chevron {
-color: var(--ink-dark);
-display: inline-flex;
-align-items: center;
 }
 /* 推荐横滑三行歌单流（右侧露出一截下一列） */
 .discover-columns-scroll {
@@ -1095,7 +1090,7 @@ padding-bottom: 24px;
 display: flex;
 align-items: center;
 gap: 14px;
-padding: 9px 0;
+padding: 13px 0;
 cursor: pointer;
 background: transparent;
 -webkit-tap-highlight-color: transparent;
@@ -1199,6 +1194,7 @@ display: flex;
 flex: 1;
 overflow-y: auto;
 -webkit-overflow-scrolling: touch;
+padding-top: 14px;
 padding-bottom: calc(76px + var(--safe-bottom, 0px));
 }
 .view-library-page .song-list-panel::-webkit-scrollbar { display: none; }
@@ -14788,7 +14784,7 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
         <div class="discover-section-title-wrap" onclick="playDiscoverSection(${secIdx})">
           <span class="discover-section-title">${escapeHtml(sec.title)}</span>
         </div>
-        <button class="discover-section-enter-btn ripple-btn" onclick="event.stopPropagation(); playDiscoverSection(${secIdx})" title="播放全部">
+        <button class="discover-section-enter-btn" onclick="event.stopPropagation(); playDiscoverSection(${secIdx})" title="播放全部">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18.5L15.5 12.5C15.8 12.2 15.8 11.8 15.5 11.5L9.5 5.5"/></svg>
         </button>
       </div>
@@ -15212,9 +15208,6 @@ function buildDiscoverPlaylistShelfHtml() {
       <div class="discover-section-header">
         <div class="discover-section-title-wrap" onclick="switchHomeNavTab('square')">
           <span class="discover-section-title">推荐歌单</span>
-          <span class="discover-section-chevron">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-          </span>
         </div>
       </div>
       <div class="discover-playlists-scroll" id="discoverPlaylistsScrollContainer">
