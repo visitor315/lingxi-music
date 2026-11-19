@@ -29,10 +29,10 @@ body.night .view-playlist-detail {
   box-shadow: none !important;
 }
 
-/* 顶栏导航：与封面取色渐变背景完全一体，柔白图标 */
+/* 顶栏导航：与封面取色渐变背景完全一体，柔白图标，左右图标外缘距屏严格对称（~18.6px） */
 .playlist-header-nav {
   height: calc(48px + var(--safe-top, 24px));
-  padding: var(--safe-top, 24px) 12px 0 0;
+  padding: var(--safe-top, 24px) 1px 0 5px;
   display: flex; align-items: center; justify-content: space-between;
   flex-shrink: 0; z-index: 10; position: relative;
   background: transparent;
@@ -426,7 +426,7 @@ body.night .playlist-total-count-label {
   margin-top: 0 !important;
   position: relative;
   z-index: 2;
-  padding: 8px 18px calc(88px + var(--safe-bottom, 20px));
+  padding: 8px 18px calc(124px + var(--safe-bottom, 20px));
   display: flex;
   flex-direction: column;
   box-shadow: none !important;
@@ -1285,3 +1285,69 @@ body.night .edit-cover-thumbnail {
 }
 .edit-cell-textarea::placeholder { color: var(--ink-light); }
 
+/* 歌单详情页极简空态（沉底大圆角胶囊按钮，居中留白） */
+#playlistSongsBox.is-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.playlist-empty-state {
+  flex: 1;
+  padding: 20px 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+.playlist-empty-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 16px;
+}
+.playlist-empty-icon {
+  color: #FFFFFF;
+  opacity: 0.42;
+  margin-bottom: 10px;
+}
+.playlist-empty-text {
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.56);
+}
+.playlist-empty-bottom {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 12px;
+}
+.playlist-empty-primary-btn {
+  width: 100%;
+  max-width: none;
+  height: 48px;
+  border-radius: 9999px !important;
+  border: none;
+  background: rgba(255, 255, 255, 0.94);
+  color: #161718;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.playlist-empty-sub-btn {
+  margin-top: 10px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 13px;
+  padding: 6px 12px;
+  cursor: pointer;
+}

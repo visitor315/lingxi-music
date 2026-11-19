@@ -1,10 +1,32 @@
-/* ================== 6. 我的主页 (Spotify 风格沉浸式水墨宣纸架构) ================== */
+﻿/* ================== 6. 我的主页 (水墨宣纸沉浸个人中心) ================== */
+/* 我的页面全屏通顶：将外层顶部栏透明悬浮于水墨背景之上 */
+body.on-mine-view .listen-header-bar,
+body.apk-mode.on-mine-view .listen-header-bar {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 50 !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
+}
+body.on-mine-view .xianyin-content-scroll,
+body.apk-mode.on-mine-view .xianyin-content-scroll {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 100% !important;
+}
+
 .view-settings-page {
   display: none;
   flex-direction: column;
+  position: relative;
   height: 100% !important;
   box-sizing: border-box !important;
-  padding: 0 !important;
+  padding: calc(var(--safe-top, 38px) + 54px) 0 0 !important;
   gap: 0;
   overflow-y: auto !important;
   overflow-x: hidden !important;
@@ -25,53 +47,114 @@ body.night .view-settings-page {
   background: var(--bg-page) !important;
 }
 
-/* 1. 居中沉浸 Profile Hero：大头像、昵称、药丸按钮、三列统计（致密一体黄金节奏） */
-.mine-spotify-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 6px 20px 0;
-  text-align: center;
-  flex-shrink: 0;
-  box-sizing: border-box;
+/* 1. 顶部宣纸水墨纯色柔和渐变背景（通顶包含顶部栏，无图片） */
+.mine-hero-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--safe-top, 38px) + 235px);
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(218, 214, 204, 0.62) 0%, rgba(235, 232, 224, 0.36) 58%, var(--bg-page, #F5F5F2) 100%);
+}
+body.night .mine-hero-backdrop {
+  background: linear-gradient(180deg, rgba(44, 43, 40, 0.88) 0%, rgba(28, 28, 26, 0.48) 60%, var(--bg-page, #141413) 100%);
 }
 
-/* 2.1 居中大头像 (精致缩小 86px, 无描边纯净圆弧, 减小上方间距至 18px) */
-.mine-spotify-avatar-wrap {
-  width: 86px;
-  height: 86px;
+/* 2. 顶部栏：听歌总时长（右侧对齐） */
+.mine-topbar {
   position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 10px 18px 2px;
   flex-shrink: 0;
-  cursor: pointer;
-  margin: 18px auto 16px;
-  display: block;
-  border-radius: 50%;
 }
-.mine-spotify-avatar-inner {
-  width: 100%;
-  height: 100%;
+.mine-topbar-right-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.mine-listen-stat {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 4px 2px 4px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mine-listen-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-gray, #7B7974);
+  line-height: 1.2;
+}
+.mine-listen-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  margin-top: 2px;
+}
+.mine-listen-num {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--ink-black);
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+}
+.mine-listen-unit {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-black);
+}
+.mine-listen-chevron {
+  color: var(--ink-gray, #7B7974);
+  display: inline-flex;
+  margin-top: 2px;
+}
+body.night .mine-listen-num,
+body.night .mine-listen-unit {
+  color: #FAF9F5;
+}
+body.night .mine-listen-label,
+body.night .mine-listen-chevron {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* 3. 个人资料水平区 */
+.mine-profile-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px 14px;
+  flex-shrink: 0;
+}
+.mine-avatar-wrap {
+  width: 66px;
+  height: 66px;
   border-radius: 50%;
   overflow: hidden;
+  flex-shrink: 0;
+  cursor: pointer;
+  background: #D97757;
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #D97757 !important;
-  color: #FFFFFF !important;
-  border: none !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: none !important;
 }
-body.night .mine-spotify-avatar-inner {
-  background: #D97757 !important;
-  color: #FFFFFF !important;
-  border: none !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-}
-.mine-spotify-avatar-inner img {
+.mine-avatar-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 50%;
   display: block;
 }
 .mine-avatar-fallback {
@@ -82,271 +165,384 @@ body.night .mine-spotify-avatar-inner {
   justify-content: center;
 }
 .mine-avatar-fallback svg {
-  width: 42px !important;
-  height: 42px !important;
+  width: 34px !important;
+  height: 34px !important;
 }
-
-/* 2.2 居中大昵称（字号缩小至 19px，饱满克制） */
-.mine-spotify-name-row {
+.mine-profile-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.mine-name-line {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 8px;
   cursor: pointer;
+  min-width: 0;
 }
-.mine-spotify-username {
-  font-size: 17px;
-  font-weight: 400;
+.mine-username {
+  font-size: 19px;
+  font-weight: 600;
   color: var(--ink-black);
-  letter-spacing: -0.15px;
-  line-height: 1.15;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-body.night .mine-spotify-username {
+body.night .mine-username {
   color: #FAF9F5;
 }
-
-/* 2.3 居中药丸编辑按钮（高度 29px，左右 19px，字号 12.5px，距昵称 12px） */
-.mine-spotify-action-row {
-  margin-top: 12px;
+.mine-login-row {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  margin-top: -3px;
 }
-.mine-spotify-edit-btn {
-  height: 29px;
-  padding: 0 19px;
-  border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  background: transparent;
-  color: var(--ink-black);
-  font-size: 12.5px;
+.mine-login-pill {
+  flex-shrink: 0;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(22, 23, 24, 0.34) !important;
+  background: transparent !important;
+  color: #161718 !important;
+  font-size: 11.5px;
   font-weight: 500;
-  cursor: pointer;
+  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  letter-spacing: 0.1px;
-  transition: background 0.15s ease, opacity 0.15s ease;
-  box-sizing: border-box;
-}
-.mine-spotify-edit-btn:active {
-  background: rgba(0, 0, 0, 0.05);
-  opacity: 0.85;
-}
-body.night .mine-spotify-edit-btn {
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #FAF9F5;
-}
-body.night .mine-spotify-edit-btn:active {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-/* 2.4 三列横向数据指标栏（距编辑资料间距 22px） */
-.mine-spotify-stats-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  column-gap: 28px;
-  width: 100%;
-  max-width: 380px;
-  margin: 22px auto 0;
-  padding: 0 16px;
-  box-sizing: border-box;
-}
-.mine-spotify-stat-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  padding: 2px 4px;
   cursor: pointer;
-  border-radius: 8px;
-  transition: opacity 0.15s ease;
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
-.mine-spotify-stat-col:nth-child(2) {
-  padding: 2px 12px;
+body.night .mine-login-row {
+  display: flex;
+  align-items: center;
+  margin-top: -3px;
 }
-.mine-spotify-stat-col:active {
-  opacity: 0.7;
-}
-.mine-spotify-stat-col .stat-num {
-  font-size: 19px;
-  font-weight: 400;
-  color: var(--ink-black);
-  line-height: 1.1;
-}
-body.night .mine-spotify-stat-col .stat-num {
+.mine-login-pill {
+  border-color: rgba(255, 255, 255, 0.36);
   color: #FAF9F5;
 }
-.mine-spotify-stat-col .stat-lbl {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-gray);
-  letter-spacing: 0.6px;
-  line-height: 1.1;
-  margin-top: 2px;
+.mine-stats-line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
 }
-body.night .mine-spotify-stat-col .stat-lbl {
+.mine-stat-inline {
+  font-size: 13px;
+  color: var(--ink-gray, #7B7974);
+  cursor: pointer;
+  padding: 2px 4px;
+  margin-left: -4px;
+  border-radius: 6px;
+  user-select: none;
+}
+.mine-stat-inline strong {
+  font-weight: 600;
+  color: var(--ink-black);
+}
+body.night .mine-stat-inline {
   color: rgba(255, 255, 255, 0.6);
 }
-
-/* 3. 公开歌单区块 (Public playlists) - 水平居中对齐，舒展上下边距 */
-.mine-spotify-playlists-section {
-  width: 100%;
-  box-sizing: border-box;
-  margin-top: 26px;
-  padding: 0 0 20px;
-  flex-shrink: 0;
-}
-.mine-spotify-section-head {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  margin-bottom: 16px;
-  padding: 0 20px;
-}
-.mine-spotify-section-title {
-  font-size: 16.5px;
-  font-weight: 700;
-  color: var(--ink-black);
-  letter-spacing: -0.15px;
-  text-align: center;
-  line-height: 1.2;
-}
-body.night .mine-spotify-section-title {
+body.night .mine-stat-inline strong {
   color: #FAF9F5;
 }
 
-/* 3.1 歌单条目列表（垂直间距致密设为 12px） */
-.mine-spotify-playlists-list {
+/* 4. 双栏水墨功能按钮 */
+.mine-quick-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 2px 18px 14px;
+  flex-shrink: 0;
+}
+.mine-quick-card {
+  height: 46px;
+  border: none;
+  border-radius: 14px;
+  background: var(--card-bg, #FFFFFF);
+  color: var(--ink-black);
+  font-size: 14.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  -webkit-tap-highlight-color: transparent;
+}
+body.night .mine-quick-card {
+  background: rgba(255, 255, 255, 0.065);
+  color: #FAF9F5;
+  box-shadow: none;
+}
+
+/* 5. 横向标签栏 */
+.mine-tabs-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 18px 0;
+  flex-shrink: 0;
+}
+.mine-tabs-group {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mine-tabs-group::-webkit-scrollbar { display: none; }
+.mine-tabs-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-bottom: 4px;
+}
+.mine-history-clear-row {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 0 10px;
+}
+.mine-tabs-bar::-webkit-scrollbar { display: none; }
+.mine-tab-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 8px 2px 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-gray, #7B7974);
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.mine-tab-btn.active {
+  color: var(--ink-black);
+  font-weight: 600;
+}
+.mine-tab-btn.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--ink-black);
+}
+body.night .mine-tab-btn {
+  color: rgba(255, 255, 255, 0.55);
+}
+body.night .mine-tab-btn.active {
+  color: #FAF9F5;
+}
+body.night .mine-tab-btn.active::after {
+  background: #FAF9F5;
+}
+
+/* 6. 标签内容容器 */
+.mine-tab-panels {
+  position: relative;
+  z-index: 2;
+  padding: 18px 18px 16px;
+  flex-shrink: 0;
+}
+.mine-tab-panel {
+  display: none;
+  flex-direction: column;
+}
+.mine-tab-panel.active {
+  display: flex;
+}
+
+.mine-section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0 12px;
+}
+.mine-sub-section-head {
+  margin-top: 20px;
+}
+.mine-section-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-gray, #7B7974);
+}
+body.night .mine-section-title {
+  color: rgba(255, 255, 255, 0.6);
+}
+.mine-section-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mine-icon-action {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--ink-black);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+body.night .mine-icon-action {
+  color: #FAF9F5;
+}
+.mine-text-action {
+  border: none;
+  background: transparent;
+  color: var(--ink-black);
+  font-size: 13.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  margin: -4px -6px;
+  border-radius: 9999px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+body.night .mine-text-action {
+  color: #FAF9F5;
+}
+
+/* 列表项：歌单 / 快捷入口 / 推荐 / 历史 / 下载 */
+.mine-list-stack {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.mine-spotify-playlist-item {
+.mine-list-row {
   display: flex;
   align-items: center;
-  padding: 0 20px;
   gap: 14px;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: 12px;
   cursor: pointer;
-  background: transparent;
-  transition: background 0.15s ease;
   user-select: none;
+  position: relative;
+  overflow: hidden;
   -webkit-tap-highlight-color: transparent;
-  box-sizing: border-box;
 }
-.mine-spotify-playlist-item:active {
-  background: rgba(0, 0, 0, 0.04);
-}
-body.night .mine-spotify-playlist-item:active {
-  background: rgba(255, 255, 255, 0.05);
-}
-.mine-spotify-playlist-cover {
-  width: 54px;
-  height: 54px;
-  border-radius: 4px;
+.mine-row-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 3px;
+  flex-shrink: 0;
   object-fit: cover;
-  flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-  background: #E0DDD5;
-}
-body.night .mine-spotify-playlist-cover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  background: #252422;
-}
-.mine-spotify-playlist-cover-placeholder {
-  width: 54px;
-  height: 54px;
-  border-radius: 4px;
-  flex-shrink: 0;
-  background: #E8E5DD;
+  background: #E7E4DC;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--ink-gray);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  color: var(--ink-black);
+  overflow: hidden;
 }
-body.night .mine-spotify-playlist-cover-placeholder {
-  background: #252422;
-  color: rgba(255, 255, 255, 0.4);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+body.night .mine-row-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  color: #FAF9F5;
 }
-
-/* 3.2 歌单文字区域（两行垂直紧贴 2px，整体与 54px 封面绝对垂直居中） */
-.mine-spotify-playlist-info {
+.mine-row-thumb-fav {
+  background: #6F6E6A;
+  color: #FFFFFF;
+}
+body.night .mine-row-thumb-fav {
+  background: #52514E;
+  color: #FFFFFF;
+}
+.mine-row-thumb-ink {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--ink-black);
+}
+body.night .mine-row-thumb-ink {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FAF9F5;
+}
+.mine-row-info {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
 }
-.mine-spotify-playlist-title {
+.mine-row-title {
   font-size: 15.5px;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--ink-black);
-  letter-spacing: -0.1px;
+  line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1.25;
 }
-body.night .mine-spotify-playlist-title {
+body.night .mine-row-title {
   color: #FAF9F5;
 }
-.mine-spotify-playlist-sub {
-  font-size: 13px;
-  color: var(--ink-gray);
+.mine-row-sub {
+  font-size: 12.5px;
+  color: var(--ink-gray, #7B7974);
+  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1.2;
 }
-body.night .mine-spotify-playlist-sub {
-  color: rgba(255, 255, 255, 0.6);
+body.night .mine-row-sub {
+  color: rgba(255, 255, 255, 0.56);
 }
-
-/* 3.3 「查看全部」紧凑小巧胶囊水波纹与浅色文字 */
-.mine-spotify-see-all-wrap {
-  margin-top: 18px;
-  padding: 0 20px;
-  text-align: left;
-}
-.mine-spotify-see-all-btn {
+.mine-row-play-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   border: none;
-  background: transparent;
-  padding: 3px 8px;
-  margin-left: -8px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  color: rgba(0, 0, 0, 0.65) !important;
-  cursor: pointer;
+  background: rgba(0, 0, 0, 0.055);
+  color: var(--ink-black);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  line-height: 1.2;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.15s ease;
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 0;
 }
-.mine-spotify-see-all-btn span {
-  color: inherit !important;
+body.night .mine-row-play-btn {
+  background: rgba(255, 255, 255, 0.09);
+  color: #FAF9F5;
 }
-.mine-spotify-see-all-btn:focus {
-  outline: none;
+.mine-empty-hint {
+  padding: 28px 12px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--ink-gray, #7B7974);
 }
-.mine-spotify-see-all-btn:active {
-  opacity: 1 !important;
-  color: rgba(0, 0, 0, 0.65) !important;
-  background: rgba(0, 0, 0, 0.05);
-}
-body.night .mine-spotify-see-all-btn {
-  color: rgba(255, 255, 255, 0.72) !important;
-}
-body.night .mine-spotify-see-all-btn:active {
-  opacity: 1 !important;
-  color: rgba(255, 255, 255, 0.72) !important;
-  background: rgba(255, 255, 255, 0.08);
+body.night .mine-empty-hint {
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .settings-group-header, .sub-group-header, .subpage-group-title-standard {
@@ -635,7 +831,7 @@ body.night .blue-toggle-switch { background: #383834; }
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 42;
+  z-index: 48;
   display: flex;
   flex-direction: column;
   pointer-events: none;

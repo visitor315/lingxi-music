@@ -733,6 +733,9 @@ async function downloadSongFile(song) {
   const filename = `${safeArtist} - ${safeTitle}.mp3`;
 
   toast(`正在下载《${song.title}》...`);
+  if (typeof recordMineDownloadHistory === 'function') {
+    recordMineDownloadHistory(song);
+  }
 
   // 1. 获取真实支持 CORS 的 CDN 链接
   let downloadUrl = song.fileUrl;

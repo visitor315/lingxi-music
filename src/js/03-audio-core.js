@@ -399,6 +399,9 @@ function playSongAtQueue(idx) {
   if (VINYL_ALBUMS[0]) {
     VINYL_ALBUMS[0].songs = ALL_LIBRARY_SONGS;
   }
+  if (typeof recordMinePlayHistory === 'function') {
+    recordMinePlayHistory(song);
+  }
   persistData();
 
   stopPlaybackLoop();

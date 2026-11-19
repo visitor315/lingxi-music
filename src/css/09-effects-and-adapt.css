@@ -415,11 +415,13 @@ body.night .fine-back svg {
 
 /* ================= 首页全屏沉浸一体化转场（心选与发现整屏左滑同步入场） ================= */
 
-/* 1. 首页处于激活状态时（心选与发现），Header 永久保持绝对悬浮定位，绝不在切换时在 relative/absolute 之间跳变引起布局颠簸 */
+/* 1. 首页与我的页面处于激活状态时，Header 永久保持绝对悬浮透明定位，将顶部栏完全融入背景 */
 body.on-home-view .listen-header-bar,
 body.apk-mode.on-home-view .listen-header-bar,
 body.home-on-fav .listen-header-bar,
-body.apk-mode.home-on-fav .listen-header-bar {
+body.apk-mode.home-on-fav .listen-header-bar,
+body.on-mine-view .listen-header-bar,
+body.apk-mode.on-mine-view .listen-header-bar {
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
@@ -428,17 +430,24 @@ body.apk-mode.home-on-fav .listen-header-bar {
   box-sizing: border-box !important;
 }
 
-/* 首页模式下，主滚动容器撑满屏幕全高（0 到 100%），心选与发现各自独立滚动 */
+/* 首页与我的页面模式下，主滚动容器撑满屏幕全高（0 到 100%） */
 body.on-home-view .xianyin-content-scroll,
 body.apk-mode.on-home-view .xianyin-content-scroll,
 body.home-on-fav .xianyin-content-scroll,
-body.apk-mode.home-on-fav .xianyin-content-scroll {
+body.apk-mode.home-on-fav .xianyin-content-scroll,
+body.on-mine-view .xianyin-content-scroll,
+body.apk-mode.on-mine-view .xianyin-content-scroll {
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
   bottom: 0 !important;
   height: 100% !important;
+}
+
+body.on-mine-view .view-settings-page,
+body.apk-mode.on-mine-view .view-settings-page {
+  padding-top: calc(var(--safe-top, 38px) + 52px) !important;
 }
 
 /* 发现页面自身通顶浅色宣纸背景，自带顶部与底部内边距，滚动顺畅 */
@@ -448,11 +457,13 @@ body.apk-mode.home-on-fav .xianyin-content-scroll {
   padding-bottom: calc(122px + var(--safe-bottom, 0px)) !important;
 }
 
-/* 首页 Header 永久保持完全通透，绝不在切 Tab 瞬间赋加或撤销任何背景色，物理级彻底杜绝闪白 */
+/* 首页与我的页面 Header 永久保持完全通透，绝不在切 Tab 瞬间赋加或撤销任何背景色，物理级彻底杜绝闪白 */
 body.on-home-view .listen-header-bar,
 body.apk-mode.on-home-view .listen-header-bar,
 body.home-on-fav .listen-header-bar,
 body.apk-mode.home-on-fav .listen-header-bar,
+body.on-mine-view .listen-header-bar,
+body.apk-mode.on-mine-view .listen-header-bar,
 body.delay-mini-player .listen-header-bar {
   background: transparent !important;
 }
@@ -522,6 +533,7 @@ body.home-on-fav .xianyin-bottom-chrome::before {
   pointer-events: none !important;
 }
 
+
 /* 导航上方的歌曲卡片（悬浮迷你播控条）：物理坐标绝对静止，严禁任何上下滑动、位移与淡入淡出动画 */
 .mini-player-float {
   transform: none !important;
@@ -558,3 +570,81 @@ body.home-on-fav .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
   font-weight: 600 !important;
 }
 
+/* 歌单详情页内：使用 ::after 同步 translateX(100% -> 0) 跟随歌单页一起滑入滑出，彻底杜绝 gradient 闪现 */
+.xianyin-bottom-chrome::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6px;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--playlist-bg-bot, #201D1A) 72%, transparent) 14px,
+    color-mix(in srgb, var(--playlist-bg-bot, #201D1A) 96%, transparent) 24px,
+    var(--playlist-bg-bot, #201D1A) 34px,
+    var(--playlist-bg-bot, #201D1A) 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18px, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18px, #000 100%);
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+  will-change: transform;
+}
+body.night .xianyin-bottom-chrome::after {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--playlist-bg-bot-night, #171513) 72%, transparent) 14px,
+    color-mix(in srgb, var(--playlist-bg-bot-night, #171513) 96%, transparent) 24px,
+    var(--playlist-bg-bot-night, #171513) 34px,
+    var(--playlist-bg-bot-night, #171513) 100%
+  );
+}
+body.on-playlist-detail .xianyin-bottom-chrome::after {
+  transform: translateX(0);
+}
+body.on-playlist-detail .xianyin-bottom-nav {
+  position: relative;
+  z-index: 2;
+  background: transparent !important;
+}
+body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-title {
+  color: rgba(255, 255, 255, 0.56) !important;
+}
+body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
+  color: rgba(255, 255, 255, 0.92) !important;
+  font-weight: 600 !important;
+}
+body:not(.home-on-fav):not(.delay-mini-player) .mini-player-float {
+  position: relative;
+  z-index: 2;
+  transition: background-color 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+}
+body.on-playlist-detail .mini-player-float {
+  background-color: color-mix(in srgb, var(--playlist-bg-bot, #201D1A) 82%, #FFFFFF 18%) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22) !important;
+}
+body.night.on-playlist-detail .mini-player-float {
+  background-color: color-mix(in srgb, var(--playlist-bg-bot-night, #171513) 84%, #FFFFFF 16%) !important;
+}
+body.on-playlist-detail .mini-player-title {
+  color: #FAF9F5 !important;
+  transition: color 0.28s ease !important;
+}
+body.on-playlist-detail .mini-player-sep,
+body.on-playlist-detail .mini-player-artist {
+  color: rgba(255, 255, 255, 0.65) !important;
+  transition: color 0.28s ease !important;
+}
+body.on-playlist-detail .mini-ctrl-play-btn,
+body.on-playlist-detail .mini-ctrl-queue-btn,
+body.on-playlist-detail .mini-play-glyph {
+  color: #FAF9F5 !important;
+  transition: color 0.28s ease !important;
+}

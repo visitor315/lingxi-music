@@ -441,78 +441,113 @@
 
 
       <!-- 设置与个人中心：Spotify 风格居中沉浸架构（水墨宣纸美学版） -->
-      <div class="view-settings-page view-mine-spotify" id="paneSettings">
-        <!-- 1. 居中沉浸 Profile Hero：大头像、昵称、编辑资料药丸、三列统计 -->
-        <div class="mine-spotify-hero">
-          <!-- 2.1 居中大头像 -->
-          <div class="mine-spotify-avatar-wrap ripple-btn" id="mineAvatarWrap" onclick="openMineProfileEditModal()" title="点击修改头像与资料">
-            <div class="mine-spotify-avatar-inner">
-              <img class="mine-avatar-img" id="mineProfileAvatarImg" src="" alt="" style="display:none;">
-              <div class="mine-avatar-fallback" id="mineProfileAvatarFallback">
-                <svg width="42" height="42" viewBox="1.5 4.2 21 16.2" fill="none" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round" style="display:block;"><path d="M19.0993 10.6602C20.2113 11.9744 19.98 13.5815 19.9801 15C19.9801 18.9062 14.7132 20 12 20C9.28677 20 4.01994 18.9062 4.01994 15C4.01995 13.5815 3.78875 11.9744 4.90066 10.6602M19.0993 10.6602C18.9048 10.4303 18.6692 10.2094 18.384 10M19.0993 10.6602C19.7993 11.0634 19.9781 9.55469 19.9801 9.0625V7.18761C19.9801 5.56261 18.8629 5.00011 17.9053 5.00011C16.9477 5.00011 15.0324 6.5625 14.394 6.5625C13.6279 6.5625 13.4804 6.40636 12 6.40636C10.5197 6.40636 10.3721 6.5625 9.60601 6.5625C8.9676 6.5625 7.05236 5 6.09476 5C5.13715 5 4.01995 5.5625 4.01995 7.1875V9.0625C4.02188 9.55469 4.20072 11.0634 4.90066 10.6602M4.90066 10.6602C5.09519 10.4303 5.33082 10.2094 5.61599 10"/><path d="M12.8258 16C12.8258 16.1726 12.4647 16.3125 12.0193 16.3125C11.574 16.3125 11.2129 16.1726 11.2129 16C11.2129 15.8274 11.574 15.6875 12.0193 15.6875C12.4647 15.6875 12.8258 15.8274 12.8258 16Z"/><path d="M15.5 13.5938C15.5 14.0252 15.2834 14.375 15.0161 14.375C14.7489 14.375 14.5323 14.0252 14.5323 13.5938C14.5323 13.1623 14.7489 12.8125 15.0161 12.8125C15.2834 12.8125 15.5 13.1623 15.5 13.5938Z"/><path d="M9.5 13.5938C9.5 14.0252 9.28336 14.375 9.01613 14.375C8.74889 14.375 8.53226 14.0252 8.53226 13.5938C8.53226 13.1623 8.74889 12.8125 9.01613 12.8125C9.28336 12.8125 9.5 13.1623 9.5 13.5938Z"/><path d="M22.0004 15.4688C21.5165 15.1562 19.4197 14.375 18.6133 14.375"/><path d="M20.3871 17.9688C19.9033 17.6562 18.7742 16.875 17.9678 16.875"/><path d="M2 15.4688C2.48387 15.1562 4.58065 14.375 5.3871 14.375"/><path d="M3.61279 17.9688C4.09667 17.6562 5.2257 16.875 6.03215 16.875"/></svg>
-              </div>
+      <div class="view-settings-page view-mine-ink" id="paneSettings">
+        <!-- 1. 顶部宣纸水墨渐变背景（无图片，纯色彩过渡并包含顶部栏） -->
+        <div class="mine-hero-backdrop" id="mineHeroBackdrop"></div>
+
+        <!-- 2. 顶部栏：右侧听歌总时长 -->
+        <div class="mine-topbar">
+          <div class="mine-listen-stat ripple-btn" onclick="showMineListenDetail()" title="听歌总时长">
+            <span class="mine-listen-label">听歌总时长</span>
+            <div class="mine-listen-value-row">
+              <span class="mine-listen-num" id="mineListenMinutes">0</span>
+              <span class="mine-listen-unit">分钟</span>
             </div>
-          </div>
-
-          <!-- 2.2 居中大昵称 -->
-          <div class="mine-spotify-name-row" onclick="openMineProfileEditModal()">
-            <span class="mine-spotify-username" id="mineProfileName">灵犀听友</span>
-          </div>
-
-          <!-- 2.3 隐藏备用节点（兼容系统向后取值） -->
-          <span id="mineProfileBio" style="display:none;">净享纯音</span>
-          <span id="mineAccountBadge" style="display:none;"></span>
-
-          <!-- 2.4 编辑个人资料药丸按钮 -->
-          <div class="mine-spotify-action-row">
-            <button type="button" class="mine-spotify-edit-btn ripple-btn" onclick="openMineProfileEditModal()" title="编辑个人资料">
-              <span>编辑资料</span>
-            </button>
-          </div>
-
-          <!-- 2.5 三列横向数据指标栏（原版 1:1 对称分布：歌单 关注 粉丝） -->
-          <div class="mine-spotify-stats-row">
-            <div class="mine-spotify-stat-col ripple-btn" onclick="scrollToMinePlaylists()" title="歌单">
-              <span class="stat-num" id="mineStatPlaylistCount">0</span>
-              <span class="stat-lbl">歌单</span>
-            </div>
-            <div class="mine-spotify-stat-col ripple-btn" onclick="toast('暂无关注作者')" title="关注">
-              <span class="stat-num" id="mineStatFollowing">0</span>
-              <span class="stat-lbl">关注</span>
-            </div>
-            <div class="mine-spotify-stat-col ripple-btn" onclick="toast('暂无粉丝')" title="粉丝">
-              <span class="stat-num" id="mineStatFollowers">0</span>
-              <span class="stat-lbl">粉丝</span>
-            </div>
-          </div>
-          <!-- 隐藏兼容节点，防止旧逻辑报错 -->
-          <span id="mineStatFavCount" style="display:none;">0</span>
-          <span id="mineStatAllCount" style="display:none;">0</span>
-        </div>
-
-        <!-- 3. 公开歌单区块 (Public playlists) -->
-        <div class="mine-spotify-playlists-section" id="minePlaylistsSection">
-          <div class="mine-spotify-section-head">
-            <span class="mine-spotify-section-title">公开歌单</span>
-          </div>
-
-          <!-- 歌单列表项容器 -->
-          <div class="mine-spotify-playlists-list" id="minePlaylistsContainer">
-            <!-- 动态渲染歌单条目：方形封面 + 标题 + 副说明 -->
-          </div>
-
-          <!-- 查看全部按钮 -->
-          <div class="mine-spotify-see-all-wrap" id="mineSeeAllWrap">
-            <button type="button" class="mine-spotify-see-all-btn ripple-btn" id="mineSeeAllBtn" onclick="toggleMinePlaylistsExpanded()">
-              <span>查看全部</span>
-            </button>
+            <span class="mine-listen-chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 10 12 15 17 10"/></svg>
+            </span>
           </div>
         </div>
 
-        <!-- 保留原有辅助节点，防止外部依赖报错 -->
+        <!-- 3. 个人资料水平区：左头像 + 右昵称与三列数据 -->
+        <div class="mine-profile-row">
+          <div class="mine-avatar-wrap ripple-btn" id="mineAvatarWrap" onclick="openMineProfileEditModal()" title="点击修改头像与资料">
+            <img class="mine-avatar-img" id="mineProfileAvatarImg" src="" alt="" style="display:none;">
+            <div class="mine-avatar-fallback" id="mineProfileAvatarFallback"></div>
+          </div>
+
+          <div class="mine-profile-meta">
+            <div class="mine-name-line" onclick="openMineProfileEditModal()">
+              <span class="mine-username" id="mineProfileName">灵犀听友</span>
+            </div>
+            <div class="mine-login-row">
+              <button type="button" class="mine-login-pill ripple-btn" id="mineLoginPill" onclick="event.stopPropagation(); handleMineNeteaseEntry();">点击登录</button>
+            </div>
+            <div class="mine-stats-line">
+              <span class="mine-stat-inline ripple-btn" onclick="switchMineTab('playlists')"><strong id="mineStatPlaylistCount">0</strong> 曲目</span>
+              <span class="mine-stat-inline ripple-btn" onclick="playMineFavoriteSongs()"><strong id="mineStatFavCount">0</strong> 喜欢</span>
+              <span class="mine-stat-inline ripple-btn" onclick="switchMineTab('history')"><strong id="mineStatHistoryCount">0</strong> 足迹</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 隐藏兼容节点，防止外部旧逻辑空指针 -->
+        <span id="mineProfileBio" style="display:none;">净享纯音</span>
+        <span id="mineAccountBadge" style="display:none;"></span>
+        <span id="mineStatFollowing" style="display:none;">0</span>
+        <span id="mineStatFollowers" style="display:none;">0</span>
+        <span id="mineStatAllCount" style="display:none;">0</span>
         <div id="mineFavSubText" style="display:none;"></div>
         <div id="mineSleepTimerSub" style="display:none;"></div>
         <div id="mineAppVerSub" style="display:none;"></div>
+
+        <!-- 4. 横向标签栏（左侧：创建 收藏 历史浏览；右侧：导入与新建图标） -->
+        <div class="mine-tabs-bar" id="mineTabsBar">
+          <div class="mine-tabs-group">
+            <button type="button" class="mine-tab-btn active" data-tab="created" onclick="switchMineTab('created')">
+              <span>创建</span>
+            </button>
+            <button type="button" class="mine-tab-btn" data-tab="collected" onclick="switchMineTab('collected')">
+              <span>收藏</span>
+            </button>
+            <button type="button" class="mine-tab-btn" data-tab="history" onclick="switchMineTab('history')">
+              <span>历史浏览</span>
+            </button>
+          </div>
+          <div class="mine-tabs-actions" id="mineTabsActionsPlaylists">
+            <button type="button" class="mine-icon-action ripple-btn" onclick="openPlaylistImportDialog()" title="导入外部歌单">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                <polyline points="10 17 15 12 10 7"/>
+                <line x1="15" y1="12" x2="3" y2="12"/>
+              </svg>
+            </button>
+            <button type="button" class="mine-icon-action ripple-btn" onclick="openCreatePlaylistPrompt(event)" title="新建歌单">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+          </div>
+          <div class="mine-tabs-actions" id="mineTabsActionsHistory" style="display:none;">
+            <button type="button" class="mine-icon-action ripple-btn" onclick="clearMinePlayHistory()" title="清空历史浏览">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <line x1="10" y1="11" x2="10" y2="17"/>
+                <line x1="14" y1="11" x2="14" y2="17"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. 标签内容容器（已移除内置分组标题） -->
+        <div class="mine-tab-panels">
+          <!-- 5.1 创建 Tab -->
+          <div class="mine-tab-panel active" id="minePanelCreated">
+            <div class="mine-list-stack" id="minePlaylistsContainer"></div>
+          </div>
+
+          <!-- 5.2 收藏 Tab -->
+          <div class="mine-tab-panel" id="minePanelCollected">
+            <div class="mine-list-stack" id="mineCollectedPlaylistsContainer"></div>
+          </div>
+
+          <!-- 5.3 历史浏览 Tab -->
+          <div class="mine-tab-panel" id="minePanelHistory">
+            <div class="mine-list-stack" id="mineHistoryContainer"></div>
+          </div>
+        </div>
       </div>
 
     </div>
