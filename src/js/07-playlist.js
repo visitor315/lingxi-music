@@ -376,6 +376,20 @@ function playCuratedPlaylist() {
   togglePlayCurrentLibraryAlbum();
 }
 
+function shufflePlayCuratedPlaylist() {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  if (!alb || !alb.songs || alb.songs.length === 0) {
+    if (typeof toast === 'function') toast('当前歌单暂无歌曲');
+    return;
+  }
+  const randomIdx = Math.floor(Math.random() * alb.songs.length);
+  if (typeof playMode !== 'undefined') {
+    playMode = 2;
+    if (typeof updatePlayModeUI === 'function') updatePlayModeUI();
+  }
+  playSongFromAlbum(randomIdx);
+}
+
 /* ================== 歌单多选管理系统（方框复选，绝无圆形选中效果） ================== */
 let isMultiSelectActive = false;
 let selectedSongIndices = new Set();
@@ -825,13 +839,8 @@ function renderPlaylistDetailSongsOnly() {
           <div class="multi-select-check-box" onclick="event.stopPropagation(); toggleSongSelection(${sIdx})">
             <svg viewBox="0 0 24 24" class="multi-check-svg"><polyline points="20 6 9 17 4 12"/></svg>
           </div>
-          <div class="song-cover-mini" data-song-id="${escapeHtml(s.id || '')}" data-cover="${escapeHtml(coverUrl)}" onclick="event.stopPropagation(); if(isMultiSelectActive){toggleSongSelection(${sIdx});}else{playSongFromAlbumAndOpenDetail(${sIdx});}" title="${isMultiSelectActive ? '勾选歌曲' : '点击查看详情'}">
-            <div class="static-icon">
-              <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-            </div>
-            ${(useExtractedCover && coverUrl) ? `
-              <img src="${coverUrl}" class="song-cover-thumb" alt="cover" onerror="this.remove()">
-            ` : ''}
+          <div class="song-index-col">
+            <span class="song-index-num">${sIdx + 1}</span>
             <div class="playing-bars ${isCurSong && !isPlaying ? 'paused' : ''}"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
           </div>
           <div class="song-info">
@@ -903,7 +912,7 @@ function applyPlaylistCoverTheme(coverUrl) {
 
   const setDefaultTheme = () => {
     const curNight = document.body.classList.contains('night');
-    detailEl.style.setProperty('--playlist-hero-bg', curNight ? '#1C1C1A' : '#EBE8E2');
+    detailEl.style.setProperty('--playlist-hero-bg', curNight ? '#1E1D1B' : '#2C2B29');
   };
 
   if (!coverUrl) {
@@ -940,9 +949,9 @@ function applyPlaylistCoverTheme(coverUrl) {
         const avgG = gSum / count;
         const avgB = bSum / count;
         const { h, s } = rgbToHslNormalized(avgR, avgG, avgB);
-        const sat = Math.round(Math.min(24, Math.max(8, s * 45)));
-        const dayColor = `hsl(${h}, ${sat}%, 85%)`;
-        const nightColor = `hsl(${h}, ${sat}%, 16%)`;
+        const sat = Math.round(Math.min(26, Math.max(10, s * 42)));
+        const dayColor = `hsl(${h}, ${sat}%, 30%)`;
+        const nightColor = `hsl(${h}, ${sat}%, 18%)`;
         
         playlistHeroThemeCache.set((coverUrl || '') + '_day', dayColor);
         playlistHeroThemeCache.set((coverUrl || '') + '_night', nightColor);
@@ -968,7 +977,14 @@ function openPlaylistDetail(idx) {
   const trackCountEl = document.getElementById('heroTrackCount');
   if (trackCountEl) trackCountEl.textContent = '(' + (alb.songs ? alb.songs.length : 0) + '首)';
   const totalCountEl = document.getElementById('playlistTotalCountLabel');
-  if (totalCountEl) totalCountEl.textContent = '共' + (alb.songs ? alb.songs.length : 0) + '首';
+  if (totalCountEl) totalCountEl.textContent = '' + (alb.songs ? alb.songs.length : 0);
+  const songTotal = alb.songs ? alb.songs.length : 0;
+  const likeEl = document.getElementById('heroLikeCount');
+  const commentEl = document.getElementById('heroCommentCount');
+  const shareEl = document.getElementById('heroShareCount');
+  if (likeEl) likeEl.textContent = String(songTotal * 12 + 36);
+  if (commentEl) commentEl.textContent = String(Math.max(1, Math.floor(songTotal / 4)));
+  if (shareEl) shareEl.textContent = String(songTotal * 3 + 8);
   
   const metaStatsEl = document.getElementById('heroMetaStats');
   if (metaStatsEl) {
@@ -1032,13 +1048,23 @@ function openPlaylistDetail(idx) {
       dotEl.innerHTML = `<img src="${customAvatar}" alt="avatar">`;
     } else {
       dotEl.className = 'creator-avatar-dot user';
-      dotEl.innerHTML = getCleanListenerAvatarSvg(14);
+      dotEl.innerHTML = getCleanListenerAvatarSvg(16);
     }
   }
 
   const artBox = document.getElementById('heroArtBox');
+  const backdropEl = document.getElementById('playlistHeroBgBackdrop');
   const albumCover = getAlbumCover(alb);
   applyPlaylistCoverTheme(albumCover);
+  if (backdropEl) {
+    if (albumCover) {
+      backdropEl.style.backgroundImage = `url("${albumCover}")`;
+      backdropEl.classList.add('has-cover');
+    } else {
+      backdropEl.style.backgroundImage = '';
+      backdropEl.classList.remove('has-cover');
+    }
+  }
   if (albumCover) {
     artBox.style.backgroundImage = `url("${albumCover}")`;
     artBox.style.backgroundSize = 'cover';

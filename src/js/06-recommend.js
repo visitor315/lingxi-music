@@ -1618,7 +1618,7 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
         const trackCountEl = document.getElementById('heroTrackCount');
         if (trackCountEl) trackCountEl.textContent = '(' + alb.songs.length + '首)';
         const totalCountEl = document.getElementById('playlistTotalCountLabel');
-        if (totalCountEl) totalCountEl.textContent = '共' + alb.songs.length + '首';
+        if (totalCountEl) totalCountEl.textContent = '' + alb.songs.length;
         const metaStatsEl = document.getElementById('heroMetaStats');
         if (metaStatsEl && meta) {
           metaStatsEl.textContent = `${meta.playCountText || ''}播放`;
@@ -3205,7 +3205,11 @@ function renderPlaylistSquare() {
         </div>
         ${item.playCount ? `
         <div class="square-play-count">
-          <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
+          <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor">
+            <path d="M4.4 15.4v-1.6a7.6 7.6 0 0 1 15.2 0v1.6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="3" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
+            <rect x="16.8" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
+          </svg>
           <span>${escapeHtml(item.playCount)}</span>
         </div>` : ''}
       </div>

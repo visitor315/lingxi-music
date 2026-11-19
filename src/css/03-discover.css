@@ -662,20 +662,20 @@ body.night .square-nav-option:active { background: rgba(255, 255, 255, 0.06); }
 }
 .square-play-count {
   position: absolute;
-  right: 5px;
-  bottom: 5px;
-  padding: 2px 7px;
-  border-radius: 9999px;
-  background: rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  top: 6px;
+  left: 7px;
+  z-index: 2;
   color: #FFFFFF;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1.2;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 3.5px;
+}
+.square-play-count svg {
+  display: block;
+  flex-shrink: 0;
 }
 .square-card-title {
   margin-top: 7px;

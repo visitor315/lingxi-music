@@ -1117,20 +1117,20 @@ color: var(--ink-light);
 }
 .square-play-count {
 position: absolute;
-right: 5px;
-bottom: 5px;
-padding: 2px 7px;
-border-radius: 9999px;
-background: rgba(0, 0, 0, 0.42);
-backdrop-filter: blur(4px);
--webkit-backdrop-filter: blur(4px);
+top: 6px;
+left: 7px;
+z-index: 2;
 color: #FFFFFF;
-font-size: 10px;
+font-size: 11px;
 font-weight: 500;
-line-height: 1.25;
+line-height: 1.2;
 display: inline-flex;
 align-items: center;
-gap: 3px;
+gap: 3.5px;
+}
+.square-play-count svg {
+display: block;
+flex-shrink: 0;
 }
 .square-card-title {
 margin-top: 7px;
@@ -2701,30 +2701,42 @@ pointer-events: none;
 .view-playlist-detail * {
 box-shadow: none !important;
 }
-/* 顶栏导航：与页面背景绝对浑然一体，左侧返回键配紧贴分类标题，右侧操作按钮紧贴屏幕边缘 */
+/* 顶栏导航：与页面宣纸底色完全一体，水墨图标 */
 .playlist-header-nav {
 height: calc(48px + var(--safe-top, 24px));
 padding: var(--safe-top, 24px) 12px 0 0;
 display: flex; align-items: center; justify-content: space-between;
 flex-shrink: 0; z-index: 10; position: relative;
 background: var(--bg-page);
+color: var(--ink-black);
 transition: background-color 0.25s ease;
 }
 .playlist-nav-left-group {
 display: flex; align-items: center; gap: 0; min-width: 0;
 }
-/* 返回键对齐 hhznx 设置页顶栏：40px 圆钮、22px 横杆箭头、1.4 描边，标题贴近返回键 */
+/* 返回键对齐 hhznx 设置页顶栏：40px 圆钮、22px 横杆箭头、1.4 描边 */
 .playlist-header-nav .playlist-nav-left-group {
 min-height: 44px;
 }
+.playlist-header-title {
+margin-left: 2px;
+font-size: 16.5px;
+font-weight: 500;
+color: var(--ink-black);
+line-height: 1.2;
+letter-spacing: 0.2px;
+}
 .playlist-header-nav .playlist-nav-left-group .fine-back {
 width: 40px !important; height: 40px !important;
+color: var(--ink-black) !important;
 }
 .playlist-header-nav .playlist-nav-left-group .fine-back svg {
 width: 22px !important; height: 22px !important;
 stroke-width: 1.4 !important;
+stroke: var(--ink-black) !important;
+color: var(--ink-black) !important;
 }
-/* 顶栏仅保留返回键与右侧操作，歌单名由下方 hero 呈现，顶部栏不再重复分类标题 */
+/* 顶栏仅保留返回键与右侧操作，歌单名由下方 hero 呈现 */
 .playlist-nav-actions {
 display: flex; align-items: center; gap: 8px; flex-shrink: 0;
 }
@@ -2793,113 +2805,281 @@ background: var(--bg-page);
 transition: background-color 0.25s ease;
 }
 .playlist-page-scroll::-webkit-scrollbar { display: none; }
-/* 沉浸式 Hero 头部展示区：与页面浑然一体 */
+/* 汽水音乐风格叠卡相册 Hero（居中叠卡封面 + 左对齐大标题 + 单行作者简介 + 纯图标操作行） */
 .album-hero-presentation {
-padding: 8px 18px 2px; display: flex; flex-direction: column;
+padding: 6px 18px 10px;
+display: flex;
+flex-direction: column;
 background: transparent;
-flex-shrink: 0; position: relative;
+flex-shrink: 0;
+position: relative;
 }
-/* 头部主信息行：左侧大封面 + 右侧垂直信息流 */
-.playlist-hero-main-row {
-display: flex; align-items: center; gap: 18px; margin-bottom: 8px;
+.playlist-hero-bg-backdrop {
+display: none !important;
+}
+/* 居中叠卡封面舞台 */
+.hero-cover-stage {
+width: 100%;
+display: flex;
+justify-content: center;
+padding: 8px 0 26px;
 }
 .hero-cover-container {
-position: relative; width: 114px; height: 114px; flex-shrink: 0;
+position: relative;
+width: 126px;
+height: 126px;
+flex-shrink: 0;
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+}
+.hero-cover-stack-svg {
+position: absolute;
+left: 50%;
+top: calc(50% + 4px);
+width: 240px;
+height: 174px;
+transform: translate(-50%, -50%);
+color: var(--ink-black);
+opacity: 0.22;
+pointer-events: none;
+z-index: 0;
+}
+.hero-cover-stack-svg .stack-card-fill {
+fill: var(--bg-page);
+stroke: currentColor;
+}
+.hero-cover-stack-svg .stack-card-spine {
+stroke: currentColor;
+}
+body.night .hero-cover-stack-svg {
+color: #FAF9F5;
+opacity: 0.25;
 }
 .hero-main-cover-frame {
-width: 114px; height: 114px; border-radius: 8px;
-background: var(--card-bg, #FFFFFF);
-border: 1px solid rgba(24, 26, 28, 0.05);
-display: flex; align-items: center; justify-content: center;
-position: relative; flex-shrink: 0;
-background-size: cover; background-position: center;
-overflow: hidden; box-shadow: none !important;
+width: 126px;
+height: 126px;
+border-radius: 10px;
+background: var(--card-bg, #F6F4EF);
+border: none;
+display: flex;
+align-items: center;
+justify-content: center;
+position: relative;
+z-index: 2;
+flex-shrink: 0;
+background-size: cover;
+background-position: center;
+overflow: hidden;
+box-shadow: none !important;
 }
 body.night .hero-main-cover-frame {
-background: #20201E;
-border-color: rgba(255, 255, 255, 0.06);
+background: #242422;
+border: none;
 box-shadow: none !important;
 }
 .cover-note-icon {
-width: 44px; height: 44px; color: var(--ink-dark);
-stroke-width: 1.35; stroke: currentColor; fill: none !important;
+width: 44px;
+height: 44px;
+color: var(--ink-gray);
+stroke-width: 1.35;
+stroke: currentColor;
+fill: none !important;
 }
 .cover-rose-icon, .cover-rose-svg {
-width: 50px !important; height: 50px !important; fill: var(--brand-red) !important;
+width: 50px !important;
+height: 50px !important;
+fill: var(--brand-red) !important;
 }
-/* 封面右下角小圆形播放角标（复用项目原版） */
-.hero-cover-play-badge {
-position: absolute; bottom: 7px; right: 7px;
-width: 26px; height: 26px; border-radius: 50%;
-background: rgba(0, 0, 0, 0.48); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-display: flex; align-items: center; justify-content: center;
-cursor: pointer; z-index: 3;
-}
-.hero-cover-play-badge svg { margin-left: 1.5px; fill: #FFFFFF; }
-/* 封面右下角播放量/心选标签（兼容） */
+/* 封面角标已收起，保持画面纯净 */
 .hero-cover-badge {
 display: none !important;
 }
-/* 右侧元信息列（1:1 对标参考图布局） */
+/* 左对齐元信息列（大标题 + 单行头像作者与简介） */
 .playlist-hero-meta-col {
-flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px;
+width: 100%;
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+justify-content: flex-start;
+gap: 8px;
 }
-.album-headline-wrap { text-align: left; margin: 0; line-height: 1.3; }
+.album-headline-wrap {
+text-align: left;
+margin: 4px 0 0;
+line-height: 1.3;
+}
 .album-headline-title {
-font-size: 16px; font-weight: 600; color: var(--ink-black);
-display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-word-break: break-word; letter-spacing: 0.1px;
+font-size: 20px;
+font-weight: 600;
+color: var(--ink-black);
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+overflow: hidden;
+word-break: break-word;
+letter-spacing: 0.15px;
 }
-.album-creator-row { display: flex; align-items: center; gap: 8px; margin: 0; }
+.album-creator-row {
+width: 100%;
+display: flex;
+align-items: center;
+justify-content: flex-start;
+gap: 7px;
+margin: 0;
+min-width: 0;
+}
 .creator-avatar-dot {
-width: 20px; height: 20px; border-radius: 50%;
-background: #D97757 !important;
+width: 22px;
+height: 22px;
+border-radius: 50%;
+background: var(--ink-dark) !important;
 border: none !important;
-display: flex; align-items: center; justify-content: center;
-flex-shrink: 0; color: #FFFFFF;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+color: var(--bg-page);
 box-shadow: none !important;
 overflow: hidden;
 }
 .creator-avatar-dot img {
-width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;
+width: 100%;
+height: 100%;
+object-fit: cover;
+border-radius: 50%;
+display: block;
 }
 body.night .creator-avatar-dot {
-background: #D97757 !important;
+background: rgba(255, 255, 255, 0.18) !important;
+color: #FAF9F5;
 border: none !important;
 }
-.creator-name-text { font-size: 13px; font-weight: 500; color: var(--ink-gray); }
-.creator-meta-stats { font-size: 12px; color: var(--ink-gray); }
-/* 编辑歌单信息文字入口（对标参考图：文字加小右箭头） */
-.playlist-edit-link-row {
-display: inline-flex; align-items: center; gap: 4px;
-font-size: 12.5px; color: var(--ink-gray); cursor: pointer;
-width: fit-content; user-select: none; -webkit-tap-highlight-color: transparent;
+.creator-name-text {
+font-size: 13px;
+font-weight: 500;
+color: var(--ink-dark);
+flex-shrink: 0;
 }
-.playlist-edit-link-row:active { opacity: 0.6; }
-.playlist-edit-link-row svg { stroke: var(--ink-gray); }
-body.night .playlist-edit-link-row { color: #A09E96; }
-body.night .playlist-edit-link-row svg { stroke: #A09E96; }
+.creator-meta-stats {
+font-size: 12px;
+color: var(--ink-light);
+}
+/* 歌单简介（同排紧随作者名右侧，严格限制最大长度并单行省略） */
 .album-desc-text {
-font-size: 11.5px; color: var(--ink-gray); line-height: 1.45;
-display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
-overflow: hidden; text-align: left;
+flex: 0 1 auto;
+max-width: 56%;
+min-width: 0;
+margin-left: 2px;
+font-size: 12.5px;
+color: var(--ink-light);
+line-height: 1.3;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+text-align: left;
 }
-/* 歌曲列表总数标头：共X首（对标参考图） */
-.playlist-total-count-label {
-font-size: 16px; font-weight: 500; color: var(--ink-black);
-white-space: nowrap; flex-shrink: 0;
+/* 极简纯图标操作行 */
+.playlist-hero-icon-row {
+margin-top: 14px;
+width: 100%;
+display: flex;
+align-items: center;
+justify-content: space-between;
 }
-body.night .playlist-total-count-label {
+.playlist-hero-icon-left {
+display: flex;
+align-items: center;
+gap: 14px;
+margin-left: 0;
+}
+.playlist-hero-icon-right {
+display: flex;
+align-items: center;
+gap: 6px;
+margin-right: -6px;
+}
+.playlist-hero-lite-btn {
+border: none;
+background: transparent;
+padding: 4px 0;
+display: inline-flex;
+align-items: center;
+gap: 5px;
+color: var(--ink-gray);
+font-size: 13px;
+font-weight: 450;
+line-height: 1;
+cursor: pointer;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+.playlist-hero-lite-btn:active { opacity: 0.6; }
+.playlist-hero-lite-btn svg { display: block; flex-shrink: 0; }
+/* 独立「播放全部」起始行：28px 实心墨色播放标 + 播放全部 + 淡墨数字 */
+.playlist-play-all-trigger {
+display: inline-flex;
+align-items: center;
+gap: 10px;
+cursor: pointer;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+.playlist-play-all-trigger:active { opacity: 0.7; }
+.playlist-play-all-dot {
+width: 28px;
+height: 28px;
+border-radius: 50%;
+background: var(--ink-black);
+color: var(--bg-page);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+}
+.playlist-play-all-dot svg {
+width: 14px;
+height: 14px;
+margin-left: 0;
+display: block;
+}
+body.night .playlist-play-all-dot {
+background: #FAF9F5;
+color: #141413;
+}
+.playlist-play-all-text {
+font-size: 15px;
+font-weight: 550;
+color: var(--ink-black);
+line-height: 1.2;
+}
+body.night .playlist-play-all-text {
 color: #FAF9F5;
 }
-/* 歌曲列表区：一体式通透排列，移除生硬抽屉折角与负外边距 */
+/* 歌曲列表总数标头：紧随播放全部后的淡墨数字 */
+.playlist-total-count-label {
+margin-left: -2px;
+font-size: 13px;
+font-weight: 400;
+color: var(--ink-light);
+line-height: 1.2;
+white-space: nowrap;
+flex-shrink: 0;
+}
+body.night .playlist-total-count-label {
+color: #8A8880;
+}
+/* 歌曲列表区：与头部浑然一体，去除抽屉圆角与负外边距割裂 */
 .album-songs-drawer-card {
-flex: 1; background: transparent !important;
+flex: 1;
+background: transparent !important;
 border-radius: 0 !important;
 border-top: none !important;
-margin-top: 0 !important; position: relative; z-index: 2;
+margin-top: 0 !important;
+position: relative;
+z-index: 2;
 padding: 8px 18px calc(88px + var(--safe-bottom, 20px));
-display: flex; flex-direction: column;
+display: flex;
+flex-direction: column;
 box-shadow: none !important;
 }
 body.night .album-songs-drawer-card {
@@ -2910,7 +3090,7 @@ box-shadow: none !important;
 /* 播放全部与工具条 */
 .album-drawer-control-bar {
 display: flex; align-items: center; justify-content: space-between;
-padding-bottom: 12px; border-bottom: none !important; margin-bottom: 4px;
+padding: 4px 0 12px; border-bottom: none !important; margin-bottom: 4px;
 }
 .drawer-play-all-pill {
 display: flex; align-items: center; gap: 10px; cursor: pointer;
@@ -2936,11 +3116,11 @@ font-size: 15.5px; font-weight: 600; color: var(--ink-black);
 font-size: 12px; font-weight: 400; color: var(--ink-light);
 }
 .drawer-toolbar-right {
-display: flex; align-items: center; gap: 12px;
+display: flex; align-items: center; gap: 6px; margin-right: -6px;
 }
 .drawer-tool-icon-btn {
-width: 34px; height: 34px; border-radius: 50%;
-background: transparent; border: none; color: var(--ink-dark);
+width: 32px; height: 32px; border-radius: 50%;
+background: transparent; border: none; color: var(--ink-gray);
 display: flex; align-items: center; justify-content: center;
 cursor: pointer; transition: background-color 0.15s ease;
 user-select: none; -webkit-tap-highlight-color: transparent !important;
@@ -2951,8 +3131,8 @@ background: rgba(0, 0, 0, 0.05); transform: none !important;
 }
 /* 多选入口图标略缩，视觉体量与其他工具图标持平 */
 .playlist-multi-entry-btn svg {
-width: 18px;
-height: 18px;
+width: 17px;
+height: 17px;
 }
 body.night .drawer-tool-icon-btn:active {
 background: rgba(255, 255, 255, 0.08); transform: none !important;
@@ -2963,6 +3143,36 @@ display: flex; align-items: center; padding: 8px 10px !important;
 margin: 0 -10px !important; width: calc(100% + 20px) !important; gap: 12px;
 border-radius: 8px; box-sizing: border-box; background: transparent;
 position: relative; overflow: hidden !important;
+}
+#playlistSongsBox .song-index-col {
+width: 24px;
+flex-shrink: 0;
+display: flex;
+align-items: center;
+justify-content: flex-start;
+font-size: 13.5px;
+font-weight: 450;
+color: var(--ink-light);
+font-variant-numeric: tabular-nums;
+}
+#playlistSongsBox .song-row.playing .song-index-col .song-index-num {
+display: none;
+}
+#playlistSongsBox .song-index-col .playing-bars {
+display: none;
+position: static !important;
+transform: none !important;
+left: auto !important;
+top: auto !important;
+width: auto;
+height: 14px;
+background: transparent !important;
+}
+#playlistSongsBox .song-row.playing .song-index-col .playing-bars {
+display: flex;
+}
+.view-playlist-detail.multi-mode #playlistSongsBox .song-index-col {
+display: none;
 }
 #playlistSongsBox .song-cover-mini, #favSongsBox .song-cover-mini {
 width: 48px; height: 48px; border-radius: 3px;
@@ -2995,7 +3205,7 @@ color: #D47B5A; border-color: rgba(212, 123, 90, 0.5);
 background: transparent;
 }
 #playlistSongsBox .song-artist, #favSongsBox .song-artist {
-font-size: 12px; color: var(--ink-gray);
+font-size: 13px; color: var(--ink-gray);
 white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #playlistSongsBox .song-actions-cluster, #favSongsBox .song-actions-cluster {
@@ -7721,12 +7931,6 @@ font-weight: 600 !important;
         </button>
       </div>
       <div class="playlist-nav-actions">
-        <button class="icon-btn playlist-nav-action-btn ripple-btn" onclick="openSearchView()" title="搜索歌曲">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </button>
         <button class="icon-btn playlist-nav-action-btn ripple-btn" onclick="togglePlaylistMenu(event)" title="更多选项">
           <svg class="playlist-more-dots-svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">
             <circle cx="12" cy="5" r="1.75"/>
@@ -7848,59 +8052,81 @@ font-weight: 600 !important;
 
       <div class="album-hero-presentation">
         <div class="playlist-hero-bg-backdrop" id="playlistHeroBgBackdrop"></div>
-        <div class="playlist-hero-main-row">
-          <!-- 封面：左侧正方形大封面，右下角内嵌播放角标（复用项目原版） -->
+        <!-- 居中叠卡相册封面 -->
+        <div class="hero-cover-stage">
           <div class="hero-cover-container" onclick="playCuratedPlaylist()" title="播放歌单">
+            <svg class="hero-cover-stack-svg" viewBox="0 0 240 174" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect class="stack-card-fill" x="34" y="28" width="122" height="120" rx="14" transform="rotate(-6 95 88)"/>
+              <rect class="stack-card-fill" x="45" y="18" width="124" height="124" rx="14" transform="rotate(-5 107 80)"/>
+              <rect class="stack-card-fill" x="75" y="27" width="120" height="120" rx="14" transform="rotate(4 135 87)"/>
+              <line class="stack-card-spine" x1="208" y1="98" x2="205" y2="114" stroke-width="3.6"/>
+            </svg>
             <div class="hero-main-cover-frame" id="heroArtBox"></div>
-            <div class="hero-cover-play-badge" title="播放">
-              <svg viewBox="0 0 24 24" width="14" height="14"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="#FFFFFF"/></svg>
-            </div>
           </div>
+        </div>
 
-          <!-- 右侧歌单信息 -->
-          <div class="playlist-hero-meta-col">
-            <div class="album-headline-wrap">
-              <span class="album-headline-title" id="heroTitle">自建歌单</span>
-            </div>
-            <div class="album-creator-row">
-              <div class="creator-avatar-dot lingxi" id="heroCreatorDot"></div>
-              <span class="creator-name-text" id="heroAuthor">灵犀听友</span>
-            </div>
-            <div class="playlist-edit-link-row" onclick="handleEditPlaylistMenu()" title="编辑歌单信息">
-              <span>编辑歌单信息</span>
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            </div>
+        <!-- 左对齐标题 + 单行创作者与简介 -->
+        <div class="playlist-hero-meta-col">
+          <div class="album-headline-wrap">
+            <span class="album-headline-title" id="heroTitle">自建歌单</span>
+          </div>
+          <div class="album-creator-row">
+            <div class="creator-avatar-dot lingxi" id="heroCreatorDot"></div>
+            <span class="creator-name-text" id="heroAuthor">灵犀听友</span>
+            <span class="album-desc-text" id="heroDesc" style="display:none;"></span>
+          </div>
+        </div>
+
+        <!-- 极简纯图标操作行（1:1 复刻参考图：左 爱心+数字 气泡+数字 分享+数字 / 右 搜索 排序） -->
+        <div class="playlist-hero-icon-row">
+          <div class="playlist-hero-icon-left">
+            <button type="button" class="playlist-hero-lite-btn ripple-btn" onclick="playCuratedPlaylist()" title="收藏或播放">
+              <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" stroke="none">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+              <span id="heroLikeCount">1979</span>
+            </button>
+            <button type="button" class="playlist-hero-lite-btn ripple-btn" onclick="handleEditPlaylistMenu()" title="歌单信息">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none">
+                <path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4V4c0-1.1-.9-2-2-2zM7 10.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm5 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm5 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+              </svg>
+              <span id="heroCommentCount">3</span>
+            </button>
+            <button type="button" class="playlist-hero-lite-btn ripple-btn" onclick="exportCurrentPlaylistJson()" title="分享导出">
+              <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" stroke="none">
+                <path d="M14 5v4C7 10 4 15 3 20c2.5-3.5 6-5.1 11-5.1V19l7-7-7-7z"/>
+              </svg>
+              <span id="heroShareCount">271</span>
+            </button>
+          </div>
+          <div class="playlist-hero-icon-right">
+            <button type="button" class="drawer-tool-icon-btn ripple-btn" onclick="openSearchView()" title="搜索歌曲">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="10.8" cy="10.8" r="6.5"></circle>
+                <line x1="20" y1="20" x2="15.6" y2="15.6"></line>
+              </svg>
+            </button>
+            <button type="button" class="drawer-tool-icon-btn ripple-btn" onclick="togglePlaylistSortOrder()" title="排序">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 19V5L5 9"/>
+                <path d="M15 5v14l4-4"/>
+              </svg>
+            </button>
           </div>
         </div>
       </div>
 
       <div class="album-songs-drawer-card">
-        <!-- 默认控制栏：左侧共X首，右侧排序、下载、多选 -->
+        <!-- 独立「播放全部」起始行 -->
         <div class="album-drawer-control-bar" id="playlistNormalControlBar">
-          <div class="playlist-total-count-label" id="playlistTotalCountLabel">共0首</div>
-
-          <div class="drawer-toolbar-right">
-            <button class="drawer-tool-icon-btn ripple-btn" onclick="togglePlaylistSortOrder()" title="排序">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 6h9"/>
-                <path d="M4 12h9"/>
-                <path d="M4 18h9"/>
-                <path d="M16 15l3 3 3-3"/>
-                <path d="M19 6v12"/>
+          <div class="playlist-play-all-trigger" onclick="playCuratedPlaylist()" title="播放全部">
+            <span class="playlist-play-all-dot">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none">
+                <path d="M8.5 5.4c0-.88.96-1.42 1.72-.96l9.8 6.6c.68.46.68 1.46 0 1.92l-9.8 6.6c-.76.46-1.72-.08-1.72-.96V5.4z"/>
               </svg>
-            </button>
-            <button class="drawer-tool-icon-btn ripple-btn" onclick="downloadCurrentPlaylist()" title="下载歌单">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="3.5" x2="12" y2="14"/>
-                <polyline points="8.5 10.5 12 14 15.5 10.5"/>
-                <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
-              </svg>
-            </button>
-            <button class="drawer-tool-icon-btn ripple-btn playlist-multi-entry-btn" onclick="enterMultiSelectMode()" title="批量管理">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-              </svg>
-            </button>
+            </span>
+            <span class="playlist-play-all-text">播放全部</span>
+            <span class="playlist-total-count-label" id="playlistTotalCountLabel">0</span>
           </div>
         </div>
 
@@ -15083,7 +15309,7 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
         const trackCountEl = document.getElementById('heroTrackCount');
         if (trackCountEl) trackCountEl.textContent = '(' + alb.songs.length + '首)';
         const totalCountEl = document.getElementById('playlistTotalCountLabel');
-        if (totalCountEl) totalCountEl.textContent = '共' + alb.songs.length + '首';
+        if (totalCountEl) totalCountEl.textContent = '' + alb.songs.length;
         const metaStatsEl = document.getElementById('heroMetaStats');
         if (metaStatsEl && meta) {
           metaStatsEl.textContent = `${meta.playCountText || ''}播放`;
@@ -16669,7 +16895,11 @@ function renderPlaylistSquare() {
         </div>
         ${item.playCount ? `
         <div class="square-play-count">
-          <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
+          <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor">
+            <path d="M4.4 15.4v-1.6a7.6 7.6 0 0 1 15.2 0v1.6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="3" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
+            <rect x="16.8" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
+          </svg>
           <span>${escapeHtml(item.playCount)}</span>
         </div>` : ''}
       </div>
@@ -17068,6 +17298,20 @@ function playCurrentRadioAlbum() {
 
 function playCuratedPlaylist() {
   togglePlayCurrentLibraryAlbum();
+}
+
+function shufflePlayCuratedPlaylist() {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  if (!alb || !alb.songs || alb.songs.length === 0) {
+    if (typeof toast === 'function') toast('当前歌单暂无歌曲');
+    return;
+  }
+  const randomIdx = Math.floor(Math.random() * alb.songs.length);
+  if (typeof playMode !== 'undefined') {
+    playMode = 2;
+    if (typeof updatePlayModeUI === 'function') updatePlayModeUI();
+  }
+  playSongFromAlbum(randomIdx);
 }
 
 /* ================== 歌单多选管理系统（方框复选，绝无圆形选中效果） ================== */
@@ -17519,13 +17763,8 @@ function renderPlaylistDetailSongsOnly() {
           <div class="multi-select-check-box" onclick="event.stopPropagation(); toggleSongSelection(${sIdx})">
             <svg viewBox="0 0 24 24" class="multi-check-svg"><polyline points="20 6 9 17 4 12"/></svg>
           </div>
-          <div class="song-cover-mini" data-song-id="${escapeHtml(s.id || '')}" data-cover="${escapeHtml(coverUrl)}" onclick="event.stopPropagation(); if(isMultiSelectActive){toggleSongSelection(${sIdx});}else{playSongFromAlbumAndOpenDetail(${sIdx});}" title="${isMultiSelectActive ? '勾选歌曲' : '点击查看详情'}">
-            <div class="static-icon">
-              <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-            </div>
-            ${(useExtractedCover && coverUrl) ? `
-              <img src="${coverUrl}" class="song-cover-thumb" alt="cover" onerror="this.remove()">
-            ` : ''}
+          <div class="song-index-col">
+            <span class="song-index-num">${sIdx + 1}</span>
             <div class="playing-bars ${isCurSong && !isPlaying ? 'paused' : ''}"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
           </div>
           <div class="song-info">
@@ -17597,7 +17836,7 @@ function applyPlaylistCoverTheme(coverUrl) {
 
   const setDefaultTheme = () => {
     const curNight = document.body.classList.contains('night');
-    detailEl.style.setProperty('--playlist-hero-bg', curNight ? '#1C1C1A' : '#EBE8E2');
+    detailEl.style.setProperty('--playlist-hero-bg', curNight ? '#1E1D1B' : '#2C2B29');
   };
 
   if (!coverUrl) {
@@ -17634,9 +17873,9 @@ function applyPlaylistCoverTheme(coverUrl) {
         const avgG = gSum / count;
         const avgB = bSum / count;
         const { h, s } = rgbToHslNormalized(avgR, avgG, avgB);
-        const sat = Math.round(Math.min(24, Math.max(8, s * 45)));
-        const dayColor = `hsl(${h}, ${sat}%, 85%)`;
-        const nightColor = `hsl(${h}, ${sat}%, 16%)`;
+        const sat = Math.round(Math.min(26, Math.max(10, s * 42)));
+        const dayColor = `hsl(${h}, ${sat}%, 30%)`;
+        const nightColor = `hsl(${h}, ${sat}%, 18%)`;
 
         playlistHeroThemeCache.set((coverUrl || '') + '_day', dayColor);
         playlistHeroThemeCache.set((coverUrl || '') + '_night', nightColor);
@@ -17662,7 +17901,14 @@ function openPlaylistDetail(idx) {
   const trackCountEl = document.getElementById('heroTrackCount');
   if (trackCountEl) trackCountEl.textContent = '(' + (alb.songs ? alb.songs.length : 0) + '首)';
   const totalCountEl = document.getElementById('playlistTotalCountLabel');
-  if (totalCountEl) totalCountEl.textContent = '共' + (alb.songs ? alb.songs.length : 0) + '首';
+  if (totalCountEl) totalCountEl.textContent = '' + (alb.songs ? alb.songs.length : 0);
+  const songTotal = alb.songs ? alb.songs.length : 0;
+  const likeEl = document.getElementById('heroLikeCount');
+  const commentEl = document.getElementById('heroCommentCount');
+  const shareEl = document.getElementById('heroShareCount');
+  if (likeEl) likeEl.textContent = String(songTotal * 12 + 36);
+  if (commentEl) commentEl.textContent = String(Math.max(1, Math.floor(songTotal / 4)));
+  if (shareEl) shareEl.textContent = String(songTotal * 3 + 8);
 
   const metaStatsEl = document.getElementById('heroMetaStats');
   if (metaStatsEl) {
@@ -17726,13 +17972,23 @@ function openPlaylistDetail(idx) {
       dotEl.innerHTML = `<img src="${customAvatar}" alt="avatar">`;
     } else {
       dotEl.className = 'creator-avatar-dot user';
-      dotEl.innerHTML = getCleanListenerAvatarSvg(14);
+      dotEl.innerHTML = getCleanListenerAvatarSvg(16);
     }
   }
 
   const artBox = document.getElementById('heroArtBox');
+  const backdropEl = document.getElementById('playlistHeroBgBackdrop');
   const albumCover = getAlbumCover(alb);
   applyPlaylistCoverTheme(albumCover);
+  if (backdropEl) {
+    if (albumCover) {
+      backdropEl.style.backgroundImage = `url("${albumCover}")`;
+      backdropEl.classList.add('has-cover');
+    } else {
+      backdropEl.style.backgroundImage = '';
+      backdropEl.classList.remove('has-cover');
+    }
+  }
   if (albumCover) {
     artBox.style.backgroundImage = `url("${albumCover}")`;
     artBox.style.backgroundSize = 'cover';
