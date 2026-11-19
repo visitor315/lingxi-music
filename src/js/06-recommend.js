@@ -1298,8 +1298,119 @@ function formatCompactDiscoverTag(reason, idx) {
   return concise.length > 7 ? concise.slice(0, 7) : concise;
 }
 
+function isDiscoverSongFavorited(song) {
+  if (!song || typeof ALL_LIBRARY_SONGS === 'undefined') return false;
+  const sTitle = song.name || song.title || '';
+  const sArtist = song.artist || '';
+  return ALL_LIBRARY_SONGS.some(s =>
+    s && s.isFav && (
+      s.id === 'online_' + song.id ||
+      String(s.onlineId) === String(song.url_id || song.id) ||
+      (sTitle && s.title === sTitle && s.artist === sArtist)
+    )
+  );
+}
+
+function formatDiscoverReasonLine(song, idx) {
+  const subPhrases = [
+    '旋律温柔入耳',
+    '值得单曲循环',
+    '越听越有味道',
+    '治愈你的日常',
+    '触动心弦之作',
+    '伴你静享时光'
+  ];
+  const raw = String((song && song.reason) || '').replace(/[\u00b7\/]/g, '-').trim();
+  const phrase = subPhrases[idx % subPhrases.length];
+  if (!raw || raw === '根据搜索偏好' || raw === '精选推荐') {
+    const tag = DISCOVER_NOTE_TEMPLATES[idx % DISCOVER_NOTE_TEMPLATES.length] || '灵犀心选';
+    return `${tag} - ${phrase}`;
+  }
+  if (raw.includes('-')) return raw;
+  return `${raw} - ${phrase}`;
+}
+
+function buildDiscoverSectionPlayPillHtml(secIdx) {
+  return `
+    <button class="discover-section-play-pill" onclick="event.stopPropagation(); playDiscoverSection(${secIdx})" title="播放全部">
+      <svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
+    </button>
+  `;
+}
+
+function buildDiscoverSpotlightSectionHtml(sec, secIdx, curPlayingSong) {
+  const cards = [];
+  for (let i = 0; i < sec.songs.length; i += 3) {
+    cards.push(sec.songs.slice(i, i + 3));
+  }
+  const hasMulti = cards.length > 1;
+  const subPrompts = [
+    '一起拥抱好音乐',
+    '为你甄选的动听旋律'
+  ];
+
+  return `
+    <div class="discover-section-block">
+      <div class="discover-section-header">
+        <div class="discover-section-title-wrap" onclick="playDiscoverSection(${secIdx})">
+          <span class="discover-section-title">${escapeHtml(sec.title)}</span>
+          ${buildDiscoverSectionPlayPillHtml(secIdx)}
+        </div>
+      </div>
+      <div class="discover-spotlight-scroll ${hasMulti ? 'has-multi' : ''}">
+        ${cards.map((chunkSongs, cardIdx) => {
+          const leadSong = chunkSongs.find(s => s && (s.cover || s.pic)) || chunkSongs[0];
+          const leadCover = normalizeHighResCoverUrl((leadSong && (leadSong.cover || leadSong.pic)) || '');
+          const genreTag = typeof extractGenreTagForSection === 'function'
+            ? extractGenreTagForSection(chunkSongs, cardIdx === 0 ? [] : [extractGenreTagForSection(cards[0], [])])
+            : '精选';
+          const leadGlobalIdx = leadSong ? leadSong._globalIdx : 0;
+          const subText = cardIdx === 0
+            ? `一起拥抱${genreTag}好时光`
+            : subPrompts[cardIdx % subPrompts.length];
+
+          return `
+            <div class="discover-spotlight-card">
+              <div class="discover-spotlight-cover-wrap" onclick="playDiscoverTrack(${leadGlobalIdx})">
+                ${leadCover ? `
+                  <img src="${leadCover}" class="discover-spotlight-cover" alt="cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                ` : ''}
+                <div style="display:${leadCover ? 'none' : 'flex'}; width:100%; height:100%; align-items:center; justify-content:center; color:var(--ink-light); background:var(--claude-pill-bg);">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                </div>
+              </div>
+              <div class="discover-spotlight-body">
+                <div class="discover-spotlight-head" onclick="playDiscoverTrack(${leadGlobalIdx})">
+                  <div class="discover-spotlight-tag">${escapeHtml(genreTag)}</div>
+                  <div class="discover-spotlight-sub">${escapeHtml(subText)}</div>
+                </div>
+                <div class="discover-spotlight-songs">
+                  ${chunkSongs.map(song => {
+                    const globalIdx = song._globalIdx;
+                    const isCurSong = curPlayingSong &&
+                      (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist));
+                    return `
+                      <div class="discover-spotlight-song ${isCurSong ? 'playing' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
+                        <div class="discover-spotlight-song-title">${escapeHtml(formatCleanTitle(song.name || song.title))}</div>
+                        <div class="discover-spotlight-song-artist">${escapeHtml(formatCleanArtist(song.artist))}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
 function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
   if (!sec || !sec.songs || sec.songs.length === 0) return '';
+  if (secIdx === 0) {
+    return buildDiscoverSpotlightSectionHtml(sec, secIdx, curPlayingSong);
+  }
   const cols = [];
   for (let i = 0; i < sec.songs.length; i += 3) {
     cols.push(sec.songs.slice(i, i + 3));
@@ -1309,19 +1420,19 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
       <div class="discover-section-header">
         <div class="discover-section-title-wrap" onclick="playDiscoverSection(${secIdx})">
           <span class="discover-section-title">${escapeHtml(sec.title)}</span>
+          ${buildDiscoverSectionPlayPillHtml(secIdx)}
         </div>
-        <button class="discover-section-enter-btn" onclick="event.stopPropagation(); playDiscoverSection(${secIdx})" title="播放全部">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18.5L15.5 12.5C15.8 12.2 15.8 11.8 15.5 11.5L9.5 5.5"/></svg>
-        </button>
       </div>
       <div class="discover-columns-scroll">
-        ${cols.map((colSongs, colIdx) => `
+        ${cols.map((colSongs) => `
           <div class="discover-column">
-            ${colSongs.map((song, rowIdx) => {
+            ${colSongs.map((song) => {
               const globalIdx = song._globalIdx;
               const isCurSong = curPlayingSong &&
                 (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist));
               const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
+              const isFav = isDiscoverSongFavorited(song);
+              const reasonLine = formatDiscoverReasonLine(song, globalIdx);
 
               return `
                 <div class="discover-card-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
@@ -1341,9 +1452,10 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
                     <div class="discover-card-meta">
                       <span class="discover-card-artist">${escapeHtml(formatCleanArtist(song.artist))}</span>
                     </div>
+                    <div class="discover-card-reason">${escapeHtml(reasonLine)}</div>
                   </div>
-                  <div class="discover-card-play-btn" title="播放">
-                    <svg class="discover-song-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  <div class="discover-card-play-btn discover-card-fav ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleDiscoverSongFav(${globalIdx})" title="${isFav ? '已收藏' : '收藏'}">
+                    <svg class="discover-song-heart" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                   </div>
                 </div>
               `;
@@ -1697,22 +1809,24 @@ window.playNeteaseOnlinePlaylistFast = playNeteaseOnlinePlaylistFast;
 
 function renderNeteasePlaylistCardsHtml(list) {
   if (!Array.isArray(list) || list.length === 0) return '';
-  return list.map(item => `
-    <div class="playlist-shelf-card ripple-btn" onclick="openNeteaseOnlinePlaylistDetail('${item.id}')">
-      <div class="playlist-shelf-cover-wrap">
-        ${item.cover ? `<img src="${item.cover}" class="playlist-shelf-cover" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
-        <div class="playlist-shelf-fallback" style="display:${item.cover ? 'none' : 'flex'};">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+  return list.slice(0, 6).map(item => `
+    <div class="square-card" onclick="openNeteaseOnlinePlaylistDetail('${item.id}')">
+      <div class="square-cover-wrap">
+        ${item.cover ? `<img src="${item.cover}" class="square-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
+        <div class="square-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         </div>
-        <div class="playlist-shelf-count">
-          <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
-          <span>${escapeHtml(item.playCountText || `${item.trackCount}首`)}</span>
-        </div>
-        <div class="playlist-shelf-play-dot" onclick="event.stopPropagation(); playNeteaseOnlinePlaylistFast('${item.id}')" title="播放歌单">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
-        </div>
+        ${item.playCountText ? `
+        <div class="square-play-count">
+          <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor">
+            <path d="M4.4 15.4v-1.6a7.6 7.6 0 0 1 15.2 0v1.6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="3" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
+            <rect x="16.8" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>${escapeHtml(item.playCountText)}</span>
+        </div>` : ''}
       </div>
-      <div class="playlist-shelf-title">${escapeHtml(item.name)}</div>
+      <div class="square-card-title">${escapeHtml(item.name)}</div>
     </div>
   `).join('');
 }
@@ -1734,7 +1848,7 @@ function buildDiscoverPlaylistShelfHtml() {
           <span class="discover-section-title">推荐歌单</span>
         </div>
       </div>
-      <div class="discover-playlists-scroll" id="discoverPlaylistsScrollContainer">
+      <div class="square-grid-container discover-playlists-grid" id="discoverPlaylistsScrollContainer">
         ${renderNeteasePlaylistCardsHtml(currentNeteasePlaylists)}
       </div>
     </div>
@@ -1776,21 +1890,28 @@ function renderDiscoverPane() {
       ${restSectionsHtml}
     </div>
   `;
-  container.querySelectorAll('.discover-columns-scroll, .discover-playlists-scroll').forEach(el => {
+  container.querySelectorAll('.discover-spotlight-scroll, .discover-columns-scroll, .discover-playlists-scroll').forEach(el => {
     el.scrollLeft = 0;
   });
 }
 
 function updateDiscoverCardPlayingStates() {
   const curPlayingSong = currentPlaybackQueue[currentIndex];
+  const isTrackMatch = (sId) => curPlayingSong && sId && (
+    curPlayingSong.id === 'online_' + sId ||
+    String(curPlayingSong.onlineId) === sId ||
+    String(curPlayingSong.id).replace('online_', '') === sId
+  );
+
+  document.querySelectorAll('.discover-spotlight-song').forEach(item => {
+    const sId = item.getAttribute('data-song-id');
+    item.classList.toggle('playing', !!isTrackMatch(sId));
+  });
+
   const rows = document.querySelectorAll('.discover-card-row');
   rows.forEach(row => {
     const sId = row.getAttribute('data-song-id');
-    const isThisTrack = curPlayingSong && sId && (
-      curPlayingSong.id === 'online_' + sId ||
-      String(curPlayingSong.onlineId) === sId ||
-      String(curPlayingSong.id).replace('online_', '') === sId
-    );
+    const isThisTrack = isTrackMatch(sId);
     row.classList.toggle('playing', !!isThisTrack);
     row.classList.toggle('is-paused', !!(isThisTrack && !isPlaying));
     let bars = row.querySelector('.playing-bars');

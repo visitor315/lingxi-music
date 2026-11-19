@@ -141,15 +141,16 @@
 .discover-section-header {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
   padding: 14px 16px 10px;
 }
 .discover-section-title-wrap {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   cursor: pointer;
   user-select: none;
+  min-width: 0;
 }
 /* 首页板块标题统一字重 600，与顶栏标题一致 */
 .discover-section-title {
@@ -157,9 +158,40 @@
   font-weight: 600;
   color: var(--ink-black);
   letter-spacing: -0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-/* 分区标题行最右端的进入键：复用返回键形状水平翻转（细线尖角箭头指向右），
-   34px 透明圆、图标 20px、描边 1.4，与项目 fine-back 同一视觉语言；按压只降透明度绝不缩放 */
+/* 紧跟板块标题的播放按钮（对齐「每日推荐」无圆底纯三角样式） */
+.discover-section-play-pill {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-black);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: none;
+  padding: 0;
+  margin-left: -4px;
+  cursor: pointer;
+  transform: none !important;
+  transition: opacity 0.12s ease;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.discover-section-play-pill:active {
+  opacity: 0.55;
+  transform: none !important;
+}
+.discover-section-play-pill svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  stroke: none;
+}
+/* 分区标题行最右端的进入键：细线尖角箭头指向右，按压只降透明度绝不缩放 */
 .discover-section-enter-btn {
   width: 28px;
   height: 28px;
@@ -167,11 +199,11 @@
   align-items: center;
   justify-content: center;
   padding: 0;
-  margin: 0 0 0 -4px;
+  margin: 0 -4px 0 0;
   background: transparent;
   border: none;
   border-radius: 50%;
-  color: var(--ink-black);
+  color: var(--ink-gray);
   cursor: pointer;
   flex-shrink: 0;
   transform: none !important;
@@ -187,6 +219,121 @@
 .discover-section-enter-btn:active {
   opacity: 0.55;
   transform: none !important;
+}
+
+/* 第一板块：左图右列表专题卡片（根据你喜爱的歌曲推荐） */
+.discover-spotlight-scroll {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 2px 16px 8px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+.discover-spotlight-scroll::-webkit-scrollbar { display: none; }
+.discover-spotlight-card {
+  width: calc(100vw - 32px);
+  max-width: 420px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+}
+.discover-spotlight-scroll.has-multi .discover-spotlight-card {
+  width: calc(88vw - 16px);
+  max-width: 360px;
+}
+.discover-spotlight-cover-wrap {
+  width: 43%;
+  min-width: 132px;
+  max-width: 164px;
+  aspect-ratio: 3 / 4;
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  background: var(--claude-pill-bg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.discover-spotlight-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.discover-spotlight-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2px 0;
+}
+.discover-spotlight-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+.discover-spotlight-tag {
+  font-size: 17.5px;
+  font-weight: 600;
+  color: var(--brand-red);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.discover-spotlight-sub {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--brand-red);
+  opacity: 0.86;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.discover-spotlight-songs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.discover-spotlight-song {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.discover-spotlight-song:active {
+  opacity: 0.65;
+}
+.discover-spotlight-song-title {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink-black);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.discover-spotlight-song.playing .discover-spotlight-song-title {
+  color: var(--brand-red);
+  font-weight: 600;
+}
+.discover-spotlight-song-artist {
+  font-size: 12px;
+  color: var(--ink-gray);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* 推荐横滑三行歌单流（右侧露出一截下一列） */
 .discover-columns-scroll {
@@ -209,7 +356,7 @@
   gap: 4px;
 }
 
-/* 网易云风两行紧凑曲目项（50px 方形封面 + 右侧三角播放） */
+/* 三行紧凑曲目项（54px 圆角封面 + 歌名/歌手/推荐语 + 右侧收藏爱心） */
 .discover-card-row {
   display: flex; align-items: center; gap: 11px;
   padding: 6px 0 !important; cursor: pointer;
@@ -220,8 +367,8 @@
   opacity: 1 !important;
 }
 .discover-card-cover-wrap {
-  width: 50px;
-  height: 50px;
+  width: 54px;
+  height: 54px;
   border-radius: 3px;
   overflow: hidden;
   position: relative;
@@ -241,7 +388,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 4px;
+  gap: 2.5px;
 }
 .discover-card-title {
   font-size: 15.5px;
@@ -269,7 +416,7 @@ body.night .discover-card-tag {
   display: none !important;
 }
 .discover-card-artist {
-  font-size: 12.8px;
+  font-size: 12.5px;
   color: var(--ink-gray);
   line-height: 1.2;
   white-space: nowrap;
@@ -277,19 +424,31 @@ body.night .discover-card-tag {
   text-overflow: ellipsis;
   min-width: 0;
 }
+.discover-card-reason {
+  font-size: 11.5px;
+  color: var(--ink-light);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .discover-card-play-btn {
-  width: 46px;
-  height: 34px;
+  width: 40px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   color: #5C626B;
   cursor: pointer;
   flex-shrink: 0;
-  padding-right: 8px;
+  padding-right: 4px;
+  transform: none !important;
 }
 body.night .discover-card-play-btn {
   color: #8F8D84;
+}
+.discover-card-play-btn.active {
+  color: var(--brand-red);
 }
 .discover-card-play-btn svg {
   width: 19px;
@@ -297,16 +456,28 @@ body.night .discover-card-play-btn {
   fill: currentColor;
   stroke: none;
 }
-/* 单曲推荐爱心：项目原生描边笔触，尺寸收小 */
+/* 单曲推荐爱心：项目原生描边笔触，尺寸收小，已收藏时实心 */
 .discover-card-play-btn svg.discover-song-heart {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.4;
+  stroke-width: 1.45;
+}
+.discover-card-play-btn.active svg.discover-song-heart {
+  fill: currentColor;
+  stroke: currentColor;
 }
 
-/* 推荐歌单横滑方形卡阵 */
+/* 推荐歌单：复用歌单广场三列网格 */
+.discover-playlists-grid {
+  padding: 2px 16px 8px;
+}
+.discover-playlists-grid .square-cover-wrap {
+  border-radius: 3px;
+}
+
+/* 推荐歌单横滑方形卡阵（备用） */
 .discover-playlists-scroll {
   display: flex;
   gap: 10px;
