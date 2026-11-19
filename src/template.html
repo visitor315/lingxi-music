@@ -91,11 +91,8 @@
         <span class="nav-tag-btn active" id="tabNavDiscover" onclick="switchHomeNavTab('discover')">发现</span>
       </div>
 
-      <!-- 歌单页中央栏目 tab 条（推荐 最热 最新 经典 古风，超宽可左右滑动） -->
-      <div class="square-tabs-wrap" id="squareNavTitles" style="display:none;">
-        <div class="square-tab-scroll" id="squareTabScroll">
-          <div class="square-tab-strip" id="squareTabStrip"></div>
-        </div>
+      <div class="listen-nav-titles" id="squareNavTitles" style="display:none;">
+        <span class="nav-tag-btn active nav-single-title">歌单广场</span>
       </div>
 
       <div class="listen-nav-titles" id="libraryAlbumPills" style="display:none;">
@@ -394,6 +391,11 @@
 
       <!-- 独立歌单广场页面（在首页和乐库中间的独立歌单视图） -->
       <div class="view-square-page" id="panePlaylistSquare">
+        <div class="square-tabs-wrap" id="squareTabsWrap">
+          <div class="square-tab-scroll" id="squareTabScroll">
+            <div class="square-tab-strip" id="squareTabStrip"></div>
+          </div>
+        </div>
         <div class="square-grid-scroll">
           <div class="square-grid-container" id="squareGridContainer"></div>
         </div>

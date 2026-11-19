@@ -397,26 +397,24 @@ body.night .discover-card-play-btn {
   background: var(--bg-page);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 12px 16px calc(76px + var(--safe-bottom, 0px));
+  padding: 6px 14px calc(76px + var(--safe-bottom, 0px));
   box-sizing: border-box;
 }
 #panePlaylistSquare::-webkit-scrollbar { display: none; }
 
-/* 歌单页顶栏中央栏目 tab 条（推荐 最热 最新，超宽时可左右滑动） */
+/* 歌单页栏目 tab 条（置于顶栏下方、三列网格上方，均匀横排无底线，超宽时可左右滑动） */
 .square-tabs-wrap {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  margin-top: 2px;
-  max-width: calc(100% - 152px);
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
   align-items: center;
-  justify-content: center;
+  padding: 6px 2px 14px;
+  box-sizing: border-box;
   overflow: hidden;
-  z-index: 2;
 }
 
 .square-tab-scroll {
-  max-width: 100%;
+  width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -429,21 +427,21 @@ body.night .discover-card-play-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 28px;
+  gap: 26px;
   padding: 0;
 }
 
 .square-tab {
   position: relative;
   flex-shrink: 0;
-  padding: 3px 0 5px;
+  padding: 3px 0;
   border: none;
   background: none;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 400;
   line-height: 1.25;
   letter-spacing: 0;
-  color: var(--ink-gray);
+  color: var(--ink-light);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -452,31 +450,9 @@ body.night .discover-card-play-btn {
 }
 
 .square-tab.active {
-  font-size: 16.5px;
+  font-size: 15.5px;
   color: var(--ink-black);
   font-weight: 500;
-}
-
-/* 选中态仅用墨色加深与细底线区分，平移下划线 100% 对齐首页心选与发现 */
-.square-tab::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--ink-black);
-  transform: scaleX(0);
-  transform-origin: center;
-  opacity: 0;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
-}
-
-.square-tab.active::after {
-  transform: scaleX(1);
-  opacity: 1;
 }
 
 /* 歌单页顶栏右侧筛选按钮 */
@@ -620,47 +596,45 @@ body.night .square-nav-option:active { background: rgba(255, 255, 255, 0.06); }
 .square-nav-option.active { font-weight: 500; }
 
 .square-empty-state {
+  grid-column: 1 / -1;
   padding: 48px 16px;
   text-align: center;
   color: var(--ink-light);
   font-size: 13px;
 }
 
-/* 歌单广场单列列表（宣纸水墨排布：竖长方封 + 歌单名 + 作者 + 播放） */
+/* 歌单广场三列网格（宣纸水墨排布：1:1 方封 + 右下角播放量胶囊 + 两行歌单名） */
 .square-grid-container {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 8px;
   padding-bottom: 24px;
 }
-.square-row {
+.square-card {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 13px 0;
+  flex-direction: column;
+  min-width: 0;
   cursor: pointer;
   background: transparent;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
-.square-row:active { opacity: 0.82; }
-.square-row-cover-wrap {
-  width: 60px;
-  height: 80px;
-  flex-shrink: 0;
+.square-card:active { opacity: 0.85; }
+.square-cover-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
   border-radius: 4px;
   overflow: hidden;
   position: relative;
   background: var(--claude-pill-bg);
-  box-shadow: none;
 }
-.square-row-cover {
+.square-cover {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
-.square-row-cover-fallback {
+.square-cover-fallback {
   width: 100%;
   height: 100%;
   display: flex;
@@ -668,45 +642,33 @@ body.night .square-nav-option:active { background: rgba(255, 255, 255, 0.06); }
   justify-content: center;
   color: var(--ink-light);
 }
-.square-row-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  transform: translateY(-3px);
-}
-.square-row-title {
-  font-size: 16px;
-  font-weight: 400;
+.square-play-count {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 500;
   line-height: 1.25;
-  letter-spacing: -0.1px;
-  color: var(--ink-black);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.square-row-author {
-  font-size: 12.5px;
-  line-height: 1.25;
-  color: var(--ink-gray);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.square-row-play {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 11.5px;
-  line-height: 1;
-  color: var(--ink-gray);
 }
-/* 耳机图标与播放量数字垂直居中对齐 */
-.square-row-play svg {
-  display: block;
-  flex-shrink: 0;
+.square-card-title {
+  margin-top: 7px;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.38;
+  color: var(--ink-black);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* ================== 独立歌单广场页面视图 ================== */

@@ -877,24 +877,22 @@ overflow: hidden;
 background: var(--bg-page);
 overflow-y: auto;
 -webkit-overflow-scrolling: touch;
-padding: 12px 16px calc(76px + var(--safe-bottom, 0px));
+padding: 6px 14px calc(76px + var(--safe-bottom, 0px));
 box-sizing: border-box;
 }
 #panePlaylistSquare::-webkit-scrollbar { display: none; }
-/* 歌单页顶栏中央栏目 tab 条（推荐 最热 最新，超宽时可左右滑动） */
+/* 歌单页栏目 tab 条（置于顶栏下方、三列网格上方，均匀横排无底线，超宽时可左右滑动） */
 .square-tabs-wrap {
-position: absolute;
-left: 50%;
-transform: translateX(-50%);
-margin-top: 2px;
-max-width: calc(100% - 152px);
+width: 100%;
+flex-shrink: 0;
+display: flex;
 align-items: center;
-justify-content: center;
+padding: 6px 2px 14px;
+box-sizing: border-box;
 overflow: hidden;
-z-index: 2;
 }
 .square-tab-scroll {
-max-width: 100%;
+width: 100%;
 overflow-x: auto;
 overflow-y: hidden;
 scrollbar-width: none;
@@ -905,20 +903,20 @@ scrollbar-width: none;
 position: relative;
 display: inline-flex;
 align-items: center;
-gap: 28px;
+gap: 26px;
 padding: 0;
 }
 .square-tab {
 position: relative;
 flex-shrink: 0;
-padding: 3px 0 5px;
+padding: 3px 0;
 border: none;
 background: none;
-font-size: 16px;
+font-size: 15px;
 font-weight: 400;
 line-height: 1.25;
 letter-spacing: 0;
-color: var(--ink-gray);
+color: var(--ink-light);
 white-space: nowrap;
 cursor: pointer;
 user-select: none;
@@ -926,29 +924,9 @@ user-select: none;
 transition: color 0.18s ease, font-size 0.18s ease, font-weight 0.18s ease;
 }
 .square-tab.active {
-font-size: 16.5px;
+font-size: 15.5px;
 color: var(--ink-black);
 font-weight: 500;
-}
-/* 选中态仅用墨色加深与细底线区分，平移下划线 100% 对齐首页心选与发现 */
-.square-tab::after {
-content: '';
-position: absolute;
-left: 0;
-right: 0;
-bottom: 0;
-width: 100%;
-height: 2px;
-border-radius: 1px;
-background: var(--ink-black);
-transform: scaleX(0);
-transform-origin: center;
-opacity: 0;
-transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
-}
-.square-tab.active::after {
-transform: scaleX(1);
-opacity: 1;
 }
 /* 歌单页顶栏右侧筛选按钮 */
 .listen-header-actions .header-square-nav-btn,
@@ -1075,46 +1053,44 @@ transition: opacity 0.16s ease;
 body.night .square-nav-option:active { background: rgba(255, 255, 255, 0.06); }
 .square-nav-option.active { font-weight: 500; }
 .square-empty-state {
+grid-column: 1 / -1;
 padding: 48px 16px;
 text-align: center;
 color: var(--ink-light);
 font-size: 13px;
 }
-/* 歌单广场单列列表（宣纸水墨排布：竖长方封 + 歌单名 + 作者 + 播放） */
+/* 歌单广场三列网格（宣纸水墨排布：1:1 方封 + 右下角播放量胶囊 + 两行歌单名） */
 .square-grid-container {
-display: flex;
-flex-direction: column;
-gap: 0;
+display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 16px 8px;
 padding-bottom: 24px;
 }
-.square-row {
+.square-card {
 display: flex;
-align-items: center;
-gap: 14px;
-padding: 13px 0;
+flex-direction: column;
+min-width: 0;
 cursor: pointer;
 background: transparent;
 -webkit-tap-highlight-color: transparent;
 user-select: none;
 }
-.square-row:active { opacity: 0.82; }
-.square-row-cover-wrap {
-width: 60px;
-height: 80px;
-flex-shrink: 0;
+.square-card:active { opacity: 0.85; }
+.square-cover-wrap {
+width: 100%;
+aspect-ratio: 1 / 1;
 border-radius: 4px;
 overflow: hidden;
 position: relative;
 background: var(--claude-pill-bg);
-box-shadow: none;
 }
-.square-row-cover {
+.square-cover {
 width: 100%;
 height: 100%;
 object-fit: cover;
 display: block;
 }
-.square-row-cover-fallback {
+.square-cover-fallback {
 width: 100%;
 height: 100%;
 display: flex;
@@ -1122,45 +1098,33 @@ align-items: center;
 justify-content: center;
 color: var(--ink-light);
 }
-.square-row-info {
-flex: 1;
-min-width: 0;
-display: flex;
-flex-direction: column;
-justify-content: center;
-gap: 4px;
-transform: translateY(-3px);
-}
-.square-row-title {
-font-size: 16px;
-font-weight: 400;
+.square-play-count {
+position: absolute;
+right: 5px;
+bottom: 5px;
+padding: 2px 7px;
+border-radius: 9999px;
+background: rgba(0, 0, 0, 0.42);
+backdrop-filter: blur(4px);
+-webkit-backdrop-filter: blur(4px);
+color: #FFFFFF;
+font-size: 10px;
+font-weight: 500;
 line-height: 1.25;
-letter-spacing: -0.1px;
-color: var(--ink-black);
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-}
-.square-row-author {
-font-size: 12.5px;
-line-height: 1.25;
-color: var(--ink-gray);
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-}
-.square-row-play {
 display: inline-flex;
 align-items: center;
 gap: 3px;
-font-size: 11.5px;
-line-height: 1;
-color: var(--ink-gray);
 }
-/* 耳机图标与播放量数字垂直居中对齐 */
-.square-row-play svg {
-display: block;
-flex-shrink: 0;
+.square-card-title {
+margin-top: 7px;
+font-size: 12.5px;
+font-weight: 400;
+line-height: 1.38;
+color: var(--ink-black);
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+overflow: hidden;
 }
 /* ================== 独立歌单广场页面视图 ================== */
 .view-square-page {
@@ -7211,11 +7175,8 @@ font-weight: 600 !important;
         <span class="nav-tag-btn active" id="tabNavDiscover" onclick="switchHomeNavTab('discover')">发现</span>
       </div>
 
-      <!-- 歌单页中央栏目 tab 条（推荐 最热 最新 经典 古风，超宽可左右滑动） -->
-      <div class="square-tabs-wrap" id="squareNavTitles" style="display:none;">
-        <div class="square-tab-scroll" id="squareTabScroll">
-          <div class="square-tab-strip" id="squareTabStrip"></div>
-        </div>
+      <div class="listen-nav-titles" id="squareNavTitles" style="display:none;">
+        <span class="nav-tag-btn active nav-single-title">歌单广场</span>
       </div>
 
       <div class="listen-nav-titles" id="libraryAlbumPills" style="display:none;">
@@ -7514,6 +7475,11 @@ font-weight: 600 !important;
 
       <!-- 独立歌单广场页面（在首页和乐库中间的独立歌单视图） -->
       <div class="view-square-page" id="panePlaylistSquare">
+        <div class="square-tabs-wrap" id="squareTabsWrap">
+          <div class="square-tab-scroll" id="squareTabScroll">
+            <div class="square-tab-strip" id="squareTabStrip"></div>
+          </div>
+        </div>
         <div class="square-grid-scroll">
           <div class="square-grid-container" id="squareGridContainer"></div>
         </div>
@@ -9961,7 +9927,7 @@ const OTHER_AVATAR_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="
 const APP_CONFIG = {
   name: '灵犀音乐',
   version: '2.6.8',
-  build: '2026.11.18',
+  build: '2026.11.19',
   codename: 'Pure Sound'
 };
 
@@ -16494,9 +16460,9 @@ window._squareSearchKeyword = '';
 
 const SQUARE_TAB_CATALOG = [
   { id: 'recommend', label: '推荐', mode: 'all' },
+  { id: 'classic', label: '精选', mode: 'cat', cat: '精选' },
   { id: 'hot', label: '最热', mode: 'hot' },
   { id: 'fresh', label: '最新', mode: 'fresh' },
-  { id: 'classic', label: '经典', mode: 'cat', cat: '精选' },
   { id: 'gufeng', label: '古风', mode: 'cat', cat: '古风' },
   { id: 'huayu', label: '华语', mode: 'cat', cat: '华语' },
   { id: 'pop', label: '流行', mode: 'cat', cat: '流行' },
@@ -16692,25 +16658,19 @@ function renderPlaylistSquare() {
   }
 
   container.innerHTML = visibleItems.map((item, idx) => `
-    <div class="square-row ripple-btn" onclick="handleSquareCardClick(${idx})">
-      <div class="square-row-cover-wrap">
-        ${item.cover ? `<img src="${item.cover}" class="square-row-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
-        <div class="square-row-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
+    <div class="square-card" onclick="handleSquareCardClick(${idx})">
+      <div class="square-cover-wrap">
+        ${item.cover ? `<img src="${item.cover}" class="square-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
+        <div class="square-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         </div>
-      </div>
-      <div class="square-row-info">
-        <div class="square-row-title">${escapeHtml(item.title)}</div>
-        <div class="square-row-author">${escapeHtml(getSquareAuthorName(item))}</div>
-        <div class="square-row-play">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor">
-            <path d="M4.4 15.4v-1.6a7.6 7.6 0 0 1 15.2 0v1.6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="3" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
-            <rect x="16.8" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
-          </svg>
+        ${item.playCount ? `
+        <div class="square-play-count">
+          <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
           <span>${escapeHtml(item.playCount)}</span>
-        </div>
+        </div>` : ''}
       </div>
+      <div class="square-card-title">${escapeHtml(item.title)}</div>
     </div>
   `).join('');
 }

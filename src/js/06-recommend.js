@@ -2998,9 +2998,9 @@ window._squareSearchKeyword = '';
 
 const SQUARE_TAB_CATALOG = [
   { id: 'recommend', label: '推荐', mode: 'all' },
+  { id: 'classic', label: '精选', mode: 'cat', cat: '精选' },
   { id: 'hot', label: '最热', mode: 'hot' },
   { id: 'fresh', label: '最新', mode: 'fresh' },
-  { id: 'classic', label: '经典', mode: 'cat', cat: '精选' },
   { id: 'gufeng', label: '古风', mode: 'cat', cat: '古风' },
   { id: 'huayu', label: '华语', mode: 'cat', cat: '华语' },
   { id: 'pop', label: '流行', mode: 'cat', cat: '流行' },
@@ -3197,25 +3197,19 @@ function renderPlaylistSquare() {
   }
 
   container.innerHTML = visibleItems.map((item, idx) => `
-    <div class="square-row ripple-btn" onclick="handleSquareCardClick(${idx})">
-      <div class="square-row-cover-wrap">
-        ${item.cover ? `<img src="${item.cover}" class="square-row-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
-        <div class="square-row-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
+    <div class="square-card" onclick="handleSquareCardClick(${idx})">
+      <div class="square-cover-wrap">
+        ${item.cover ? `<img src="${item.cover}" class="square-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
+        <div class="square-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         </div>
-      </div>
-      <div class="square-row-info">
-        <div class="square-row-title">${escapeHtml(item.title)}</div>
-        <div class="square-row-author">${escapeHtml(getSquareAuthorName(item))}</div>
-        <div class="square-row-play">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor">
-            <path d="M4.4 15.4v-1.6a7.6 7.6 0 0 1 15.2 0v1.6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="3" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
-            <rect x="16.8" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
-          </svg>
+        ${item.playCount ? `
+        <div class="square-play-count">
+          <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
           <span>${escapeHtml(item.playCount)}</span>
-        </div>
+        </div>` : ''}
       </div>
+      <div class="square-card-title">${escapeHtml(item.title)}</div>
     </div>
   `).join('');
 }
