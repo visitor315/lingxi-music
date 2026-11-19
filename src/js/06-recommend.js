@@ -1615,8 +1615,6 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
       if (activeRadioIndex === albIdx) {
         document.getElementById('heroTitle').textContent = alb.title;
         document.getElementById('heroAuthor').textContent = alb.author;
-        const navTitle = document.getElementById('playlistNavCenterTitle');
-        if (navTitle) navTitle.textContent = '推荐歌单';
         const trackCountEl = document.getElementById('heroTrackCount');
         if (trackCountEl) trackCountEl.textContent = '(' + alb.songs.length + '首)';
         const totalCountEl = document.getElementById('playlistTotalCountLabel');

@@ -623,8 +623,7 @@ function switchBottomTab(tab, targetHomeTab) {
     if (homeNavTitles) homeNavTitles.style.display = 'none';
     if (squareNavTitles) squareNavTitles.style.display = 'none';
     if (libraryAlbumPills) libraryAlbumPills.style.display = 'none';
-    if (settingsNavTitles) settingsNavTitles.style.display = 'flex';
-    if (headerActions) headerActions.style.display = 'none';
+    if (headerActions) headerActions.style.display = 'flex';
 
     syncBottomNavActiveState();
     triggerSettingsGearSpin();

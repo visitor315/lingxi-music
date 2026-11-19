@@ -104,8 +104,6 @@
         <span class="nav-tag-btn" id="libTabLocal" onclick="selectLibraryTab('local')">本地</span>
       </div>
 
-      <div class="listen-nav-titles" id="settingsNavTitles" style="display:none;"><span class="nav-tag-btn active nav-single-title">我的</span></div>
-
       <div class="listen-header-actions" id="headerRightActions">
 
         <!-- 歌单页顶栏右侧：左侧筛选按钮 + 右侧搜索按钮（搜索定位 100% 与其他页头的放大镜一致） -->
@@ -153,8 +151,9 @@
       <div id="homeMultiHeader" class="header-multi-bar">
         <div class="header-multi-left">
           <button class="nav-btn fine-back ripple-btn" onclick="exitHomeMultiSelectMode()" title="返回">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14.5 18.5L8.5 12.5C8.2 12.2 8.2 11.8 8.5 11.5L14.5 5.5"/>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="12" x2="5" y2="12"/>
+              <polyline points="11.5 18.5 5 12 11.5 5.5"/>
             </svg>
           </button>
           <span class="header-multi-count" id="homeMultiSelectCount">0</span>
@@ -455,25 +454,7 @@
 
       <!-- 设置与个人中心：Spotify 风格居中沉浸架构（水墨宣纸美学版） -->
       <div class="view-settings-page view-mine-spotify" id="paneSettings">
-        <!-- 1. 顶部通透导航栏：与音乐页面左右上角完全一致的 SVG 样式与定位 -->
-        <header class="mine-spotify-top-bar" id="mineCloudTopBar">
-          <button type="button" class="icon-btn header-menu-btn ripple-btn" onclick="openHomeSideDrawer()" title="菜单">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
-              <line x1="4" y1="6" x2="20" y2="6"/>
-              <line x1="4" y1="12" x2="20" y2="12"/>
-              <line x1="4" y1="18" x2="12" y2="18"/>
-            </svg>
-          </button>
-          <div class="mine-spotify-nav-space"></div>
-          <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" onclick="openSearchView()" title="全网搜歌">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="7.2"/>
-              <line x1="16.4" y1="16.4" x2="20.8" y2="20.8"/>
-            </svg>
-          </button>
-        </header>
-
-        <!-- 2. 居中沉浸 Profile Hero：大头像、昵称、编辑资料药丸、三列统计 -->
+        <!-- 1. 居中沉浸 Profile Hero：大头像、昵称、编辑资料药丸、三列统计 -->
         <div class="mine-spotify-hero">
           <!-- 2.1 居中大头像 -->
           <div class="mine-spotify-avatar-wrap ripple-btn" id="mineAvatarWrap" onclick="openMineProfileEditModal()" title="点击修改头像与资料">
@@ -501,19 +482,19 @@
             </button>
           </div>
 
-          <!-- 2.5 三列横向数据指标栏（原版 1:1 对称分布：歌单 听友 关注） -->
+          <!-- 2.5 三列横向数据指标栏（原版 1:1 对称分布：歌单 关注 粉丝） -->
           <div class="mine-spotify-stats-row">
             <div class="mine-spotify-stat-col ripple-btn" onclick="scrollToMinePlaylists()" title="歌单">
               <span class="stat-num" id="mineStatPlaylistCount">0</span>
               <span class="stat-lbl">歌单</span>
             </div>
-            <div class="mine-spotify-stat-col ripple-btn" onclick="toast('暂无听友关注')" title="听友">
-              <span class="stat-num" id="mineStatFollowers">0</span>
-              <span class="stat-lbl">听友</span>
-            </div>
             <div class="mine-spotify-stat-col ripple-btn" onclick="toast('暂无关注作者')" title="关注">
               <span class="stat-num" id="mineStatFollowing">0</span>
               <span class="stat-lbl">关注</span>
+            </div>
+            <div class="mine-spotify-stat-col ripple-btn" onclick="toast('暂无粉丝')" title="粉丝">
+              <span class="stat-num" id="mineStatFollowers">0</span>
+              <span class="stat-lbl">粉丝</span>
             </div>
           </div>
           <!-- 隐藏兼容节点，防止旧逻辑报错 -->
@@ -644,25 +625,73 @@
     <div class="playlist-header-nav">
       <div class="playlist-nav-left-group">
         <button class="nav-btn fine-back ripple-btn" onclick="closePlaylistDetail()" title="返回">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.5 18.5L8.5 12.5C8.2 12.2 8.2 11.8 8.5 11.5L14.5 5.5"/>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="12" x2="5" y2="12"/>
+            <polyline points="11.5 18.5 5 12 11.5 5.5"/>
           </svg>
         </button>
-        <div class="playlist-nav-left-title" id="playlistNavCenterTitle">自建歌单</div>
       </div>
       <div class="playlist-nav-actions">
         <button class="icon-btn playlist-nav-action-btn ripple-btn" onclick="openSearchView()" title="搜索歌曲">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
         </button>
         <button class="icon-btn playlist-nav-action-btn ripple-btn" onclick="togglePlaylistMenu(event)" title="更多选项">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="7" r="1.5"></circle>
-            <circle cx="12" cy="17" r="1.5"></circle>
+          <svg class="playlist-more-dots-svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">
+            <circle cx="12" cy="5" r="1.75"/>
+            <circle cx="12" cy="12" r="1.75"/>
+            <circle cx="12" cy="19" r="1.75"/>
           </svg>
         </button>
+      </div>
+
+      <!-- 多选态顶部操作栏（与乐库多选模式一致：返回 + 已选数量 + 批量图标，不弹底部栏） -->
+      <div class="header-multi-bar playlist-multi-bar" id="playlistMultiTopBar">
+        <div class="header-multi-left">
+          <button class="nav-btn fine-back ripple-btn" onclick="exitMultiSelectMode()" title="退出多选">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="12" x2="5" y2="12"/>
+              <polyline points="11.5 18.5 5 12 11.5 5.5"/>
+            </svg>
+          </button>
+          <span class="header-multi-count" id="playlistMultiSelectCount">0</span>
+        </div>
+        <div class="header-multi-actions">
+          <button class="header-multi-icon disabled" id="playlistMultiPlayNextBtn" onclick="executeBatchPlayNext()" title="下一首播放">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3.5" y1="6" x2="11" y2="6"/>
+              <line x1="17.5" y1="2.5" x2="17.5" y2="9.5"/>
+              <line x1="14" y1="6" x2="21" y2="6"/>
+              <line x1="3.5" y1="12" x2="20.5" y2="12"/>
+              <line x1="3.5" y1="18" x2="20.5" y2="18"/>
+            </svg>
+          </button>
+          <button class="header-multi-icon disabled" id="playlistMultiAddPlaylistBtn" onclick="executeBatchAddToPlaylist()" title="收藏到歌单">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="3.5" x2="17" y2="3.5"/>
+              <path d="M5.5 7h13a2.2 2.2 0 0 1 2.2 2l-.8 9.5a2.5 2.5 0 0 1-2.5 2.5H6.6a2.5 2.5 0 0 1-2.5-2.5l-.8-9.5A2.2 2.2 0 0 1 5.5 7z"/>
+              <line x1="12" y1="10.5" x2="12" y2="17.5"/>
+              <line x1="8.5" y1="14" x2="15.5" y2="14"/>
+            </svg>
+          </button>
+          <button class="header-multi-icon disabled" id="playlistMultiDownloadBtn" onclick="executeBatchDownload()" title="下载">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="3.5" x2="12" y2="14"/>
+              <polyline points="8.5 10.5 12 14 15.5 10.5"/>
+              <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
+            </svg>
+          </button>
+          <button class="header-multi-icon disabled" id="playlistMultiRemoveBtn" onclick="executeBatchRemoveFromPlaylist()" title="删除">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              <line x1="10" y1="11" x2="10" y2="17"/>
+              <line x1="14" y1="11" x2="14" y2="17"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -763,7 +792,7 @@
 
           <div class="drawer-toolbar-right">
             <button class="drawer-tool-icon-btn ripple-btn" onclick="togglePlaylistSortOrder()" title="排序">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 6h9"/>
                 <path d="M4 12h9"/>
                 <path d="M4 18h9"/>
@@ -772,14 +801,14 @@
               </svg>
             </button>
             <button class="drawer-tool-icon-btn ripple-btn" onclick="downloadCurrentPlaylist()" title="下载歌单">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="3.5" x2="12" y2="14"/>
                 <polyline points="8.5 10.5 12 14 15.5 10.5"/>
                 <path d="M4.5 8a8.2 8.2 0 1 0 15 0"/>
               </svg>
             </button>
-            <button class="drawer-tool-icon-btn ripple-btn" onclick="enterMultiSelectMode()" title="批量管理">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <button class="drawer-tool-icon-btn ripple-btn playlist-multi-entry-btn" onclick="enterMultiSelectMode()" title="批量管理">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
               </svg>
             </button>

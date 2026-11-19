@@ -16,30 +16,27 @@
 /* 顶栏导航：与页面背景绝对浑然一体，左侧返回键配紧贴分类标题，右侧操作按钮紧贴屏幕边缘 */
 .playlist-header-nav {
   height: calc(48px + var(--safe-top, 24px));
-  padding: var(--safe-top, 24px) 12px 0 4px;
+  padding: var(--safe-top, 24px) 12px 0 0;
   display: flex; align-items: center; justify-content: space-between;
   flex-shrink: 0; z-index: 10; position: relative;
   background: var(--bg-page);
   transition: background-color 0.25s ease;
 }
 .playlist-nav-left-group {
-  display: flex; align-items: center; gap: 2px; min-width: 0;
+  display: flex; align-items: center; gap: 0; min-width: 0;
 }
-.playlist-nav-left-group .fine-back {
-  width: 44px; height: 44px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  background: transparent; border: none; color: var(--ink-black);
-  cursor: pointer; padding: 0; flex-shrink: 0;
+/* 返回键对齐 hhznx 设置页顶栏：40px 圆钮、22px 横杆箭头、1.4 描边，标题贴近返回键 */
+.playlist-header-nav .playlist-nav-left-group {
+  min-height: 44px;
 }
-.playlist-nav-left-title {
-  font-size: 15.5px; font-weight: 600; color: var(--ink-black);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  user-select: none;
+.playlist-header-nav .playlist-nav-left-group .fine-back {
+  width: 40px !important; height: 40px !important;
 }
-body.night .playlist-nav-left-title { color: #FAF9F5; }
-.playlist-nav-center-title {
-  display: none;
+.playlist-header-nav .playlist-nav-left-group .fine-back svg {
+  width: 22px !important; height: 22px !important;
+  stroke-width: 1.4 !important;
 }
+/* 顶栏仅保留返回键与右侧操作，歌单名由下方 hero 呈现，顶部栏不再重复分类标题 */
 .playlist-nav-actions {
   display: flex; align-items: center; gap: 8px; flex-shrink: 0;
 }
@@ -52,6 +49,52 @@ body.night .playlist-nav-left-title { color: #FAF9F5; }
 }
 .playlist-nav-action-btn:active {
   background: rgba(0, 0, 0, 0.05); transform: none !important;
+}
+/* 顶栏图标描边与乐库批量操作图标统一为 1.6 */
+.playlist-nav-action-btn svg {
+  stroke-width: 1.6 !important;
+}
+/* 更多按钮的竖向三圆点需实心，避免被全局 icon-btn 的空心填充规则覆盖 */
+.playlist-nav-action-btn .playlist-more-dots-svg {
+  fill: currentColor !important;
+  stroke: none !important;
+}
+
+/* 歌单详情页多选态顶部操作栏：复用乐库多选顶栏，整行替换返回键与右上角操作
+   出现动画与乐库完全一致：淡入 + 由 -8px 落位，0.35s cubic-bezier(0.2, 0, 0, 1) */
+.playlist-header-nav .playlist-multi-bar {
+  top: calc(var(--safe-top, 38px) + 8px);
+  bottom: 8px;
+  padding: 0 12px 0 0;
+}
+.view-playlist-detail.multi-mode .playlist-multi-bar {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 0.35s cubic-bezier(0.2, 0, 0, 1),
+              transform 0.35s cubic-bezier(0.2, 0, 0, 1);
+}
+/* 普通顶栏内容仅淡出隐藏，保留原占位，避免顶栏塌缩导致页面位移 */
+.view-playlist-detail.multi-mode .playlist-nav-left-group,
+.view-playlist-detail.multi-mode .playlist-nav-actions {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.playlist-header-nav .playlist-multi-bar .header-multi-left .nav-btn.fine-back {
+  width: 40px !important;
+  height: 40px !important;
+  margin-left: 0 !important;
+}
+.playlist-header-nav .playlist-multi-bar .header-multi-left .nav-btn.fine-back svg {
+  width: 22px !important;
+  height: 22px !important;
+  stroke-width: 1.4 !important;
+}
+.view-playlist-detail.multi-mode #multiSelectActionDock {
+  display: none !important;
 }
 body.night .playlist-nav-action-btn:active {
   background: rgba(255, 255, 255, 0.08);
@@ -166,7 +209,8 @@ body.night .playlist-edit-link-row svg { stroke: #A09E96; }
 
 /* 歌曲列表总数标头：共X首（对标参考图） */
 .playlist-total-count-label {
-  font-size: 16px; font-weight: 600; color: var(--ink-black);
+  font-size: 16px; font-weight: 500; color: var(--ink-black);
+  white-space: nowrap; flex-shrink: 0;
 }
 body.night .playlist-total-count-label {
   color: #FAF9F5;
@@ -231,6 +275,11 @@ body.night .album-songs-drawer-card {
 .drawer-tool-icon-btn:active {
   background: rgba(0, 0, 0, 0.05); transform: none !important;
 }
+/* 多选入口图标略缩，视觉体量与其他工具图标持平 */
+.playlist-multi-entry-btn svg {
+  width: 18px;
+  height: 18px;
+}
 body.night .drawer-tool-icon-btn:active {
   background: rgba(255, 255, 255, 0.08); transform: none !important;
 }
@@ -287,6 +336,7 @@ body.night .song-quality-tag {
 }
 
 /* 乐库多选态顶部操作栏：整行替换顶部 tab 行（返回箭头 + 已选数量 + 右侧批量操作图标，不弹底部 dock）
+   内边距与普通顶栏一致（上 safe+12、下 2），保证返回键与已选数量垂直居中对齐普通态图标
    动画统一对齐 hhznx 世界书页规范：0.35s cubic-bezier(0.2, 0, 0, 1) */
 .header-multi-bar {
   position: absolute;
@@ -297,7 +347,7 @@ body.night .song-quality-tag {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(var(--safe-top, 38px) + 6px) 16px 8px;
+  padding: calc(var(--safe-top, 38px) + 12px) 16px 2px;
   background: var(--bg-page);
   box-sizing: border-box;
   z-index: 4;
@@ -377,17 +427,21 @@ body.home-multi-select-on #homeMultiSelectBtn {
   flex-shrink: 0;
   stroke-width: 1.35 !important;
 }
-/* 复用现有 fine-back 返回键：整体放大到 44px 圆、图标 24px（全局 fine-back 规则用 !important
-   锁死 40px/20px，这里必须同等权重覆盖）。左侧多让 5px，使圆心仍落在顶部菜单键的 23px 轴线上。
-   图标微右移 1.5px，修正尖角箭头在 24 视框内的视觉重心偏左。 */
+/* 歌单详情多选栏图标与下方普通工具条的下载等图标保持同一规格：20px、1.6 描边 */
+.playlist-multi-bar .header-multi-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 1.6 !important;
+}
+/* 多选返回键统一为新返回键规格：40px 圆钮、22px 横杆箭头、1.4 描边，圆心仍落在顶部菜单键 23px 轴线上 */
 .header-multi-left .nav-btn.fine-back {
-  width: 44px !important;
-  height: 44px !important;
-  margin-left: -15px !important;
+  width: 40px !important;
+  height: 40px !important;
+  margin-left: -13px !important;
 }
 .header-multi-left .nav-btn.fine-back svg {
-  width: 24px !important;
-  height: 24px !important;
+  width: 22px !important;
+  height: 22px !important;
   stroke-width: 1.4 !important;
   transform: none !important;
 }
@@ -411,15 +465,16 @@ body.night .header-multi-icon.disabled {
   color: #3F3F3B;
 }
 
-/* 多选顶部控制栏与方形复选标记（严格对齐常规标头24px高度杜绝列表下沉、水平绝对对齐下方勾选框、微圆角精致方框、陶土色高亮完成、彻底删除计数、点击绝不弹跳） */
+/* 多选顶部控制栏与方形复选标记（严格对齐常规标头24px高度杜绝列表下沉、水平绝对对齐下方勾选框、微圆角精致方框、陶土色高亮完成、彻底删除计数、点击绝不弹跳）
+   多选栏与常规标头占位高度严格一致（46px，含上下留白），切换时歌曲列表绝不位移 */
 .multi-select-header-bar {
   display: none;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  height: 24px;
-  min-height: 24px;
-  padding: 0 !important;
+  height: 46px;
+  min-height: 46px;
+  padding: 6px 0 16px !important;
   box-sizing: border-box;
 }
 .drawer-multi-header-left {

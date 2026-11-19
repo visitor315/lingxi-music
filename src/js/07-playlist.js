@@ -394,8 +394,6 @@ function enterMultiSelectMode() {
   if (normalBar) normalBar.style.display = 'none';
   const multiBar = document.getElementById('playlistMultiControlBar');
   if (multiBar) multiBar.style.display = 'flex';
-  const dock = document.getElementById('multiSelectActionDock');
-  if (dock) dock.classList.add('active');
   updateMultiSelectUI();
   syncMultiSelectRowsUi();
 }
@@ -602,6 +600,18 @@ function updateMultiSelectUI() {
   if (homeAddBtn) homeAddBtn.classList.toggle('disabled', !hasSelection);
   if (homeDownloadBtn) homeDownloadBtn.classList.toggle('disabled', !hasSelection);
   if (homeRemoveBtn) homeRemoveBtn.classList.toggle('disabled', !hasSelection);
+
+  // 3. 歌单详情页多选顶栏：已选数量 + 批量操作图标禁用态
+  const playlistTopCount = document.getElementById('playlistMultiSelectCount');
+  if (playlistTopCount) playlistTopCount.textContent = String(count);
+  const playlistTopNextBtn = document.getElementById('playlistMultiPlayNextBtn');
+  const playlistTopAddBtn = document.getElementById('playlistMultiAddPlaylistBtn');
+  const playlistTopDownloadBtn = document.getElementById('playlistMultiDownloadBtn');
+  const playlistTopRemoveBtn = document.getElementById('playlistMultiRemoveBtn');
+  if (playlistTopNextBtn) playlistTopNextBtn.classList.toggle('disabled', !hasSelection);
+  if (playlistTopAddBtn) playlistTopAddBtn.classList.toggle('disabled', !hasSelection);
+  if (playlistTopDownloadBtn) playlistTopDownloadBtn.classList.toggle('disabled', !hasSelection);
+  if (playlistTopRemoveBtn) playlistTopRemoveBtn.classList.toggle('disabled', !hasSelection);
 }
 
 function handleHomeSongClick(sIdx) {
@@ -953,16 +963,6 @@ function openPlaylistDetail(idx) {
   exitHomeMultiSelectMode();
   activeRadioIndex = idx;
   const alb = VINYL_ALBUMS[idx];
-  let headerCategory = '自建歌单';
-  if (alb.id === 'alb_local') {
-    headerCategory = '本地歌曲';
-  } else if (alb.isCurated || alb.id === 'alb_recommend' || alb.isOnlineNetease || alb.isRecommend || (alb.id && String(alb.id).startsWith('netease_')) || (alb.id && String(alb.id).startsWith('rec_'))) {
-    headerCategory = '推荐歌单';
-  } else {
-    headerCategory = '自建歌单';
-  }
-  const navTitleEl = document.getElementById('playlistNavCenterTitle');
-  if (navTitleEl) navTitleEl.textContent = headerCategory;
   document.getElementById('heroTitle').textContent = alb.title;
   document.getElementById('heroAuthor').textContent = alb.author;
   const trackCountEl = document.getElementById('heroTrackCount');
@@ -1959,10 +1959,12 @@ function renderMinePlaylists() {
     combinedItems.push({ album: albums[allIdx], originalIndex: allIdx, isCustom: false });
   }
 
-  // 3. 歌单统计更新：展示歌单总数（自建与公开歌单，至少 3 个）
+  // 3. 歌单统计更新：展示曲库歌曲总数
+  const allAlbumItem = albums.find(a => a && a.id === 'alb_all');
+  const librarySongCount = (allAlbumItem && Array.isArray(allAlbumItem.songs)) ? allAlbumItem.songs.length : 0;
   const playlistCountEl = document.getElementById('mineStatPlaylistCount');
   if (playlistCountEl) {
-    playlistCountEl.textContent = String(Math.max(customList.length, combinedItems.length, 3));
+    playlistCountEl.textContent = String(librarySongCount);
   }
 
   // 4. 若依然为空，渲染引导条目
@@ -1974,7 +1976,7 @@ function renderMinePlaylists() {
         </div>
         <div class="mine-spotify-playlist-info">
           <div class="mine-spotify-playlist-title">新建专属歌单</div>
-          <div class="mine-spotify-playlist-sub">0 位听友</div>
+          <div class="mine-spotify-playlist-sub">0首歌曲</div>
         </div>
       </div>
     `;
@@ -1993,7 +1995,7 @@ function renderMinePlaylists() {
     if (coverUrl && coverUrl.startsWith('data:image/png;base64,iVBORw')) {
       coverUrl = (alb.songs && alb.songs[0] && alb.songs[0].cover) || '';
     }
-    const subText = '0 位听友';
+    const subText = `${(alb.songs && alb.songs.length) ? alb.songs.length : 0}首歌曲`;
 
     return `
       <div class="mine-spotify-playlist-item ripple-btn" onclick="openPlaylistDetail(${origIdx})">
@@ -2052,10 +2054,8 @@ function renderMinePage() {
   const allAlb = albums.find(a => a && a.id === 'alb_all');
   const favCount = (favAlb && Array.isArray(favAlb.songs)) ? favAlb.songs.length : 0;
   const allCount = (allAlb && Array.isArray(allAlb.songs)) ? allAlb.songs.length : 0;
-  const customCount = albums.filter(a => a && a.id !== 'alb_all' && a.id !== 'alb_fav' && a.id !== 'alb_local').length;
-
   const playlistCountEl = document.getElementById('mineStatPlaylistCount');
-  if (playlistCountEl) playlistCountEl.textContent = String(Math.max(customCount, 3));
+  if (playlistCountEl) playlistCountEl.textContent = String(allCount);
 
   const followersEl = document.getElementById('mineStatFollowers');
   if (followersEl) followersEl.textContent = '1';

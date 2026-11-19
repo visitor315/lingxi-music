@@ -10,7 +10,7 @@
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch !important;
   scrollbar-width: none;
-  background: var(--settings-bg, #F5F5F2) !important;
+  background: var(--bg-page, #F5F5F2) !important;
 }
 .view-settings-page::after {
   content: "";
@@ -22,80 +22,10 @@
 .view-settings-page::-webkit-scrollbar { display: none; }
 .view-settings-page.active { display: flex; }
 body.night .view-settings-page {
-  background: #121212 !important;
+  background: var(--bg-page) !important;
 }
 
-/* 1. 顶部通透导航栏（样式与定位100%对齐音乐主页 listen-header-bar） */
-.mine-spotify-top-bar {
-  height: auto !important;
-  min-height: 52px !important;
-  padding: calc(var(--safe-top, 38px) + 6px) 16px 8px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  position: relative !important;
-  z-index: 12 !important;
-  box-sizing: border-box !important;
-  background: transparent !important;
-}
-.mine-spotify-top-bar .header-menu-btn.icon-btn {
-  width: 34px !important;
-  height: 34px !important;
-  margin-left: -10px !important;
-  border-radius: 50% !important;
-  border: none !important;
-  color: var(--ink-black) !important;
-  background: transparent !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  flex-shrink: 0 !important;
-  padding: 0 !important;
-  transition: opacity 0.15s ease, background 0.15s ease;
-}
-.mine-spotify-top-bar .header-menu-btn.icon-btn svg {
-  width: 20px !important;
-  height: 20px !important;
-  stroke-width: 1.45 !important;
-}
-.mine-spotify-top-bar .header-top-search-btn.icon-btn {
-  width: 34px !important;
-  height: 34px !important;
-  margin-right: -10px !important;
-  border-radius: 50% !important;
-  border: none !important;
-  color: var(--ink-black) !important;
-  background: transparent !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  flex-shrink: 0 !important;
-  padding: 0 !important;
-  transition: opacity 0.15s ease, background 0.15s ease;
-}
-.mine-spotify-top-bar .header-top-search-btn.icon-btn svg {
-  width: 20px !important;
-  height: 20px !important;
-  stroke-width: 1.45 !important;
-}
-.mine-spotify-top-bar .icon-btn:active {
-  background: rgba(0, 0, 0, 0.05);
-  opacity: 0.8;
-}
-body.night .mine-spotify-top-bar .header-menu-btn.icon-btn,
-body.night .mine-spotify-top-bar .header-top-search-btn.icon-btn {
-  color: #FFFFFF !important;
-}
-body.night .mine-spotify-top-bar .icon-btn:active {
-  background: rgba(255, 255, 255, 0.08);
-}
-.mine-spotify-nav-space {
-  flex: 1;
-}
-
-/* 2. 居中沉浸 Profile Hero：大头像、昵称、药丸按钮、三列统计（致密一体黄金节奏） */
+/* 1. 居中沉浸 Profile Hero：大头像、昵称、药丸按钮、三列统计（致密一体黄金节奏） */
 .mine-spotify-hero {
   display: flex;
   flex-direction: column;
@@ -164,8 +94,8 @@ body.night .mine-spotify-avatar-inner {
   cursor: pointer;
 }
 .mine-spotify-username {
-  font-size: 19px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 400;
   color: var(--ink-black);
   letter-spacing: -0.15px;
   line-height: 1.15;
@@ -209,14 +139,14 @@ body.night .mine-spotify-edit-btn:active {
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* 2.4 三列横向数据指标栏（减小距编辑资料间距至 12px） */
+/* 2.4 三列横向数据指标栏（距编辑资料间距 22px） */
 .mine-spotify-stats-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   column-gap: 28px;
   width: 100%;
   max-width: 380px;
-  margin: 12px auto 0;
+  margin: 22px auto 0;
   padding: 0 16px;
   box-sizing: border-box;
 }
@@ -239,7 +169,7 @@ body.night .mine-spotify-edit-btn:active {
 }
 .mine-spotify-stat-col .stat-num {
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--ink-black);
   line-height: 1.1;
 }
@@ -247,7 +177,7 @@ body.night .mine-spotify-stat-col .stat-num {
   color: #FAF9F5;
 }
 .mine-spotify-stat-col .stat-lbl {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink-gray);
   letter-spacing: 0.6px;
@@ -351,8 +281,8 @@ body.night .mine-spotify-playlist-cover-placeholder {
   gap: 2px;
 }
 .mine-spotify-playlist-title {
-  font-size: 14.5px;
-  font-weight: 600;
+  font-size: 15.5px;
+  font-weight: 400;
   color: var(--ink-black);
   letter-spacing: -0.1px;
   white-space: nowrap;
@@ -364,7 +294,7 @@ body.night .mine-spotify-playlist-title {
   color: #FAF9F5;
 }
 .mine-spotify-playlist-sub {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-gray);
   white-space: nowrap;
   overflow: hidden;
@@ -402,8 +332,10 @@ body.night .mine-spotify-playlist-sub {
 .mine-spotify-see-all-btn span {
   color: inherit !important;
 }
-.mine-spotify-see-all-btn:active,
 .mine-spotify-see-all-btn:focus {
+  outline: none;
+}
+.mine-spotify-see-all-btn:active {
   opacity: 1 !important;
   color: rgba(0, 0, 0, 0.65) !important;
   background: rgba(0, 0, 0, 0.05);
@@ -411,8 +343,7 @@ body.night .mine-spotify-playlist-sub {
 body.night .mine-spotify-see-all-btn {
   color: rgba(255, 255, 255, 0.72) !important;
 }
-body.night .mine-spotify-see-all-btn:active,
-body.night .mine-spotify-see-all-btn:focus {
+body.night .mine-spotify-see-all-btn:active {
   opacity: 1 !important;
   color: rgba(255, 255, 255, 0.72) !important;
   background: rgba(255, 255, 255, 0.08);
