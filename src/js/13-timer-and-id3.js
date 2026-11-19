@@ -550,11 +550,9 @@ function syncBottomNavActiveState() {
 
 function switchBottomTab(tab, targetHomeTab) {
   const exitDir = (tab === 'settings') ? 'to-left' : 'to-right';
-  /* 歌单页顶栏右侧换成搜索与筛选按钮（页内搜索框已移除） */
-  const squareSearchBtn = document.getElementById('squareSearchBtn');
+  /* 歌单页顶栏右侧只保留筛选按钮 */
   const squareFilterBtn = document.getElementById('squareFilterBtn');
   const headerSearchBtn = document.getElementById('headerSearchBtn');
-  if (squareSearchBtn) squareSearchBtn.style.display = (tab === 'square') ? 'flex' : 'none';
   if (squareFilterBtn) squareFilterBtn.style.display = (tab === 'square') ? 'flex' : 'none';
   if (headerSearchBtn) headerSearchBtn.style.display = (tab === 'square') ? 'none' : '';
   dismissSubpagesForBottomNav(false, exitDir);

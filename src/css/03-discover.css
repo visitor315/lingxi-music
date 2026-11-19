@@ -397,24 +397,26 @@ body.night .discover-card-play-btn {
   background: var(--bg-page);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 6px 14px calc(76px + var(--safe-bottom, 0px));
+  padding: 12px 14px calc(76px + var(--safe-bottom, 0px));
   box-sizing: border-box;
 }
 #panePlaylistSquare::-webkit-scrollbar { display: none; }
 
-/* 歌单页栏目 tab 条（置于顶栏下方、三列网格上方，均匀横排无底线，超宽时可左右滑动） */
+/* 歌单页顶栏中央栏目 tab 条（推荐 最热 最新，对齐首页心选与发现） */
 .square-tabs-wrap {
-  width: 100%;
-  flex-shrink: 0;
-  display: flex;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 2px;
+  max-width: calc(100% - 152px);
   align-items: center;
-  padding: 6px 2px 14px;
-  box-sizing: border-box;
+  justify-content: center;
   overflow: hidden;
+  z-index: 2;
 }
 
 .square-tab-scroll {
-  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -427,21 +429,21 @@ body.night .discover-card-play-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 26px;
+  gap: 28px;
   padding: 0;
 }
 
 .square-tab {
   position: relative;
   flex-shrink: 0;
-  padding: 3px 0;
+  padding: 3px 0 5px;
   border: none;
   background: none;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 400;
   line-height: 1.25;
   letter-spacing: 0;
-  color: var(--ink-light);
+  color: var(--ink-gray);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -450,17 +452,33 @@ body.night .discover-card-play-btn {
 }
 
 .square-tab.active {
-  font-size: 15.5px;
+  font-size: 16.5px;
   color: var(--ink-black);
   font-weight: 500;
 }
 
-/* 歌单页顶栏右侧筛选按钮 */
-.listen-header-actions .header-square-nav-btn,
-.listen-header-actions #squareSearchBtn {
-  display: none;
+.square-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink-black);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
 }
 
+.square-tab.active::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* 歌单页顶栏右侧筛选按钮 */
 .listen-header-actions .header-square-nav-btn {
   display: none;
   align-items: center;

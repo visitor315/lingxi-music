@@ -877,22 +877,24 @@ overflow: hidden;
 background: var(--bg-page);
 overflow-y: auto;
 -webkit-overflow-scrolling: touch;
-padding: 6px 14px calc(76px + var(--safe-bottom, 0px));
+padding: 12px 14px calc(76px + var(--safe-bottom, 0px));
 box-sizing: border-box;
 }
 #panePlaylistSquare::-webkit-scrollbar { display: none; }
-/* 歌单页栏目 tab 条（置于顶栏下方、三列网格上方，均匀横排无底线，超宽时可左右滑动） */
+/* 歌单页顶栏中央栏目 tab 条（推荐 最热 最新，对齐首页心选与发现） */
 .square-tabs-wrap {
-width: 100%;
-flex-shrink: 0;
-display: flex;
+position: absolute;
+left: 50%;
+transform: translateX(-50%);
+margin-top: 2px;
+max-width: calc(100% - 152px);
 align-items: center;
-padding: 6px 2px 14px;
-box-sizing: border-box;
+justify-content: center;
 overflow: hidden;
+z-index: 2;
 }
 .square-tab-scroll {
-width: 100%;
+max-width: 100%;
 overflow-x: auto;
 overflow-y: hidden;
 scrollbar-width: none;
@@ -903,20 +905,20 @@ scrollbar-width: none;
 position: relative;
 display: inline-flex;
 align-items: center;
-gap: 26px;
+gap: 28px;
 padding: 0;
 }
 .square-tab {
 position: relative;
 flex-shrink: 0;
-padding: 3px 0;
+padding: 3px 0 5px;
 border: none;
 background: none;
-font-size: 15px;
+font-size: 16px;
 font-weight: 400;
 line-height: 1.25;
 letter-spacing: 0;
-color: var(--ink-light);
+color: var(--ink-gray);
 white-space: nowrap;
 cursor: pointer;
 user-select: none;
@@ -924,15 +926,30 @@ user-select: none;
 transition: color 0.18s ease, font-size 0.18s ease, font-weight 0.18s ease;
 }
 .square-tab.active {
-font-size: 15.5px;
+font-size: 16.5px;
 color: var(--ink-black);
 font-weight: 500;
 }
-/* 歌单页顶栏右侧筛选按钮 */
-.listen-header-actions .header-square-nav-btn,
-.listen-header-actions #squareSearchBtn {
-display: none;
+.square-tab::after {
+content: '';
+position: absolute;
+left: 0;
+right: 0;
+bottom: 0;
+width: 100%;
+height: 2px;
+border-radius: 1px;
+background: var(--ink-black);
+transform: scaleX(0);
+transform-origin: center;
+opacity: 0;
+transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
 }
+.square-tab.active::after {
+transform: scaleX(1);
+opacity: 1;
+}
+/* 歌单页顶栏右侧筛选按钮 */
 .listen-header-actions .header-square-nav-btn {
 display: none;
 align-items: center;
@@ -7175,8 +7192,11 @@ font-weight: 600 !important;
         <span class="nav-tag-btn active" id="tabNavDiscover" onclick="switchHomeNavTab('discover')">发现</span>
       </div>
 
-      <div class="listen-nav-titles" id="squareNavTitles" style="display:none;">
-        <span class="nav-tag-btn active nav-single-title">歌单广场</span>
+      <!-- 歌单页顶栏中央栏目 tab 条（推荐 最热 最新） -->
+      <div class="square-tabs-wrap" id="squareNavTitles" style="display:none;">
+        <div class="square-tab-scroll" id="squareTabScroll">
+          <div class="square-tab-strip" id="squareTabStrip"></div>
+        </div>
       </div>
 
       <div class="listen-nav-titles" id="libraryAlbumPills" style="display:none;">
@@ -7187,25 +7207,13 @@ font-weight: 600 !important;
 
       <div class="listen-header-actions" id="headerRightActions">
 
-        <!-- 歌单页顶栏右侧：左侧筛选按钮 + 右侧搜索按钮（搜索定位 100% 与其他页头的放大镜一致） -->
+        <!-- 歌单页顶栏右侧：筛选按钮 -->
 
         <button type="button" class="icon-btn ripple-btn header-square-nav-btn" id="squareFilterBtn" onclick="toggleSquareFilterMenu(event)" title="筛选">
 
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
 
             <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/>
-
-          </svg>
-
-        </button>
-
-        <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" id="squareSearchBtn" onclick="openSearchView()" title="全网搜歌">
-
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-
-            <circle cx="11" cy="11" r="7.2"/>
-
-            <line x1="16.4" y1="16.4" x2="20.8" y2="20.8"/>
 
           </svg>
 
@@ -7475,11 +7483,6 @@ font-weight: 600 !important;
 
       <!-- 独立歌单广场页面（在首页和乐库中间的独立歌单视图） -->
       <div class="view-square-page" id="panePlaylistSquare">
-        <div class="square-tabs-wrap" id="squareTabsWrap">
-          <div class="square-tab-scroll" id="squareTabScroll">
-            <div class="square-tab-strip" id="squareTabStrip"></div>
-          </div>
-        </div>
         <div class="square-grid-scroll">
           <div class="square-grid-container" id="squareGridContainer"></div>
         </div>
@@ -23276,11 +23279,9 @@ function syncBottomNavActiveState() {
 
 function switchBottomTab(tab, targetHomeTab) {
   const exitDir = (tab === 'settings') ? 'to-left' : 'to-right';
-  /* 歌单页顶栏右侧换成搜索与筛选按钮（页内搜索框已移除） */
-  const squareSearchBtn = document.getElementById('squareSearchBtn');
+  /* 歌单页顶栏右侧只保留筛选按钮 */
   const squareFilterBtn = document.getElementById('squareFilterBtn');
   const headerSearchBtn = document.getElementById('headerSearchBtn');
-  if (squareSearchBtn) squareSearchBtn.style.display = (tab === 'square') ? 'flex' : 'none';
   if (squareFilterBtn) squareFilterBtn.style.display = (tab === 'square') ? 'flex' : 'none';
   if (headerSearchBtn) headerSearchBtn.style.display = (tab === 'square') ? 'none' : '';
   dismissSubpagesForBottomNav(false, exitDir);
