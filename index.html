@@ -2688,12 +2688,27 @@ background: rgba(0, 0, 0, 0.03);
 color: var(--ink-dark);
 flex-shrink: 0;
 }
-/* ================== 8. 歌单详情页（网易云美学沉浸式 Hero + 大圆角浮起列表卡片） ================== */
+/* ================== 8. 歌单详情页（复用唱片页封面取色渐变 + 叠卡画册美学） ================== */
+@property --playlist-bg-top { syntax: '<color>'; inherits: true; initial-value: #3B3631; }
+@property --playlist-bg-mid { syntax: '<color>'; inherits: true; initial-value: #2E2A26; }
+@property --playlist-bg-bot { syntax: '<color>'; inherits: true; initial-value: #201D1A; }
+@property --playlist-bg-top-night { syntax: '<color>'; inherits: true; initial-value: #2C2824; }
+@property --playlist-bg-mid-night { syntax: '<color>'; inherits: true; initial-value: #221F1C; }
+@property --playlist-bg-bot-night { syntax: '<color>'; inherits: true; initial-value: #171513; }
 .view-playlist-detail {
 position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-background: var(--bg-page); z-index: 45; display: flex; flex-direction: column;
-transform: translateX(100%); transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); overflow: hidden;
+background: linear-gradient(180deg, var(--playlist-bg-top, #3B3631) 0%, var(--playlist-bg-mid, #2E2A26) 48%, var(--playlist-bg-bot, #201D1A) 100%);
+z-index: 45; display: flex; flex-direction: column;
+transform: translateX(100%);
+transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), --playlist-bg-top 0.55s ease, --playlist-bg-mid 0.55s ease, --playlist-bg-bot 0.55s ease, --playlist-bg-top-night 0.55s ease, --playlist-bg-mid-night 0.55s ease, --playlist-bg-bot-night 0.55s ease;
+overflow: hidden;
 pointer-events: none;
+color: #FFFFFF;
+--ripple-solid-color: rgba(255, 255, 255, 0.14);
+}
+body.night .view-playlist-detail {
+background: linear-gradient(180deg, var(--playlist-bg-top-night, #2C2824) 0%, var(--playlist-bg-mid-night, #221F1C) 48%, var(--playlist-bg-bot-night, #171513) 100%);
+--ripple-solid-color: rgba(255, 255, 255, 0.12);
 }
 .view-playlist-detail.active { transform: translateX(0); pointer-events: auto; }
 /* 全局去除歌单详情页所有阴影，保持极简纯净 */
@@ -2701,15 +2716,14 @@ pointer-events: none;
 .view-playlist-detail * {
 box-shadow: none !important;
 }
-/* 顶栏导航：与页面宣纸底色完全一体，水墨图标 */
+/* 顶栏导航：与封面取色渐变背景完全一体，柔白图标 */
 .playlist-header-nav {
 height: calc(48px + var(--safe-top, 24px));
 padding: var(--safe-top, 24px) 12px 0 0;
 display: flex; align-items: center; justify-content: space-between;
 flex-shrink: 0; z-index: 10; position: relative;
-background: var(--bg-page);
-color: var(--ink-black);
-transition: background-color 0.25s ease;
+background: transparent;
+color: rgba(255, 255, 255, 0.78);
 }
 .playlist-nav-left-group {
 display: flex; align-items: center; gap: 0; min-width: 0;
@@ -2722,19 +2736,19 @@ min-height: 44px;
 margin-left: 2px;
 font-size: 16.5px;
 font-weight: 500;
-color: var(--ink-black);
+color: rgba(255, 255, 255, 0.84);
 line-height: 1.2;
 letter-spacing: 0.2px;
 }
 .playlist-header-nav .playlist-nav-left-group .fine-back {
 width: 40px !important; height: 40px !important;
-color: var(--ink-black) !important;
+color: rgba(255, 255, 255, 0.78) !important;
 }
 .playlist-header-nav .playlist-nav-left-group .fine-back svg {
 width: 22px !important; height: 22px !important;
-stroke-width: 1.4 !important;
-stroke: var(--ink-black) !important;
-color: var(--ink-black) !important;
+stroke-width: 1.45 !important;
+stroke: rgba(255, 255, 255, 0.78) !important;
+color: rgba(255, 255, 255, 0.78) !important;
 }
 /* 顶栏仅保留返回键与右侧操作，歌单名由下方 hero 呈现 */
 .playlist-nav-actions {
@@ -2743,12 +2757,12 @@ display: flex; align-items: center; gap: 8px; flex-shrink: 0;
 .playlist-nav-action-btn {
 width: 38px; height: 38px; border-radius: 50%;
 display: flex; align-items: center; justify-content: center;
-background: transparent; border: none; color: var(--ink-black);
+background: transparent; border: none; color: rgba(255, 255, 255, 0.78);
 cursor: pointer; transition: background-color 0.15s ease;
 padding: 0;
 }
 .playlist-nav-action-btn:active {
-background: rgba(0, 0, 0, 0.05); transform: none !important;
+background: rgba(255, 255, 255, 0.12); transform: none !important;
 }
 /* 顶栏图标描边与乐库批量操作图标统一为 1.6 */
 .playlist-nav-action-btn svg {
@@ -2801,8 +2815,7 @@ background: rgba(255, 255, 255, 0.08);
 .playlist-page-scroll {
 flex: 1; overflow-y: auto; display: flex; flex-direction: column;
 position: relative;
-background: var(--bg-page);
-transition: background-color 0.25s ease;
+background: transparent;
 }
 .playlist-page-scroll::-webkit-scrollbar { display: none; }
 /* 汽水音乐风格叠卡相册 Hero（居中叠卡封面 + 左对齐大标题 + 单行作者简介 + 纯图标操作行） */
@@ -2839,13 +2852,13 @@ top: calc(50% + 4px);
 width: 240px;
 height: 174px;
 transform: translate(-50%, -50%);
-color: var(--ink-black);
-opacity: 0.22;
+color: #FFFFFF;
+opacity: 0.24;
 pointer-events: none;
 z-index: 0;
 }
 .hero-cover-stack-svg .stack-card-fill {
-fill: var(--bg-page);
+fill: var(--playlist-bg-top, #3B3631);
 stroke: currentColor;
 }
 .hero-cover-stack-svg .stack-card-spine {
@@ -2854,6 +2867,9 @@ stroke: currentColor;
 body.night .hero-cover-stack-svg {
 color: #FAF9F5;
 opacity: 0.25;
+}
+body.night .hero-cover-stack-svg .stack-card-fill {
+fill: var(--playlist-bg-top-night, #2C2824);
 }
 .hero-main-cover-frame {
 width: 126px;
@@ -2911,7 +2927,7 @@ line-height: 1.3;
 .album-headline-title {
 font-size: 20px;
 font-weight: 600;
-color: var(--ink-black);
+color: rgba(255, 255, 255, 0.85);
 display: -webkit-box;
 -webkit-line-clamp: 2;
 -webkit-box-orient: vertical;
@@ -2932,13 +2948,13 @@ min-width: 0;
 width: 22px;
 height: 22px;
 border-radius: 50%;
-background: var(--ink-dark) !important;
+background: rgba(255, 255, 255, 0.20) !important;
 border: none !important;
 display: flex;
 align-items: center;
 justify-content: center;
 flex-shrink: 0;
-color: var(--bg-page);
+color: #FFFFFF;
 box-shadow: none !important;
 overflow: hidden;
 }
@@ -2957,12 +2973,12 @@ border: none !important;
 .creator-name-text {
 font-size: 13px;
 font-weight: 500;
-color: var(--ink-dark);
+color: rgba(255, 255, 255, 0.72);
 flex-shrink: 0;
 }
 .creator-meta-stats {
 font-size: 12px;
-color: var(--ink-light);
+color: rgba(255, 255, 255, 0.48);
 }
 /* 歌单简介（同排紧随作者名右侧，严格限制最大长度并单行省略） */
 .album-desc-text {
@@ -2971,7 +2987,7 @@ max-width: 56%;
 min-width: 0;
 margin-left: 2px;
 font-size: 12.5px;
-color: var(--ink-light);
+color: rgba(255, 255, 255, 0.48);
 line-height: 1.3;
 white-space: nowrap;
 overflow: hidden;
@@ -3005,7 +3021,7 @@ padding: 4px 0;
 display: inline-flex;
 align-items: center;
 gap: 5px;
-color: var(--ink-gray);
+color: rgba(255, 255, 255, 0.72);
 font-size: 13px;
 font-weight: 450;
 line-height: 1;
@@ -3015,7 +3031,13 @@ user-select: none;
 }
 .playlist-hero-lite-btn:active { opacity: 0.6; }
 .playlist-hero-lite-btn svg { display: block; flex-shrink: 0; }
-/* 独立「播放全部」起始行：28px 实心墨色播放标 + 播放全部 + 淡墨数字 */
+.playlist-hero-icon-right .drawer-tool-icon-btn {
+color: rgba(255, 255, 255, 0.74);
+}
+.playlist-hero-icon-right .drawer-tool-icon-btn:active {
+background: rgba(255, 255, 255, 0.12);
+}
+/* 独立「播放全部」起始行：28px 柔白底深色三角 + 柔白播放全部 + 淡白数字 */
 .playlist-play-all-trigger {
 display: inline-flex;
 align-items: center;
@@ -3029,8 +3051,8 @@ user-select: none;
 width: 28px;
 height: 28px;
 border-radius: 50%;
-background: var(--ink-black);
-color: var(--bg-page);
+background: rgba(255, 255, 255, 0.85);
+color: var(--playlist-bg-mid, #2E2A26);
 display: inline-flex;
 align-items: center;
 justify-content: center;
@@ -3043,30 +3065,30 @@ margin-left: 0;
 display: block;
 }
 body.night .playlist-play-all-dot {
-background: #FAF9F5;
-color: #141413;
+background: rgba(255, 255, 255, 0.80);
+color: var(--playlist-bg-mid-night, #221F1C);
 }
 .playlist-play-all-text {
 font-size: 15px;
 font-weight: 550;
-color: var(--ink-black);
+color: rgba(255, 255, 255, 0.84);
 line-height: 1.2;
 }
 body.night .playlist-play-all-text {
-color: #FAF9F5;
+color: rgba(255, 255, 255, 0.80);
 }
-/* 歌曲列表总数标头：紧随播放全部后的淡墨数字 */
+/* 歌曲列表总数标头：紧随播放全部后的淡白数字 */
 .playlist-total-count-label {
 margin-left: -2px;
 font-size: 13px;
 font-weight: 400;
-color: var(--ink-light);
+color: rgba(255, 255, 255, 0.48);
 line-height: 1.2;
 white-space: nowrap;
 flex-shrink: 0;
 }
 body.night .playlist-total-count-label {
-color: #8A8880;
+color: rgba(255, 255, 255, 0.52);
 }
 /* 歌曲列表区：与头部浑然一体，去除抽屉圆角与负外边距割裂 */
 .album-songs-drawer-card {
@@ -3152,8 +3174,11 @@ align-items: center;
 justify-content: flex-start;
 font-size: 13.5px;
 font-weight: 450;
-color: var(--ink-light);
+color: rgba(255, 255, 255, 0.52);
 font-variant-numeric: tabular-nums;
+}
+#playlistSongsBox .song-row.playing .song-index-col .playing-bars .bar {
+background: rgba(255, 255, 255, 0.92);
 }
 #playlistSongsBox .song-row.playing .song-index-col .song-index-num {
 display: none;
@@ -3189,6 +3214,13 @@ flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: c
 font-size: 15.5px; font-weight: 500; color: var(--ink-black);
 line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+#playlistSongsBox .song-title {
+color: rgba(255, 255, 255, 0.84);
+}
+#playlistSongsBox .song-row.playing .song-title {
+color: rgba(255, 255, 255, 0.92);
+font-weight: 600;
+}
 #playlistSongsBox .song-meta-line, #favSongsBox .song-meta-line {
 display: flex; align-items: center; gap: 6px;
 }
@@ -3208,6 +3240,9 @@ background: transparent;
 font-size: 13px; color: var(--ink-gray);
 white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+#playlistSongsBox .song-artist {
+color: rgba(255, 255, 255, 0.48);
+}
 #playlistSongsBox .song-actions-cluster, #favSongsBox .song-actions-cluster {
 display: flex; align-items: center; gap: 0; flex-shrink: 0;
 }
@@ -3216,6 +3251,9 @@ width: 36px; height: 36px; border-radius: 50%;
 display: flex; align-items: center; justify-content: center;
 color: var(--ink-light); cursor: pointer;
 transition: none !important; transform: none !important;
+}
+#playlistSongsBox .more-dots-btn {
+color: rgba(255, 255, 255, 0.45);
 }
 /* 乐库多选态顶部操作栏：整行替换顶部 tab 行（返回箭头 + 已选数量 + 右侧批量操作图标，不弹底部 dock）
 内边距与普通顶栏一致（上 safe+12、下 2），保证返回键与已选数量垂直居中对齐普通态图标
@@ -17827,67 +17865,60 @@ function handlePlaylistThirdAction() {
 
 const playlistHeroThemeCache = new Map();
 
+function setPlaylistBgPalette(palette) {
+  const detailEl = document.getElementById('viewPlaylistDetail');
+  if (!detailEl) return;
+  const props = [
+    ['--playlist-bg-top', 'top'],
+    ['--playlist-bg-mid', 'mid'],
+    ['--playlist-bg-bot', 'bot'],
+    ['--playlist-bg-top-night', 'topNight'],
+    ['--playlist-bg-mid-night', 'midNight'],
+    ['--playlist-bg-bot-night', 'botNight']
+  ];
+  for (const [cssVar, key] of props) {
+    if (palette && palette[key]) {
+      detailEl.style.setProperty(cssVar, palette[key]);
+    } else {
+      detailEl.style.removeProperty(cssVar);
+    }
+  }
+}
+
 function applyPlaylistCoverTheme(coverUrl) {
   const detailEl = document.getElementById('viewPlaylistDetail');
   if (!detailEl) return;
 
-  const isNight = document.body.classList.contains('night');
-  const cacheKey = (coverUrl || '') + (isNight ? '_night' : '_day');
-
-  const setDefaultTheme = () => {
-    const curNight = document.body.classList.contains('night');
-    detailEl.style.setProperty('--playlist-hero-bg', curNight ? '#1E1D1B' : '#2C2B29');
-  };
-
   if (!coverUrl) {
-    setDefaultTheme();
+    setPlaylistBgPalette(null);
     return;
   }
 
-  if (playlistHeroThemeCache.has(cacheKey)) {
-    detailEl.style.setProperty('--playlist-hero-bg', playlistHeroThemeCache.get(cacheKey));
+  if (typeof playerBgPaletteCache !== 'undefined' && playerBgPaletteCache.has(coverUrl)) {
+    setPlaylistBgPalette(playerBgPaletteCache.get(coverUrl));
     return;
   }
 
-  setDefaultTheme();
+  setPlaylistBgPalette(null);
 
   const probe = new Image();
   probe.crossOrigin = 'Anonymous';
   probe.onload = function() {
     try {
-      const cvs = document.createElement('canvas');
-      const size = 16;
-      cvs.width = size; cvs.height = size;
-      const ctx = cvs.getContext('2d');
-      ctx.drawImage(probe, 0, 0, size, size);
-      const imgData = ctx.getImageData(0, 0, size, size).data;
-      let rSum = 0, gSum = 0, bSum = 0, count = 0;
-      for (let i = 0; i < imgData.length; i += 4) {
-        if (imgData[i + 3] < 128) continue;
-        const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
-        if ((r > 245 && g > 245 && b > 245) || (r < 10 && g < 10 && b < 10)) continue;
-        rSum += r; gSum += g; bSum += b; count++;
+      if (typeof buildMoodyPlayerPalette === 'function') {
+        const palette = buildMoodyPlayerPalette(probe);
+        if (palette) {
+          if (typeof playerBgPaletteCache !== 'undefined') {
+            playerBgPaletteCache.set(coverUrl, palette);
+          }
+          setPlaylistBgPalette(palette);
+        }
       }
-      if (count > 0) {
-        const avgR = rSum / count;
-        const avgG = gSum / count;
-        const avgB = bSum / count;
-        const { h, s } = rgbToHslNormalized(avgR, avgG, avgB);
-        const sat = Math.round(Math.min(26, Math.max(10, s * 42)));
-        const dayColor = `hsl(${h}, ${sat}%, 30%)`;
-        const nightColor = `hsl(${h}, ${sat}%, 18%)`;
-
-        playlistHeroThemeCache.set((coverUrl || '') + '_day', dayColor);
-        playlistHeroThemeCache.set((coverUrl || '') + '_night', nightColor);
-
-        const curNight = document.body.classList.contains('night');
-        detailEl.style.setProperty('--playlist-hero-bg', curNight ? nightColor : dayColor);
-      }
-    } catch(e) {
-      // 保持默认
+    } catch (e) {
+      setPlaylistBgPalette(null);
     }
   };
-  probe.onerror = setDefaultTheme;
+  probe.onerror = function() { setPlaylistBgPalette(null); };
   probe.src = coverUrl;
 }
 

@@ -903,67 +903,60 @@ function handlePlaylistThirdAction() {
 
 const playlistHeroThemeCache = new Map();
 
+function setPlaylistBgPalette(palette) {
+  const detailEl = document.getElementById('viewPlaylistDetail');
+  if (!detailEl) return;
+  const props = [
+    ['--playlist-bg-top', 'top'],
+    ['--playlist-bg-mid', 'mid'],
+    ['--playlist-bg-bot', 'bot'],
+    ['--playlist-bg-top-night', 'topNight'],
+    ['--playlist-bg-mid-night', 'midNight'],
+    ['--playlist-bg-bot-night', 'botNight']
+  ];
+  for (const [cssVar, key] of props) {
+    if (palette && palette[key]) {
+      detailEl.style.setProperty(cssVar, palette[key]);
+    } else {
+      detailEl.style.removeProperty(cssVar);
+    }
+  }
+}
+
 function applyPlaylistCoverTheme(coverUrl) {
   const detailEl = document.getElementById('viewPlaylistDetail');
   if (!detailEl) return;
 
-  const isNight = document.body.classList.contains('night');
-  const cacheKey = (coverUrl || '') + (isNight ? '_night' : '_day');
-
-  const setDefaultTheme = () => {
-    const curNight = document.body.classList.contains('night');
-    detailEl.style.setProperty('--playlist-hero-bg', curNight ? '#1E1D1B' : '#2C2B29');
-  };
-
   if (!coverUrl) {
-    setDefaultTheme();
+    setPlaylistBgPalette(null);
     return;
   }
 
-  if (playlistHeroThemeCache.has(cacheKey)) {
-    detailEl.style.setProperty('--playlist-hero-bg', playlistHeroThemeCache.get(cacheKey));
+  if (typeof playerBgPaletteCache !== 'undefined' && playerBgPaletteCache.has(coverUrl)) {
+    setPlaylistBgPalette(playerBgPaletteCache.get(coverUrl));
     return;
   }
 
-  setDefaultTheme();
+  setPlaylistBgPalette(null);
 
   const probe = new Image();
   probe.crossOrigin = 'Anonymous';
   probe.onload = function() {
     try {
-      const cvs = document.createElement('canvas');
-      const size = 16;
-      cvs.width = size; cvs.height = size;
-      const ctx = cvs.getContext('2d');
-      ctx.drawImage(probe, 0, 0, size, size);
-      const imgData = ctx.getImageData(0, 0, size, size).data;
-      let rSum = 0, gSum = 0, bSum = 0, count = 0;
-      for (let i = 0; i < imgData.length; i += 4) {
-        if (imgData[i + 3] < 128) continue;
-        const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
-        if ((r > 245 && g > 245 && b > 245) || (r < 10 && g < 10 && b < 10)) continue;
-        rSum += r; gSum += g; bSum += b; count++;
+      if (typeof buildMoodyPlayerPalette === 'function') {
+        const palette = buildMoodyPlayerPalette(probe);
+        if (palette) {
+          if (typeof playerBgPaletteCache !== 'undefined') {
+            playerBgPaletteCache.set(coverUrl, palette);
+          }
+          setPlaylistBgPalette(palette);
+        }
       }
-      if (count > 0) {
-        const avgR = rSum / count;
-        const avgG = gSum / count;
-        const avgB = bSum / count;
-        const { h, s } = rgbToHslNormalized(avgR, avgG, avgB);
-        const sat = Math.round(Math.min(26, Math.max(10, s * 42)));
-        const dayColor = `hsl(${h}, ${sat}%, 30%)`;
-        const nightColor = `hsl(${h}, ${sat}%, 18%)`;
-        
-        playlistHeroThemeCache.set((coverUrl || '') + '_day', dayColor);
-        playlistHeroThemeCache.set((coverUrl || '') + '_night', nightColor);
-
-        const curNight = document.body.classList.contains('night');
-        detailEl.style.setProperty('--playlist-hero-bg', curNight ? nightColor : dayColor);
-      }
-    } catch(e) {
-      // 保持默认
+    } catch (e) {
+      setPlaylistBgPalette(null);
     }
   };
-  probe.onerror = setDefaultTheme;
+  probe.onerror = function() { setPlaylistBgPalette(null); };
   probe.src = coverUrl;
 }
 
