@@ -1631,60 +1631,117 @@
     </footer>
   </div>
 
-  <!-- 7.5 网易云评论预览抽屉 -->
-
-  <div class="comment-drawer-backdrop" id="commentDrawerBackdrop" onclick="closeCommentPreviewDrawer()"></div>
-
-  <div class="comment-drawer" id="commentPreviewDrawer">
-
+  <!-- 7.5 歌曲评论底部滑出抽屉（古典宣纸水墨风，底部滑出弹窗） -->
+  <div class="comment-drawer-backdrop" id="commentDrawerBackdrop" onclick="closeCommentView()"></div>
+  <div class="comment-bottom-drawer view-comment-full" id="viewCommentFull">
+    <!-- 原生项目标准标头：严格对齐播放队列抽屉与操作菜单，无小横条，标准 ❌ 关闭按钮，居中标题，对称留白 -->
     <div class="add-sheet-header">
-      <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeCommentPreviewDrawer()" title="关闭评论">
+      <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeCommentView()" title="关闭">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
-      <div class="add-sheet-title" style="display:inline-flex; align-items:center; justify-content:center; gap:6px;">
-        <span>精彩评论</span>
-        <span class="comment-count-chip" id="commentDrawerCount">-</span>
-      </div>
+      <span class="add-sheet-title">评论 (<span id="commentDrawerCount">0</span>)</span>
       <div class="add-sheet-header-spacer"></div>
     </div>
 
+    <!-- 2. 独立滚动区域：开阔无阻，直接衔接评论列表 -->
+    <div class="comment-full-scroll" id="commentScrollContainer">
+      <div class="comment-list-container" id="commentListContainer"></div>
 
+      <!-- 已经到底啦美化分割组件 -->
+      <div class="comment-end-art-box" id="commentEndArtBox" style="display:none;">
+        <span class="art-line left"></span>
+        <span class="art-text">一曲终了 墨痕渐歇</span>
+        <span class="art-line right"></span>
+      </div>
 
-    <!-- 状态横幅（动态：加载中/失败提示，成功后隐藏） -->
-
-    <div class="comment-status-banner" id="commentStatusBanner" style="display:none;">
-
-      <div class="status-indicator-dot"></div>
-
-      <div class="status-banner-text" id="commentBannerText">正在加载云村评论...</div>
-
+      <!-- 网页环境轻微注脚移至列表最底部 -->
+      <div class="comment-watermark-note" id="commentNoticeBox" style="display:none;">
+        <span class="comment-note-text" id="commentNoticeText">当前为网页预览样例，真机环境将展示网易云实时评论</span>
+      </div>
     </div>
 
+    <!-- 7.5.2 楼中楼独立二级回复页面（1:1 对标参考图二） -->
+    <div class="comment-sub-replies-view" id="commentSubRepliesView">
+      <div class="sub-replies-header">
+        <button type="button" class="sub-replies-back-btn ripple-btn" onclick="closeCommentSubRepliesView()" title="返回">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <span class="sub-replies-nav-title" id="subRepliesNavTitle">8条回复</span>
+        <div class="sub-replies-header-spacer"></div>
+      </div>
 
-
-    <!-- 评论列表内容区（由 15-netease-comments.js 拉取真实云村评论并渲染） -->
-
-    <div class="comment-list-container" id="commentListContainer"></div>
-
-
-
-    <!-- 底部写评论输入框预览 -->
-
-    <div class="comment-footer-input-bar">
-
-      <div class="comment-fake-input">随乐而思，写下你的评论...</div>
-
-      <button class="comment-send-btn" onclick="toast('发布评论需登录网易云账号，功能筹备中')">
-
-        <span>发送</span>
-
-      </button>
-
+      <div class="sub-replies-scroll" id="subRepliesScroll">
+        <!-- 置顶主楼评论卡片 -->
+        <div class="sub-replies-main-card" id="subRepliesMainCard"></div>
+        <!-- 横贯通栏分割细线（对标参考图二） -->
+        <div class="sub-replies-divider"></div>
+        <!-- 楼中楼子回复流 -->
+        <div class="sub-replies-list" id="subRepliesList"></div>
+      </div>
     </div>
 
+    <!-- 4. 底部常态栏：一体化通栏浅灰大圆角胶囊（内嵌右侧图标，纯净无割裂） -->
+    <div class="comment-composer-wrapper">
+      <div class="comment-bottom-unified-capsule" id="commentBottomBar" onclick="openCommentActiveSheet()">
+        <span class="comment-capsule-placeholder" id="commentCapsulePlaceholder">随乐而思，写下你的评论...</span>
+        <div class="comment-capsule-inner-actions">
+          <span class="capsule-inner-icon" title="图片">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" ry="3"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </span>
+          <span class="capsule-inner-icon" title="表情">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+              <line x1="9" y1="9" x2="9.01" y2="9" stroke-width="2.2"/>
+              <line x1="15" y1="9" x2="15.01" y2="9" stroke-width="2.2"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+    </div>
   </div>
 
-
+  <!-- 7.5.1 写评论半屏弹出层（1:1 还原参考图三） -->
+  <div class="comment-sheet-backdrop" id="commentSheetBackdrop" onclick="closeCommentActiveSheet()"></div>
+  <div class="comment-active-sheet" id="commentActiveSheet">
+    <div class="sheet-input-wrapper">
+      <textarea class="sheet-comment-textarea" id="sheetCommentInput" rows="3" maxlength="300" placeholder="随乐而思，写下你的评论..." oninput="handleSheetInputChanged(this)"></textarea>
+    </div>
+    <div class="sheet-tool-bar">
+      <div class="sheet-tool-left">
+        <button type="button" class="sheet-tool-icon-btn" title="图片">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" ry="3"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+        </button>
+        <button type="button" class="sheet-tool-icon-btn" title="提及">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/>
+          </svg>
+        </button>
+        <button type="button" class="sheet-tool-icon-btn" title="表情">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+            <line x1="9" y1="9" x2="9.01" y2="9" stroke-width="2.2"/>
+            <line x1="15" y1="9" x2="15.01" y2="9" stroke-width="2.2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-tool-right">
+        <button type="button" class="sheet-send-btn" id="sheetSendBtn" disabled onclick="handleSendSheetComment()">发送</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 7. 播放队列抽屉 -->
 

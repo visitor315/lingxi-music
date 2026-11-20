@@ -266,6 +266,21 @@ function handleSystemBack() {
     closeHomeSideDrawer();
     return;
   }
+  const commentSheet = document.getElementById('commentActiveSheet');
+  if (commentSheet && commentSheet.classList.contains('active')) {
+    if (typeof closeCommentActiveSheet === 'function') closeCommentActiveSheet();
+    return;
+  }
+  const subRepliesView = document.getElementById('commentSubRepliesView');
+  if (subRepliesView && subRepliesView.classList.contains('active')) {
+    if (typeof closeCommentSubRepliesView === 'function') closeCommentSubRepliesView();
+    return;
+  }
+  const commentView = document.getElementById('viewCommentFull');
+  if (commentView && commentView.classList.contains('active')) {
+    closeCommentView();
+    return;
+  }
   const commentDrawer = document.getElementById('commentPreviewDrawer');
   if (commentDrawer && commentDrawer.classList.contains('open')) {
     closeCommentPreviewDrawer();
