@@ -3009,6 +3009,7 @@ function getPlaylistSquareDatasets() {
   list.push({
     id: 'sq_top',
     title: '灵犀每日热门速递',
+    author: '灵犀官方',
     sub: '流行精选 - 全网热度飙升好歌',
     category: '流行',
     playCount: '86.5万',
@@ -3038,6 +3039,7 @@ function getPlaylistSquareDatasets() {
       list.push({
         id: `sq_sec_${sIdx}`,
         title: title || `精选歌单 ${sIdx + 1}`,
+        author: '灵犀心选',
         sub: `${cat} - 灵犀专属精选集`,
         category: cat,
         playCount: `${Math.floor(28 + (sIdx * 19.3) % 70)}万`,
@@ -3066,6 +3068,7 @@ function getPlaylistSquareDatasets() {
       list.push({
         id: `sq_netease_${item.id}`,
         title: item.name,
+        author: item.creator || '网易云音乐',
         sub: `${item.creator || '网易云音乐'} - 热门歌单`,
         category: cat,
         playCount: item.playCountText || '推荐',
@@ -3080,13 +3083,13 @@ function getPlaylistSquareDatasets() {
 
   // 4. 水墨古典精选主题补充
   const presetThemes = [
-    { title: '水墨古风 雅韵华章', sub: '古风 - 琴瑟悠扬 国风雅趣', cat: '古风', count: '109万', songs: 38 },
-    { title: '深夜私享 静谧星河', sub: '轻音乐 - 温柔夜色 纯净思绪', cat: '轻音乐', count: '76万', songs: 42 },
-    { title: '华语经典 岁月如歌', sub: '华语 - 时代金曲 历久弥新', cat: '华语', count: '235万', songs: 60 },
-    { title: '当代民谣 风与自由', sub: '民谣 - 故事与诗 纯粹倾诉', cat: '民谣', count: '98万', songs: 35 },
-    { title: '摇滚脉搏 炽热回响', sub: '摇滚 - 释放澎湃 自由激荡', cat: '摇滚', count: '64万', songs: 30 },
-    { title: '治愈角落 拥抱温暖', sub: '治愈 - 温暖旋律 驱散疲惫', cat: '治愈', count: '142万', songs: 45 },
-    { title: '咖啡微醺 松弛慢调', sub: '流行 - 惬意午后 律动时光', cat: '流行', count: '52万', songs: 28 }
+    { title: '水墨古风 雅韵华章', author: '灵犀精选', sub: '古风 - 琴瑟悠扬 国风雅趣', cat: '古风', count: '109万', songs: 38 },
+    { title: '深夜私享 静谧星河', author: '灵犀精选', sub: '轻音乐 - 温柔夜色 纯净思绪', cat: '轻音乐', count: '76万', songs: 42 },
+    { title: '华语经典 岁月如歌', author: '灵犀精选', sub: '华语 - 时代金曲 历久弥新', cat: '华语', count: '235万', songs: 60 },
+    { title: '当代民谣 风与自由', author: '灵犀精选', sub: '民谣 - 故事与诗 纯粹倾诉', cat: '民谣', count: '98万', songs: 35 },
+    { title: '摇滚脉搏 炽热回响', author: '灵犀精选', sub: '摇滚 - 释放澎湃 自由激荡', cat: '摇滚', count: '64万', songs: 30 },
+    { title: '治愈角落 拥抱温暖', author: '灵犀精选', sub: '治愈 - 温暖旋律 驱散疲惫', cat: '治愈', count: '142万', songs: 45 },
+    { title: '咖啡微醺 松弛慢调', author: '灵犀精选', sub: '流行 - 惬意午后 律动时光', cat: '流行', count: '52万', songs: 28 }
   ];
 
   presetThemes.forEach((item, pIdx) => {
@@ -3094,6 +3097,7 @@ function getPlaylistSquareDatasets() {
       list.push({
         id: `sq_preset_${pIdx}`,
         title: item.title,
+        author: item.author || '灵犀精选',
         sub: item.sub,
         category: item.cat,
         playCount: item.count,
@@ -3292,10 +3296,17 @@ document.addEventListener('click', function () {
 /* 顶栏栏目 tab 已禁用左右滑动切换，只保留点击切换 */
 
 function getSquareAuthorName(item) {
-  const raw = (item && item.sub) ? String(item.sub).trim() : '';
-  if (!raw) return '';
-  const parts = raw.split(/\s+-\s+/);
-  return (parts[0] || raw).trim();
+  if (!item) return '灵犀音乐';
+  if (item.author) return item.author;
+  if (item.creator) return item.creator;
+  const raw = (item.sub) ? String(item.sub).trim() : '';
+  if (!raw) return '灵犀音乐';
+  const parts = raw.split(/\s*-\s*/);
+  const p0 = (parts[0] || '').trim();
+  if (p0 && p0 !== '灵犀专属精选集' && p0 !== '热门歌单') {
+    return p0;
+  }
+  return '灵犀音乐';
 }
 
 function renderPlaylistSquare() {
@@ -3311,32 +3322,43 @@ function renderPlaylistSquare() {
   const visibleItems = getSquareItemsForTab(allItems, window._squareActiveTab);
   window._squareItemsCache = visibleItems;
 
-
   if (visibleItems.length === 0) {
     container.innerHTML = `<div class="square-empty-state">暂无该分类的歌单</div>`;
     return;
   }
 
-  container.innerHTML = visibleItems.map((item, idx) => `
-    <div class="square-card" onclick="handleSquareCardClick(${idx})">
-      <div class="square-cover-wrap">
-        ${item.cover ? `<img src="${item.cover}" class="square-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
-        <div class="square-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+  container.innerHTML = visibleItems.map((item, idx) => {
+    const author = getSquareAuthorName(item);
+    let playCount = String(item.playCount || '').replace(/播放$/, '').trim();
+    if (!playCount && item.playCountText) {
+      playCount = String(item.playCountText).replace(/播放$/, '').trim();
+    }
+
+    return `
+      <div class="square-card" onclick="handleSquareCardClick(${idx})">
+        <div class="square-cover-wrap">
+          ${item.cover ? `<img src="${item.cover}" class="square-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
+          <div class="square-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
         </div>
-        ${item.playCount ? `
-        <div class="square-play-count">
-          <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor">
-            <path d="M4.4 15.4v-1.6a7.6 7.6 0 0 1 15.2 0v1.6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="3" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
-            <rect x="16.8" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
-          </svg>
-          <span>${escapeHtml(item.playCount)}</span>
-        </div>` : ''}
+        <div class="square-card-info">
+          <div class="square-card-title">${escapeHtml(item.title)}</div>
+          <div class="square-card-author">${escapeHtml(author)}</div>
+          ${playCount ? `
+            <div class="square-card-plays">
+              <svg viewBox="0 0 24 24" class="square-card-plays-icon" fill="none" stroke="currentColor">
+                <path d="M4.4 15.4v-1.6a7.6 7.6 0 0 1 15.2 0v1.6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="3" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
+                <rect x="16.8" y="14.6" width="4.2" height="6.4" rx="2.1" fill="currentColor" stroke="none"/>
+              </svg>
+              <span>${escapeHtml(playCount)}</span>
+            </div>
+          ` : ''}
+        </div>
       </div>
-      <div class="square-card-title">${escapeHtml(item.title)}</div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function handleSquareCardClick(idx) {

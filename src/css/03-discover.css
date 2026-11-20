@@ -792,12 +792,18 @@ body.night .square-nav-option:active { background: rgba(255, 255, 255, 0.06); }
   font-size: 13px;
 }
 
-/* 歌单广场三列网格（宣纸水墨排布：1:1 方封 + 右下角播放量胶囊 + 两行歌单名） */
+/* 歌单广场：单列列表排布（56px 圆角 3px 方封 + 右侧歌单名与元信息） */
 .square-grid-container {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px 8px;
   padding-bottom: 24px;
+}
+#panePlaylistSquare .square-grid-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 2px 24px;
 }
 .square-card {
   display: flex;
@@ -808,14 +814,26 @@ body.night .square-nav-option:active { background: rgba(255, 255, 255, 0.06); }
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
+#panePlaylistSquare .square-card {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 8px 0;
+}
 .square-card:active { opacity: 0.85; }
 .square-cover-wrap {
   width: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: 4px;
+  border-radius: 3px;
   overflow: hidden;
   position: relative;
   background: var(--claude-pill-bg);
+}
+#panePlaylistSquare .square-cover-wrap {
+  width: 70px;
+  height: 82px;
+  flex-shrink: 0;
+  border-radius: 3px;
 }
 .square-cover {
   width: 100%;
@@ -844,9 +862,25 @@ body.night .square-nav-option:active { background: rgba(255, 255, 255, 0.06); }
   align-items: center;
   gap: 3.5px;
 }
+#panePlaylistSquare .square-play-count {
+  display: none;
+}
 .square-play-count svg {
   display: block;
   flex-shrink: 0;
+}
+.square-card-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+#panePlaylistSquare .square-card-info {
+  justify-content: flex-start;
+  padding-top: 3px;
+  gap: 5px;
 }
 .square-card-title {
   margin-top: 7px;
@@ -858,6 +892,37 @@ body.night .square-nav-option:active { background: rgba(255, 255, 255, 0.06); }
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+#panePlaylistSquare .square-card-title {
+  margin-top: 0;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--ink-black);
+  line-height: 1.32;
+  white-space: nowrap;
+  display: block;
+  text-overflow: ellipsis;
+}
+#panePlaylistSquare .square-card-author {
+  font-size: 13.8px;
+  color: var(--ink-gray);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#panePlaylistSquare .square-card-plays {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  color: var(--ink-light);
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+#panePlaylistSquare .square-card-plays-icon {
+  width: 12px;
+  height: 12px;
+  display: block;
 }
 
 /* ================== 独立歌单广场页面视图 ================== */
