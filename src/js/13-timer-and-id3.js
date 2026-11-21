@@ -248,21 +248,33 @@ function executeResetAppData() {
 
 function syncHomeSideDrawerState() {
   try {
-    const localProf = typeof getLocalUserProfile === 'function' ? getLocalUserProfile() : { avatarUrl: '' };
+    const localProf = typeof getLocalUserProfile === 'function' ? getLocalUserProfile() : { nickname: '灵犀听友', avatarUrl: '' };
     const netease = typeof getNeteaseAccountState === 'function' ? getNeteaseAccountState() : { loggedIn: false };
+    const isLinked = !!(netease && netease.loggedIn);
+    const displayName = (isLinked && netease.nickname) ? netease.nickname : (localProf.nickname || '灵犀听友');
+    const displayAvatar = (isLinked && netease.avatarUrl) ? netease.avatarUrl : (localProf.avatarUrl || '');
     const nameEl = document.getElementById('sideDrawerProfileName');
     const imgEl = document.getElementById('sideDrawerAvatarImg');
+    const fallbackEl = document.getElementById('sideDrawerAvatarFallback');
     if (nameEl) {
-      nameEl.textContent = (netease.loggedIn && netease.nickname) ? netease.nickname : '未登录';
+      nameEl.textContent = displayName;
     }
-    const avatarUrl = (netease.loggedIn && netease.avatarUrl) ? netease.avatarUrl : (localProf.avatarUrl || '');
-    if (imgEl) {
-      if (avatarUrl && /^(https?:|data:image\/)/i.test(avatarUrl)) {
-        imgEl.src = avatarUrl;
+    if (fallbackEl && !fallbackEl.innerHTML && typeof getCleanListenerAvatarSvg === 'function') {
+      fallbackEl.innerHTML = getCleanListenerAvatarSvg(32);
+    }
+    if (imgEl && fallbackEl) {
+      if (displayAvatar && /^(https?:|data:image\/)/i.test(displayAvatar)) {
+        imgEl.src = displayAvatar;
         imgEl.style.display = 'block';
+        fallbackEl.style.display = 'none';
+        imgEl.onerror = () => {
+          imgEl.style.display = 'none';
+          fallbackEl.style.display = 'flex';
+        };
       } else {
         imgEl.removeAttribute('src');
         imgEl.style.display = 'none';
+        fallbackEl.style.display = 'flex';
       }
     }
   } catch (e) {
@@ -272,18 +284,7 @@ function syncHomeSideDrawerState() {
 
 function handleSideDrawerProfileClick() {
   closeHomeSideDrawer();
-  try {
-    const netease = typeof getNeteaseAccountState === 'function' ? getNeteaseAccountState() : { loggedIn: false };
-    if (netease.loggedIn) {
-      if (typeof switchBottomTab === 'function') switchBottomTab('mine');
-    } else if (typeof openNeteaseLoginModal === 'function') {
-      openNeteaseLoginModal();
-    } else if (typeof switchBottomTab === 'function') {
-      switchBottomTab('mine');
-    }
-  } catch (e) {
-    if (typeof switchBottomTab === 'function') switchBottomTab('mine');
-  }
+  if (typeof switchBottomTab === 'function') switchBottomTab('mine');
 }
 
 let _sideDrawerSwipeBound = false;

@@ -3100,14 +3100,11 @@ flex-shrink: 0;
 width: 54px;
 height: 54px;
 border-radius: 50%;
-background: #DFDED9;
+background: #D97757;
 overflow: hidden;
 display: flex;
 align-items: center;
 justify-content: center;
-}
-body.night .sidebar-avatar-circle {
-background: #2E2E2B;
 }
 .sidebar-avatar-circle img {
 width: 100%;
@@ -3116,28 +3113,12 @@ object-fit: cover;
 display: block;
 pointer-events: none;
 }
-.sidebar-avatar-badge {
-position: absolute;
-right: -2px;
-bottom: -2px;
-width: 20px;
-height: 20px;
-border-radius: 50%;
-background: #CFCFC9;
-color: #676661;
+.sidebar-avatar-fallback {
+width: 100%;
+height: 100%;
 display: flex;
 align-items: center;
 justify-content: center;
-pointer-events: none;
-}
-body.night .sidebar-avatar-badge {
-background: #3B3B37;
-color: #B8B6AE;
-}
-.sidebar-avatar-badge svg {
-width: 11px;
-height: 11px;
-display: block;
 }
 .sidebar-profile-name {
 margin-top: 14px;
@@ -10164,14 +10145,10 @@ transition: color 0.28s ease !important;
         <div class="sidebar-avatar-box">
           <div class="sidebar-avatar-circle">
             <img id="sideDrawerAvatarImg" src="" alt="" style="display:none;">
+            <div class="sidebar-avatar-fallback" id="sideDrawerAvatarFallback"></div>
           </div>
-          <span class="sidebar-avatar-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2.8l2.65 5.37 5.93.86-4.29 4.18 1.01 5.91L12 16.33l-5.3 2.79 1.01-5.91-4.29-4.18 5.93-.86L12 2.8z"/>
-            </svg>
-          </span>
         </div>
-        <div class="sidebar-profile-name" id="sideDrawerProfileName">未登录</div>
+        <div class="sidebar-profile-name" id="sideDrawerProfileName">灵犀听友</div>
       </div>
 
       <div class="sidebar-scroll-middle">
@@ -25028,21 +25005,33 @@ function executeResetAppData() {
 
 function syncHomeSideDrawerState() {
   try {
-    const localProf = typeof getLocalUserProfile === 'function' ? getLocalUserProfile() : { avatarUrl: '' };
+    const localProf = typeof getLocalUserProfile === 'function' ? getLocalUserProfile() : { nickname: '灵犀听友', avatarUrl: '' };
     const netease = typeof getNeteaseAccountState === 'function' ? getNeteaseAccountState() : { loggedIn: false };
+    const isLinked = !!(netease && netease.loggedIn);
+    const displayName = (isLinked && netease.nickname) ? netease.nickname : (localProf.nickname || '灵犀听友');
+    const displayAvatar = (isLinked && netease.avatarUrl) ? netease.avatarUrl : (localProf.avatarUrl || '');
     const nameEl = document.getElementById('sideDrawerProfileName');
     const imgEl = document.getElementById('sideDrawerAvatarImg');
+    const fallbackEl = document.getElementById('sideDrawerAvatarFallback');
     if (nameEl) {
-      nameEl.textContent = (netease.loggedIn && netease.nickname) ? netease.nickname : '未登录';
+      nameEl.textContent = displayName;
     }
-    const avatarUrl = (netease.loggedIn && netease.avatarUrl) ? netease.avatarUrl : (localProf.avatarUrl || '');
-    if (imgEl) {
-      if (avatarUrl && /^(https?:|data:image\/)/i.test(avatarUrl)) {
-        imgEl.src = avatarUrl;
+    if (fallbackEl && !fallbackEl.innerHTML && typeof getCleanListenerAvatarSvg === 'function') {
+      fallbackEl.innerHTML = getCleanListenerAvatarSvg(32);
+    }
+    if (imgEl && fallbackEl) {
+      if (displayAvatar && /^(https?:|data:image\/)/i.test(displayAvatar)) {
+        imgEl.src = displayAvatar;
         imgEl.style.display = 'block';
+        fallbackEl.style.display = 'none';
+        imgEl.onerror = () => {
+          imgEl.style.display = 'none';
+          fallbackEl.style.display = 'flex';
+        };
       } else {
         imgEl.removeAttribute('src');
         imgEl.style.display = 'none';
+        fallbackEl.style.display = 'flex';
       }
     }
   } catch (e) {
@@ -25052,18 +25041,7 @@ function syncHomeSideDrawerState() {
 
 function handleSideDrawerProfileClick() {
   closeHomeSideDrawer();
-  try {
-    const netease = typeof getNeteaseAccountState === 'function' ? getNeteaseAccountState() : { loggedIn: false };
-    if (netease.loggedIn) {
-      if (typeof switchBottomTab === 'function') switchBottomTab('mine');
-    } else if (typeof openNeteaseLoginModal === 'function') {
-      openNeteaseLoginModal();
-    } else if (typeof switchBottomTab === 'function') {
-      switchBottomTab('mine');
-    }
-  } catch (e) {
-    if (typeof switchBottomTab === 'function') switchBottomTab('mine');
-  }
+  if (typeof switchBottomTab === 'function') switchBottomTab('mine');
 }
 
 let _sideDrawerSwipeBound = false;
