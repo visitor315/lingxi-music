@@ -246,7 +246,45 @@ function executeResetAppData() {
   toast('已恢复初始出厂设置');
 }
 
-function syncHomeSideDrawerState() {}
+function syncHomeSideDrawerState() {
+  try {
+    const localProf = typeof getLocalUserProfile === 'function' ? getLocalUserProfile() : { avatarUrl: '' };
+    const netease = typeof getNeteaseAccountState === 'function' ? getNeteaseAccountState() : { loggedIn: false };
+    const nameEl = document.getElementById('sideDrawerProfileName');
+    const imgEl = document.getElementById('sideDrawerAvatarImg');
+    if (nameEl) {
+      nameEl.textContent = (netease.loggedIn && netease.nickname) ? netease.nickname : '未登录';
+    }
+    const avatarUrl = (netease.loggedIn && netease.avatarUrl) ? netease.avatarUrl : (localProf.avatarUrl || '');
+    if (imgEl) {
+      if (avatarUrl && /^(https?:|data:image\/)/i.test(avatarUrl)) {
+        imgEl.src = avatarUrl;
+        imgEl.style.display = 'block';
+      } else {
+        imgEl.removeAttribute('src');
+        imgEl.style.display = 'none';
+      }
+    }
+  } catch (e) {
+    console.warn('syncHomeSideDrawerState error:', e);
+  }
+}
+
+function handleSideDrawerProfileClick() {
+  closeHomeSideDrawer();
+  try {
+    const netease = typeof getNeteaseAccountState === 'function' ? getNeteaseAccountState() : { loggedIn: false };
+    if (netease.loggedIn) {
+      if (typeof switchBottomTab === 'function') switchBottomTab('mine');
+    } else if (typeof openNeteaseLoginModal === 'function') {
+      openNeteaseLoginModal();
+    } else if (typeof switchBottomTab === 'function') {
+      switchBottomTab('mine');
+    }
+  } catch (e) {
+    if (typeof switchBottomTab === 'function') switchBottomTab('mine');
+  }
+}
 
 let _sideDrawerSwipeBound = false;
 function bindHomeSideDrawerSwipeClose() {
