@@ -300,10 +300,6 @@ function openHomeSideDrawer() {
   syncHomeSideDrawerState();
   const drawer = document.getElementById('homeSideDrawer');
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
-  const vp = document.querySelector('.phone-viewport');
-  const vpW = (vp && vp.offsetWidth) || window.innerWidth || 414;
-  const pushX = Math.min(Math.round(vpW * 0.80), 316);
-  document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
   if (drawer) drawer.classList.add('open');
   if (backdrop) backdrop.classList.add('open');
   document.body.classList.add('home-sidebar-open');

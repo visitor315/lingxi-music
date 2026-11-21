@@ -2999,78 +2999,82 @@ animation: settingsGearSpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
 0% { transform: rotate(0deg); }
 100% { transform: rotate(180deg); }
 }
-/* ================= 裁宽推开侧边栏体系（刚体单容器同步位移 + 统一 20px 图标 + 极细分组线） ================= */
+/* ================= 极简半屏直出覆盖式侧边栏（主页静止 + 约半屏宽 + 统一 20px 图标 + 极细分组线） ================= */
 .side-menu-backdrop,
 .sidebar-backdrop {
 position: absolute;
 inset: 0;
 width: 100%;
 height: 100%;
-background: rgba(240, 239, 236, 0.52);
-z-index: 55;
+background: rgba(24, 26, 28, 0.24);
+z-index: 560;
 opacity: 0;
 pointer-events: none;
-transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 will-change: opacity;
 }
 body.night .side-menu-backdrop,
 body.night .sidebar-backdrop {
-background: rgba(10, 10, 10, 0.5);
+background: rgba(0, 0, 0, 0.52);
 }
-body.home-sidebar-open .side-menu-backdrop,
-body.home-sidebar-open .sidebar-backdrop {
+.side-menu-backdrop.open,
+.sidebar-backdrop.open {
 opacity: 1;
 pointer-events: auto;
 }
 .side-menu-drawer,
 .sidebar-drawer {
 position: absolute;
-inset: 0;
-width: 100%;
+top: 0;
+left: 0;
+bottom: 0;
+width: 54%;
+min-width: 206px;
+max-width: 248px;
 height: 100%;
 background: #F0EFEC;
-z-index: 20;
+z-index: 570;
 display: flex;
 flex-direction: column;
 box-sizing: border-box;
 border-radius: 0;
-box-shadow: none !important;
 border: none !important;
+box-shadow: 6px 0 28px rgba(24, 26, 28, 0.08);
 overflow: hidden;
-visibility: visible;
+transform: translate3d(-100%, 0, 0);
+visibility: hidden;
 pointer-events: none;
+transition:
+transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+visibility 0s linear 0.28s;
+will-change: transform;
+backface-visibility: hidden;
+-webkit-backface-visibility: hidden;
 user-select: none;
 -webkit-user-select: none;
 }
 body.night .side-menu-drawer,
 body.night .sidebar-drawer {
 background: #1A1A19;
-box-shadow: none !important;
+box-shadow: 8px 0 36px rgba(0, 0, 0, 0.56);
 }
 .side-menu-drawer.open,
 .sidebar-drawer.open {
+transform: translate3d(0, 0, 0);
 visibility: visible;
 pointer-events: auto;
+transition:
+transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+visibility 0s linear 0s;
 }
 .sidebar-inner-stage {
 position: relative;
-width: var(--sidebar-push-x, 80%);
-max-width: calc(100% - 64px);
+width: 100%;
 height: 100%;
 display: flex;
 flex-direction: column;
 padding: calc(var(--safe-top, 38px) + 16px) 8px calc(16px + var(--safe-bottom, 12px));
 box-sizing: border-box;
-transform: translate3d(-24px, 0, 0);
-opacity: 0.72;
-transition:
-transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-will-change: transform, opacity;
-}
-.sidebar-drawer.open .sidebar-inner-stage {
-transform: translate3d(0, 0, 0);
-opacity: 1;
 }
 .sidebar-brand-title {
 font-size: 24px;
@@ -8369,69 +8373,6 @@ background: transparent !important;
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-title {
 color: rgba(255, 255, 255, 0.56) !important;
 }
-/* ================= 侧边栏推开主页联动（唯一刚体容器 GPU 位移，内容、底栏、圆角与遮罩 0 帧差锁死） ================= */
-.phone-viewport,
-body.apk-mode .phone-viewport {
-background: #F0EFEC;
-overflow: hidden !important;
-}
-body.night .phone-viewport,
-body.night.apk-mode .phone-viewport {
-background: #1A1A19;
-}
-.home-push-stage {
-position: absolute;
-inset: 0;
-width: 100%;
-height: 100%;
-z-index: 40;
-transform: translate3d(0, 0, 0);
-will-change: transform;
-backface-visibility: hidden;
--webkit-backface-visibility: hidden;
-transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.home-push-stage::before {
-content: "";
-position: absolute;
-inset: 0;
-border-radius: 26px 0 0 26px;
-box-shadow: -12px 0 36px rgba(24, 26, 28, 0.10), -2px 0 8px rgba(24, 26, 28, 0.04);
-opacity: 0;
-pointer-events: none;
-z-index: 0;
-will-change: opacity;
-transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-}
-body.night .home-push-stage::before {
-box-shadow: -16px 0 46px rgba(0, 0, 0, 0.72), -4px 0 12px rgba(0, 0, 0, 0.42);
-}
-body.home-sidebar-open .home-push-stage {
-transform: translate3d(var(--sidebar-push-x, 316px), 0, 0);
-}
-body.home-sidebar-open .home-push-stage::before {
-opacity: 1;
-}
-.home-push-clip {
-position: absolute;
-inset: 0;
-width: 100%;
-height: 100%;
-z-index: 1;
-overflow: hidden;
-isolation: isolate;
-border-radius: 0;
-transition: border-radius 0s linear 0.30s;
-}
-body.home-sidebar-open .home-push-clip {
-border-radius: 26px 0 0 26px;
-transition: border-radius 0s linear 0s;
-}
-body.home-sidebar-open .xianyin-bottom-chrome::before,
-body.home-sidebar-open .xianyin-bottom-chrome::after {
-backdrop-filter: none !important;
--webkit-backdrop-filter: none !important;
-}
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
 color: rgba(255, 255, 255, 0.92) !important;
 font-weight: 600 !important;
@@ -8497,10 +8438,6 @@ transition: color 0.28s ease !important;
   </header>
 
 
-
-  <!-- 主应用刚体推开容器（内容、底栏、圆角外框与遮罩共享唯一 transform，零帧差同步） -->
-  <div class="home-push-stage" id="homePushStage">
-    <div class="home-push-clip" id="homePushClip">
 
   <!-- 音乐 APP 页面 -->
 
@@ -10067,11 +10004,6 @@ transition: color 0.28s ease !important;
     </footer>
   </div>
 
-      <!-- 侧边栏展开时的同步柔和遮罩（位于刚体容器内部，随主页一起整块滑动，永不脱节） -->
-      <div class="sidebar-backdrop" id="homeSideDrawerBackdrop" onclick="closeHomeSideDrawer()"></div>
-    </div>
-  </div>
-
   <!-- 7.5 歌曲评论底部滑出抽屉（古典宣纸水墨风，底部滑出弹窗） -->
   <div class="comment-drawer-backdrop" id="commentDrawerBackdrop" onclick="closeCommentView()"></div>
   <div class="comment-bottom-drawer view-comment-full" id="viewCommentFull">
@@ -10207,7 +10139,8 @@ transition: color 0.28s ease !important;
 
   </div>
 
-  <!-- 7b. 极简推开圆角侧边栏（两组极细分割线 + 左下角圆形个人头像） -->
+  <!-- 7b. 极简半屏覆盖式侧边栏（两组极细分割线 + 左下角圆形个人头像） -->
+  <div class="sidebar-backdrop" id="homeSideDrawerBackdrop" onclick="closeHomeSideDrawer()"></div>
   <aside class="sidebar-drawer" id="homeSideDrawer">
     <div class="sidebar-inner-stage">
       <h1 class="sidebar-brand-title">灵犀音乐</h1>
@@ -25125,10 +25058,6 @@ function openHomeSideDrawer() {
   syncHomeSideDrawerState();
   const drawer = document.getElementById('homeSideDrawer');
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
-  const vp = document.querySelector('.phone-viewport');
-  const vpW = (vp && vp.offsetWidth) || window.innerWidth || 414;
-  const pushX = Math.min(Math.round(vpW * 0.80), 316);
-  document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
   if (drawer) drawer.classList.add('open');
   if (backdrop) backdrop.classList.add('open');
   document.body.classList.add('home-sidebar-open');

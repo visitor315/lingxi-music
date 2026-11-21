@@ -66,10 +66,6 @@
 
 
 
-  <!-- 主应用刚体推开容器（内容、底栏、圆角外框与遮罩共享唯一 transform，零帧差同步） -->
-  <div class="home-push-stage" id="homePushStage">
-    <div class="home-push-clip" id="homePushClip">
-
   <!-- 音乐 APP 页面 -->
 
   <div class="view-xianyin active" id="viewXianyin">
@@ -1635,11 +1631,6 @@
     </footer>
   </div>
 
-      <!-- 侧边栏展开时的同步柔和遮罩（位于刚体容器内部，随主页一起整块滑动，永不脱节） -->
-      <div class="sidebar-backdrop" id="homeSideDrawerBackdrop" onclick="closeHomeSideDrawer()"></div>
-    </div>
-  </div>
-
   <!-- 7.5 歌曲评论底部滑出抽屉（古典宣纸水墨风，底部滑出弹窗） -->
   <div class="comment-drawer-backdrop" id="commentDrawerBackdrop" onclick="closeCommentView()"></div>
   <div class="comment-bottom-drawer view-comment-full" id="viewCommentFull">
@@ -1775,7 +1766,8 @@
 
   </div>
 
-  <!-- 7b. 极简推开圆角侧边栏（两组极细分割线 + 左下角圆形个人头像） -->
+  <!-- 7b. 极简半屏覆盖式侧边栏（两组极细分割线 + 左下角圆形个人头像） -->
+  <div class="sidebar-backdrop" id="homeSideDrawerBackdrop" onclick="closeHomeSideDrawer()"></div>
   <aside class="sidebar-drawer" id="homeSideDrawer">
     <div class="sidebar-inner-stage">
       <h1 class="sidebar-brand-title">灵犀音乐</h1>
