@@ -626,7 +626,7 @@ body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-title {
   color: rgba(255, 255, 255, 0.56) !important;
 }
 
-/* ================= 侧边栏推开主页联动（纯 GPU 位移 + 合成级 clip-path 锁圆角 + 零主线程重绘） ================= */
+/* ================= 侧边栏推开主页联动（唯一刚体容器 GPU 位移，内容、底栏、圆角与遮罩 0 帧差锁死） ================= */
 .phone-viewport,
 body.apk-mode .phone-viewport {
   background: #F0EFEC;
@@ -636,72 +636,58 @@ body.night .phone-viewport,
 body.night.apk-mode .phone-viewport {
   background: #1A1A19;
 }
-.view-xianyin,
-body.apk-mode .view-xianyin {
-  border-radius: 0;
-  clip-path: inset(0 round 0 0 0 0);
-  box-shadow: none !important;
-  transform: translate3d(0, 0, 0) !important;
-  will-change: transform;
-  isolation: isolate;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transition:
-    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0s linear 0.30s,
-    clip-path 0s linear 0.30s !important;
-}
-.xianyin-bottom-chrome {
-  clip-path: inset(0 round 0 0 0 0);
-  will-change: transform;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transition:
-    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.22s ease,
-    clip-path 0s linear 0.30s !important;
-}
-.xianyin-bottom-chrome:not(.multi-hidden) {
+.home-push-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
   transform: translate3d(0, 0, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.xianyin-bottom-chrome::before,
-.xianyin-bottom-chrome::after {
-  border-bottom-left-radius: 0;
-  transition:
-    transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1),
-    opacity 0.12s cubic-bezier(0.25, 1, 0.5, 1),
-    border-bottom-left-radius 0s linear 0.30s !important;
+.home-push-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 26px 0 0 26px;
+  box-shadow: -12px 0 36px rgba(24, 26, 28, 0.10), -2px 0 8px rgba(24, 26, 28, 0.04);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  will-change: opacity;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
-body.home-sidebar-open .view-xianyin,
-body.apk-mode.home-sidebar-open .view-xianyin {
-  transform: translate3d(var(--sidebar-push-x, 316px), 0, 0) !important;
-  border-radius: 26px 0 0 26px !important;
-  clip-path: inset(0 round 26px 0 0 26px);
-  box-shadow: none !important;
-  transition:
-    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0s linear 0s,
-    clip-path 0s linear 0s !important;
+body.night .home-push-stage::before {
+  box-shadow: -16px 0 46px rgba(0, 0, 0, 0.72), -4px 0 12px rgba(0, 0, 0, 0.42);
 }
-body.home-sidebar-open .xianyin-bottom-chrome,
-body.apk-mode.home-sidebar-open .xianyin-bottom-chrome {
-  transform: translate3d(var(--sidebar-push-x, 316px), 0, 0) !important;
-  clip-path: inset(0 round 0 0 0 26px);
-  box-shadow: none !important;
-  transition:
-    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.22s ease,
-    clip-path 0s linear 0s !important;
+body.home-sidebar-open .home-push-stage {
+  transform: translate3d(var(--sidebar-push-x, 316px), 0, 0);
+}
+body.home-sidebar-open .home-push-stage::before {
+  opacity: 1;
+}
+.home-push-clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 0;
+  transition: border-radius 0s linear 0.30s;
+}
+body.home-sidebar-open .home-push-clip {
+  border-radius: 26px 0 0 26px;
+  transition: border-radius 0s linear 0s;
 }
 body.home-sidebar-open .xianyin-bottom-chrome::before,
 body.home-sidebar-open .xianyin-bottom-chrome::after {
-  border-bottom-left-radius: 26px !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  transition:
-    transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1),
-    opacity 0.12s cubic-bezier(0.25, 1, 0.5, 1),
-    border-bottom-left-radius 0s linear 0s !important;
 }
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
   color: rgba(255, 255, 255, 0.92) !important;
