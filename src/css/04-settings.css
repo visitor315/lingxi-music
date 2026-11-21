@@ -1187,25 +1187,33 @@ body.night .xianyin-bottom-nav {
   100% { transform: rotate(180deg); }
 }
 
-/* ================= 推开变形侧边栏体系（右侧主页微缩圆角变形 + 零阴影 + 零遮罩） ================= */
+/* ================= 推开圆角侧边栏体系（一体同步遮罩膜 + 柔和向左阴影 + 纯净工具格局） ================= */
 .side-menu-backdrop,
 .sidebar-backdrop {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--sidebar-push-x, 316px);
-  right: 0;
-  background: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(240, 239, 236, 0.52);
+  border-radius: 0;
   z-index: 55;
   opacity: 0;
   pointer-events: none;
-  display: none;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
 }
-.side-menu-backdrop.open,
-.sidebar-backdrop.open {
-  display: block;
+body.night .side-menu-backdrop,
+body.night .sidebar-backdrop {
+  background: rgba(10, 10, 10, 0.5);
+}
+body.home-sidebar-open .side-menu-backdrop,
+body.home-sidebar-open .sidebar-backdrop {
+  transform: translate3d(var(--sidebar-push-x, 316px), 0, 0);
+  border-radius: 26px 0 0 26px;
   opacity: 1;
   pointer-events: auto;
 }
@@ -1216,7 +1224,7 @@ body.night .xianyin-bottom-nav {
   inset: 0;
   width: 100%;
   height: 100%;
-  background: #F0EFEC;
+  background: #F4F3EF;
   z-index: 20;
   display: flex;
   flex-direction: column;
