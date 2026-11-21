@@ -2999,14 +2999,14 @@ animation: settingsGearSpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
 0% { transform: rotate(0deg); }
 100% { transform: rotate(180deg); }
 }
-/* ================= 极简两段式半屏侧边栏（顶部微色差头区 + 柔灰实心图标 + 通栏极细分割线） ================= */
+/* ================= 极简半屏直出覆盖式侧边栏（顶部参考风头像昵称 + 原版统一 20px 线性图标与极细分组线） ================= */
 .side-menu-backdrop,
 .sidebar-backdrop {
 position: absolute;
 inset: 0;
 width: 100%;
 height: 100%;
-background: rgba(0, 0, 0, 0.44);
+background: rgba(24, 26, 28, 0.24);
 z-index: 560;
 opacity: 0;
 pointer-events: none;
@@ -3015,7 +3015,7 @@ will-change: opacity;
 }
 body.night .side-menu-backdrop,
 body.night .sidebar-backdrop {
-background: rgba(0, 0, 0, 0.62);
+background: rgba(0, 0, 0, 0.52);
 }
 .side-menu-backdrop.open,
 .sidebar-backdrop.open {
@@ -3028,25 +3028,25 @@ position: absolute;
 top: 0;
 left: 0;
 bottom: 0;
-width: 60%;
-min-width: 228px;
-max-width: 266px;
+width: 54%;
+min-width: 206px;
+max-width: 248px;
 height: 100%;
-background: #FAF9F7;
+background: #F0EFEC;
 z-index: 570;
 display: flex;
 flex-direction: column;
 box-sizing: border-box;
 border-radius: 0;
 border: none !important;
-box-shadow: 6px 0 28px rgba(0, 0, 0, 0.12);
+box-shadow: 6px 0 28px rgba(24, 26, 28, 0.08);
 overflow: hidden;
 transform: translate3d(-100%, 0, 0);
 visibility: hidden;
 pointer-events: none;
 transition:
-transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-visibility 0s linear 0.26s;
+transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+visibility 0s linear 0.28s;
 will-change: transform;
 backface-visibility: hidden;
 -webkit-backface-visibility: hidden;
@@ -3055,8 +3055,8 @@ user-select: none;
 }
 body.night .side-menu-drawer,
 body.night .sidebar-drawer {
-background: #191918;
-box-shadow: 8px 0 36px rgba(0, 0, 0, 0.62);
+background: #1A1A19;
+box-shadow: 8px 0 36px rgba(0, 0, 0, 0.56);
 }
 .side-menu-drawer.open,
 .sidebar-drawer.open {
@@ -3064,7 +3064,7 @@ transform: translate3d(0, 0, 0);
 visibility: visible;
 pointer-events: auto;
 transition:
-transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
 visibility 0s linear 0s;
 }
 .sidebar-inner-stage {
@@ -3077,8 +3077,8 @@ box-sizing: border-box;
 }
 .sidebar-profile-header {
 width: 100%;
-background: #F3F2EF;
-padding: calc(var(--safe-top, 38px) + 26px) 24px 24px;
+background: #EAE9E4;
+padding: calc(var(--safe-top, 38px) + 22px) 24px 20px;
 box-sizing: border-box;
 display: flex;
 flex-direction: column;
@@ -3088,26 +3088,26 @@ cursor: pointer;
 -webkit-tap-highlight-color: transparent !important;
 }
 body.night .sidebar-profile-header {
-background: #20201E;
+background: #21211F;
 }
 .sidebar-avatar-box {
 position: relative;
-width: 56px;
-height: 56px;
+width: 54px;
+height: 54px;
 flex-shrink: 0;
 }
 .sidebar-avatar-circle {
-width: 56px;
-height: 56px;
+width: 54px;
+height: 54px;
 border-radius: 50%;
-background: #E8E7E3;
+background: #DFDED9;
 overflow: hidden;
 display: flex;
 align-items: center;
 justify-content: center;
 }
 body.night .sidebar-avatar-circle {
-background: #2D2D2A;
+background: #2E2E2B;
 }
 .sidebar-avatar-circle img {
 width: 100%;
@@ -3120,11 +3120,11 @@ pointer-events: none;
 position: absolute;
 right: -2px;
 bottom: -2px;
-width: 22px;
-height: 22px;
+width: 20px;
+height: 20px;
 border-radius: 50%;
-background: #D4D3CE;
-color: #6B6A65;
+background: #CFCFC9;
+color: #676661;
 display: flex;
 align-items: center;
 justify-content: center;
@@ -3135,15 +3135,15 @@ background: #3B3B37;
 color: #B8B6AE;
 }
 .sidebar-avatar-badge svg {
-width: 12px;
-height: 12px;
+width: 11px;
+height: 11px;
 display: block;
 }
 .sidebar-profile-name {
-margin-top: 16px;
-font-size: 20px;
+margin-top: 14px;
+font-size: 19px;
 font-weight: 400;
-color: #3A3A38;
+color: #2B2A27;
 letter-spacing: 0.4px;
 line-height: 1.25;
 max-width: 100%;
@@ -3159,32 +3159,32 @@ flex: 1;
 overflow-y: auto;
 display: flex;
 flex-direction: column;
-padding: 10px 0 calc(24px + var(--safe-bottom, 12px));
+padding: 12px 8px calc(20px + var(--safe-bottom, 12px));
 }
 .sidebar-scroll-middle::-webkit-scrollbar {
 display: none;
 }
-/* 全侧边栏所有选项 100% 统一规格（舒展行高、柔灰实心图标、轻盈文字） */
+/* 全侧边栏所有选项 100% 统一规格（原版同一高度、同一线性图标、同一字号、同一间距） */
 .sidebar-nav-group {
 display: flex;
 flex-direction: column;
+gap: 2px;
 width: 100%;
 flex-shrink: 0;
 }
 .sidebar-nav-item {
 display: flex;
 align-items: center;
-gap: 22px;
-height: 54px;
-padding: 0 24px;
-border-radius: 0 !important;
-color: #4D4D4A;
-font-size: 15px;
+gap: 16px;
+height: 50px;
+padding: 0 16px;
+border-radius: 9999px !important;
+color: #2B2A27;
+font-size: 16px;
 font-weight: 400;
-letter-spacing: 0.3px;
 cursor: pointer;
 background: transparent;
-transition: background 0.16s ease, color 0.16s ease;
+transition: background 0.18s ease, color 0.18s ease;
 -webkit-tap-highlight-color: transparent !important;
 outline: none !important;
 box-sizing: border-box;
@@ -3194,35 +3194,36 @@ box-shadow: none !important;
 overflow: hidden;
 }
 body.night .sidebar-nav-item {
-color: #D4D2CA;
+color: #E6E4DC;
 }
 @media (hover: hover) and (pointer: fine) {
 .sidebar-nav-item:hover {
-background: rgba(24, 26, 28, 0.038);
-color: #1F1F1D;
+background: rgba(24, 26, 28, 0.045);
+color: #131313;
 }
 body.night .sidebar-nav-item:hover {
-background: rgba(255, 255, 255, 0.045);
+background: rgba(255, 255, 255, 0.055);
 color: #FAF9F5;
 }
 }
 .sidebar-nav-item:active {
-background: rgba(24, 26, 28, 0.065);
-color: #1F1F1D;
+background: rgba(24, 26, 28, 0.07);
+color: #131313;
 transform: none !important;
 }
 body.night .sidebar-nav-item:active {
-background: rgba(255, 255, 255, 0.075);
+background: rgba(255, 255, 255, 0.085);
 color: #FAF9F5;
 }
 .sidebar-nav-item svg {
-width: 22px;
-height: 22px;
-color: #AEADA7;
+width: 20px;
+height: 20px;
+stroke-width: 1.55 !important;
+color: #383835;
 flex-shrink: 0;
 }
 body.night .sidebar-nav-item svg {
-color: #7D7C76;
+color: #E1E0D9;
 }
 .sidebar-nav-label {
 flex: 1;
@@ -3232,14 +3233,13 @@ overflow: hidden;
 text-overflow: ellipsis;
 }
 .sidebar-thin-divider {
-width: 100%;
-height: 1px;
-background: rgba(24, 26, 28, 0.065);
-margin: 10px 0;
+height: 0.8px;
+background: rgba(24, 26, 28, 0.075);
+margin: 10px 16px 12px;
 flex-shrink: 0;
 }
 body.night .sidebar-thin-divider {
-background: rgba(255, 255, 255, 0.075);
+background: rgba(255, 255, 255, 0.08);
 }
 /* ================== 8. 歌单详情页（复用唱片页封面取色渐变 + 叠卡画册美学） ================== */
 @property --playlist-bg-top { syntax: '<color>'; inherits: true; initial-value: #3B3631; }
@@ -10177,22 +10177,27 @@ transition: color 0.28s ease !important;
       <div class="sidebar-scroll-middle">
         <div class="sidebar-nav-group">
           <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); handleAudioRecognizeClick();">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
             </svg>
             <span class="sidebar-nav-label">听歌识曲</span>
           </div>
 
           <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openQualityModal();">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
             </svg>
             <span class="sidebar-nav-label">播放音质</span>
           </div>
 
           <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openSleepTimerModal();">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm.51 5v5.25l4.5 2.67-.75 1.23L11 13V7h1.5z"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5"/>
+              <polyline points="12 7 12 12 15.5 14"/>
             </svg>
             <span class="sidebar-nav-label">定时关闭</span>
           </div>
@@ -10202,29 +10207,44 @@ transition: color 0.28s ease !important;
 
         <div class="sidebar-nav-group">
           <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14"/>
+              <line x1="4" y1="10" x2="4" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12" y2="3"/>
+              <line x1="20" y1="21" x2="20" y2="16"/>
+              <line x1="20" y1="12" x2="20" y2="3"/>
+              <line x1="1" y1="14" x2="7" y2="14"/>
+              <line x1="9" y1="8" x2="15" y2="8"/>
+              <line x1="17" y1="16" x2="23" y2="16"/>
             </svg>
             <span class="sidebar-nav-label">外观设置</span>
           </div>
 
           <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openApiConfigModal();">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5"/>
+              <line x1="2.5" y1="12" x2="21.5" y2="12"/>
+              <path d="M12 2.5a15.3 15.3 0 0 1 4 19 15.3 15.3 0 0 1-8 0 15.3 15.3 0 0 1 4-19z"/>
             </svg>
             <span class="sidebar-nav-label">音源接口</span>
           </div>
 
           <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); triggerFileImport();">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
             </svg>
             <span class="sidebar-nav-label">导入本地音频</span>
           </div>
 
           <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openPlaylistImportDialog();">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
             </svg>
             <span class="sidebar-nav-label">导入歌单文本</span>
           </div>
