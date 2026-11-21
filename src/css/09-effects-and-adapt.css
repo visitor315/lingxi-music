@@ -625,33 +625,6 @@ body.on-playlist-detail .xianyin-bottom-nav {
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-title {
   color: rgba(255, 255, 255, 0.56) !important;
 }
-
-/* ================= 底层侧边栏揭开 + 顶层主页卡片浮起右移动效 ================= */
-.view-xianyin {
-  transition:
-    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-.xianyin-bottom-chrome {
-  transition:
-    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.22s ease !important;
-}
-body.home-sidebar-open .view-xianyin {
-  transform: translate3d(var(--sidebar-push-x, 348px), 0, 0) !important;
-  border-radius: 28px 0 0 28px !important;
-  box-shadow: -14px 0 42px rgba(24, 26, 28, 0.13), -3px 0 12px rgba(24, 26, 28, 0.05) !important;
-}
-body.night.home-sidebar-open .view-xianyin {
-  box-shadow: -18px 0 52px rgba(0, 0, 0, 0.78), -4px 0 16px rgba(0, 0, 0, 0.48) !important;
-}
-body.home-sidebar-open .xianyin-bottom-chrome {
-  transform: translate3d(var(--sidebar-push-x, 348px), 0, 0) !important;
-  border-bottom-left-radius: 28px !important;
-  overflow: hidden !important;
-}
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
   color: rgba(255, 255, 255, 0.92) !important;
   font-weight: 600 !important;
