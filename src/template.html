@@ -1792,43 +1792,22 @@
       </button>
     </div>
 
-    <!-- 2. 中间滚动内容区 -->
+    <!-- 2. 极细微透明分割线 -->
+    <div class="sidebar-thin-divider"></div>
+
+    <!-- 3. 中间纯净平铺滚动区（零白底卡片，全部直接平铺在宣纸底色上） -->
     <div class="sidebar-scroll-middle">
-      <!-- 三联轻盈宣纸快捷瓷砖（听歌识曲 / 定时关闭 / 桌面歌词） -->
-      <div class="sidebar-quick-grid">
-        <button type="button" class="sidebar-quick-tile ripple-btn" onclick="closeHomeSideDrawer(); handleAudioRecognizeClick();">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 首组顶置：听歌核心工具（无多余标头） -->
+      <div class="sidebar-nav-group">
+        <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); handleAudioRecognizeClick();">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 18V5l12-2v13"/>
             <circle cx="6" cy="18" r="3"/>
             <circle cx="18" cy="16" r="3"/>
           </svg>
-          <span class="sidebar-tile-title">听歌识曲</span>
-          <span class="sidebar-tile-sub">旋律识别</span>
-        </button>
+          <span class="sidebar-entry-title">听歌识曲</span>
+        </div>
 
-        <button type="button" class="sidebar-quick-tile ripple-btn" onclick="closeHomeSideDrawer(); openSleepTimerModal();">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9.5"/>
-            <polyline points="12 7 12 12 15.5 14"/>
-          </svg>
-          <span class="sidebar-tile-title">定时关闭</span>
-          <span class="sidebar-tile-sub" id="sideDrawerSleepBadge">未开启</span>
-        </button>
-
-        <button type="button" class="sidebar-quick-tile ripple-btn" onclick="toggleDesktopLyricsFromUI(); syncHomeSideDrawerState();">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="5" width="18" height="14" rx="3"/>
-            <line x1="7" y1="10" x2="17" y2="10"/>
-            <line x1="7" y1="14" x2="13" y2="14"/>
-          </svg>
-          <span class="sidebar-tile-title">桌面歌词</span>
-          <span class="sidebar-tile-sub" id="sideDrawerLyricsBadge">未开启</span>
-        </button>
-      </div>
-
-      <!-- 第一段功能流：播放与音源 -->
-      <div class="sidebar-section-label sidebar-section-label-spaced">播放与音源</div>
-      <div class="sidebar-nav-group">
         <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openQualityModal();">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
@@ -1837,6 +1816,40 @@
           </svg>
           <span class="sidebar-entry-title">播放音质</span>
           <span class="sidebar-entry-badge" id="sideDrawerQualityBadge">320K</span>
+        </div>
+
+        <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openSleepTimerModal();">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.5"/>
+            <polyline points="12 7 12 12 15.5 14"/>
+          </svg>
+          <span class="sidebar-entry-title">定时关闭</span>
+          <span class="sidebar-entry-badge" id="sideDrawerSleepBadge">未开启</span>
+        </div>
+
+        <div class="sidebar-nav-item ripple-btn" onclick="toggleDesktopLyricsFromUI(); syncHomeSideDrawerState();">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="3"/>
+            <line x1="7" y1="10" x2="17" y2="10"/>
+            <line x1="7" y1="14" x2="13" y2="14"/>
+          </svg>
+          <span class="sidebar-entry-title">桌面歌词</span>
+          <span class="sidebar-entry-badge" id="sideDrawerLyricsBadge">未开启</span>
+        </div>
+      </div>
+
+      <!-- 次组：系统设置 -->
+      <div class="sidebar-section-label sidebar-section-label-spaced">系统设置</div>
+      <div class="sidebar-nav-group">
+        <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/>
+            <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <span class="sidebar-entry-title">外观与字体</span>
         </div>
 
         <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openApiConfigModal();">
@@ -1855,21 +1868,6 @@
             <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
           <span class="sidebar-entry-title">导入本地音频</span>
-        </div>
-      </div>
-
-      <!-- 第二段功能流：外观与支持 -->
-      <div class="sidebar-section-label sidebar-section-label-spaced">外观与支持</div>
-      <div class="sidebar-nav-group">
-        <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2"/><path d="M12 20v2"/>
-            <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
-            <path d="M2 12h2"/><path d="M20 12h2"/>
-            <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-          </svg>
-          <span class="sidebar-entry-title">外观与字体</span>
         </div>
 
         <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openBeginnerGuideModal();">

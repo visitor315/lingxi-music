@@ -3190,7 +3190,17 @@ transform: none !important;
 body.night .sidebar-close-btn:active {
 background: rgba(255, 255, 255, 0.12);
 }
-/* 2. 中间滚动内容区 */
+/* 极细微透明分割线 */
+.sidebar-thin-divider {
+height: 0.6px;
+background: rgba(24, 26, 28, 0.07);
+margin: 0 4px 16px;
+flex-shrink: 0;
+}
+body.night .sidebar-thin-divider {
+background: rgba(255, 255, 255, 0.08);
+}
+/* 2. 中间滚动内容区（彻底零卡片平铺） */
 .sidebar-scroll-middle {
 flex: 1;
 overflow-y: auto;
@@ -3200,79 +3210,6 @@ padding-bottom: 18px;
 }
 .sidebar-scroll-middle::-webkit-scrollbar {
 display: none;
-}
-/* 三联轻盈宣纸快捷瓷砖（零描边、零彩色浅底、温润层次） */
-.sidebar-quick-grid {
-display: grid;
-grid-template-columns: repeat(3, 1fr);
-gap: 10px;
-width: 100%;
-flex-shrink: 0;
-margin-bottom: 4px;
-}
-.sidebar-quick-tile {
-display: flex;
-flex-direction: column;
-align-items: flex-start;
-justify-content: space-between;
-gap: 10px;
-padding: 14px 12px 13px;
-border-radius: 18px !important;
-border: none !important;
-background: #FFFFFF;
-color: #181A1C;
-cursor: pointer;
-box-shadow: 0 2px 10px rgba(24, 26, 28, 0.032);
-transition: background 0.18s ease;
--webkit-tap-highlight-color: transparent !important;
-box-sizing: border-box;
-text-align: left;
-min-width: 0;
-}
-body.night .sidebar-quick-tile {
-background: #20201E;
-color: #FAF9F5;
-box-shadow: none;
-}
-.sidebar-quick-tile:active {
-background: #ECEBE6;
-transform: none !important;
-}
-body.night .sidebar-quick-tile:active {
-background: #2A2A27;
-}
-.sidebar-quick-tile svg {
-color: #2B2A27;
-flex-shrink: 0;
-}
-body.night .sidebar-quick-tile svg {
-color: #E6E4DC;
-}
-.sidebar-tile-title {
-font-size: 14px;
-font-weight: 500;
-color: #181A1C;
-line-height: 1.2;
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-width: 100%;
-}
-body.night .sidebar-tile-title {
-color: #FAF9F5;
-}
-.sidebar-tile-sub {
-font-size: 11.5px;
-color: #8E8B85;
-line-height: 1.1;
-margin-top: -6px;
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-width: 100%;
-}
-body.night .sidebar-tile-sub {
-color: #8E8C84;
 }
 /* 导航功能组（全圆角 hhznx 胶囊反馈，平时纯透明不常驻） */
 .sidebar-nav-group {
@@ -10384,43 +10321,22 @@ transition: color 0.28s ease !important;
       </button>
     </div>
 
-    <!-- 2. 中间滚动内容区 -->
+    <!-- 2. 极细微透明分割线 -->
+    <div class="sidebar-thin-divider"></div>
+
+    <!-- 3. 中间纯净平铺滚动区（零白底卡片，全部直接平铺在宣纸底色上） -->
     <div class="sidebar-scroll-middle">
-      <!-- 三联轻盈宣纸快捷瓷砖（听歌识曲 / 定时关闭 / 桌面歌词） -->
-      <div class="sidebar-quick-grid">
-        <button type="button" class="sidebar-quick-tile ripple-btn" onclick="closeHomeSideDrawer(); handleAudioRecognizeClick();">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 首组顶置：听歌核心工具（无多余标头） -->
+      <div class="sidebar-nav-group">
+        <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); handleAudioRecognizeClick();">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 18V5l12-2v13"/>
             <circle cx="6" cy="18" r="3"/>
             <circle cx="18" cy="16" r="3"/>
           </svg>
-          <span class="sidebar-tile-title">听歌识曲</span>
-          <span class="sidebar-tile-sub">旋律识别</span>
-        </button>
+          <span class="sidebar-entry-title">听歌识曲</span>
+        </div>
 
-        <button type="button" class="sidebar-quick-tile ripple-btn" onclick="closeHomeSideDrawer(); openSleepTimerModal();">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9.5"/>
-            <polyline points="12 7 12 12 15.5 14"/>
-          </svg>
-          <span class="sidebar-tile-title">定时关闭</span>
-          <span class="sidebar-tile-sub" id="sideDrawerSleepBadge">未开启</span>
-        </button>
-
-        <button type="button" class="sidebar-quick-tile ripple-btn" onclick="toggleDesktopLyricsFromUI(); syncHomeSideDrawerState();">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="5" width="18" height="14" rx="3"/>
-            <line x1="7" y1="10" x2="17" y2="10"/>
-            <line x1="7" y1="14" x2="13" y2="14"/>
-          </svg>
-          <span class="sidebar-tile-title">桌面歌词</span>
-          <span class="sidebar-tile-sub" id="sideDrawerLyricsBadge">未开启</span>
-        </button>
-      </div>
-
-      <!-- 第一段功能流：播放与音源 -->
-      <div class="sidebar-section-label sidebar-section-label-spaced">播放与音源</div>
-      <div class="sidebar-nav-group">
         <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openQualityModal();">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
@@ -10429,6 +10345,40 @@ transition: color 0.28s ease !important;
           </svg>
           <span class="sidebar-entry-title">播放音质</span>
           <span class="sidebar-entry-badge" id="sideDrawerQualityBadge">320K</span>
+        </div>
+
+        <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openSleepTimerModal();">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.5"/>
+            <polyline points="12 7 12 12 15.5 14"/>
+          </svg>
+          <span class="sidebar-entry-title">定时关闭</span>
+          <span class="sidebar-entry-badge" id="sideDrawerSleepBadge">未开启</span>
+        </div>
+
+        <div class="sidebar-nav-item ripple-btn" onclick="toggleDesktopLyricsFromUI(); syncHomeSideDrawerState();">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="3"/>
+            <line x1="7" y1="10" x2="17" y2="10"/>
+            <line x1="7" y1="14" x2="13" y2="14"/>
+          </svg>
+          <span class="sidebar-entry-title">桌面歌词</span>
+          <span class="sidebar-entry-badge" id="sideDrawerLyricsBadge">未开启</span>
+        </div>
+      </div>
+
+      <!-- 次组：系统设置 -->
+      <div class="sidebar-section-label sidebar-section-label-spaced">系统设置</div>
+      <div class="sidebar-nav-group">
+        <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/>
+            <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <span class="sidebar-entry-title">外观与字体</span>
         </div>
 
         <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openApiConfigModal();">
@@ -10447,21 +10397,6 @@ transition: color 0.28s ease !important;
             <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
           <span class="sidebar-entry-title">导入本地音频</span>
-        </div>
-      </div>
-
-      <!-- 第二段功能流：外观与支持 -->
-      <div class="sidebar-section-label sidebar-section-label-spaced">外观与支持</div>
-      <div class="sidebar-nav-group">
-        <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2"/><path d="M12 20v2"/>
-            <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
-            <path d="M2 12h2"/><path d="M20 12h2"/>
-            <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-          </svg>
-          <span class="sidebar-entry-title">外观与字体</span>
         </div>
 
         <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openBeginnerGuideModal();">
