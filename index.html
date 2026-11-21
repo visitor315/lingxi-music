@@ -2999,138 +2999,175 @@ animation: settingsGearSpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
 0% { transform: rotate(0deg); }
 100% { transform: rotate(180deg); }
 }
-/* ================= 侧边栏推开抽屉体系 (物理同步推开动效 + 清晰立体阴影 + hhznx 全圆角胶囊反馈) ================= */
+/* ================= 底层推开式侧边栏体系 (主页浮起向右推开 + 左侧大圆角柔投影 + 零脏黑遮罩) ================= */
 .side-menu-backdrop,
 .sidebar-backdrop {
 position: absolute;
-inset: 0;
-background: rgba(18, 18, 16, 0.24);
-z-index: 2010;
+top: 0;
+bottom: 0;
+left: var(--sidebar-push-x, 340px);
+right: 0;
+background: transparent !important;
+z-index: 55;
 opacity: 0;
 pointer-events: none;
-transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-}
-body.night .side-menu-backdrop,
-body.night .sidebar-backdrop {
-background: rgba(0, 0, 0, 0.48);
+display: none;
 }
 .side-menu-backdrop.open,
 .sidebar-backdrop.open {
+display: block;
 opacity: 1;
 pointer-events: auto;
 }
 .side-menu-drawer,
 .sidebar-drawer {
 position: absolute;
-top: 0;
-bottom: 0;
-left: 0;
-width: 82%;
-max-width: 316px;
-background: #F4F2EC;
-z-index: 2015;
+inset: 0;
+width: 100%;
+height: 100%;
+background: #F4F3EF;
+z-index: 20;
 display: flex;
 flex-direction: column;
-padding: calc(var(--safe-top, 38px) + 18px) 14px calc(20px + var(--safe-bottom, 12px));
 box-sizing: border-box;
-border-radius: 0 24px 24px 0;
-box-shadow: 16px 0 46px rgba(18, 20, 22, 0.24), 4px 0 16px rgba(18, 20, 22, 0.12);
 overflow: hidden;
-transform: translate3d(-105%, 0, 0);
-transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+visibility: hidden;
+pointer-events: none;
+transition: visibility 0s linear 0.36s;
 user-select: none;
 -webkit-user-select: none;
-will-change: transform;
 }
 body.night .side-menu-drawer,
 body.night .sidebar-drawer {
-background: #1A1A19;
-box-shadow: 20px 0 56px rgba(0, 0, 0, 0.82), 6px 0 20px rgba(0, 0, 0, 0.56);
+background: #141413;
 }
 .side-menu-drawer.open,
 .sidebar-drawer.open {
-transform: translate3d(0, 0, 0);
+visibility: visible;
+pointer-events: auto;
+transition: visibility 0s linear 0s;
 }
-/* 抽屉内部五段错落入场动效（拉开如展画卷，收起利落归位） */
-.sidebar-brand-row,
-.sidebar-nav-group,
-.sidebar-thin-divider,
-.sidebar-block-controls,
-.sidebar-block-recent,
-.sidebar-footer-bar {
-opacity: 0;
-transform: translate3d(-14px, 0, 0);
+.sidebar-inner-stage {
+position: relative;
+width: var(--sidebar-push-x, 84%);
+max-width: calc(100% - 58px);
+height: 100%;
+display: flex;
+flex-direction: column;
+padding: calc(var(--safe-top, 38px) + 14px) 16px calc(18px + var(--safe-bottom, 12px));
+box-sizing: border-box;
+transform: translate3d(-22px, 0, 0);
+opacity: 0.72;
 transition:
-opacity 0.22s ease,
-transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+will-change: transform, opacity;
 }
-.sidebar-drawer.open .sidebar-brand-row,
-.sidebar-drawer.open .sidebar-nav-group,
-.sidebar-drawer.open .sidebar-thin-divider,
-.sidebar-drawer.open .sidebar-block-controls,
-.sidebar-drawer.open .sidebar-block-recent,
-.sidebar-drawer.open .sidebar-footer-bar {
+.sidebar-drawer.open .sidebar-inner-stage {
+transform: translate3d(0, 0, 0);
 opacity: 1;
-transform: translate3d(0, 0, 0);
-transition:
-opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.sidebar-drawer.open .sidebar-brand-row { transition-delay: 0.04s; }
-.sidebar-drawer.open .sidebar-nav-group { transition-delay: 0.08s; }
-.sidebar-drawer.open .sidebar-thin-divider { transition-delay: 0.11s; }
-.sidebar-drawer.open .sidebar-block-controls { transition-delay: 0.13s; }
-.sidebar-drawer.open .sidebar-block-recent { transition-delay: 0.18s; }
-.sidebar-drawer.open .sidebar-footer-bar { transition-delay: 0.21s; }
-/* 1. 顶部品牌标题栏 */
+/* 1. 顶部精简品牌头（头像 + 名称 + 墨黑版本药丸 + 右侧浅白微浮圆钮） */
 .sidebar-brand-row {
 display: flex;
 align-items: center;
 justify-content: space-between;
-padding: 0 4px 0 12px;
-margin-top: 2px;
-margin-bottom: 16px;
+gap: 10px;
+padding: 2px 2px 18px 4px;
 flex-shrink: 0;
 }
-.sidebar-brand-title {
-font-size: 24px;
-font-weight: 700;
-color: #131313;
-letter-spacing: 1px;
-margin: 0;
-padding: 0;
-line-height: 1.2;
+.sidebar-brand-left {
+display: flex;
+align-items: center;
+gap: 10px;
+min-width: 0;
 }
-body.night .sidebar-brand-title {
+.sidebar-brand-avatar {
+width: 36px;
+height: 36px;
+border-radius: 50%;
+background: #181A1C;
+color: #FAF9F5;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+}
+body.night .sidebar-brand-avatar {
+background: #2C2C2A;
 color: #FAF9F5;
 }
-.sidebar-close-btn {
-width: 34px;
-height: 34px;
+.sidebar-brand-name {
+font-size: 16.5px;
+font-weight: 500;
+color: #181A1C;
+letter-spacing: 0.3px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+body.night .sidebar-brand-name {
+color: #FAF9F5;
+}
+.sidebar-version-pill {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+height: 22px;
+padding: 0 9px;
+border-radius: 9999px !important;
+background: #181A1C;
+color: #FAF9F5;
+font-family: var(--font-system) !important;
+font-size: 11px;
+font-weight: 500;
+letter-spacing: 0.4px;
+flex-shrink: 0;
+border: none !important;
+}
+body.night .sidebar-version-pill {
+background: #2C2C2A;
+color: #E1E0D9;
+}
+.sidebar-top-circle-btn {
+width: 38px;
+height: 38px;
 border-radius: 50% !important;
 border: none !important;
-background: transparent;
-color: #7A7874;
+background: #FFFFFF;
+color: #181A1C;
 display: flex;
 align-items: center;
 justify-content: center;
 cursor: pointer;
-box-shadow: none !important;
-padding: 0;
-transition: background 0.18s ease;
+flex-shrink: 0;
+box-shadow: 0 2px 12px rgba(24, 26, 28, 0.07), 0 1px 3px rgba(24, 26, 28, 0.04);
+transition: opacity 0.16s ease;
 -webkit-tap-highlight-color: transparent !important;
 }
-body.night .sidebar-close-btn {
-color: #9C9A92;
+body.night .sidebar-top-circle-btn {
+background: #242422;
+color: #FAF9F5;
+box-shadow: 0 2px 12px rgba(0, 0, 0, 0.36);
 }
-.sidebar-close-btn:active {
-background: rgba(24, 26, 28, 0.06);
+.sidebar-top-circle-btn:active {
+opacity: 0.82;
 transform: none !important;
 }
-body.night .sidebar-close-btn:active {
-background: rgba(255, 255, 255, 0.08);
+/* 2. 中间轻盈通透滚动区（零分割线 + 底部柔雾渐隐） */
+.sidebar-scroll-middle {
+flex: 1;
+overflow-y: auto;
+display: flex;
+flex-direction: column;
+padding-bottom: 28px;
+-webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 26px), transparent 100%);
+mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 26px), transparent 100%);
 }
-/* 2. 顶部快捷导航组（学习 hhznx 全圆角胶囊反馈，平时纯透明不常驻） */
+.sidebar-scroll-middle::-webkit-scrollbar {
+display: none;
+}
+/* 导航功能组（学习 hhznx 全圆角胶囊反馈，平时纯透明不常驻） */
 .sidebar-nav-group {
 display: flex;
 flex-direction: column;
@@ -3142,15 +3179,15 @@ flex-shrink: 0;
 display: flex;
 align-items: center;
 gap: 15px;
-height: 50px;
-padding: 0 16px;
+height: 48px;
+padding: 0 12px;
 border-radius: 9999px !important;
-color: #2B2A27;
-font-size: 16px;
+color: #262624;
+font-size: 15.5px;
 font-weight: 400;
 cursor: pointer;
 background: transparent;
-transition: background 0.18s ease, color 0.18s ease;
+transition: background 0.18s ease;
 -webkit-tap-highlight-color: transparent !important;
 outline: none !important;
 box-sizing: border-box;
@@ -3164,53 +3201,51 @@ color: #E1E0D9;
 }
 @media (hover: hover) and (pointer: fine) {
 .sidebar-nav-item:hover {
-background: rgba(24, 26, 28, 0.05);
-color: #131313;
+background: rgba(24, 26, 28, 0.045);
 }
 body.night .sidebar-nav-item:hover {
-background: rgba(255, 255, 255, 0.06);
-color: #FAF9F5;
+background: rgba(255, 255, 255, 0.055);
 }
 }
 .sidebar-nav-item:active {
-background: rgba(24, 26, 28, 0.075);
-color: #131313;
+background: rgba(24, 26, 28, 0.07);
 transform: none !important;
 }
 body.night .sidebar-nav-item:active {
-background: rgba(255, 255, 255, 0.095);
-color: #FAF9F5;
+background: rgba(255, 255, 255, 0.085);
 }
 .sidebar-nav-item svg {
 width: 19px;
 height: 19px;
 stroke-width: 1.55 !important;
-color: #383835;
+color: #181A1C;
 flex-shrink: 0;
 }
 body.night .sidebar-nav-item svg {
 color: #E1E0D9;
 }
-/* 3. 0.6px 极细微透明分割线 */
-.sidebar-thin-divider {
-height: 0.6px;
-background: rgba(24, 26, 28, 0.075);
-margin: 10px 10px 16px;
-flex-shrink: 0;
-}
-body.night .sidebar-thin-divider {
-background: rgba(255, 255, 255, 0.08);
-}
-/* 4. 中间滚动内容区（上方快捷调控 + 下方最近常听，零白底卡片） */
-.sidebar-scroll-middle {
+.sidebar-entry-title {
 flex: 1;
-overflow-y: auto;
-display: flex;
-flex-direction: column;
+font-size: 15.5px;
+font-weight: 400;
+color: #181A1C;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
 }
-.sidebar-scroll-middle::-webkit-scrollbar {
-display: none;
+body.night .sidebar-entry-title {
+color: #FAF9F5;
 }
+.sidebar-entry-badge {
+font-size: 13px;
+color: #8E8B85;
+flex-shrink: 0;
+letter-spacing: 0.2px;
+}
+body.night .sidebar-entry-badge {
+color: #9C9A92;
+}
+/* 下方「最近常听」板块（大方清晰分组标头 + 轻盈平铺曲目流） */
 .sidebar-block {
 display: flex;
 flex-direction: column;
@@ -3219,19 +3254,18 @@ flex-shrink: 0;
 .sidebar-section-label {
 font-size: 15px;
 font-weight: 600;
-color: #4A4844;
+color: #7A7872;
 padding: 0 12px 10px;
 letter-spacing: 0.4px;
 flex-shrink: 0;
 }
 .sidebar-section-label-spaced {
-margin-top: 22px;
+margin-top: 24px;
 padding-bottom: 10px;
 }
 body.night .sidebar-section-label {
-color: #BDBBB4;
+color: #9E9C94;
 }
-/* 最近常听轻量封面流 */
 .sidebar-recent-list {
 display: flex;
 flex-direction: column;
@@ -3241,9 +3275,9 @@ flex-shrink: 0;
 .sidebar-recent-row {
 display: flex;
 align-items: center;
-gap: 13px;
-padding: 7px 12px;
-border-radius: 12px !important;
+gap: 12px;
+padding: 8px 12px;
+border-radius: 14px !important;
 background: transparent;
 border: none !important;
 box-shadow: none !important;
@@ -3257,23 +3291,23 @@ box-sizing: border-box;
 background: rgba(24, 26, 28, 0.045);
 }
 body.night .sidebar-recent-row:hover {
-background: rgba(255, 255, 255, 0.05);
+background: rgba(255, 255, 255, 0.055);
 }
 }
 .sidebar-recent-row:active {
-background: rgba(24, 26, 28, 0.065);
+background: rgba(24, 26, 28, 0.07);
 transform: none !important;
 }
 body.night .sidebar-recent-row:active {
-background: rgba(255, 255, 255, 0.08);
+background: rgba(255, 255, 255, 0.085);
 }
 .sidebar-recent-thumb-wrap {
-width: 42px;
-height: 42px;
-border-radius: 10px;
+width: 38px;
+height: 38px;
+border-radius: 9px;
 overflow: hidden;
 flex-shrink: 0;
-background: rgba(24, 26, 28, 0.06);
+background: rgba(24, 26, 28, 0.055);
 display: flex;
 align-items: center;
 justify-content: center;
@@ -3294,12 +3328,12 @@ flex: 1;
 min-width: 0;
 display: flex;
 flex-direction: column;
-gap: 3px;
+gap: 2px;
 }
 .sidebar-recent-title {
 font-size: 15px;
-font-weight: 500;
-color: #131313;
+font-weight: 400;
+color: #181A1C;
 line-height: 1.25;
 white-space: nowrap;
 overflow: hidden;
@@ -3309,7 +3343,7 @@ body.night .sidebar-recent-title {
 color: #FAF9F5;
 }
 .sidebar-recent-artist {
-font-size: 12.5px;
+font-size: 12px;
 font-weight: 400;
 color: #8E8B85;
 line-height: 1.2;
@@ -3320,143 +3354,76 @@ text-overflow: ellipsis;
 body.night .sidebar-recent-artist {
 color: #9C9A92;
 }
-/* 快捷调控 4 项轻盈条目 */
-.sidebar-entry-row {
-display: flex;
-align-items: center;
-gap: 14px;
-padding: 11px 12px;
-background: transparent;
-border-radius: 12px !important;
-cursor: pointer;
-box-shadow: none !important;
-border: none !important;
-transition: background 0.18s ease;
--webkit-tap-highlight-color: transparent !important;
-box-sizing: border-box;
-}
-@media (hover: hover) and (pointer: fine) {
-.sidebar-entry-row:hover {
-background: rgba(24, 26, 28, 0.045);
-}
-body.night .sidebar-entry-row:hover {
-background: rgba(255, 255, 255, 0.05);
-}
-}
-.sidebar-entry-row:active {
-background: rgba(24, 26, 28, 0.065);
-transform: none !important;
-}
-body.night .sidebar-entry-row:active {
-background: rgba(255, 255, 255, 0.08);
-}
-.sidebar-entry-icon {
-width: 19px;
-height: 19px;
-stroke-width: 1.55;
-color: #383835;
-flex-shrink: 0;
-}
-body.night .sidebar-entry-icon {
-color: #E1E0D9;
-}
-.sidebar-entry-title {
-flex: 1;
-font-size: 15.5px;
-font-weight: 400;
-color: #131313;
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-}
-body.night .sidebar-entry-title {
-color: #FAF9F5;
-}
-.sidebar-entry-badge {
-font-size: 13px;
-color: #8E8B85;
-flex-shrink: 0;
-letter-spacing: 0.2px;
-}
-body.night .sidebar-entry-badge {
-color: #9C9A92;
-}
-/* 5. 底部固定双件套操作栏 */
+/* 3. 底部悬浮三件套（浅白微浮搜索大胶囊 + 两颗浅白微浮圆钮，零描边） */
 .sidebar-footer-bar {
 display: flex;
 align-items: center;
-justify-content: space-between;
-padding: 14px 8px 0;
+gap: 10px;
+padding: 6px 2px 0;
 margin-top: auto;
 flex-shrink: 0;
 }
-.sidebar-profile-circle-btn {
-width: 42px;
-height: 42px;
-min-width: 42px;
-min-height: 42px;
-max-width: 42px;
-max-height: 42px;
-box-sizing: border-box;
+.sidebar-search-pill {
+flex: 1;
+min-width: 0;
+height: 44px;
+padding: 0 16px;
+border-radius: 9999px !important;
+border: none !important;
+background: #FFFFFF;
+color: #8E8B85;
+display: inline-flex;
+align-items: center;
+gap: 10px;
+font-size: 15px;
+font-weight: 400;
+cursor: pointer;
+box-shadow: 0 3px 14px rgba(24, 26, 28, 0.065), 0 1px 3px rgba(24, 26, 28, 0.035);
+transition: opacity 0.16s ease;
+-webkit-tap-highlight-color: transparent !important;
+}
+.sidebar-search-pill svg {
+color: #181A1C;
+flex-shrink: 0;
+}
+body.night .sidebar-search-pill {
+background: #242422;
+color: #8F8D84;
+box-shadow: 0 3px 16px rgba(0, 0, 0, 0.38);
+}
+body.night .sidebar-search-pill svg {
+color: #FAF9F5;
+}
+.sidebar-search-pill:active {
+opacity: 0.84;
+transform: none !important;
+}
+.sidebar-footer-circle-btn {
+width: 44px;
+height: 44px;
+min-width: 44px;
+min-height: 44px;
 border-radius: 50% !important;
-background: var(--brand-terracotta, #C6613F) !important;
-color: #FFFFFF;
+border: none !important;
+background: #FFFFFF;
+color: #181A1C;
 display: flex;
 align-items: center;
 justify-content: center;
 cursor: pointer;
 flex-shrink: 0;
-overflow: hidden !important;
-box-shadow: none !important;
-border: none !important;
--webkit-tap-highlight-color: transparent !important;
-transition: opacity 0.15s ease;
-}
-.sidebar-profile-circle-btn:active {
-opacity: 0.88;
-transform: none !important;
-}
-.sidebar-profile-circle-btn svg {
-width: 21px;
-height: 21px;
-color: #FFFFFF !important;
-stroke: #FFFFFF !important;
-}
-.sidebar-pill-action-btn {
-height: 42px;
-box-sizing: border-box;
-background: #181A1C;
-color: #FFFFFF;
-border-radius: 21px !important;
-padding: 0 20px;
-font-size: 15px;
-font-weight: 500;
-display: inline-flex;
-align-items: center;
-justify-content: center;
-gap: 6px;
-cursor: pointer;
-transition: opacity 0.15s ease;
-line-height: 1;
-box-shadow: none !important;
-border: none !important;
+box-shadow: 0 3px 14px rgba(24, 26, 28, 0.065), 0 1px 3px rgba(24, 26, 28, 0.035);
+transition: opacity 0.16s ease;
 -webkit-tap-highlight-color: transparent !important;
 }
-body.night .sidebar-pill-action-btn {
-background: #FAF9F5;
-color: #141413;
+body.night .sidebar-footer-circle-btn {
+background: #242422;
+color: #FAF9F5;
+box-shadow: 0 3px 16px rgba(0, 0, 0, 0.38);
 }
-.sidebar-pill-action-btn:active {
-opacity: 0.85;
+.sidebar-footer-circle-btn:active {
+opacity: 0.84;
 transform: none !important;
-}
-.sidebar-pill-plus-icon {
-width: 14px;
-height: 14px;
-stroke-width: 2;
-stroke-linecap: round;
-display: block;
-flex-shrink: 0;
 }
 /* ================== 8. 歌单详情页（复用唱片页封面取色渐变 + 叠卡画册美学） ================== */
 @property --playlist-bg-top { syntax: '<color>'; inherits: true; initial-value: #3B3631; }
@@ -8607,16 +8574,31 @@ background: transparent !important;
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-title {
 color: rgba(255, 255, 255, 0.56) !important;
 }
-/* ================= 侧边栏物理推开主页联动动效 ================= */
+/* ================= 底层侧边栏揭开 + 顶层主页卡片浮起右移动效 ================= */
 .view-xianyin {
-transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+transition:
+transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+border-radius 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 .xianyin-bottom-chrome {
-transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease !important;
+transition:
+transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+border-radius 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+opacity 0.22s ease !important;
 }
-body.home-sidebar-open .view-xianyin,
+body.home-sidebar-open .view-xianyin {
+transform: translate3d(var(--sidebar-push-x, 348px), 0, 0) !important;
+border-radius: 28px 0 0 28px !important;
+box-shadow: -14px 0 42px rgba(24, 26, 28, 0.13), -3px 0 12px rgba(24, 26, 28, 0.05) !important;
+}
+body.night.home-sidebar-open .view-xianyin {
+box-shadow: -18px 0 52px rgba(0, 0, 0, 0.78), -4px 0 16px rgba(0, 0, 0, 0.48) !important;
+}
 body.home-sidebar-open .xianyin-bottom-chrome {
-transform: translate3d(var(--sidebar-push-x, 292px), 0, 0) !important;
+transform: translate3d(var(--sidebar-push-x, 348px), 0, 0) !important;
+border-bottom-left-radius: 28px !important;
+overflow: hidden !important;
 }
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
 color: rgba(255, 255, 255, 0.92) !important;
@@ -10384,103 +10366,108 @@ transition: color 0.28s ease !important;
 
   </div>
 
-  <!-- 7b. 主页侧边栏 (宣纸水墨轻盈美学，1 比 1 对齐参考图视觉架构) -->
+  <!-- 7b. 底层侧边栏（主页浮在顶层向右推开 + 左侧大圆角柔投影 + 零脏遮罩） -->
   <div class="sidebar-backdrop" id="homeSideDrawerBackdrop" onclick="closeHomeSideDrawer()"></div>
   <aside class="sidebar-drawer" id="homeSideDrawer">
-    <!-- 1. 顶部品牌标题栏 -->
-    <div class="sidebar-brand-row">
-      <h1 class="sidebar-brand-title">灵犀音乐</h1>
-      <button type="button" class="sidebar-close-btn ripple-btn" onclick="closeHomeSideDrawer()" title="关闭侧栏">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"/>
-          <line x1="6" y1="6" x2="18" y2="18"/>
-        </svg>
-      </button>
-    </div>
-
-    <!-- 2. 顶部快捷导航组（学习 hhznx 全圆角胶囊反馈，平时纯透明不常驻） -->
-    <div class="sidebar-nav-group">
-      <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openSearchView();">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="7.5"/>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-        <span>全网搜歌</span>
-      </div>
-
-      <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); handleAudioRecognizeClick();">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 18V5l12-2v13"/>
-          <circle cx="6" cy="18" r="3"/>
-          <circle cx="18" cy="16" r="3"/>
-        </svg>
-        <span>听歌识曲</span>
-      </div>
-    </div>
-
-    <!-- 3. 0.5px 极细淡墨分割线 -->
-    <div class="sidebar-thin-divider"></div>
-
-    <!-- 4. 中间滚动内容区（上方快捷调控，下方最近常听，自然衔接底栏播放历史） -->
-    <div class="sidebar-scroll-middle">
-      <div class="sidebar-block sidebar-block-controls">
-        <div class="sidebar-section-label">快捷调控</div>
-
-        <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openQualityModal();">
-          <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    <div class="sidebar-inner-stage">
+      <!-- 1. 顶部精简品牌头（圆形音符徽章 + 灵犀音乐 + 沉静墨黑版本药丸 + 右侧浅白微浮收起圆钮） -->
+      <div class="sidebar-brand-row">
+        <div class="sidebar-brand-left">
+          <div class="sidebar-brand-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+          </div>
+          <span class="sidebar-brand-name">灵犀音乐</span>
+          <span class="sidebar-version-pill" id="sideDrawerVersionBadge">v2.6.8</span>
+        </div>
+        <button type="button" class="sidebar-top-circle-btn ripple-btn" onclick="closeHomeSideDrawer()" title="收起侧栏">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
           </svg>
-          <span class="sidebar-entry-title">播放音质</span>
-          <span class="sidebar-entry-badge" id="sideDrawerQualityBadge">320K</span>
+        </button>
+      </div>
+
+      <!-- 2. 中间轻盈通透滚动区（零分割线，全靠留白呼吸感） -->
+      <div class="sidebar-scroll-middle">
+        <div class="sidebar-nav-group">
+          <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); handleAudioRecognizeClick();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+            <span class="sidebar-entry-title">听歌识曲</span>
+          </div>
+
+          <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openQualityModal();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <span class="sidebar-entry-title">播放音质</span>
+            <span class="sidebar-entry-badge" id="sideDrawerQualityBadge">320K</span>
+          </div>
+
+          <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openSleepTimerModal();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5"/>
+              <polyline points="12 7 12 12 15.5 14"/>
+            </svg>
+            <span class="sidebar-entry-title">定时关闭</span>
+            <span class="sidebar-entry-badge" id="sideDrawerSleepBadge">未开启</span>
+          </div>
+
+          <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); triggerFileImport();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span class="sidebar-entry-title">导入曲库</span>
+          </div>
+
+          <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="sidebar-entry-title">外观主题</span>
+          </div>
         </div>
 
-        <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openSleepTimerModal();">
-          <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9.5"/>
+        <div class="sidebar-block sidebar-block-recent">
+          <div class="sidebar-section-label sidebar-section-label-spaced">最近常听</div>
+          <div class="sidebar-recent-list" id="sideDrawerRecentList"></div>
+        </div>
+      </div>
+
+      <!-- 3. 底部悬浮三件套（浅白微浮搜索长胶囊 + 播放历史圆钮 + 系统设置圆钮） -->
+      <div class="sidebar-footer-bar">
+        <button type="button" class="sidebar-search-pill ripple-btn" onclick="closeHomeSideDrawer(); openSearchView();" title="全网搜歌">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7.5"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span>搜索</span>
+        </button>
+
+        <button type="button" class="sidebar-footer-circle-btn ripple-btn" onclick="closeHomeSideDrawer(); if(typeof switchBottomTab==='function') switchBottomTab('mine'); if(typeof switchMineTab==='function') switchMineTab('history');" title="播放历史">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
             <polyline points="12 7 12 12 15.5 14"/>
           </svg>
-          <span class="sidebar-entry-title">定时关闭</span>
-          <span class="sidebar-entry-badge" id="sideDrawerSleepBadge">未开启</span>
-        </div>
+        </button>
 
-        <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); triggerFileImport();">
-          <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        <button type="button" class="sidebar-footer-circle-btn ripple-btn" onclick="closeHomeSideDrawer(); switchBottomTab('settings');" title="系统设置">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1.51 1.65 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
-          <span class="sidebar-entry-title">导入曲库</span>
-        </div>
-
-        <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
-          <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-          <span class="sidebar-entry-title">外观主题</span>
-        </div>
+        </button>
       </div>
-
-      <div class="sidebar-block sidebar-block-recent">
-        <div class="sidebar-section-label sidebar-section-label-spaced">最近常听</div>
-        <div class="sidebar-recent-list" id="sideDrawerRecentList"></div>
-      </div>
-    </div>
-
-    <!-- 5. 底部固定双件套操作栏 -->
-    <div class="sidebar-footer-bar">
-      <button type="button" class="sidebar-profile-circle-btn ripple-btn" onclick="closeHomeSideDrawer(); switchBottomTab('settings');" title="系统设置">
-        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1.51 1.65 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-      </button>
-
-      <button type="button" class="sidebar-pill-action-btn ripple-btn" onclick="closeHomeSideDrawer(); if(typeof switchBottomTab==='function') switchBottomTab('mine'); if(typeof switchMineTab==='function') switchMineTab('history');" title="播放历史">
-        <span>播放历史</span>
-        <svg class="sidebar-pill-plus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 18 15 12 9 6"/>
-        </svg>
-      </button>
     </div>
   </aside>
 
@@ -25375,12 +25362,12 @@ function openHomeSideDrawer() {
   syncHomeSideDrawerState();
   const drawer = document.getElementById('homeSideDrawer');
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
-  if (drawer) {
-    const drawerW = drawer.offsetWidth || Math.min(Math.round(window.innerWidth * 0.82), 316);
-    const pushX = Math.max(0, drawerW - 24);
-    document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
-    drawer.classList.add('open');
-  }
+  const vp = document.querySelector('.phone-viewport');
+  const vpW = (vp && vp.offsetWidth) || window.innerWidth || 414;
+  // 右侧留出约 64px 的浮起主页卡片边缘，呈现参考图黄金视觉比例
+  const pushX = Math.max(240, vpW - 64);
+  document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
+  if (drawer) drawer.classList.add('open');
   if (backdrop) backdrop.classList.add('open');
   document.body.classList.add('home-sidebar-open');
 }

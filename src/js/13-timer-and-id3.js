@@ -364,12 +364,12 @@ function openHomeSideDrawer() {
   syncHomeSideDrawerState();
   const drawer = document.getElementById('homeSideDrawer');
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
-  if (drawer) {
-    const drawerW = drawer.offsetWidth || Math.min(Math.round(window.innerWidth * 0.82), 316);
-    const pushX = Math.max(0, drawerW - 24);
-    document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
-    drawer.classList.add('open');
-  }
+  const vp = document.querySelector('.phone-viewport');
+  const vpW = (vp && vp.offsetWidth) || window.innerWidth || 414;
+  // 右侧留出约 64px 的浮起主页卡片边缘，呈现参考图黄金视觉比例
+  const pushX = Math.max(240, vpW - 64);
+  document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
+  if (drawer) drawer.classList.add('open');
   if (backdrop) backdrop.classList.add('open');
   document.body.classList.add('home-sidebar-open');
 }
