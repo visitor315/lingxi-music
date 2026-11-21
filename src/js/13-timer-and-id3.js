@@ -271,7 +271,7 @@ function syncHomeSideDrawerProfile() {
         imgEl.style.display = 'none';
         fallbackEl.style.display = 'flex';
         if (!fallbackEl.innerHTML && typeof getCleanListenerAvatarSvg === 'function') {
-          fallbackEl.innerHTML = getCleanListenerAvatarSvg(24);
+          fallbackEl.innerHTML = getCleanListenerAvatarSvg(26);
         }
       }
     }
@@ -324,8 +324,13 @@ function openHomeSideDrawer() {
   syncHomeSideDrawerState();
   const drawer = document.getElementById('homeSideDrawer');
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
+  const vp = document.querySelector('.phone-viewport');
+  const vpW = (vp && vp.offsetWidth) || window.innerWidth || 414;
+  const pushX = Math.min(Math.round(vpW * 0.80), 316);
+  document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
   if (drawer) drawer.classList.add('open');
   if (backdrop) backdrop.classList.add('open');
+  document.body.classList.add('home-sidebar-open');
 }
 
 function closeHomeSideDrawer() {
@@ -333,6 +338,7 @@ function closeHomeSideDrawer() {
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
   if (drawer) drawer.classList.remove('open');
   if (backdrop) backdrop.classList.remove('open');
+  document.body.classList.remove('home-sidebar-open');
 }
 
 function handleSystemBack() {

@@ -1187,10 +1187,35 @@ body.night .xianyin-bottom-nav {
   100% { transform: rotate(180deg); }
 }
 
-/* ================= 全屏侧边栏体系（1 比 1 复刻 hhznx 原生极简骨架、留白与底栏双件套） ================= */
+/* ================= 裁宽推开侧边栏体系（80% 宽度 + 统一 20px 清晰图标 + 同轨一体柔和遮罩） ================= */
 .side-menu-backdrop,
 .sidebar-backdrop {
-  display: none !important;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(240, 239, 236, 0.52);
+  border-radius: 0;
+  z-index: 55;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+body.night .side-menu-backdrop,
+body.night .sidebar-backdrop {
+  background: rgba(10, 10, 10, 0.5);
+}
+body.home-sidebar-open .side-menu-backdrop,
+body.home-sidebar-open .sidebar-backdrop {
+  transform: translate3d(var(--sidebar-push-x, 316px), 0, 0);
+  border-radius: 26px 0 0 26px;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .side-menu-drawer,
@@ -1199,19 +1224,18 @@ body.night .xianyin-bottom-nav {
   inset: 0;
   width: 100%;
   height: 100%;
-  max-width: none;
   background: #F0EFEC;
-  z-index: 2015;
+  z-index: 20;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--safe-top, 38px) + 16px) 8px calc(16px + var(--safe-bottom, 12px));
   box-sizing: border-box;
   border-radius: 0;
   box-shadow: none !important;
   border: none !important;
   overflow: hidden;
-  transform: translate3d(-100%, 0, 0);
-  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 0.34s;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -1222,7 +1246,30 @@ body.night .sidebar-drawer {
 }
 .side-menu-drawer.open,
 .sidebar-drawer.open {
+  visibility: visible;
+  pointer-events: auto;
+  transition: visibility 0s linear 0s;
+}
+
+.sidebar-inner-stage {
+  position: relative;
+  width: var(--sidebar-push-x, 80%);
+  max-width: calc(100% - 64px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--safe-top, 38px) + 16px) 8px calc(16px + var(--safe-bottom, 12px));
+  box-sizing: border-box;
+  transform: translate3d(-24px, 0, 0);
+  opacity: 0.72;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+.sidebar-drawer.open .sidebar-inner-stage {
   transform: translate3d(0, 0, 0);
+  opacity: 1;
 }
 
 .sidebar-brand-row {
@@ -1373,11 +1420,11 @@ body.night .sidebar-section-label {
 .sidebar-entry-row {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 13px 16px 13px 20px;
-  margin: 0 6px;
+  gap: 16px;
+  padding: 13px 16px 13px 18px;
+  margin: 0 2px;
   background: transparent;
-  border-radius: 10px !important;
+  border-radius: 9999px !important;
   cursor: pointer;
   box-shadow: none !important;
   border: none !important;
@@ -1387,28 +1434,28 @@ body.night .sidebar-section-label {
 }
 @media (hover: hover) and (pointer: fine) {
   .sidebar-entry-row:hover {
-    background: rgba(24, 26, 28, 0.04);
+    background: rgba(24, 26, 28, 0.045);
   }
   body.night .sidebar-entry-row:hover {
-    background: rgba(255, 255, 255, 0.045);
+    background: rgba(255, 255, 255, 0.05);
   }
 }
 .sidebar-entry-row:active {
-  background: rgba(24, 26, 28, 0.06);
+  background: rgba(24, 26, 28, 0.068);
   transform: none !important;
 }
 body.night .sidebar-entry-row:active {
-  background: rgba(255, 255, 255, 0.075);
+  background: rgba(255, 255, 255, 0.08);
 }
 .sidebar-entry-icon {
-  width: 15px;
-  height: 15px;
-  stroke-width: 1.7;
-  color: #4A4A46;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.55;
+  color: #383835;
   flex-shrink: 0;
 }
 body.night .sidebar-entry-icon {
-  color: #D4D2CA;
+  color: #E1E0D9;
 }
 .sidebar-entry-title {
   flex: 1;
@@ -1502,9 +1549,9 @@ body.night .sidebar-pill-action-btn {
   transform: none !important;
 }
 .sidebar-pill-plus-icon {
-  width: 14px;
-  height: 14px;
-  stroke-width: 1.5;
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.75;
   stroke-linecap: round;
   display: block;
   flex-shrink: 0;
