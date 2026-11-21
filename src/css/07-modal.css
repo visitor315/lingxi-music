@@ -517,9 +517,21 @@ body.night .choose-sheet-confirm-btn {
   min-height: 0 !important;
 }
 
-/* 歌曲操作菜单抽屉底部预留充足固定的宣纸留白，杜绝最后一项紧贴底边 */
+/* 歌曲操作菜单抽屉：自适应内容高度，收短整体长度并去除底部多余空白 */
+#songMenuOverlay .song-action-sheet-card {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 74vh !important;
+  padding: 0 0 calc(16px + var(--safe-bottom, 12px)) !important;
+}
+#songMenuOverlay .add-sheet-header {
+  padding: 16px 20px 6px !important;
+}
 #songMenuOverlay .add-clean-list {
-  padding-bottom: 72px !important;
+  padding-bottom: 8px !important;
+}
+#songMenuOverlay .add-clean-row {
+  padding: 12px 24px !important;
 }
 
 /* 播放列表抽屉：顶部预留自然过渡，滚动底部轻量缓冲 */
@@ -1073,12 +1085,6 @@ body.night #sheetDeleteText {
 }
 .add-clean-row.claude-delete-row .add-clean-icon svg {
   stroke-width: 1.35 !important;
-}
-.add-clean-row.claude-delete-row:active {
-  background: rgba(0, 0, 0, 0.04) !important;
-}
-body.night .add-clean-row.claude-delete-row:active {
-  background: rgba(255, 255, 255, 0.06) !important;
 }
 
 /* 播放列表抽屉移除单曲按钮 (极简水墨❌号，点击绝不弹跳) */

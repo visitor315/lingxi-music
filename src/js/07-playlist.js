@@ -916,6 +916,7 @@ function togglePlaylistSortOrder() {
 
 function syncPlaylistHeroCollectBtn() {
   const btn = document.getElementById('heroCollectPlaylistBtn');
+  const likeEl = document.getElementById('heroLikeCount');
   if (!btn) return;
   const alb = VINYL_ALBUMS[activeRadioIndex];
   const isOnline = !!(alb && alb.isOnlineNetease);
@@ -924,6 +925,16 @@ function syncPlaylistHeroCollectBtn() {
     const collected = alb.isCollected === true;
     btn.classList.toggle('is-collected', collected);
     btn.title = collected ? '取消收藏歌单' : '收藏歌单';
+    if (likeEl) likeEl.textContent = alb.likeCountText || (collected ? '已收藏' : '收藏');
+  }
+}
+
+function handlePlaylistCommentAction() {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  if (alb && alb.isOnlineNetease) {
+    toast('歌单评论将在接入网易云账号后开放');
+  } else {
+    handleEditPlaylistMenu();
   }
 }
 
@@ -981,41 +992,8 @@ function setPlaylistBgPalette(palette) {
   }
 }
 
-function applyPlaylistCoverTheme(coverUrl) {
-  const detailEl = document.getElementById('viewPlaylistDetail');
-  if (!detailEl) return;
-
-  if (!coverUrl) {
-    setPlaylistBgPalette(null);
-    return;
-  }
-
-  if (typeof playerBgPaletteCache !== 'undefined' && playerBgPaletteCache.has(coverUrl)) {
-    setPlaylistBgPalette(playerBgPaletteCache.get(coverUrl));
-    return;
-  }
-
+function applyPlaylistCoverTheme() {
   setPlaylistBgPalette(null);
-
-  const probe = new Image();
-  probe.crossOrigin = 'Anonymous';
-  probe.onload = function() {
-    try {
-      if (typeof buildMoodyPlayerPalette === 'function') {
-        const palette = buildMoodyPlayerPalette(probe);
-        if (palette) {
-          if (typeof playerBgPaletteCache !== 'undefined') {
-            playerBgPaletteCache.set(coverUrl, palette);
-          }
-          setPlaylistBgPalette(palette);
-        }
-      }
-    } catch (e) {
-      setPlaylistBgPalette(null);
-    }
-  };
-  probe.onerror = function() { setPlaylistBgPalette(null); };
-  probe.src = coverUrl;
 }
 
 function openPlaylistDetail(idx) {
@@ -1036,9 +1014,9 @@ function openPlaylistDetail(idx) {
   const likeEl = document.getElementById('heroLikeCount');
   const commentEl = document.getElementById('heroCommentCount');
   const shareEl = document.getElementById('heroShareCount');
-  if (likeEl) likeEl.textContent = alb.likeCountText || '';
-  if (commentEl) commentEl.textContent = alb.commentCountText || '';
-  if (shareEl) shareEl.textContent = alb.shareCountText || '';
+  if (likeEl) likeEl.textContent = alb.likeCountText || (alb.isCollected ? '已收藏' : '收藏');
+  if (commentEl) commentEl.textContent = alb.commentCountText || '评论';
+  if (shareEl) shareEl.textContent = alb.shareCountText || '分享';
   syncPlaylistHeroCollectBtn();
   
   const metaStatsEl = document.getElementById('heroMetaStats');

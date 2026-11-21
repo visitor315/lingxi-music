@@ -548,76 +548,74 @@
     <div class="playlist-page-scroll">
 
       <div class="album-hero-presentation">
-        <div class="playlist-hero-bg-backdrop" id="playlistHeroBgBackdrop"></div>
-        <!-- 居中纯净封面 -->
-        <div class="hero-cover-stage">
+        <!-- 简约左图右文横排头图 -->
+        <div class="playlist-hero-top-row">
           <div class="hero-cover-container" onclick="playCuratedPlaylist()" title="播放歌单">
             <div class="hero-main-cover-frame" id="heroArtBox"></div>
           </div>
+
+          <div class="playlist-hero-meta-col">
+            <div class="album-headline-wrap">
+              <span class="album-headline-title" id="heroTitle">自建歌单</span>
+            </div>
+            <div class="album-creator-row">
+              <div class="creator-avatar-dot lingxi" id="heroCreatorDot"></div>
+              <span class="creator-name-text" id="heroAuthor">灵犀听友</span>
+            </div>
+            <div class="album-desc-text" id="heroDesc" style="display:none;"></div>
+          </div>
         </div>
 
-        <!-- 左对齐标题 + 单行创作者与简介 -->
-        <div class="playlist-hero-meta-col">
-          <div class="album-headline-wrap">
-            <span class="album-headline-title" id="heroTitle">自建歌单</span>
-          </div>
-          <div class="album-creator-row">
-            <div class="creator-avatar-dot lingxi" id="heroCreatorDot"></div>
-            <span class="creator-name-text" id="heroAuthor">灵犀听友</span>
-            <span class="album-desc-text" id="heroDesc" style="display:none;"></span>
-          </div>
-        </div>
-
-        <!-- 极简纯图标操作行（真实收藏切换、信息、分享，无虚构占位数字） -->
+        <!-- 极简线描转赞评操作行（保留赞/收藏、评论、分享接口与计数槽位，方便接入网易云） -->
         <div class="playlist-hero-icon-row">
-          <div class="playlist-hero-icon-left">
-            <button type="button" class="playlist-hero-lite-btn ripple-btn" id="heroCollectPlaylistBtn" onclick="toggleCollectCurrentPlaylist()" title="收藏歌单">
-              <svg class="hero-collect-heart-svg" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-              </svg>
-              <span id="heroLikeCount"></span>
-            </button>
-            <button type="button" class="playlist-hero-lite-btn ripple-btn" onclick="handleEditPlaylistMenu()" title="歌单信息">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none">
-                <path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4V4c0-1.1-.9-2-2-2zM7 10.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm5 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm5 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
-              </svg>
-              <span id="heroCommentCount"></span>
-            </button>
-            <button type="button" class="playlist-hero-lite-btn ripple-btn" onclick="exportCurrentPlaylistJson()" title="分享导出">
-              <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" stroke="none">
-                <path d="M14 5v4C7 10 4 15 3 20c2.5-3.5 6-5.1 11-5.1V19l7-7-7-7z"/>
-              </svg>
-              <span id="heroShareCount"></span>
-            </button>
-          </div>
-          <div class="playlist-hero-icon-right">
-            <button type="button" class="drawer-tool-icon-btn ripple-btn" onclick="openSearchView()" title="搜索歌曲">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="10.8" cy="10.8" r="6.5"></circle>
-                <line x1="20" y1="20" x2="15.6" y2="15.6"></line>
-              </svg>
-            </button>
-            <button type="button" class="drawer-tool-icon-btn ripple-btn" onclick="togglePlaylistSortOrder()" title="排序">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 19V5L5 9"/>
-                <path d="M15 5v14l4-4"/>
-              </svg>
-            </button>
-          </div>
+          <button type="button" class="playlist-hero-lite-btn ripple-btn" id="heroCollectPlaylistBtn" onclick="toggleCollectCurrentPlaylist()" title="收藏歌单">
+            <svg class="hero-collect-heart-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+            <span id="heroLikeCount">收藏</span>
+          </button>
+          <button type="button" class="playlist-hero-lite-btn ripple-btn" id="heroCommentBtn" onclick="handlePlaylistCommentAction()" title="歌单评论">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            <span id="heroCommentCount">评论</span>
+          </button>
+          <button type="button" class="playlist-hero-lite-btn ripple-btn" id="heroShareBtn" onclick="exportCurrentPlaylistJson()" title="分享歌单">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            <span id="heroShareCount">分享</span>
+          </button>
         </div>
       </div>
 
       <div class="album-songs-drawer-card">
-        <!-- 独立「播放全部」起始行 -->
+        <!-- 独立「播放全部」起始行 + 右侧素雅文字排序与多选 -->
         <div class="album-drawer-control-bar" id="playlistNormalControlBar">
-          <div class="playlist-play-all-trigger" onclick="playCuratedPlaylist()" title="播放全部">
-            <span class="playlist-play-all-dot">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none">
-                <path d="M8.5 5.4c0-.88.96-1.42 1.72-.96l9.8 6.6c.68.46.68 1.46 0 1.92l-9.8 6.6c-.76.46-1.72-.08-1.72-.96V5.4z"/>
-              </svg>
-            </span>
+          <div class="playlist-play-all-trigger ripple-btn" onclick="playCuratedPlaylist()" title="播放全部">
             <span class="playlist-play-all-text">播放全部</span>
+            <svg class="playlist-play-all-tri" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none">
+              <path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/>
+            </svg>
             <span class="playlist-total-count-label" id="playlistTotalCountLabel">0</span>
+          </div>
+          <div class="drawer-toolbar-right">
+            <button type="button" class="drawer-tool-icon-btn ripple-btn" onclick="togglePlaylistSortOrder()" title="排序">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8.5 20V4L4 8.5"/>
+                <path d="M15.5 4v16l4.5-4.5"/>
+              </svg>
+            </button>
+            <button type="button" class="drawer-tool-icon-btn playlist-multi-entry-btn ripple-btn" onclick="enterMultiSelectMode()" title="多选">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 11 12 14 22 4"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -1682,11 +1680,6 @@
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('ringtone')">
           <div class="add-clean-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
           <span class="add-clean-label">设为系统铃声</span>
-        </div>
-
-        <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('extract_cover')">
-          <div class="add-clean-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="2.2"/><polyline points="21 15 16 10 5 21"/></svg></div>
-          <span class="add-clean-label">提取封面</span>
         </div>
 
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('share')">
