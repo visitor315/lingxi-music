@@ -625,6 +625,20 @@ body.on-playlist-detail .xianyin-bottom-nav {
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-title {
   color: rgba(255, 255, 255, 0.56) !important;
 }
+
+/* ================= 侧边栏水平推开主页联动（零阴影、零遮罩、不缩放） ================= */
+.view-xianyin {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.xianyin-bottom-chrome {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease !important;
+}
+body.home-sidebar-open .view-xianyin,
+body.home-sidebar-open .xianyin-bottom-chrome {
+  transform: translate3d(var(--sidebar-push-x, 316px), 0, 0) !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
   color: rgba(255, 255, 255, 0.92) !important;
   font-weight: 600 !important;

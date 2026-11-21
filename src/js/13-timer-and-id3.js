@@ -246,92 +246,6 @@ function executeResetAppData() {
   toast('已恢复初始出厂设置');
 }
 
-let _lastSideDrawerRecentSig = '';
-
-function getHomeSideDrawerRecentSongs() {
-  const result = [];
-  const seen = new Set();
-  const pushItem = (s) => {
-    if (!s || !s.title || result.length >= 3) return;
-    const key = `${s.title}__${s.artist || ''}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    result.push(s);
-  };
-  if (typeof getMinePlayHistoryList === 'function') {
-    const hist = getMinePlayHistoryList();
-    if (Array.isArray(hist)) hist.forEach(pushItem);
-  }
-  if (result.length < 3 && typeof currentPlaybackQueue !== 'undefined' && Array.isArray(currentPlaybackQueue)) {
-    currentPlaybackQueue.forEach(pushItem);
-  }
-  if (result.length < 3 && typeof ALL_LIBRARY_SONGS !== 'undefined' && Array.isArray(ALL_LIBRARY_SONGS)) {
-    ALL_LIBRARY_SONGS.forEach(pushItem);
-  }
-  if (result.length < 3 && typeof VINYL_ALBUMS !== 'undefined' && Array.isArray(VINYL_ALBUMS)) {
-    for (let i = 0; i < VINYL_ALBUMS.length && result.length < 3; i++) {
-      const alb = VINYL_ALBUMS[i];
-      if (alb && Array.isArray(alb.songs)) alb.songs.forEach(pushItem);
-    }
-  }
-  return result;
-}
-
-function renderHomeSideDrawerRecent() {
-  const container = document.getElementById('sideDrawerRecentList');
-  if (!container) return;
-  const songs = getHomeSideDrawerRecentSongs();
-  window._sideDrawerRecentSongs = songs;
-  const sig = songs.map(s => `${s.title || ''}|${s.artist || ''}|${s.cover || ''}`).join(';;');
-  if (sig === _lastSideDrawerRecentSig && container.childElementCount > 0) return;
-  _lastSideDrawerRecentSig = sig;
-
-  const esc = typeof escapeHtml === 'function'
-    ? escapeHtml
-    : (str) => String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  const placeholderSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>';
-
-  container.innerHTML = songs.map((s, idx) => {
-    const rawCover = s.cover ? (typeof normalizeHighResCoverUrl === 'function' ? normalizeHighResCoverUrl(s.cover) : s.cover) : '';
-    const hasCover = rawCover && /^(https?:|data:image\/)/i.test(rawCover);
-    const artistText = String(s.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' ');
-    return `
-      <div class="sidebar-recent-row ripple-btn" onclick="playSideDrawerRecentSong(${idx})">
-        <div class="sidebar-recent-thumb-wrap">
-          ${hasCover
-            ? `<img class="sidebar-recent-cover" src="${esc(rawCover)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><span style="display:none;align-items:center;justify-content:center;">${placeholderSvg}</span>`
-            : placeholderSvg}
-        </div>
-        <div class="sidebar-recent-info">
-          <div class="sidebar-recent-title">${esc(s.title)}</div>
-          <div class="sidebar-recent-artist">${esc(artistText)}</div>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function playSideDrawerRecentSong(idx) {
-  const list = window._sideDrawerRecentSongs || [];
-  const song = list[idx];
-  if (!song) return;
-  closeHomeSideDrawer();
-
-  if (Array.isArray(currentPlaybackQueue) && currentPlaybackQueue.length > 0) {
-    const existingIdx = currentPlaybackQueue.findIndex(item => item && item.title === song.title && (item.artist || '') === (song.artist || ''));
-    if (existingIdx !== -1 && typeof playSongAtQueue === 'function') {
-      playSongAtQueue(existingIdx);
-      return;
-    }
-  }
-  isDiscoverRecommendationQueue = false;
-  currentPlaybackQueue = list.map(item => Object.assign({}, item));
-  if (typeof playSongAtQueue === 'function') {
-    playSongAtQueue(idx);
-  }
-}
-
 function syncHomeSideDrawerState() {
   try {
     const qBadge = document.getElementById('sideDrawerQualityBadge');
@@ -354,7 +268,6 @@ function syncHomeSideDrawerState() {
     if (vBadge && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.version) {
       vBadge.textContent = `v${APP_CONFIG.version}`;
     }
-    renderHomeSideDrawerRecent();
   } catch (e) {
     console.warn('syncHomeSideDrawerState error:', e);
   }
@@ -364,8 +277,13 @@ function openHomeSideDrawer() {
   syncHomeSideDrawerState();
   const drawer = document.getElementById('homeSideDrawer');
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
-  if (drawer) drawer.classList.add('open');
+  if (drawer) {
+    const pushX = drawer.offsetWidth || Math.min(Math.round(window.innerWidth * 0.82), 316);
+    document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
+    drawer.classList.add('open');
+  }
   if (backdrop) backdrop.classList.add('open');
+  document.body.classList.add('home-sidebar-open');
 }
 
 function closeHomeSideDrawer() {
@@ -373,6 +291,7 @@ function closeHomeSideDrawer() {
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
   if (drawer) drawer.classList.remove('open');
   if (backdrop) backdrop.classList.remove('open');
+  document.body.classList.remove('home-sidebar-open');
 }
 
 function handleSystemBack() {

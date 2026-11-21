@@ -2999,51 +2999,56 @@ animation: settingsGearSpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
 0% { transform: rotate(0deg); }
 100% { transform: rotate(180deg); }
 }
-/* ================= 全屏侧边栏体系（对齐 hhznx 全屏宣纸水墨架构） ================= */
+/* ================= 水平推开式侧边栏体系（零阴影、零遮罩、纯净宣纸色阶区隔） ================= */
 .side-menu-backdrop,
 .sidebar-backdrop {
 position: absolute;
-inset: 0;
-background: rgba(24, 24, 22, 0.2);
+top: 0;
+bottom: 0;
+left: var(--sidebar-push-x, 316px);
+right: 0;
+background: transparent !important;
+backdrop-filter: none !important;
+-webkit-backdrop-filter: none !important;
 z-index: 2010;
 opacity: 0;
 pointer-events: none;
-transition: opacity 0.26s cubic-bezier(0.32, 0.72, 0, 1);
-}
-body.night .side-menu-backdrop,
-body.night .sidebar-backdrop {
-background: rgba(0, 0, 0, 0.45);
+display: none;
 }
 .side-menu-backdrop.open,
 .sidebar-backdrop.open {
+display: block;
 opacity: 1;
 pointer-events: auto;
 }
 .side-menu-drawer,
 .sidebar-drawer {
 position: absolute;
-inset: 0;
-width: 100%;
+top: 0;
+bottom: 0;
+left: 0;
+width: 82%;
+max-width: 316px;
 height: 100%;
-max-width: none;
-background: #F7F6F2;
+background: #F0EFEC;
 z-index: 2015;
 display: flex;
 flex-direction: column;
-padding: calc(var(--safe-top, 38px) + 16px) 16px calc(20px + var(--safe-bottom, 12px));
+padding: calc(var(--safe-top, 38px) + 16px) 14px calc(20px + var(--safe-bottom, 12px));
 box-sizing: border-box;
 border-radius: 0;
-box-shadow: none;
+box-shadow: none !important;
+border: none !important;
 overflow: hidden;
 transform: translate3d(-100%, 0, 0);
-transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 user-select: none;
 -webkit-user-select: none;
 }
 body.night .side-menu-drawer,
 body.night .sidebar-drawer {
 background: #1A1A19;
-box-shadow: none;
+box-shadow: none !important;
 }
 .side-menu-drawer.open,
 .sidebar-drawer.open {
@@ -3054,7 +3059,7 @@ transform: translate3d(0, 0, 0);
 display: flex;
 align-items: center;
 justify-content: space-between;
-padding: 0 2px 0 8px;
+padding: 0 2px 0 10px;
 margin-top: 4px;
 margin-bottom: 16px;
 flex-shrink: 0;
@@ -3168,7 +3173,7 @@ flex-shrink: 0;
 body.night .sidebar-thin-divider {
 background: rgba(255, 255, 255, 0.08);
 }
-/* 4. 中间滚动内容区（上方快捷调控 + 下方最近常听） */
+/* 4. 中间滚动内容区（精简快捷调控） */
 .sidebar-scroll-middle {
 flex: 1;
 overflow-y: auto;
@@ -3185,10 +3190,6 @@ color: #4A4844;
 padding: 0 12px 10px;
 letter-spacing: 0.4px;
 flex-shrink: 0;
-}
-.sidebar-section-label-spaced {
-margin-top: 22px;
-padding-bottom: 10px;
 }
 body.night .sidebar-section-label {
 color: #BDBBB4;
@@ -3252,95 +3253,6 @@ flex-shrink: 0;
 letter-spacing: 0.2px;
 }
 body.night .sidebar-entry-badge {
-color: #9C9A92;
-}
-/* 最近常听轻量封面流 */
-.sidebar-recent-list {
-display: flex;
-flex-direction: column;
-gap: 2px;
-flex-shrink: 0;
-}
-.sidebar-recent-row {
-display: flex;
-align-items: center;
-gap: 13px;
-padding: 8px 12px;
-border-radius: 12px !important;
-background: transparent;
-border: none !important;
-box-shadow: none !important;
-cursor: pointer;
-transition: background 0.18s ease;
--webkit-tap-highlight-color: transparent !important;
-box-sizing: border-box;
-}
-@media (hover: hover) and (pointer: fine) {
-.sidebar-recent-row:hover {
-background: rgba(24, 26, 28, 0.045);
-}
-body.night .sidebar-recent-row:hover {
-background: rgba(255, 255, 255, 0.05);
-}
-}
-.sidebar-recent-row:active {
-background: rgba(24, 26, 28, 0.068);
-transform: none !important;
-}
-body.night .sidebar-recent-row:active {
-background: rgba(255, 255, 255, 0.08);
-}
-.sidebar-recent-thumb-wrap {
-width: 40px;
-height: 40px;
-border-radius: 10px;
-overflow: hidden;
-flex-shrink: 0;
-background: rgba(24, 26, 28, 0.055);
-display: flex;
-align-items: center;
-justify-content: center;
-color: #7A7874;
-}
-body.night .sidebar-recent-thumb-wrap {
-background: rgba(255, 255, 255, 0.07);
-color: #9C9A92;
-}
-.sidebar-recent-cover {
-width: 100%;
-height: 100%;
-object-fit: cover;
-display: block;
-}
-.sidebar-recent-info {
-flex: 1;
-min-width: 0;
-display: flex;
-flex-direction: column;
-gap: 2px;
-}
-.sidebar-recent-title {
-font-size: 15px;
-font-weight: 500;
-color: #131313;
-line-height: 1.25;
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-}
-body.night .sidebar-recent-title {
-color: #FAF9F5;
-}
-.sidebar-recent-artist {
-font-size: 12.5px;
-font-weight: 400;
-color: #8E8B85;
-line-height: 1.2;
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-}
-body.night .sidebar-recent-artist {
 color: #9C9A92;
 }
 /* 5. 底部固定双件套操作栏（对齐 hhznx） */
@@ -8569,6 +8481,19 @@ background: transparent !important;
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-title {
 color: rgba(255, 255, 255, 0.56) !important;
 }
+/* ================= 侧边栏水平推开主页联动（零阴影、零遮罩、不缩放） ================= */
+.view-xianyin {
+transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.xianyin-bottom-chrome {
+transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease !important;
+}
+body.home-sidebar-open .view-xianyin,
+body.home-sidebar-open .xianyin-bottom-chrome {
+transform: translate3d(var(--sidebar-push-x, 316px), 0, 0) !important;
+box-shadow: none !important;
+border-radius: 0 !important;
+}
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
 color: rgba(255, 255, 255, 0.92) !important;
 font-weight: 600 !important;
@@ -10335,7 +10260,7 @@ transition: color 0.28s ease !important;
 
   </div>
 
-  <!-- 7b. 全屏侧边栏（对齐 hhznx 全屏宣纸水墨架构） -->
+  <!-- 7b. 水平推开式侧边栏（零阴影、零遮罩、纯净宣纸色阶区隔） -->
   <div class="sidebar-backdrop" id="homeSideDrawerBackdrop" onclick="closeHomeSideDrawer()"></div>
   <aside class="sidebar-drawer" id="homeSideDrawer">
     <!-- 1. 顶部品牌标题栏 -->
@@ -10372,7 +10297,7 @@ transition: color 0.28s ease !important;
     <!-- 3. 极细淡墨分割线 -->
     <div class="sidebar-thin-divider"></div>
 
-    <!-- 4. 中间滚动内容区（上方快捷调控，下方最近常听） -->
+    <!-- 4. 中间滚动内容区（精简快捷调控） -->
     <div class="sidebar-scroll-middle">
       <div class="sidebar-section-label">快捷调控</div>
 
@@ -10418,9 +10343,6 @@ transition: color 0.28s ease !important;
         </svg>
         <span class="sidebar-entry-title">外观主题</span>
       </div>
-
-      <div class="sidebar-section-label sidebar-section-label-spaced">最近常听</div>
-      <div class="sidebar-recent-list" id="sideDrawerRecentList"></div>
     </div>
 
     <!-- 5. 底部固定双件套操作栏（对齐 hhznx） -->
@@ -25214,92 +25136,6 @@ function executeResetAppData() {
   toast('已恢复初始出厂设置');
 }
 
-let _lastSideDrawerRecentSig = '';
-
-function getHomeSideDrawerRecentSongs() {
-  const result = [];
-  const seen = new Set();
-  const pushItem = (s) => {
-    if (!s || !s.title || result.length >= 3) return;
-    const key = `${s.title}__${s.artist || ''}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    result.push(s);
-  };
-  if (typeof getMinePlayHistoryList === 'function') {
-    const hist = getMinePlayHistoryList();
-    if (Array.isArray(hist)) hist.forEach(pushItem);
-  }
-  if (result.length < 3 && typeof currentPlaybackQueue !== 'undefined' && Array.isArray(currentPlaybackQueue)) {
-    currentPlaybackQueue.forEach(pushItem);
-  }
-  if (result.length < 3 && typeof ALL_LIBRARY_SONGS !== 'undefined' && Array.isArray(ALL_LIBRARY_SONGS)) {
-    ALL_LIBRARY_SONGS.forEach(pushItem);
-  }
-  if (result.length < 3 && typeof VINYL_ALBUMS !== 'undefined' && Array.isArray(VINYL_ALBUMS)) {
-    for (let i = 0; i < VINYL_ALBUMS.length && result.length < 3; i++) {
-      const alb = VINYL_ALBUMS[i];
-      if (alb && Array.isArray(alb.songs)) alb.songs.forEach(pushItem);
-    }
-  }
-  return result;
-}
-
-function renderHomeSideDrawerRecent() {
-  const container = document.getElementById('sideDrawerRecentList');
-  if (!container) return;
-  const songs = getHomeSideDrawerRecentSongs();
-  window._sideDrawerRecentSongs = songs;
-  const sig = songs.map(s => `${s.title || ''}|${s.artist || ''}|${s.cover || ''}`).join(';;');
-  if (sig === _lastSideDrawerRecentSig && container.childElementCount > 0) return;
-  _lastSideDrawerRecentSig = sig;
-
-  const esc = typeof escapeHtml === 'function'
-    ? escapeHtml
-    : (str) => String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  const placeholderSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>';
-
-  container.innerHTML = songs.map((s, idx) => {
-    const rawCover = s.cover ? (typeof normalizeHighResCoverUrl === 'function' ? normalizeHighResCoverUrl(s.cover) : s.cover) : '';
-    const hasCover = rawCover && /^(https?:|data:image\/)/i.test(rawCover);
-    const artistText = String(s.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' ');
-    return `
-      <div class="sidebar-recent-row ripple-btn" onclick="playSideDrawerRecentSong(${idx})">
-        <div class="sidebar-recent-thumb-wrap">
-          ${hasCover
-            ? `<img class="sidebar-recent-cover" src="${esc(rawCover)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><span style="display:none;align-items:center;justify-content:center;">${placeholderSvg}</span>`
-            : placeholderSvg}
-        </div>
-        <div class="sidebar-recent-info">
-          <div class="sidebar-recent-title">${esc(s.title)}</div>
-          <div class="sidebar-recent-artist">${esc(artistText)}</div>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function playSideDrawerRecentSong(idx) {
-  const list = window._sideDrawerRecentSongs || [];
-  const song = list[idx];
-  if (!song) return;
-  closeHomeSideDrawer();
-
-  if (Array.isArray(currentPlaybackQueue) && currentPlaybackQueue.length > 0) {
-    const existingIdx = currentPlaybackQueue.findIndex(item => item && item.title === song.title && (item.artist || '') === (song.artist || ''));
-    if (existingIdx !== -1 && typeof playSongAtQueue === 'function') {
-      playSongAtQueue(existingIdx);
-      return;
-    }
-  }
-  isDiscoverRecommendationQueue = false;
-  currentPlaybackQueue = list.map(item => Object.assign({}, item));
-  if (typeof playSongAtQueue === 'function') {
-    playSongAtQueue(idx);
-  }
-}
-
 function syncHomeSideDrawerState() {
   try {
     const qBadge = document.getElementById('sideDrawerQualityBadge');
@@ -25322,7 +25158,6 @@ function syncHomeSideDrawerState() {
     if (vBadge && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.version) {
       vBadge.textContent = `v${APP_CONFIG.version}`;
     }
-    renderHomeSideDrawerRecent();
   } catch (e) {
     console.warn('syncHomeSideDrawerState error:', e);
   }
@@ -25332,8 +25167,13 @@ function openHomeSideDrawer() {
   syncHomeSideDrawerState();
   const drawer = document.getElementById('homeSideDrawer');
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
-  if (drawer) drawer.classList.add('open');
+  if (drawer) {
+    const pushX = drawer.offsetWidth || Math.min(Math.round(window.innerWidth * 0.82), 316);
+    document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
+    drawer.classList.add('open');
+  }
   if (backdrop) backdrop.classList.add('open');
+  document.body.classList.add('home-sidebar-open');
 }
 
 function closeHomeSideDrawer() {
@@ -25341,6 +25181,7 @@ function closeHomeSideDrawer() {
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
   if (drawer) drawer.classList.remove('open');
   if (backdrop) backdrop.classList.remove('open');
+  document.body.classList.remove('home-sidebar-open');
 }
 
 function handleSystemBack() {
