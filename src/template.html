@@ -1766,149 +1766,137 @@
 
   </div>
 
-  <!-- 7b. 主页左侧快捷抽屉菜单 (深度对齐 hhznx 侧边栏架构与宣纸水墨美学) -->
-  <div class="side-menu-backdrop" id="homeSideDrawerBackdrop" onclick="closeHomeSideDrawer()"></div>
-  <aside class="side-menu-drawer" id="homeSideDrawer">
-    <!-- 头部品牌与格调区 -->
-    <div class="side-menu-head">
-      <div class="side-menu-brand-row">
-        <div class="side-menu-brand">
-          <div class="side-menu-logo">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
-            </svg>
-          </div>
-          <div class="side-menu-title-box">
-            <span class="side-menu-title">灵犀音乐</span>
-            <span class="side-menu-sub">净享纯音 随心漫游</span>
-          </div>
-        </div>
-        <button type="button" class="side-menu-close-btn ripple-btn" onclick="closeHomeSideDrawer()" title="关闭侧栏">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
+  <!-- 7b. 主页侧边栏 (100% 像素级对齐 hhznx 侧栏原生架构与宣纸水墨美学) -->
+  <div class="sidebar-backdrop" id="homeSideDrawerBackdrop" onclick="closeHomeSideDrawer()"></div>
+  <aside class="sidebar-drawer" id="homeSideDrawer">
+    <!-- 1. 顶部大标题栏 (100% 对齐 hhznx .sidebar-brand-title) -->
+    <div class="sidebar-brand-row">
+      <h1 class="sidebar-brand-title">灵犀音乐</h1>
+      <button type="button" class="sidebar-close-btn ripple-btn" onclick="closeHomeSideDrawer()" title="关闭侧栏">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 2. 顶部胶囊快捷导航组 (100% 对齐 hhznx .sidebar-nav-group / .sidebar-nav-item 56px 全圆角大药丸) -->
+    <div class="sidebar-nav-group">
+      <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openSearchView();">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7.5"/>
+          <line x1="21" y1="21" x2="16.5" y2="16.5"/>
+        </svg>
+        <span>全网搜歌</span>
       </div>
 
-      <!-- 水墨格调状态条 -->
-      <div class="side-menu-status-bar">
-        <span class="side-status-dot"></span>
-        <span class="side-status-text">无损高保真引擎 宣纸水墨风</span>
+      <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); handleAudioRecognizeClick();">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6.6" cy="16.2" r="2.6"/>
+          <path d="M9.2 16.2V5.3c1.6 1.25 3.25 1.75 3.8 3.65"/>
+          <path d="M15.2 9.3a4.2 4.2 0 0 1 0 5.4"/>
+          <path d="M17.9 6.8a7.4 7.4 0 0 1 0 10.4"/>
+        </svg>
+        <span>听歌识曲</span>
       </div>
     </div>
 
-    <!-- 贯穿细分割线 -->
-    <div class="side-menu-thin-divider"></div>
+    <!-- 3. 极细微透明分割线 (100% 对齐 hhznx .sidebar-thin-divider) -->
+    <div class="sidebar-thin-divider"></div>
 
-    <!-- 中间滚动功能流 -->
-    <div class="side-menu-scroll">
-      <!-- 分组 1：探索与乐库 (第一组顶置，纯净无冗余分组标题) -->
-      <div class="side-menu-card">
-        <div class="side-menu-item ripple-btn" onclick="closeHomeSideDrawer(); openSearchView();">
-          <svg viewBox="0 0 24 24" class="side-item-icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.5" y2="16.5"/>
-          </svg>
-          <span class="side-item-title">全网搜歌</span>
-          <span class="side-item-badge">海量曲库</span>
-        </div>
-        <div class="side-menu-item ripple-btn" onclick="closeHomeSideDrawer(); handleAudioRecognizeClick();">
-          <svg viewBox="0 0 24 24" class="side-item-icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="6.6" cy="16.2" r="2.6"/><path d="M9.2 16.2V5.3c1.6 1.25 3.25 1.75 3.8 3.65"/><path d="M15.2 9.3a4.2 4.2 0 0 1 0 5.4"/><path d="M17.9 6.8a7.4 7.4 0 0 1 0 10.4"/>
-          </svg>
-          <span class="side-item-title">听歌识曲</span>
-          <span class="side-item-badge">原声捕获</span>
-        </div>
-        <div class="side-menu-item ripple-btn" onclick="closeHomeSideDrawer(); triggerFileImport();">
-          <svg viewBox="0 0 24 24" class="side-item-icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
-          <span class="side-item-title">导入本地音频</span>
-          <span class="side-item-badge">本地乐库</span>
-        </div>
-        <div class="side-menu-item ripple-btn" onclick="closeHomeSideDrawer(); openPlaylistImportDialog();">
-          <svg viewBox="0 0 24 24" class="side-item-icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
-          </svg>
-          <span class="side-item-title">导入歌单文本</span>
-          <span class="side-item-badge">批量导入</span>
-        </div>
+    <!-- 4. 中间滚动区域 (100% 对齐 hhznx .sidebar-scroll-middle，无白底卡片，全部直接平铺) -->
+    <div class="sidebar-scroll-middle">
+      <div class="sidebar-section-label">乐库</div>
+
+      <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); triggerFileImport();">
+        <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <span class="sidebar-entry-title">导入本地音频</span>
       </div>
 
-      <!-- 分组 2：播放与调控 -->
-      <div class="side-menu-group-header">播放调控</div>
-      <div class="side-menu-card">
-        <div class="side-menu-item ripple-btn" onclick="closeHomeSideDrawer(); openQualityModal();">
-          <svg viewBox="0 0 24 24" class="side-item-icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-          </svg>
-          <span class="side-item-title">播放音质</span>
-          <span class="side-item-badge" id="sideDrawerQualityBadge">320 kbps</span>
-        </div>
-        <div class="side-menu-item ripple-btn" onclick="closeHomeSideDrawer(); openSleepTimerModal();">
-          <svg viewBox="0 0 24 24" class="side-item-icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/>
-          </svg>
-          <span class="side-item-title">定时关闭</span>
-          <span class="side-item-badge" id="sideDrawerSleepBadge">未开启</span>
-        </div>
-        <div class="side-menu-item ripple-btn" onclick="closeHomeSideDrawer(); openApiConfigModal();">
-          <svg viewBox="0 0 24 24" class="side-item-icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a15.3 15.3 0 0 1 4 18 15.3 15.3 0 0 1-8 0 15.3 15.3 0 0 1 4-18z"/>
-          </svg>
-          <span class="side-item-title">自定义接口</span>
-          <span class="side-item-badge">高可用源</span>
-        </div>
-        <div class="side-menu-item ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
-          <svg viewBox="0 0 24 24" class="side-item-icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-          <span class="side-item-title">显示模式与字体</span>
-          <span class="side-item-badge">宣纸水墨</span>
-        </div>
+      <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openPlaylistImportDialog();">
+        <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <span class="sidebar-entry-title">导入歌单文本</span>
       </div>
 
-      <!-- 分组 3：系统与支持 -->
-      <div class="side-menu-group-header">系统与支持</div>
-      <div class="side-menu-card">
-        <div class="side-menu-item ripple-btn" onclick="closeHomeSideDrawer(); openBeginnerGuideModal();">
-          <svg viewBox="0 0 24 24" class="side-item-icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.6-2.4 2.1-2.4 3.4"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor" stroke="none"/>
-          </svg>
-          <span class="side-item-title">新手引导</span>
-          <span class="side-item-badge">机制指引</span>
-        </div>
-        <div class="side-menu-item ripple-btn" onclick="closeHomeSideDrawer(); checkAppUpdates(true);">
-          <svg viewBox="0 0 24 24" class="side-item-icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"/>
-          </svg>
-          <span class="side-item-title">检查新版本</span>
-          <span class="side-item-badge" id="sideDrawerVersionBadge">v2.6.8</span>
-        </div>
+      <div class="sidebar-section-label" style="margin-top: 14px;">调控</div>
+
+      <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openQualityModal();">
+        <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        </svg>
+        <span class="sidebar-entry-title">播放音质</span>
+        <span class="sidebar-entry-badge" id="sideDrawerQualityBadge">320K</span>
+      </div>
+
+      <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openSleepTimerModal();">
+        <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <polyline points="12 7 12 12 15 15"/>
+        </svg>
+        <span class="sidebar-entry-title">定时关闭</span>
+        <span class="sidebar-entry-badge" id="sideDrawerSleepBadge">未开启</span>
+      </div>
+
+      <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openApiConfigModal();">
+        <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <path d="M12 3a15.3 15.3 0 0 1 4 18 15.3 15.3 0 0 1-8 0 15.3 15.3 0 0 1 4-18z"/>
+        </svg>
+        <span class="sidebar-entry-title">自定义接口</span>
+      </div>
+
+      <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
+        <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span class="sidebar-entry-title">显示模式与字体</span>
+      </div>
+
+      <div class="sidebar-section-label" style="margin-top: 14px;">支持</div>
+
+      <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openBeginnerGuideModal();">
+        <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9.5"/>
+          <path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.6-2.4 2.1-2.4 3.4"/>
+          <circle cx="12" cy="17.2" r="0.6" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="sidebar-entry-title">新手引导</span>
+      </div>
+
+      <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); checkAppUpdates(true);">
+        <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.5 2v6h-6"/>
+          <path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"/>
+        </svg>
+        <span class="sidebar-entry-title">检查新版本</span>
+        <span class="sidebar-entry-badge" id="sideDrawerVersionBadge">v2.6.8</span>
       </div>
     </div>
 
-    <!-- 底部固定操作栏 -->
-    <div class="side-menu-footer">
-      <div class="side-footer-actions">
-        <button type="button" class="side-footer-circle-btn ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();" title="外观设置">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1.51 1.65 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-          </svg>
-        </button>
+    <!-- 5. 底部固定操作栏 (100% 对齐 hhznx .sidebar-footer-bar) -->
+    <div class="sidebar-footer-bar">
+      <button type="button" class="sidebar-profile-circle-btn ripple-btn" onclick="closeHomeSideDrawer(); switchBottomTab('settings');" title="系统设置">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1.51 1.65 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
 
-        <button type="button" class="side-footer-pill-btn ripple-btn" onclick="closeHomeSideDrawer(); switchBottomTab('settings');">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="9 18 15 12 9 6"/>
-          </svg>
-          <span>进入全部设置</span>
-        </button>
-      </div>
-
-      <div class="side-footer-info">
-        <span>灵犀音乐  净享纯音 随心漫游</span>
-      </div>
+      <button type="button" class="sidebar-pill-action-btn ripple-btn" onclick="closeHomeSideDrawer(); if(typeof switchBottomTab==='function') switchBottomTab('mine'); if(typeof switchMineTab==='function') switchMineTab('history');" title="播放历史">
+        <span>播放历史</span>
+        <svg class="sidebar-pill-plus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
     </div>
   </aside>
 
