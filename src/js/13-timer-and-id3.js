@@ -246,7 +246,35 @@ function executeResetAppData() {
   toast('已恢复初始出厂设置');
 }
 
+function syncHomeSideDrawerState() {
+  try {
+    const qBadge = document.getElementById('sideDrawerQualityBadge');
+    if (qBadge) {
+      qBadge.textContent = currentAudioQuality === '320' ? '极高 320K' : '标准 128K';
+    }
+    const sBadge = document.getElementById('sideDrawerSleepBadge');
+    if (sBadge) {
+      if (currentSleepTimerType === 'off') {
+        sBadge.textContent = '未开启';
+      } else if (currentSleepTimerType === 'track') {
+        sBadge.textContent = '播完当前曲';
+      } else if (currentSleepTimerType === 'time') {
+        const remainingSec = Math.max(0, Math.ceil((sleepTimerTargetTime - Date.now()) / 1000));
+        const m = Math.floor(remainingSec / 60);
+        sBadge.textContent = `剩${m}分钟`;
+      }
+    }
+    const vBadge = document.getElementById('sideDrawerVersionBadge');
+    if (vBadge && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.version) {
+      vBadge.textContent = `v${APP_CONFIG.version}`;
+    }
+  } catch (e) {
+    console.warn('syncHomeSideDrawerState error:', e);
+  }
+}
+
 function openHomeSideDrawer() {
+  syncHomeSideDrawerState();
   const drawer = document.getElementById('homeSideDrawer');
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
   if (drawer) drawer.classList.add('open');
