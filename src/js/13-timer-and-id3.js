@@ -246,54 +246,7 @@ function executeResetAppData() {
   toast('已恢复初始出厂设置');
 }
 
-function toggleSideDrawerNightMode() {
-  const isNight = document.body && document.body.classList.contains('night');
-  currentThemeMode = isNight ? 'light' : 'dark';
-  localStorage.setItem('yyrc_theme_mode', currentThemeMode);
-  if (typeof applyThemeMode === 'function') applyThemeMode();
-  syncHomeSideDrawerState();
-}
-
-function syncHomeSideDrawerProfile() {
-  try {
-    const localProf = typeof getLocalUserProfile === 'function' ? getLocalUserProfile() : { avatarUrl: '' };
-    const netease = typeof getNeteaseAccountState === 'function' ? getNeteaseAccountState() : { loggedIn: false };
-    const avatarUrl = (netease.loggedIn && netease.avatarUrl) ? netease.avatarUrl : (localProf.avatarUrl || '');
-
-    const imgEl = document.getElementById('sideDrawerAvatarImg');
-    const fallbackEl = document.getElementById('sideDrawerAvatarFallback');
-    if (imgEl && fallbackEl) {
-      if (avatarUrl && /^(https?:|data:image\/)/i.test(avatarUrl)) {
-        imgEl.src = avatarUrl;
-        imgEl.style.display = 'block';
-        fallbackEl.style.display = 'none';
-      } else {
-        imgEl.style.display = 'none';
-        fallbackEl.style.display = 'flex';
-        if (!fallbackEl.innerHTML && typeof getCleanListenerAvatarSvg === 'function') {
-          fallbackEl.innerHTML = getCleanListenerAvatarSvg(26);
-        }
-      }
-    }
-  } catch (e) {
-    console.warn('syncHomeSideDrawerProfile error:', e);
-  }
-}
-
-function syncHomeSideDrawerState() {
-  try {
-    syncHomeSideDrawerProfile();
-    const isNight = document.body && document.body.classList.contains('night');
-    const moonEl = document.getElementById('sideDrawerThemeIconMoon');
-    const sunEl = document.getElementById('sideDrawerThemeIconSun');
-    const themeLabel = document.getElementById('sideDrawerThemeLabel');
-    if (moonEl) moonEl.style.display = isNight ? 'none' : 'block';
-    if (sunEl) sunEl.style.display = isNight ? 'block' : 'none';
-    if (themeLabel) themeLabel.textContent = isNight ? '浅色模式' : '深色模式';
-  } catch (e) {
-    console.warn('syncHomeSideDrawerState error:', e);
-  }
-}
+function syncHomeSideDrawerState() {}
 
 let _sideDrawerSwipeBound = false;
 function bindHomeSideDrawerSwipeClose() {
