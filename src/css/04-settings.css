@@ -1187,7 +1187,7 @@ body.night .xianyin-bottom-nav {
   100% { transform: rotate(180deg); }
 }
 
-/* ================= 裁宽推开侧边栏体系（同轨零闪烁圆角遮罩 + 统一 20px 图标 + 极细分组线） ================= */
+/* ================= 裁宽推开侧边栏体系（纯 GPU 同轨投影与圆角遮罩 + 统一 20px 图标 + 极细分组线） ================= */
 .side-menu-backdrop,
 .sidebar-backdrop {
   position: absolute;
@@ -1196,13 +1196,14 @@ body.night .xianyin-bottom-nav {
   height: 100%;
   background: rgba(240, 239, 236, 0.52);
   border-radius: 26px 0 0 26px;
+  box-shadow: -12px 0 36px rgba(24, 26, 28, 0.10), -2px 0 8px rgba(24, 26, 28, 0.04);
   z-index: 55;
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, 0, 0);
   transition:
     transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -1210,6 +1211,7 @@ body.night .xianyin-bottom-nav {
 body.night .side-menu-backdrop,
 body.night .sidebar-backdrop {
   background: rgba(10, 10, 10, 0.5);
+  box-shadow: -16px 0 46px rgba(0, 0, 0, 0.72), -4px 0 12px rgba(0, 0, 0, 0.42);
 }
 body.home-sidebar-open .side-menu-backdrop,
 body.home-sidebar-open .sidebar-backdrop {
@@ -1233,9 +1235,8 @@ body.home-sidebar-open .sidebar-backdrop {
   box-shadow: none !important;
   border: none !important;
   overflow: hidden;
-  visibility: hidden;
+  visibility: visible;
   pointer-events: none;
-  transition: visibility 0s linear 0.45s;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -1248,7 +1249,6 @@ body.night .sidebar-drawer {
 .sidebar-drawer.open {
   visibility: visible;
   pointer-events: auto;
-  transition: visibility 0s linear 0s;
 }
 
 .sidebar-inner-stage {

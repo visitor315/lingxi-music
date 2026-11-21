@@ -2999,7 +2999,7 @@ animation: settingsGearSpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
 0% { transform: rotate(0deg); }
 100% { transform: rotate(180deg); }
 }
-/* ================= 裁宽推开侧边栏体系（同轨零闪烁圆角遮罩 + 统一 20px 图标 + 极细分组线） ================= */
+/* ================= 裁宽推开侧边栏体系（纯 GPU 同轨投影与圆角遮罩 + 统一 20px 图标 + 极细分组线） ================= */
 .side-menu-backdrop,
 .sidebar-backdrop {
 position: absolute;
@@ -3008,13 +3008,14 @@ width: 100%;
 height: 100%;
 background: rgba(240, 239, 236, 0.52);
 border-radius: 26px 0 0 26px;
+box-shadow: -12px 0 36px rgba(24, 26, 28, 0.10), -2px 0 8px rgba(24, 26, 28, 0.04);
 z-index: 55;
 opacity: 0;
 pointer-events: none;
 transform: translate3d(0, 0, 0);
 transition:
 transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 will-change: transform, opacity;
 backface-visibility: hidden;
 -webkit-backface-visibility: hidden;
@@ -3022,6 +3023,7 @@ backface-visibility: hidden;
 body.night .side-menu-backdrop,
 body.night .sidebar-backdrop {
 background: rgba(10, 10, 10, 0.5);
+box-shadow: -16px 0 46px rgba(0, 0, 0, 0.72), -4px 0 12px rgba(0, 0, 0, 0.42);
 }
 body.home-sidebar-open .side-menu-backdrop,
 body.home-sidebar-open .sidebar-backdrop {
@@ -3044,9 +3046,8 @@ border-radius: 0;
 box-shadow: none !important;
 border: none !important;
 overflow: hidden;
-visibility: hidden;
+visibility: visible;
 pointer-events: none;
-transition: visibility 0s linear 0.45s;
 user-select: none;
 -webkit-user-select: none;
 }
@@ -3059,7 +3060,6 @@ box-shadow: none !important;
 .sidebar-drawer.open {
 visibility: visible;
 pointer-events: auto;
-transition: visibility 0s linear 0s;
 }
 .sidebar-inner-stage {
 position: relative;
@@ -8378,10 +8378,11 @@ background: transparent !important;
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-title {
 color: rgba(255, 255, 255, 0.56) !important;
 }
-/* ================= 侧边栏推开主页联动（纯 GPU 同轨零圆角外闪、保持原高度、柔和向左投影） ================= */
+/* ================= 侧边栏推开主页联动（纯 GPU 位移 + 合成级 clip-path 锁圆角 + 零主线程重绘） ================= */
 .phone-viewport,
 body.apk-mode .phone-viewport {
 background: #F0EFEC;
+overflow: hidden !important;
 }
 body.night .phone-viewport,
 body.night.apk-mode .phone-viewport {
@@ -8390,6 +8391,8 @@ background: #1A1A19;
 .view-xianyin,
 body.apk-mode .view-xianyin {
 border-radius: 0;
+clip-path: inset(0 round 0 0 0 0);
+box-shadow: none !important;
 transform: translate3d(0, 0, 0) !important;
 will-change: transform;
 isolation: isolate;
@@ -8397,16 +8400,18 @@ backface-visibility: hidden;
 -webkit-backface-visibility: hidden;
 transition:
 transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-border-radius 0s linear 0.34s !important;
+border-radius 0s linear 0.30s,
+clip-path 0s linear 0.30s !important;
 }
 .xianyin-bottom-chrome {
+clip-path: inset(0 round 0 0 0 0);
 will-change: transform;
 backface-visibility: hidden;
 -webkit-backface-visibility: hidden;
 transition:
 transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-opacity 0.22s ease !important;
+opacity 0.22s ease,
+clip-path 0s linear 0.30s !important;
 }
 .xianyin-bottom-chrome:not(.multi-hidden) {
 transform: translate3d(0, 0, 0);
@@ -8417,30 +8422,34 @@ border-bottom-left-radius: 0;
 transition:
 transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1),
 opacity 0.12s cubic-bezier(0.25, 1, 0.5, 1),
-border-bottom-left-radius 0s linear 0.34s !important;
+border-bottom-left-radius 0s linear 0.30s !important;
 }
 body.home-sidebar-open .view-xianyin,
 body.apk-mode.home-sidebar-open .view-xianyin {
 transform: translate3d(var(--sidebar-push-x, 316px), 0, 0) !important;
 border-radius: 26px 0 0 26px !important;
-box-shadow: -12px 0 36px rgba(24, 26, 28, 0.10), -2px 0 8px rgba(24, 26, 28, 0.04) !important;
+clip-path: inset(0 round 26px 0 0 26px);
+box-shadow: none !important;
 transition:
 transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-border-radius 0s linear 0s !important;
-}
-body.night.home-sidebar-open .view-xianyin,
-body.night.apk-mode.home-sidebar-open .view-xianyin {
-box-shadow: -16px 0 46px rgba(0, 0, 0, 0.72), -4px 0 12px rgba(0, 0, 0, 0.42) !important;
+border-radius 0s linear 0s,
+clip-path 0s linear 0s !important;
 }
 body.home-sidebar-open .xianyin-bottom-chrome,
 body.apk-mode.home-sidebar-open .xianyin-bottom-chrome {
 transform: translate3d(var(--sidebar-push-x, 316px), 0, 0) !important;
+clip-path: inset(0 round 0 0 0 26px);
 box-shadow: none !important;
+transition:
+transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+opacity 0.22s ease,
+clip-path 0s linear 0s !important;
 }
 body.home-sidebar-open .xianyin-bottom-chrome::before,
 body.home-sidebar-open .xianyin-bottom-chrome::after {
 border-bottom-left-radius: 26px !important;
+backdrop-filter: none !important;
+-webkit-backdrop-filter: none !important;
 transition:
 transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1),
 opacity 0.12s cubic-bezier(0.25, 1, 0.5, 1),
