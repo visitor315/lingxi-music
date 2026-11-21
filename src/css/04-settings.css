@@ -1187,12 +1187,12 @@ body.night .xianyin-bottom-nav {
   100% { transform: rotate(180deg); }
 }
 
-/* ================= 侧边栏抽屉体系 (100% 像素级对齐 hhznx 原生架构与轻盈通透美学) ================= */
+/* ================= 侧边栏抽屉体系 (宣纸水墨轻盈美学，1 比 1 对齐参考图视觉架构) ================= */
 .side-menu-backdrop,
 .sidebar-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(18, 18, 16, 0.45);
+  background: rgba(24, 24, 22, 0.34);
   z-index: 2010;
   opacity: 0;
   pointer-events: none;
@@ -1202,7 +1202,7 @@ body.night .xianyin-bottom-nav {
 }
 body.night .side-menu-backdrop,
 body.night .sidebar-backdrop {
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, 0.62);
 }
 .side-menu-backdrop.open,
 .sidebar-backdrop.open {
@@ -1216,16 +1216,16 @@ body.night .sidebar-backdrop {
   top: 0;
   bottom: 0;
   left: 0;
-  width: 82%;
-  max-width: 320px;
-  background: var(--sidebar-bg, #F0EFEC);
+  width: 80%;
+  max-width: 312px;
+  background: #F4F2EC;
   z-index: 2015;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--safe-top, 38px) + 16px) 10px calc(16px + var(--safe-bottom, 12px));
+  padding: calc(var(--safe-top, 38px) + 18px) 16px calc(20px + var(--safe-bottom, 12px));
   box-sizing: border-box;
-  border-radius: 0 24px 24px 0;
-  box-shadow: 14px 0 36px rgba(0, 0, 0, 0.12);
+  border-radius: 0 28px 28px 0;
+  box-shadow: 12px 0 36px rgba(24, 26, 28, 0.1);
   overflow: hidden;
   transform: translate3d(-102%, 0, 0);
   transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
@@ -1242,21 +1242,21 @@ body.night .sidebar-drawer {
   transform: translate3d(0, 0, 0);
 }
 
-/* 1. 顶部大标题栏 (对齐 hhznx .sidebar-brand-title) */
+/* 1. 顶部品牌标题栏 */
 .sidebar-brand-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 6px 0 16px;
-  margin-top: 4px;
-  margin-bottom: 16px;
+  padding: 0 2px 0 6px;
+  margin-top: 2px;
+  margin-bottom: 18px;
   flex-shrink: 0;
 }
 .sidebar-brand-title {
   font-size: 24px;
   font-weight: 700;
-  color: var(--ink-black);
-  letter-spacing: 1.2px;
+  color: #181A1C;
+  letter-spacing: 0.8px;
   margin: 0;
   padding: 0;
   line-height: 1.2;
@@ -1270,7 +1270,7 @@ body.night .sidebar-brand-title {
   border-radius: 50% !important;
   border: none !important;
   background: transparent;
-  color: var(--ink-gray, #7A7873);
+  color: #7A7874;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1278,6 +1278,9 @@ body.night .sidebar-brand-title {
   box-shadow: none !important;
   padding: 0;
   -webkit-tap-highlight-color: transparent !important;
+}
+body.night .sidebar-close-btn {
+  color: #9C9A92;
 }
 .sidebar-close-btn:active {
   background: rgba(24, 26, 28, 0.05);
@@ -1287,24 +1290,24 @@ body.night .sidebar-close-btn:active {
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* 2. 顶部胶囊快捷导航组 (对齐 hhznx .sidebar-nav-group / .sidebar-nav-item 56px 全圆角大药丸) */
+/* 2. 顶部快捷导航组（首项温润浅白微浮药丸，零描边；次项纯透明平铺） */
 .sidebar-nav-group {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 4px;
   width: 100%;
   flex-shrink: 0;
 }
 .sidebar-nav-item {
   display: flex;
   align-items: center;
-  gap: 16px;
-  height: 56px;
-  padding: 0 16px 0 18px;
+  gap: 14px;
+  height: 48px;
+  padding: 0 18px;
   border-radius: 9999px !important;
-  color: #383835;
+  color: #2B2A27;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 400;
   cursor: pointer;
   background: transparent;
   transition: background 0.18s ease;
@@ -1313,49 +1316,74 @@ body.night .sidebar-close-btn:active {
   box-sizing: border-box;
   width: 100%;
   border: none !important;
-  box-shadow: none !important;
+  box-shadow: none;
+}
+.sidebar-nav-item.is-highlighted {
+  height: 50px;
+  background: #FAF9F6;
+  color: #181A1C;
+  font-weight: 500;
+  box-shadow: 0 2px 10px rgba(24, 26, 28, 0.045);
 }
 body.night .sidebar-nav-item {
   color: #E1E0D9;
 }
+body.night .sidebar-nav-item.is-highlighted {
+  background: rgba(255, 255, 255, 0.085);
+  color: #FAF9F5;
+  box-shadow: none;
+}
 @media (hover: hover) and (pointer: fine) {
-  .sidebar-nav-item:hover {
-    background: rgba(24, 26, 28, 0.045);
+  .sidebar-nav-item:not(.is-highlighted):hover {
+    background: rgba(24, 26, 28, 0.04);
   }
-  body.night .sidebar-nav-item:hover {
+  body.night .sidebar-nav-item:not(.is-highlighted):hover {
     background: rgba(255, 255, 255, 0.05);
   }
 }
 .sidebar-nav-item:active {
-  background: rgba(24, 26, 28, 0.065);
+  background: rgba(24, 26, 28, 0.06);
+  transform: none !important;
+}
+.sidebar-nav-item.is-highlighted:active {
+  background: #F0EEE8;
   transform: none !important;
 }
 body.night .sidebar-nav-item:active {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
+}
+body.night .sidebar-nav-item.is-highlighted:active {
+  background: rgba(255, 255, 255, 0.12);
 }
 .sidebar-nav-item svg {
-  width: 20px;
-  height: 20px;
-  stroke-width: 1.5 !important;
-  color: var(--ink-dark);
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.65 !important;
+  color: #181A1C;
   flex-shrink: 0;
+}
+.sidebar-nav-item:not(.is-highlighted) svg {
+  color: #5A5854;
 }
 body.night .sidebar-nav-item svg {
   color: #FAF9F5;
 }
+body.night .sidebar-nav-item:not(.is-highlighted) svg {
+  color: #BDBBB4;
+}
 
-/* 3. 极细微透明分割线 (对齐 hhznx .sidebar-thin-divider) */
+/* 3. 0.5px 极细微透明分割线 */
 .sidebar-thin-divider {
-  height: 0.8px;
-  background: rgba(24, 26, 28, 0.075);
-  margin: 8px 10px 16px;
+  height: 0.6px;
+  background: rgba(24, 26, 28, 0.08);
+  margin: 12px 6px 18px;
   flex-shrink: 0;
 }
 body.night .sidebar-thin-divider {
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* 4. 中间滚动区域 (对齐 hhznx .sidebar-scroll-middle，无白底卡片，全部直接平铺) */
+/* 4. 中间滚动内容区（最近常听封面流 + 精简快捷调控，零白底卡片） */
 .sidebar-scroll-middle {
   flex: 1;
   overflow-y: auto;
@@ -1366,25 +1394,119 @@ body.night .sidebar-thin-divider {
   display: none;
 }
 .sidebar-section-label {
-  font-size: 15px;
-  font-weight: 600;
-  color: #4A4844;
-  padding: 0 16px 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #8E8B85;
+  padding: 0 6px 10px;
   letter-spacing: 0.4px;
   flex-shrink: 0;
 }
+.sidebar-section-label-spaced {
+  margin-top: 20px;
+  padding-bottom: 8px;
+}
 body.night .sidebar-section-label {
-  color: #BDBBB4;
+  color: #8C8A82;
 }
 
+/* 最近常听轻量封面流 */
+.sidebar-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.sidebar-recent-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 7px 6px;
+  border-radius: 12px !important;
+  background: transparent;
+  border: none !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: background 0.18s ease;
+  -webkit-tap-highlight-color: transparent !important;
+  box-sizing: border-box;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sidebar-recent-row:hover {
+    background: rgba(24, 26, 28, 0.04);
+  }
+  body.night .sidebar-recent-row:hover {
+    background: rgba(255, 255, 255, 0.045);
+  }
+}
+.sidebar-recent-row:active {
+  background: rgba(24, 26, 28, 0.055);
+  transform: none !important;
+}
+body.night .sidebar-recent-row:active {
+  background: rgba(255, 255, 255, 0.075);
+}
+.sidebar-recent-thumb-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: rgba(24, 26, 28, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #7A7874;
+}
+body.night .sidebar-recent-thumb-wrap {
+  background: rgba(255, 255, 255, 0.07);
+  color: #9C9A92;
+}
+.sidebar-recent-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sidebar-recent-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sidebar-recent-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: #181A1C;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.night .sidebar-recent-title {
+  color: #FAF9F5;
+}
+.sidebar-recent-artist {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #8E8B85;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.night .sidebar-recent-artist {
+  color: #9C9A92;
+}
+
+/* 快捷调控 4 项轻盈条目 */
 .sidebar-entry-row {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 12px 14px 12px 18px;
-  margin: 1px 4px;
+  gap: 14px;
+  padding: 11px 6px;
   background: transparent;
-  border-radius: 10px !important;
+  border-radius: 12px !important;
   cursor: pointer;
   box-shadow: none !important;
   border: none !important;
@@ -1408,19 +1530,20 @@ body.night .sidebar-entry-row:active {
   background: rgba(255, 255, 255, 0.07);
 }
 .sidebar-entry-icon {
-  width: 16px;
-  height: 16px;
-  stroke-width: 1.6;
-  color: #4A4A46;
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.65;
+  color: #181A1C;
   flex-shrink: 0;
 }
 body.night .sidebar-entry-icon {
-  color: #D4D2CA;
+  color: #E1E0D9;
 }
 .sidebar-entry-title {
   flex: 1;
-  font-size: 15px;
-  color: var(--ink-black);
+  font-size: 15.5px;
+  font-weight: 400;
+  color: #181A1C;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1429,8 +1552,8 @@ body.night .sidebar-entry-title {
   color: #FAF9F5;
 }
 .sidebar-entry-badge {
-  font-size: 12.5px;
-  color: var(--ink-gray, #7A7873);
+  font-size: 13px;
+  color: #8E8B85;
   flex-shrink: 0;
   letter-spacing: 0.2px;
 }
@@ -1438,12 +1561,12 @@ body.night .sidebar-entry-badge {
   color: #9C9A92;
 }
 
-/* 5. 底部固定操作栏 (100% 对齐 hhznx .sidebar-footer-bar) */
+/* 5. 底部固定双件套操作栏 */
 .sidebar-footer-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 8px 0;
+  padding: 14px 4px 0;
   margin-top: auto;
   flex-shrink: 0;
 }
@@ -1474,8 +1597,8 @@ body.night .sidebar-entry-badge {
   transform: none !important;
 }
 .sidebar-profile-circle-btn svg {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
   color: #FFFFFF !important;
   stroke: #FFFFFF !important;
 }
@@ -1486,13 +1609,13 @@ body.night .sidebar-entry-badge {
   background: #181A1C;
   color: #FFFFFF;
   border-radius: 21px !important;
-  padding: 0 18px;
+  padding: 0 20px;
   font-size: 15px;
   font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   cursor: pointer;
   transition: opacity 0.15s ease;
   line-height: 1;
@@ -1511,7 +1634,7 @@ body.night .sidebar-pill-action-btn {
 .sidebar-pill-plus-icon {
   width: 14px;
   height: 14px;
-  stroke-width: 1.8;
+  stroke-width: 2;
   stroke-linecap: round;
   display: block;
   flex-shrink: 0;
