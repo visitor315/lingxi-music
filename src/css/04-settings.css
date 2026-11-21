@@ -1264,20 +1264,17 @@ body.night .sidebar-drawer {
   opacity: 1;
 }
 
-/* 1. 顶部品牌标题栏 */
+/* 1. 顶部纯净品牌标题栏（去叉号，大气舒展） */
 .sidebar-brand-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 2px 0 10px;
-  margin-top: 4px;
-  margin-bottom: 16px;
+  padding: 4px 12px 20px;
   flex-shrink: 0;
 }
 .sidebar-brand-title {
   font-size: 24px;
   font-weight: 700;
-  color: #131313;
+  color: #181A1C;
   letter-spacing: 1px;
   margin: 0;
   padding: 0;
@@ -1286,35 +1283,24 @@ body.night .sidebar-drawer {
 body.night .sidebar-brand-title {
   color: #FAF9F5;
 }
-.sidebar-close-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50% !important;
-  border: none !important;
-  background: transparent;
-  color: #7A7874;
+
+/* 2. 中间无分割线三段式滚动区（底部柔雾渐隐） */
+.sidebar-scroll-middle {
+  flex: 1;
+  overflow-y: auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: none !important;
-  padding: 0;
-  transition: background 0.18s ease;
-  -webkit-tap-highlight-color: transparent !important;
+  flex-direction: column;
+  padding-bottom: 24px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 24px), transparent 100%);
 }
-body.night .sidebar-close-btn {
-  color: #9C9A92;
-}
-.sidebar-close-btn:active {
-  background: rgba(24, 26, 28, 0.06);
-  transform: none !important;
-}
-body.night .sidebar-close-btn:active {
-  background: rgba(255, 255, 255, 0.08);
+.sidebar-scroll-middle::-webkit-scrollbar {
+  display: none;
 }
 
-/* 2. 顶部快捷导航组（hhznx 全圆角胶囊反馈，平时纯透明不常驻） */
-.sidebar-nav-group {
+/* 导航与歌单条目组（全圆角 hhznx 胶囊反馈，平时纯透明不常驻） */
+.sidebar-nav-group,
+.sidebar-playlist-list {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1324,12 +1310,12 @@ body.night .sidebar-close-btn:active {
 .sidebar-nav-item {
   display: flex;
   align-items: center;
-  gap: 15px;
-  height: 48px;
-  padding: 0 14px;
+  gap: 14px;
+  height: 46px;
+  padding: 0 12px;
   border-radius: 9999px !important;
   color: #2B2A27;
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 400;
   cursor: pointer;
   background: transparent;
@@ -1367,115 +1353,57 @@ body.night .sidebar-nav-item:active {
 .sidebar-nav-item svg {
   width: 19px;
   height: 19px;
-  stroke-width: 1.55 !important;
-  color: #383835;
+  stroke-width: 1.5 !important;
+  color: #363532;
   flex-shrink: 0;
 }
 body.night .sidebar-nav-item svg {
-  color: #E1E0D9;
+  color: #D8D6CE;
 }
 
-/* 3. 0.6px 极细微透明分割线 */
-.sidebar-thin-divider {
-  height: 0.6px;
-  background: rgba(24, 26, 28, 0.075);
-  margin: 10px 8px 18px;
-  flex-shrink: 0;
-}
-body.night .sidebar-thin-divider {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-/* 4. 中间滚动内容区（精简快捷调控） */
-.sidebar-scroll-middle {
-  flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
-.sidebar-scroll-middle::-webkit-scrollbar {
-  display: none;
-}
 .sidebar-section-label {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
-  color: #4A4844;
-  padding: 0 12px 10px;
+  color: #7A7872;
+  padding: 0 12px 8px;
   letter-spacing: 0.4px;
   flex-shrink: 0;
 }
+.sidebar-section-label-spaced {
+  margin-top: 22px;
+}
 body.night .sidebar-section-label {
-  color: #BDBBB4;
+  color: #9A9890;
 }
 
-/* 快捷调控平铺条目 */
-.sidebar-entry-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 11px 12px;
-  background: transparent;
-  border-radius: 12px !important;
-  cursor: pointer;
-  box-shadow: none !important;
-  border: none !important;
-  transition: background 0.18s ease;
-  -webkit-tap-highlight-color: transparent !important;
-  box-sizing: border-box;
-}
-@media (hover: hover) and (pointer: fine) {
-  .sidebar-entry-row:hover {
-    background: rgba(24, 26, 28, 0.045);
-  }
-  body.night .sidebar-entry-row:hover {
-    background: rgba(255, 255, 255, 0.05);
-  }
-}
-.sidebar-entry-row:active {
-  background: rgba(24, 26, 28, 0.068);
-  transform: none !important;
-}
-body.night .sidebar-entry-row:active {
-  background: rgba(255, 255, 255, 0.08);
-}
-.sidebar-entry-icon {
-  width: 19px;
-  height: 19px;
-  stroke-width: 1.55;
-  color: #383835;
-  flex-shrink: 0;
-}
-body.night .sidebar-entry-icon {
-  color: #E1E0D9;
-}
 .sidebar-entry-title {
   flex: 1;
   font-size: 15.5px;
   font-weight: 400;
-  color: #131313;
+  color: #2B2A27;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 body.night .sidebar-entry-title {
-  color: #FAF9F5;
+  color: #E6E4DC;
 }
 .sidebar-entry-badge {
-  font-size: 13px;
+  font-size: 12.5px;
   color: #8E8B85;
   flex-shrink: 0;
   letter-spacing: 0.2px;
 }
 body.night .sidebar-entry-badge {
-  color: #9C9A92;
+  color: #9A9890;
 }
 
-/* 5. 底部固定双件套操作栏（对齐 hhznx） */
+/* 3. 底部固定双件套操作栏 */
 .sidebar-footer-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 8px 0;
+  padding: 12px 8px 0;
   margin-top: auto;
   flex-shrink: 0;
 }
