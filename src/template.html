@@ -487,61 +487,9 @@
 
 
 
-    <!-- 精巧下拉菜单：左侧 SVG 图标 + 紧实雅致排布 -->
-
+    <!-- 歌单右上角下拉菜单（1:1 统一全站 .square-nav-menu 样式） -->
     <div class="menu-backdrop" id="playlistMenuBackdrop" onclick="closePlaylistMenu()"></div>
-
-    <div class="corner-popup-menu" id="playlistCornerMenu">
-
-      <div class="popup-menu-item" onclick="handleEditPlaylistMenu()">
-
-        <div class="popup-item-icon">
-
-          <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-
-        </div>
-
-        <span class="popup-item-text">编辑歌单</span>
-
-      </div>
-
-      <div class="popup-menu-item" onclick="closePlaylistMenu(); exportCurrentPlaylistJson();">
-
-        <div class="popup-item-icon">
-
-          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-
-        </div>
-
-        <span class="popup-item-text">导出歌单</span>
-
-      </div>
-
-      <div class="popup-menu-item" onclick="closePlaylistMenu(); openPlaylistImportDialog();">
-
-        <div class="popup-item-icon">
-
-          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-
-        </div>
-
-        <span class="popup-item-text">导入歌单</span>
-
-      </div>
-
-      <div class="popup-menu-item" onclick="handleDeletePlaylistMenu()">
-
-        <div class="popup-item-icon" style="color: var(--brand-red);">
-
-          <svg viewBox="0 0 24 24" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-
-        </div>
-
-        <span class="popup-item-text" style="color: var(--brand-red);">删除歌单</span>
-
-      </div>
-
-    </div>
+    <div class="square-nav-menu playlist-corner-menu" id="playlistCornerMenu" onclick="event.stopPropagation()"></div>
 
 
 
@@ -566,19 +514,19 @@
           </div>
         </div>
 
-        <!-- 极简线描转赞评操作行（保留赞/收藏、评论、分享接口与计数槽位，方便接入网易云） -->
+        <!-- 极简线描转赞评操作行（接入网易云具体数量：收藏 / 评论 / 分享） -->
         <div class="playlist-hero-icon-row">
           <button type="button" class="playlist-hero-lite-btn ripple-btn" id="heroCollectPlaylistBtn" onclick="toggleCollectCurrentPlaylist()" title="收藏歌单">
             <svg class="hero-collect-heart-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
             </svg>
-            <span id="heroLikeCount">收藏</span>
+            <span id="heroLikeCount">0</span>
           </button>
           <button type="button" class="playlist-hero-lite-btn ripple-btn" id="heroCommentBtn" onclick="handlePlaylistCommentAction()" title="歌单评论">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
             </svg>
-            <span id="heroCommentCount">评论</span>
+            <span id="heroCommentCount">0</span>
           </button>
           <button type="button" class="playlist-hero-lite-btn ripple-btn" id="heroShareBtn" onclick="exportCurrentPlaylistJson()" title="分享歌单">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
@@ -588,7 +536,7 @@
               <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
               <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
             </svg>
-            <span id="heroShareCount">分享</span>
+            <span id="heroShareCount">0</span>
           </button>
         </div>
       </div>
@@ -604,18 +552,8 @@
             <span class="playlist-total-count-label" id="playlistTotalCountLabel">0</span>
           </div>
           <div class="drawer-toolbar-right">
-            <button type="button" class="drawer-tool-icon-btn ripple-btn" onclick="togglePlaylistSortOrder()" title="排序">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8.5 20V4L4 8.5"/>
-                <path d="M15.5 4v16l4.5-4.5"/>
-              </svg>
-            </button>
-            <button type="button" class="drawer-tool-icon-btn playlist-multi-entry-btn ripple-btn" onclick="enterMultiSelectMode()" title="多选">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 11 12 14 22 4"/>
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-              </svg>
-            </button>
+            <button type="button" class="drawer-tool-text-btn ripple-btn" onclick="togglePlaylistSortOrder()" title="切换排序">排序</button>
+            <button type="button" class="drawer-tool-text-btn playlist-multi-entry-btn ripple-btn" onclick="enterMultiSelectMode()" title="多选管理">多选</button>
           </div>
         </div>
 
@@ -793,252 +731,441 @@
 
 
 
-  <!-- 4.6 外观与个性化子页（1:1 严格复刻自 hhznx） -->
-
+  <!-- 4.6 外观设置子页（背景与卡片 1:1 对齐 hhznx） -->
   <div class="view-theme-subpage" id="viewThemeSettings">
-
     <header class="nav-header">
-
-      <button class="nav-btn fine-back ripple-btn" onclick="closeThemeSettingsSubpage()" title="返回设置">
-
+      <button class="nav-btn fine-back ripple-btn" onclick="closeThemeSettingsSubpage()" title="返回">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-
-          <line x1="19" y1="12" x2="5" y2="12"/>
-
-          <polyline points="12 19 5 12 12 5"/>
-
+          <line x1="22" y1="12" x2="5" y2="12"/>
+          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
         </svg>
-
       </button>
-
-      <div class="nav-title">外观与个性化</div>
-
+      <div class="nav-title">外观设置</div>
       <div style="width:48px;"></div>
-
     </header>
 
-
-
     <div class="settings-subview-scroll">
-
       <section class="group-menu-card">
-
-        <div class="group-menu-item ripple-btn" onclick="openColorModal()">
-
-          <div class="item-left-main">
-
+        <!-- 1. 主题配色：参考图极简迷你界面预览卡（6 套整站联动东方纸色主题，日夜双态自动适配） -->
+        <div class="theme-visual-panel no-morph">
+          <div class="theme-panel-header">
             <div class="item-icon-wrap">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-
-                <circle cx="12" cy="12" r="5"/>
-
-                <line x1="12" y1="1" x2="12" y2="3"/>
-
-                <line x1="12" y1="21" x2="12" y2="23"/>
-
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-
-                <line x1="1" y1="12" x2="3" y2="12"/>
-
-                <line x1="21" y1="12" x2="23" y2="12"/>
-
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-
-              </svg>
-
-            </div>
-
-            <div class="item-content">
-
-              <span class="item-main-title">显示模式</span>
-
-              <span class="item-subtitle-tight" id="main-theme-display">跟随系统</span>
-
-            </div>
-
-          </div>
-
-          <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-
-        </div>
-
-        <div class="group-menu-item ripple-btn" onclick="openThemeColorModal()">
-
-          <div class="item-left-main">
-
-            <div class="item-icon-wrap">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/>
-
                 <circle cx="12" cy="12" r="4"/>
-
                 <line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/>
-
                 <line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/>
-
                 <line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/>
-
                 <line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/>
-
               </svg>
-
             </div>
-
-            <div class="item-content">
-
-              <span class="item-main-title">主题色调</span>
-
-              <span class="item-subtitle-tight" id="main-theme-color-display">克莱因蓝</span>
-
-            </div>
-
+            <span class="item-main-title">主题配色</span>
+            <span class="theme-panel-value" id="main-theme-color-display">宣纸陶土</span>
           </div>
 
-          <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          <div class="theme-palette-grid" id="appearanceThemeGrid">
+            <button type="button" class="theme-palette-option" data-color-id="terracotta" onclick="selectThemeColor('terracotta', '#C6613F', '宣纸陶土', null)">
+              <span class="theme-palette-thumb" style="--p-bg:#F5F5F2; --p-card:#FFFFFF; --p-line1:#9E9D98; --p-line2:#C4C3BE; --p-dot:#C6613F; --p-nbg:#141413; --p-ncard:#232321; --p-nline1:#7A7974; --p-nline2:#575652; --p-ndot:#C6613F;" aria-hidden="true">
+                <span class="tp-mini-card">
+                  <span class="tp-line tp-line-lg"></span>
+                  <span class="tp-line tp-line-sm"></span>
+                  <span class="tp-accent-dot"></span>
+                </span>
+              </span>
+              <span class="theme-palette-label">宣纸陶土</span>
+            </button>
 
+            <button type="button" class="theme-palette-option" data-color-id="green" onclick="selectThemeColor('green', '#2E6B4F', '青瓷竹韵', null)">
+              <span class="theme-palette-thumb" style="--p-bg:#E8F0EB; --p-card:#FBFDFB; --p-line1:#758C80; --p-line2:#AABCB2; --p-dot:#2E6B4F; --p-nbg:#101714; --p-ncard:#1A2621; --p-nline1:#6C877A; --p-nline2:#496156; --p-ndot:#46A679;" aria-hidden="true">
+                <span class="tp-mini-card">
+                  <span class="tp-line tp-line-lg"></span>
+                  <span class="tp-line tp-line-sm"></span>
+                  <span class="tp-accent-dot"></span>
+                </span>
+              </span>
+              <span class="theme-palette-label">青瓷竹韵</span>
+            </button>
+
+            <button type="button" class="theme-palette-option" data-color-id="blue" onclick="selectThemeColor('blue', '#2859B8', '霁蓝烟雨', null)">
+              <span class="theme-palette-thumb" style="--p-bg:#E9EFF7; --p-card:#FAFBFD; --p-line1:#77869C; --p-line2:#AEB9CA; --p-dot:#2859B8; --p-nbg:#10141C; --p-ncard:#1A2230; --p-nline1:#6C7A92; --p-nline2:#495569; --p-ndot:#5485EE;" aria-hidden="true">
+                <span class="tp-mini-card">
+                  <span class="tp-line tp-line-lg"></span>
+                  <span class="tp-line tp-line-sm"></span>
+                  <span class="tp-accent-dot"></span>
+                </span>
+              </span>
+              <span class="theme-palette-label">霁蓝烟雨</span>
+            </button>
+
+            <button type="button" class="theme-palette-option" data-color-id="amber" onclick="selectThemeColor('amber', '#B56A2B', '琥珀古卷', null)">
+              <span class="theme-palette-thumb" style="--p-bg:#F3EBDD; --p-card:#FFFDF8; --p-line1:#968470; --p-line2:#C3B4A2; --p-dot:#B56A2B; --p-nbg:#181410; --p-ncard:#262019; --p-nline1:#8B7B69; --p-nline2:#615447; --p-ndot:#D88F4E;" aria-hidden="true">
+                <span class="tp-mini-card">
+                  <span class="tp-line tp-line-lg"></span>
+                  <span class="tp-line tp-line-sm"></span>
+                  <span class="tp-accent-dot"></span>
+                </span>
+              </span>
+              <span class="theme-palette-label">琥珀古卷</span>
+            </button>
+
+            <button type="button" class="theme-palette-option" data-color-id="rose" onclick="selectThemeColor('rose', '#B54B64', '海棠胭脂', null)">
+              <span class="theme-palette-thumb" style="--p-bg:#F5ECEF; --p-card:#FFFDFE; --p-line1:#998089; --p-line2:#C7B2B9; --p-dot:#B54B64; --p-nbg:#191215; --p-ncard:#271D21; --p-nline1:#8E7780; --p-nline2:#635058; --p-ndot:#DF748C;" aria-hidden="true">
+                <span class="tp-mini-card">
+                  <span class="tp-line tp-line-lg"></span>
+                  <span class="tp-line tp-line-sm"></span>
+                  <span class="tp-accent-dot"></span>
+                </span>
+              </span>
+              <span class="theme-palette-label">海棠胭脂</span>
+            </button>
+
+            <button type="button" class="theme-palette-option" data-color-id="black" onclick="selectThemeColor('black', '#181818', '极简水墨', null)">
+              <span class="theme-palette-thumb" style="--p-bg:#EFEFEF; --p-card:#FFFFFF; --p-line1:#8E8E8E; --p-line2:#BDBDBD; --p-dot:#181818; --p-nbg:#0C0C0C; --p-ncard:#1B1B1B; --p-nline1:#7C7C7C; --p-nline2:#555555; --p-ndot:#E8E8E4;" aria-hidden="true">
+                <span class="tp-mini-card">
+                  <span class="tp-line tp-line-lg"></span>
+                  <span class="tp-line tp-line-sm"></span>
+                  <span class="tp-accent-dot"></span>
+                </span>
+              </span>
+              <span class="theme-palette-label">极简水墨</span>
+            </button>
+          </div>
         </div>
 
-        <div class="group-menu-item ripple-btn" onclick="openFontModal()">
-
+        <!-- 2. 显示模式：克制简洁的普通列表行 -->
+        <div class="group-menu-item ripple-btn" onclick="openColorModal()">
           <div class="item-left-main">
-
             <div class="item-icon-wrap">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-
-                <polyline points="4 7 4 4 20 4 20 7"/>
-
-                <line x1="9" y1="20" x2="15" y2="20"/>
-
-                <line x1="12" y1="4" x2="12" y2="20"/>
-
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
               </svg>
-
             </div>
-
             <div class="item-content">
-
-              <span class="item-main-title">应用字体</span>
-
-              <span class="item-subtitle-tight" id="main-font-display">霞鹜文楷</span>
-
+              <span class="item-main-title">颜色模式</span>
+              <span class="item-subtitle-tight" id="main-theme-display">跟随系统</span>
             </div>
-
           </div>
-
-          <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-
         </div>
 
+        <!-- 3. 字体样式：克制简洁的普通列表行 -->
+        <div class="group-menu-item ripple-btn" onclick="openFontModal()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12h6"/>
+                <path d="M7 12v7"/>
+                <path d="M11 6h9"/>
+                <path d="M15.5 6v13"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">字体样式</span>
+              <span class="item-subtitle-tight" id="main-font-display">霞鹜文楷</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 字体缩放（1:1 复刻 hhznx 语速胶囊分段刻度条 + 竖向手柄 + 点阵） -->
+        <div class="cap-switch-row font-scale-slider-row no-morph" id="fontScaleSliderRow">
+          <div class="font-scale-header">
+            <span class="cap-switch-title">字体缩放</span>
+            <span class="cap-switch-desc">拖动滑块实时调整界面文字大小</span>
+          </div>
+          <div class="custom-tts-slider-box">
+            <div class="custom-tts-track-wrap">
+              <div class="custom-tts-seg-left" id="font-scale-seg-left"></div>
+              <div class="custom-tts-seg-right" id="font-scale-seg-right"></div>
+              <div class="custom-tts-ticks" id="font-scale-ticks">
+                <span class="custom-tts-tick"></span>
+                <span class="custom-tts-tick"></span>
+                <span class="custom-tts-tick"></span>
+                <span class="custom-tts-tick"></span>
+                <span class="custom-tts-tick"></span>
+                <span class="custom-tts-tick"></span>
+                <span class="custom-tts-tick"></span>
+                <span class="custom-tts-tick"></span>
+              </div>
+              <div class="custom-tts-thumb-indicator" id="font-scale-thumb"></div>
+              <input type="range" class="custom-tts-real-input" id="app-font-scale-slider" min="0.85" max="1.25" step="0.05" value="1.00" oninput="updateAppFontScale(this.value, true)">
+            </div>
+            <span class="custom-tts-speed-val-plain" id="font-scale-display" onclick="resetAppFontScale()" title="点击恢复默认大小">100%</span>
+          </div>
+        </div>
       </section>
 
-
-
       <span class="sub-group-header">视觉与交互</span>
-
       <section class="group-menu-card">
-
         <div class="cap-switch-row ripple-btn" onclick="toggleCoverDisplayMode()">
-
           <div class="cap-switch-left">
-
             <div class="cap-icon-box">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-
-                <circle cx="8.5" cy="8.5" r="1.5"/>
-
-                <polyline points="21 15 16 10 5 21"/>
-
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="3" ry="3"/>
+                <circle cx="15.5" cy="8.5" r="1.5"/>
+                <path d="M3 16l5-5c.928-.893 2.072-.893 3 0l5 5"/>
+                <path d="M14 14l1-1c.928-.893 2.072-.893 3 0l3 3"/>
               </svg>
-
             </div>
-
             <div class="cap-switch-texts">
-
               <span class="cap-switch-title">唱片封面展示</span>
-
               <span class="cap-switch-desc" id="coverDisplayModeDesc">真实封面 (显示提取的专辑画作)</span>
-
             </div>
-
           </div>
-
           <div class="blue-toggle-switch active" id="coverDisplayToggle"></div>
-
         </div>
 
-
-
         <div class="cap-switch-row ripple-btn" onclick="toggleDesktopLyricsFromUI()">
-
           <div class="cap-switch-left">
-
             <div class="cap-icon-box">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="14" x="3" y="5" rx="2" ry="2"/>
+                <path d="M7 15h4M15 15h2M7 11h2M13 11h4"/>
               </svg>
-
             </div>
-
             <div class="cap-switch-texts">
-
               <span class="cap-switch-title">桌面悬浮歌词</span>
-
               <span class="cap-switch-desc" id="desktopLyricsDesc">在手机桌面与应用上方浮窗显示歌词，支持滑动切词与拖拽</span>
-
             </div>
-
           </div>
-
           <div class="blue-toggle-switch" id="desktopLyricsToggle"></div>
-
         </div>
 
         <div class="cap-switch-row ripple-btn" onclick="cycleLyricOffsetSetting()">
-
           <div class="cap-switch-left">
-
             <div class="cap-icon-box">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/>
-
                 <polyline points="12 6 12 12 16 14"/>
-
               </svg>
-
             </div>
-
             <div class="cap-switch-texts">
-
               <span class="cap-switch-title">歌词时间轴校准</span>
-
               <span class="cap-switch-desc" id="lyricOffsetSettingDesc">提前 0.15 秒 (推荐 - 抵消蓝牙与视听延迟)</span>
-
             </div>
-
           </div>
+        </div>
+      </section>
+    </div>
+  </div>
 
+  <!-- 4.7 偏好设置子页（背景与卡片 1:1 对齐 hhznx） -->
+  <div class="view-theme-subpage" id="viewPreferencesSettings">
+    <header class="nav-header">
+      <button class="nav-btn fine-back ripple-btn" onclick="closePreferencesSubpage()" title="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="12" x2="5" y2="12"/>
+          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
+        </svg>
+      </button>
+      <div class="nav-title">偏好设置</div>
+      <div style="width:48px;"></div>
+    </header>
+
+    <div class="settings-subview-scroll">
+      <section class="group-menu-card">
+        <div class="cap-switch-row ripple-btn" onclick="toggleVideoAutoPauseSetting()">
+          <div class="cap-switch-left">
+            <div class="cap-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="5" width="14.5" height="14" rx="2"/>
+                <polygon points="21.5 8 17 11.2 17 12.8 21.5 16 21.5 8"/>
+              </svg>
+            </div>
+            <div class="cap-switch-texts">
+              <span class="cap-switch-title">视频播放自动暂停</span>
+              <span class="cap-switch-desc" id="videoAutoPauseDesc">其他应用播放视频时自动暂停音乐，避免声音互相干扰</span>
+            </div>
+          </div>
+          <div class="blue-toggle-switch active" id="videoAutoPauseToggle"></div>
         </div>
 
+        <div class="cap-switch-row ripple-btn" onclick="toggleTrialFallbackSetting()">
+          <div class="cap-switch-left">
+            <div class="cap-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <div class="cap-switch-texts">
+              <span class="cap-switch-title">试听片段自动换全曲</span>
+              <span class="cap-switch-desc" id="prefTrialFallbackDesc">检测到 30 秒试听残片时自动跨源匹配完整版，防止中途切歌</span>
+            </div>
+          </div>
+          <div class="blue-toggle-switch active" id="prefTrialFallbackToggle"></div>
+        </div>
+
+        <div class="cap-switch-row ripple-btn" onclick="toggleAutoOpenPlayerSetting()">
+          <div class="cap-switch-left">
+            <div class="cap-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"/>
+                <polyline points="9 21 3 21 3 15"/>
+                <line x1="21" y1="3" x2="14" y2="10"/>
+                <line x1="3" y1="21" x2="10" y2="14"/>
+              </svg>
+            </div>
+            <div class="cap-switch-texts">
+              <span class="cap-switch-title">点歌后自动展开播放页</span>
+              <span class="cap-switch-desc" id="prefAutoOpenPlayerDesc">点击列表歌曲播放时自动展开全屏播放页，方便随时查看歌词</span>
+            </div>
+          </div>
+          <div class="blue-toggle-switch active" id="prefAutoOpenPlayerToggle"></div>
+        </div>
       </section>
 
-    </div>
+      <span class="sub-group-header">歌词与屏幕</span>
+      <section class="group-menu-card">
+        <div class="cap-switch-row ripple-btn" onclick="toggleLyricTranslationSetting()">
+          <div class="cap-switch-left">
+            <div class="cap-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m5 8 6 6"/>
+                <path d="m4 14 6-6 2-3"/>
+                <path d="M2 5h12"/>
+                <path d="M7 2h1"/>
+                <path d="m22 22-5-10-5 10"/>
+                <path d="M14 18h6"/>
+              </svg>
+            </div>
+            <div class="cap-switch-texts">
+              <span class="cap-switch-title">外语歌曲显示歌词翻译</span>
+              <span class="cap-switch-desc" id="prefLyricTransDesc">外语歌词附带中文译文时自动同步展示双语内容，方便理解词意</span>
+            </div>
+          </div>
+          <div class="blue-toggle-switch active" id="prefLyricTransToggle"></div>
+        </div>
 
+        <div class="cap-switch-row ripple-btn" onclick="toggleKeepScreenOnSetting()">
+          <div class="cap-switch-left">
+            <div class="cap-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2"/>
+                <path d="M12 20v2"/>
+                <path d="m4.93 4.93 1.41 1.41"/>
+                <path d="m17.66 17.66 1.41 1.41"/>
+                <path d="M2 12h2"/>
+                <path d="M20 12h2"/>
+                <path d="m6.34 17.66-1.41 1.41"/>
+                <path d="m19.07 4.93-1.41 1.41"/>
+              </svg>
+            </div>
+            <div class="cap-switch-texts">
+              <span class="cap-switch-title">播放页保持屏幕常亮</span>
+              <span class="cap-switch-desc" id="prefKeepScreenOnDesc">关闭后跟随系统默认息屏策略，全屏播放页不再额外保持常亮</span>
+            </div>
+          </div>
+          <div class="blue-toggle-switch" id="prefKeepScreenOnToggle"></div>
+        </div>
+      </section>
+
+      <span class="sub-group-header">启动默认进入</span>
+      <section class="group-menu-card" id="defaultHomeTabRadioGroup">
+        <div class="radio-select-row selected ripple-btn" data-tab="discover" onclick="selectDefaultHomeTab('discover', this)">
+          <div class="radio-text-box">
+            <span class="radio-main">进入首页</span>
+            <span class="radio-desc">浏览灵犀推荐与每日精选听歌流</span>
+          </div>
+          <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+
+        <div class="radio-select-row ripple-btn" data-tab="square" onclick="selectDefaultHomeTab('square', this)">
+          <div class="radio-text-box">
+            <span class="radio-main">进入歌单</span>
+            <span class="radio-desc">浏览精选歌单广场与分类榜单</span>
+          </div>
+          <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+
+        <div class="radio-select-row ripple-btn" data-tab="library" onclick="selectDefaultHomeTab('library', this)">
+          <div class="radio-text-box">
+            <span class="radio-main">进入乐库</span>
+            <span class="radio-desc">打开本地曲库、我喜欢与自建歌单</span>
+          </div>
+          <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+
+        <div class="radio-select-row ripple-btn" data-tab="settings" onclick="selectDefaultHomeTab('settings', this)">
+          <div class="radio-text-box">
+            <span class="radio-main">进入我的</span>
+            <span class="radio-desc">查看个人听歌概览、常听歌曲与播放记录</span>
+          </div>
+          <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+      </section>
+
+      <span class="sub-group-header">存储与关于</span>
+      <section class="group-menu-card">
+        <div class="group-menu-item ripple-btn" onclick="clearCachedMedia()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <line x1="10" y1="11" x2="10" y2="17"/>
+                <line x1="14" y1="11" x2="14" y2="17"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">清理媒体缓存</span>
+              <span class="item-subtitle-tight" id="cacheStorageDesc">当前已占用 0 KB 临时缓存</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openLibraryBackupModal()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                <path d="M3 12a9 3 0 0 0 5 2.69"/>
+                <path d="M21 9.3V5"/>
+                <path d="M3 5v14a9 3 0 0 0 6.47 2.88"/>
+                <path d="M12 12v4h4"/>
+                <path d="M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">曲库备份与恢复</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="checkAppUpdate(true)">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 13v8l-4-4"/>
+                <path d="m12 21 4-4"/>
+                <path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">检查应用更新</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <span class="sub-group-header">危险操作</span>
+      <section class="group-menu-card">
+        <div class="group-menu-item is-danger ripple-btn" onclick="promptResetAppData()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21Z"/>
+                <path d="M22 21H7"/>
+                <path d="m5 11 9 9"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">重置应用数据</span>
+              <span class="item-subtitle-tight">清空搜索记录并恢复默认歌单</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
 
 
@@ -1577,7 +1704,7 @@
         <div class="sidebar-thin-divider"></div>
 
         <div class="sidebar-nav-group">
-          <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
+          <div class="sidebar-nav-item ripple-btn" onclick="openThemeSettingsSubpage(true);">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2.5a9.5 9.5 0 0 0 0 19 1.6 1.6 0 0 0 1.6-1.6c0-.4-.15-.78-.41-1.07a1.55 1.55 0 0 1 1.15-2.6h1.96A5.2 5.2 0 0 0 21.5 11c0-4.7-4.25-8.5-9.5-8.5z"/>
               <circle cx="7.5" cy="11.5" r="0.85" fill="currentColor" stroke="none"/>
@@ -1588,10 +1715,20 @@
             <span class="sidebar-nav-label">外观设置</span>
           </div>
 
+          <div class="sidebar-nav-item ripple-btn" onclick="openPreferencesSubpage(true);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 8h4m-2 13v-9m0-4V3m5 13h4m-2-4V3m0 18v-5M3 14h4m-2-4V3m0 18v-7"/>
+            </svg>
+            <span class="sidebar-nav-label">偏好设置</span>
+          </div>
+
           <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openApiConfigModal();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+              <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+              <circle cx="12" cy="12" r="2"/>
+              <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+              <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
             </svg>
             <span class="sidebar-nav-label">音源接口</span>
           </div>
@@ -2481,65 +2618,72 @@
 
 
 
-  <!-- 8.12 显示模式弹窗（对齐新UI设计规范） -->
-
+  <!-- 8.12 颜色模式弹窗（1:1 严格对齐 hhznx） -->
   <div class="modal-overlay" id="color-modal-overlay" onclick="closeColorModal(event)">
-
     <div class="color-modal-card" onclick="event.stopPropagation()">
-
-      <div class="color-modal-title">显示模式</div>
-
-      
+      <div class="color-modal-title">颜色模式</div>
 
       <div class="color-option-row ripple-btn" data-mode="system" onclick="selectTheme('system', this)">
-
         <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20Z"/></svg>
-
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.6 2.328Q16.272 2.328 16.836 2.664Q17.4 3 17.736 3.564Q18.072 4.128 18.072 4.8V19.2Q18.072 19.872 17.736 20.436Q17.4 21 16.836 21.336Q16.272 21.672 15.6 21.672H8.4Q7.728 21.672 7.164 21.336Q6.6 21 6.264 20.436Q5.928 19.872 5.928 19.2V4.8Q5.928 4.128 6.264 3.564Q6.6 3 7.164 2.664Q7.728 2.328 8.4 2.328ZM15.6 3.672H8.4Q7.944 3.672 7.608 4.008Q7.272 4.344 7.272 4.8V19.2Q7.272 19.656 7.608 19.992Q7.944 20.328 8.4 20.328H15.6Q16.056 20.328 16.392 19.992Q16.728 19.656 16.728 19.2V4.8Q16.728 4.344 16.392 4.008Q16.056 3.672 15.6 3.672ZM10.2 6.072Q9.912 6.072 9.72 5.88Q9.528 5.688 9.528 5.4Q9.528 5.112 9.72 4.92Q9.912 4.728 10.2 4.728H13.8Q14.088 4.728 14.28 4.92Q14.472 5.112 14.472 5.4Q14.472 5.688 14.28 5.88Q14.088 6.072 13.8 6.072Z"/></svg>
           <span>跟随系统</span>
-
         </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
+        <span class="color-option-check" aria-hidden="true">
+          <svg viewBox="0 0 20 20" focusable="false"><path d="M3.36 9.9Q3.18 9.74 3.18 9.5Q3.18 9.26 3.36 9.1Q3.52 8.94 3.75 8.94Q3.98 8.94 4.14 9.1L8 12.96L16.1 4.86Q16.26 4.68 16.5 4.68Q16.74 4.68 16.9 4.86Q17.06 5.02 17.06 5.25Q17.06 5.48 16.9 5.64L8.4 14.14Q8.24 14.32 8 14.32Q7.76 14.32 7.6 14.14Z"/></svg>
+        </span>
       </div>
-
-
 
       <div class="color-option-row ripple-btn" data-mode="light" onclick="selectTheme('light', this)">
-
         <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
-
-          <span>浅色明亮</span>
-
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.143"/><path d="M12 3.001V4.714 M12 19.286V20.999 M3.001 12H4.714 M19.286 12H20.999 M6.848 6.848L5.637 5.637 M17.152 6.848L18.363 5.637 M17.152 17.152L18.363 18.363 M6.848 17.152L5.637 18.363"/></svg>
+          <span>浅色</span>
         </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
+        <span class="color-option-check" aria-hidden="true">
+          <svg viewBox="0 0 20 20" focusable="false"><path d="M3.36 9.9Q3.18 9.74 3.18 9.5Q3.18 9.26 3.36 9.1Q3.52 8.94 3.75 8.94Q3.98 8.94 4.14 9.1L8 12.96L16.1 4.86Q16.26 4.68 16.5 4.68Q16.74 4.68 16.9 4.86Q17.06 5.02 17.06 5.25Q17.06 5.48 16.9 5.64L8.4 14.14Q8.24 14.32 8 14.32Q7.76 14.32 7.6 14.14Z"/></svg>
+        </span>
       </div>
-
-
 
       <div class="color-option-row ripple-btn" data-mode="dark" onclick="selectTheme('dark', this)">
-
         <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-
-          <span>深色夜间</span>
-
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.112 2.976Q11.4 2.952 11.592 3.108Q11.784 3.264 11.844 3.516Q11.904 3.768 11.76 4.008Q11.184 4.896 10.884 5.928Q10.584 6.96 10.584 8.088Q10.584 9.696 11.184 11.1Q11.784 12.504 12.84 13.56Q13.896 14.616 15.3 15.216Q16.704 15.816 18.312 15.816L19.056 15.792Q19.344 15.768 19.536 15.924Q19.728 16.08 19.788 16.332Q19.848 16.584 19.68 16.824Q18.888 18.096 17.7 19.056Q16.512 20.016 15.06 20.544Q13.608 21.072 12 21.072Q10.128 21.072 8.484 20.364Q6.84 19.656 5.592 18.408Q4.344 17.16 3.636 15.516Q2.928 13.872 2.928 12Q2.928 10.224 3.552 8.664Q4.176 7.104 5.292 5.88Q6.408 4.656 7.896 3.9Q9.384 3.144 11.112 2.976ZM11.256 4.32Q9.792 4.464 8.52 5.112Q7.248 5.76 6.3 6.792Q5.352 7.824 4.812 9.156Q4.272 10.488 4.272 12Q4.272 13.608 4.872 15Q5.472 16.392 6.54 17.46Q7.608 18.528 9 19.128Q10.392 19.728 12 19.728Q13.392 19.728 14.628 19.272Q15.864 18.816 16.86 18Q17.856 17.184 18.552 16.104Q18.408 16.344 18.456 16.584Q18.504 16.824 18.708 16.992Q18.912 17.16 19.176 17.136L18.312 17.184Q16.416 17.184 14.772 16.476Q13.128 15.768 11.88 14.52Q10.632 13.272 9.924 11.628Q9.216 9.984 9.216 8.088Q9.216 6.768 9.588 5.544Q9.96 4.32 10.608 3.288Q10.464 3.528 10.512 3.768Q10.56 4.008 10.764 4.176Q10.968 4.344 11.256 4.32Z"/></svg>
+          <span>深色</span>
         </div>
+        <span class="color-option-check" aria-hidden="true">
+          <svg viewBox="0 0 20 20" focusable="false"><path d="M3.36 9.9Q3.18 9.74 3.18 9.5Q3.18 9.26 3.36 9.1Q3.52 8.94 3.75 8.94Q3.98 8.94 4.14 9.1L8 12.96L16.1 4.86Q16.26 4.68 16.5 4.68Q16.74 4.68 16.9 4.86Q17.06 5.02 17.06 5.25Q17.06 5.48 16.9 5.64L8.4 14.14Q8.24 14.32 8 14.32Q7.76 14.32 7.6 14.14Z"/></svg>
+        </span>
+      </div>
+    </div>
+  </div>
 
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+  <!-- 8.12b 曲库备份与恢复弹窗（1:1 对齐 hhznx 弹窗规范） -->
+  <div class="modal-overlay" id="libraryBackupModal" onclick="closeLibraryBackupModal(event)">
+    <div class="color-modal-card" onclick="event.stopPropagation()">
+      <div class="color-modal-title">曲库备份与恢复</div>
 
+      <div class="color-option-row ripple-btn" onclick="exportFullLibraryBackup()">
+        <div class="color-option-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>导出完整备份</span>
+        </div>
       </div>
 
+      <div class="color-option-row ripple-btn" onclick="triggerLibraryBackupImport()">
+        <div class="color-option-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>从备份文件恢复</span>
+        </div>
+      </div>
     </div>
-
   </div>
+  <input type="file" id="libraryBackupFileInput" accept=".json,application/json" style="display:none;" onchange="handleLibraryBackupImport(event)">
 
 
 
@@ -2591,48 +2735,31 @@
 
 
 
-  <!-- 8.135 应用字体弹窗（严格复用显示模式结构规范与定制SVG） -->
-
+  <!-- 8.135 字体样式弹窗（1:1 严格对齐 hhznx） -->
   <div class="modal-overlay" id="font-modal-overlay" onclick="closeFontModal(event)">
-
     <div class="color-modal-card" onclick="event.stopPropagation()">
-
-      <div class="color-modal-title">应用字体</div>
-
-      
+      <div class="color-modal-title">字体样式</div>
 
       <div class="color-option-row ripple-btn" data-font="lxgw" onclick="selectAppFont('lxgw', this)">
-
         <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="13" y2="11"/></svg>
-
-          <span style="font-family:'LXGW WenKai', serif;">霞鹜文楷 (默认)</span>
-
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="13" y2="11"/></svg>
+          <span style="font-family:var(--font-serif) !important;">霞鹜文楷</span>
         </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
+        <span class="color-option-check" aria-hidden="true">
+          <svg viewBox="0 0 20 20" focusable="false"><path d="M3.36 9.9Q3.18 9.74 3.18 9.5Q3.18 9.26 3.36 9.1Q3.52 8.94 3.75 8.94Q3.98 8.94 4.14 9.1L8 12.96L16.1 4.86Q16.26 4.68 16.5 4.68Q16.74 4.68 16.9 4.86Q17.06 5.02 17.06 5.25Q17.06 5.48 16.9 5.64L8.4 14.14Q8.24 14.32 8 14.32Q7.76 14.32 7.6 14.14Z"/></svg>
+        </span>
       </div>
-
-
 
       <div class="color-option-row ripple-btn" data-font="system" onclick="selectAppFont('system', this)">
-
         <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-
-          <span style="font-family:system-ui, -apple-system, sans-serif;">系统自带</span>
-
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span style="font-family:var(--font-system) !important;">系统自带</span>
         </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
+        <span class="color-option-check" aria-hidden="true">
+          <svg viewBox="0 0 20 20" focusable="false"><path d="M3.36 9.9Q3.18 9.74 3.18 9.5Q3.18 9.26 3.36 9.1Q3.52 8.94 3.75 8.94Q3.98 8.94 4.14 9.1L8 12.96L16.1 4.86Q16.26 4.68 16.5 4.68Q16.74 4.68 16.9 4.86Q17.06 5.02 17.06 5.25Q17.06 5.48 16.9 5.64L8.4 14.14Q8.24 14.32 8 14.32Q7.76 14.32 7.6 14.14Z"/></svg>
+        </span>
       </div>
-
     </div>
-
   </div>
 
 

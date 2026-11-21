@@ -2072,6 +2072,24 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setKeepScreenOn(final boolean keep) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Window window = getWindow();
+                        if (window == null) return;
+                        if (keep) {
+                            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                        } else {
+                            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                        }
+                    } catch (Exception ignored) {}
+                }
+            });
+        }
+
+        @JavascriptInterface
         public boolean isDesktopLyricsActive() {
             return isFloatingLyricsActive;
         }

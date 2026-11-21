@@ -42,21 +42,37 @@ function isLowResCoverUrl(url) {
 let defaultHomeTab = localStorage.getItem('lingxi_default_tab') || 'discover';
 let currentHomeTab = defaultHomeTab;
 
+const DEFAULT_HOME_TAB_LABELS = {
+  discover: '首页',
+  square: '歌单',
+  library: '乐库',
+  settings: '我的'
+};
+
 function updateDefaultHomeTabUI() {
-  const descEl = document.getElementById('defaultHomeTabDesc');
-  if (descEl) {
-    const curTab = localStorage.getItem('lingxi_default_tab') || 'discover';
-    descEl.textContent = curTab === 'library' ? '当前：乐库（我的曲库）' : '当前：发现（精选推荐）';
+  const curTab = localStorage.getItem('lingxi_default_tab') || 'discover';
+  const group = document.getElementById('defaultHomeTabRadioGroup');
+  if (group) {
+    group.querySelectorAll('.radio-select-row').forEach(r => {
+      r.classList.toggle('selected', r.getAttribute('data-tab') === curTab);
+    });
   }
 }
 
-function toggleDefaultHomeTabSetting() {
-  let curTab = localStorage.getItem('lingxi_default_tab') || 'discover';
-  curTab = (curTab === 'discover') ? 'library' : 'discover';
-  localStorage.setItem('lingxi_default_tab', curTab);
-  defaultHomeTab = curTab;
+function selectDefaultHomeTab(tabKey, rowEl) {
+  const target = DEFAULT_HOME_TAB_LABELS[tabKey] ? tabKey : 'discover';
+  try { localStorage.setItem('lingxi_default_tab', target); } catch (e) {}
+  defaultHomeTab = target;
   updateDefaultHomeTabUI();
-  toast(curTab === 'library' ? '已设为启动默认进入「乐库」' : '已设为启动默认进入「发现」');
+  if (rowEl) rowEl.classList.add('selected');
+  toast(`已设为启动默认进入「${DEFAULT_HOME_TAB_LABELS[target]}」`);
+}
+
+function toggleDefaultHomeTabSetting() {
+  const order = ['discover', 'square', 'library', 'settings'];
+  const cur = localStorage.getItem('lingxi_default_tab') || 'discover';
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  selectDefaultHomeTab(next);
 }
 
 /* ================== 全局完整曲库源（核心：仅保留 1 首演示曲目，支持全网收录） ================== */

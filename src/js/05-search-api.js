@@ -507,8 +507,10 @@ async function playOnlineTrack(idx) {
     } else {
       currentIndex = currentPlaybackQueue.findIndex(s => s.id === localSong.id);
     }
-    openedPlayerFromSearch = true;
-    openPlayerFull();
+    if (typeof isAutoOpenPlayerOnTapEnabled !== 'function' || isAutoOpenPlayerOnTapEnabled()) {
+      openedPlayerFromSearch = true;
+      openPlayerFull();
+    }
     playSongAtQueue(currentIndex);
     return;
   }
@@ -559,11 +561,14 @@ async function playOnlineTrack(idx) {
   }
   currentIndex = 0;
 
-  // 立即滑出全屏播放页与黑胶唱片
-  openedPlayerFromSearch = true;
+  // 立即滑出全屏播放页与黑胶唱片（受偏好设置「点歌后自动展开播放页」控制）
+  const shouldOpenFull = (typeof isAutoOpenPlayerOnTapEnabled === 'function') ? isAutoOpenPlayerOnTapEnabled() : true;
   if (typeof resetLyricStateOnSongSwitch === 'function') resetLyricStateOnSongSwitch(trackObj);
   if (typeof showLyricTransitionAnimation === 'function') showLyricTransitionAnimation(trackObj);
-  openPlayerFull();
+  if (shouldOpenFull) {
+    openedPlayerFromSearch = true;
+    openPlayerFull();
+  }
   updateUI();
   if (initialCover) {
     applySongCoverToUI(initialCover);
@@ -573,13 +578,14 @@ async function playOnlineTrack(idx) {
 
   // 2. 异步拉取真实音频播放 URL
   let realAudioUrl = '';
+  const allowTrialFallback = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
   try {
     const urlApi = `${currentApiBase}?types=url&id=${item.url_id}&source=${item.source}&br=${currentAudioQuality}`;
     const urlRes = await universalFetch(urlApi, { timeout: 2500 });
     if (urlRes.ok) {
       const uData = await urlRes.json();
       if (uData && uData.url && typeof uData.url === 'string' && uData.url.startsWith('http')) {
-        if (!uData.url.includes('musicrep-ts')) {
+        if (!allowTrialFallback || !uData.url.includes('musicrep-ts')) {
           realAudioUrl = uData.url;
         } else {
           console.warn("Direct URL is trial sample snippet (musicrep-ts), skipping direct url");
@@ -1171,8 +1177,15 @@ async function loadBestAvailableLyric(song) {
   }
 }
 
-/* 纯净抓取网易云系普通 LRC 原文（短超时、防阻塞），供歌词链路复用 */
+/* 纯净抓取网易云系普通 LRC 原文（短超时、防阻塞），同步保留外语中文译文 tlyric */
 async function fetchRawLrcFromNet(songId, songTitle, source = 'netease', artistName = '') {
+  const combineMainAndTrans = (mainLrc, transLrc) => {
+    if (!mainLrc || typeof mainLrc !== 'string' || !mainLrc.includes('[')) return '';
+    if (transLrc && typeof transLrc === 'string' && transLrc.includes('[')) {
+      return mainLrc + '\n[lingxi-tlyric-sep]\n' + transLrc;
+    }
+    return mainLrc;
+  };
   let rawLrc = '';
   if (songId) {
     try {
@@ -1181,7 +1194,7 @@ async function fetchRawLrcFromNet(songId, songTitle, source = 'netease', artistN
       if (res && res.ok) {
         const data = await res.json();
         if (data && data.lyric && typeof data.lyric === 'string' && data.lyric.includes('[')) {
-          rawLrc = data.lyric;
+          rawLrc = combineMainAndTrans(data.lyric, data.tlyric || '');
         }
       }
     } catch(e) {}
@@ -1193,7 +1206,8 @@ async function fetchRawLrcFromNet(songId, songTitle, source = 'netease', artistN
         if (res && res.ok) {
           const data = await res.json();
           if (data && data.lrc && data.lrc.lyric && data.lrc.lyric.includes('[')) {
-            rawLrc = data.lrc.lyric;
+            const tStr = (data.tlyric && typeof data.tlyric.lyric === 'string') ? data.tlyric.lyric : '';
+            rawLrc = combineMainAndTrans(data.lrc.lyric, tStr);
           }
         }
       } catch(e) {}
@@ -1224,7 +1238,7 @@ async function fetchRawLrcFromNet(songId, songTitle, source = 'netease', artistN
                 if (cRes && cRes.ok) {
                   const cData = await cRes.json();
                   if (cData && cData.lyric && typeof cData.lyric === 'string' && cData.lyric.includes('[')) {
-                    rawLrc = cData.lyric;
+                    rawLrc = combineMainAndTrans(cData.lyric, cData.tlyric || '');
                     break;
                   }
                 }
@@ -1248,7 +1262,7 @@ async function fetchRawLrcFromNet(songId, songTitle, source = 'netease', artistN
                 if (cRes && cRes.ok) {
                   const cData = await cRes.json();
                   if (cData && cData.lyric && typeof cData.lyric === 'string' && cData.lyric.includes('[')) {
-                    rawLrc = cData.lyric;
+                    rawLrc = combineMainAndTrans(cData.lyric, cData.tlyric || '');
                   }
                 }
               } catch(e) {}

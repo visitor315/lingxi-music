@@ -57,9 +57,12 @@
   --nav-bar-height: 0px;
   --safe-bottom: max(var(--nav-bar-height, 0px), env(safe-area-inset-bottom, 0px));
   --bg-page: #F5F5F2;
-  --settings-bg: #EFEFED;
+  --bg-page-rgb: 245, 245, 242;
+  --settings-bg: #F9F9F7;
   --paper-bg: #F5F5F2;
   --card-bg: #FFFFFF;
+  --sidebar-bg: #F0EFEC;
+  --sidebar-header-bg: #EAE9E4;
   --pinned-bg: #EDEDEB;
   --chat-input-bar-bg: #F4F4F2;
   --claude-pill-bg: #EEEEEB;
@@ -90,13 +93,17 @@
   --dark-cold-btn: #2E3034;
   --font-serif: "LXGW WenKai TC", "LXGW WenKai", "霞鹜文楷", serif;
   --font-system: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "WenQuanYi Micro Hei", system-ui, Roboto, "Helvetica Neue", sans-serif;
+  --app-font-scale: 1;
 }
 
 body.night {
   --bg-page: #141413;
-  --settings-bg: #131312;
+  --bg-page-rgb: 20, 20, 19;
+  --settings-bg: #141413;
   --paper-bg: #141413;
-  --card-bg: #1E1E1C;
+  --card-bg: #20201F;
+  --sidebar-bg: #1A1A19;
+  --sidebar-header-bg: #21211F;
   --pinned-bg: #1C1C1A;
   --chat-input-bar-bg: #242422;
   --claude-pill-bg: #272724;

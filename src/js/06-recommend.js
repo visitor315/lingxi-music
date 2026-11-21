@@ -1696,6 +1696,9 @@ async function refreshOnlineNeteasePlaylists() {
           cover: coverUrl,
           playCount: p.playCount || 0,
           playCountText: formatNeteasePlayCount(p.playCount),
+          subscribedCount: Number(p.subscribedCount) || 0,
+          commentCount: Number(p.commentCount) || 0,
+          shareCount: Number(p.shareCount) || 0,
           trackCount: p.trackCount || 0,
           creator: cleanCreator,
           desc: cleanDesc
@@ -1797,6 +1800,9 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
       author: meta ? meta.creator : '网易云音乐',
       desc: meta ? meta.desc : '',
       customCover: meta ? meta.cover : '',
+      subscribedCount: (meta && typeof meta.subscribedCount === 'number') ? meta.subscribedCount : 0,
+      commentCount: (meta && typeof meta.commentCount === 'number') ? meta.commentCount : 0,
+      shareCount: (meta && typeof meta.shareCount === 'number') ? meta.shareCount : 0,
       songs: [],
       isOnlineNetease: true,
       isCollected: false
@@ -1825,6 +1831,9 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
       if (pl.description) alb.desc = String(pl.description).replace(/[\u00b7\/]/g, ' ').trim();
       if (pl.creator && pl.creator.nickname) alb.author = String(pl.creator.nickname).replace(/[\u00b7\/]/g, ' ').trim();
       if (pl.coverImgUrl) alb.customCover = pl.coverImgUrl;
+      if (typeof pl.subscribedCount === 'number') alb.subscribedCount = pl.subscribedCount;
+      if (typeof pl.commentCount === 'number') alb.commentCount = pl.commentCount;
+      if (typeof pl.shareCount === 'number') alb.shareCount = pl.shareCount;
 
       if (activeRadioIndex === albIdx) {
         document.getElementById('heroTitle').textContent = alb.title;
@@ -1837,6 +1846,7 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
         if (metaStatsEl && meta) {
           metaStatsEl.textContent = `${meta.playCountText || ''}播放`;
         }
+        if (typeof syncPlaylistHeroCounts === 'function') syncPlaylistHeroCounts(alb);
         renderPlaylistDetailSongsOnly();
       }
     } catch (err) {
@@ -1862,6 +1872,9 @@ async function playNeteaseOnlinePlaylistFast(playlistId) {
       author: meta ? meta.creator : '网易云音乐',
       desc: meta ? meta.desc : '',
       customCover: meta ? meta.cover : '',
+      subscribedCount: (meta && typeof meta.subscribedCount === 'number') ? meta.subscribedCount : 0,
+      commentCount: (meta && typeof meta.commentCount === 'number') ? meta.commentCount : 0,
+      shareCount: (meta && typeof meta.shareCount === 'number') ? meta.shareCount : 0,
       songs: [],
       isOnlineNetease: true,
       isCollected: false
@@ -2131,7 +2144,8 @@ function playDiscoverSection(secIdx) {
 
   currentPlaybackQueue = queue;
   currentIndex = 0;
-  openPlayerFull();
+  if (typeof maybeAutoOpenPlayerOnSongTap === 'function') maybeAutoOpenPlayerOnSongTap();
+  else openPlayerFull();
   playSongAtQueue(0);
   toast(`开始播放「${sec.title}」`);
 
@@ -2165,7 +2179,8 @@ function playDiscoverTrack(idx) {
   currentPlaybackQueue = queue;
   currentIndex = targetIdx;
 
-  openPlayerFull();
+  if (typeof maybeAutoOpenPlayerOnSongTap === 'function') maybeAutoOpenPlayerOnSongTap();
+  else openPlayerFull();
   playSongAtQueue(currentIndex);
 
   if (currentIndex >= currentPlaybackQueue.length - 3) {
@@ -2190,7 +2205,8 @@ function playAllDiscoverTracks() {
 
   currentPlaybackQueue = queue;
   currentIndex = 0;
-  openPlayerFull();
+  if (typeof maybeAutoOpenPlayerOnSongTap === 'function') maybeAutoOpenPlayerOnSongTap();
+  else openPlayerFull();
   playSongAtQueue(0);
   toast('开始播放灵犀推荐');
 }
@@ -2481,7 +2497,7 @@ function updateDynamicAppVersion(ver) {
   APP_CONFIG.version = ver;
   const descEl = document.getElementById('aboutAppVersionDesc');
   if (descEl) {
-    descEl.textContent = '自用无损音乐播放器 - v' + ver;
+    descEl.textContent = '当前版本 v' + ver;
   }
 }
 window.updateDynamicAppVersion = updateDynamicAppVersion;
@@ -2522,8 +2538,8 @@ function updateVideoAutoPauseUI() {
   }
   if (desc) {
     desc.textContent = isVideoAutoPauseEnabled
-      ? '已开启 - 其他应用播放视频时自动暂停音乐'
-      : '已关闭 - 允许与其他应用视频声音并存';
+      ? '其他应用播放视频时自动暂停音乐，避免声音互相干扰'
+      : '关闭后允许与其他应用视频声音并存，不再自动暂停';
   }
 }
 
@@ -2563,7 +2579,7 @@ async function updateCacheStorageDisplay() {
   } else if (totalBytes > 0) {
     sizeStr = Math.max(1, Math.round(totalBytes / 1024)) + ' KB';
   }
-  descEl.textContent = `释放临时存储 - 当前占用 ${sizeStr}`;
+  descEl.textContent = `当前已占用 ${sizeStr} 临时缓存`;
 }
 
 async function clearCachedMedia() {
@@ -2613,7 +2629,7 @@ async function clearCachedMedia() {
 
   // 6. 动态更新设置描述文案
   const descEl = document.getElementById('cacheStorageDesc');
-  if (descEl) descEl.textContent = '释放临时存储 - 当前占用 0 KB';
+  if (descEl) descEl.textContent = '当前已占用 0 KB 临时缓存';
 
   if (freedStr && freedBytes > 1024) {
     toast(`已清理临时媒体与歌词缓存，释放 ${freedStr}`);

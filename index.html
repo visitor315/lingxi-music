@@ -88,9 +88,12 @@ font-display: swap;
 --nav-bar-height: 0px;
 --safe-bottom: max(var(--nav-bar-height, 0px), env(safe-area-inset-bottom, 0px));
 --bg-page: #F5F5F2;
---settings-bg: #EFEFED;
+--bg-page-rgb: 245, 245, 242;
+--settings-bg: #F9F9F7;
 --paper-bg: #F5F5F2;
 --card-bg: #FFFFFF;
+--sidebar-bg: #F0EFEC;
+--sidebar-header-bg: #EAE9E4;
 --pinned-bg: #EDEDEB;
 --chat-input-bar-bg: #F4F4F2;
 --claude-pill-bg: #EEEEEB;
@@ -117,12 +120,16 @@ font-display: swap;
 --dark-cold-btn: #2E3034;
 --font-serif: "LXGW WenKai TC", "LXGW WenKai", "霞鹜文楷", serif;
 --font-system: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "WenQuanYi Micro Hei", system-ui, Roboto, "Helvetica Neue", sans-serif;
+--app-font-scale: 1;
 }
 body.night {
 --bg-page: #141413;
---settings-bg: #131312;
+--bg-page-rgb: 20, 20, 19;
+--settings-bg: #141413;
 --paper-bg: #141413;
---card-bg: #1E1E1C;
+--card-bg: #20201F;
+--sidebar-bg: #1A1A19;
+--sidebar-header-bg: #21211F;
 --pinned-bg: #1C1C1A;
 --chat-input-bar-bg: #242422;
 --claude-pill-bg: #272724;
@@ -2629,19 +2636,20 @@ body.night .mine-empty-hint {
 color: rgba(255, 255, 255, 0.5);
 }
 .settings-group-header, .sub-group-header, .subpage-group-title-standard {
-font-size: 14.5px;
+font-size: 15px;
 font-weight: 500;
 color: #4A4946;
-letter-spacing: 0.2px;
-margin: 2px 0 -5px 14px;
+letter-spacing: 0.15px;
+margin: 4px 4px -4px 14px;
 display: flex;
 align-items: center;
 justify-content: space-between;
+flex-shrink: 0;
 }
 body.night .settings-group-header,
 body.night .sub-group-header,
 body.night .subpage-group-title-standard {
-color: #97958D;
+color: #C8C7C2;
 }
 /* 发现页真实弹性下拉刷新交互指示器 */
 .pull-refresh-indicator {
@@ -2745,7 +2753,11 @@ justify-content: center;
 color: var(--ink-black);
 flex-shrink: 0;
 }
-.item-icon-wrap svg { width: 21px; height: 21px; stroke-width: 1.5; stroke: currentColor; fill: none; }
+.item-icon-wrap svg { width: 21px; height: 21px; stroke-width: 1.5; stroke: currentColor; fill: none; display: block; flex-shrink: 0; }
+body.night .item-icon-wrap,
+body.night .cap-icon-box {
+color: #F0EFEC;
+}
 .item-content {
 flex: 1;
 min-width: 0;
@@ -2761,6 +2773,10 @@ color: var(--ink-black);
 line-height: 1.34;
 letter-spacing: -0.15px;
 }
+body.night .item-main-title,
+body.night .cap-switch-title {
+color: #F0EFEC;
+}
 .item-subtitle-tight {
 font-size: 14.2px;
 color: var(--ink-gray, #7B7974);
@@ -2768,6 +2784,11 @@ line-height: 1.38;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
+}
+body.night .item-subtitle-tight,
+body.night .cap-switch-sub,
+body.night .cap-switch-desc {
+color: #97958D !important;
 }
 .item-arrow-icon {
 display: none !important;
@@ -2805,7 +2826,7 @@ justify-content: center;
 color: var(--ink-black);
 flex-shrink: 0;
 }
-.cap-icon-box svg { width: 21px; height: 21px; stroke-width: 1.5; stroke: currentColor; fill: none; }
+.cap-icon-box svg { width: 21px; height: 21px; stroke-width: 1.5; stroke: currentColor; fill: none; display: block; flex-shrink: 0; }
 .cap-switch-texts {
 display: flex;
 flex-direction: column;
@@ -2830,6 +2851,7 @@ word-break: break-word !important;
 .group-menu-card > div:not(.group-menu-divider),
 .group-menu-card > .group-menu-item,
 .group-menu-card > .cap-switch-row,
+.group-menu-card > .radio-select-row,
 .group-menu-card > .settings-item-row {
 background: var(--card-bg);
 border-radius: 2px;
@@ -2839,43 +2861,70 @@ box-shadow: none !important;
 body.night .group-menu-card > div:not(.group-menu-divider),
 body.night .group-menu-card > .group-menu-item,
 body.night .group-menu-card > .cap-switch-row,
+body.night .group-menu-card > .radio-select-row,
 body.night .group-menu-card > .settings-item-row {
-background: #1E1E1C !important;
+background: var(--card-bg, #20201F) !important;
 }
 .group-menu-card > div:not(.group-menu-divider):first-child,
 .group-menu-card > .group-menu-item:first-child,
 .group-menu-card > .cap-switch-row:first-child,
+.group-menu-card > .radio-select-row:first-child,
 .group-menu-card > .settings-item-row:first-child {
 border-radius: 20px 20px 2px 2px !important;
 }
 .group-menu-card > div:not(.group-menu-divider):last-child,
 .group-menu-card > .group-menu-item:last-child,
 .group-menu-card > .cap-switch-row:last-child,
+.group-menu-card > .radio-select-row:last-child,
 .group-menu-card > .settings-item-row:last-child {
 border-radius: 2px 2px 20px 20px !important;
 }
 .group-menu-card > div:not(.group-menu-divider):first-child:last-child,
 .group-menu-card > .group-menu-item:first-child:last-child,
 .group-menu-card > .cap-switch-row:first-child:last-child,
+.group-menu-card > .radio-select-row:first-child:last-child,
 .group-menu-card > .settings-item-row:first-child:last-child,
 .group-menu-card > div:not(.group-menu-divider):only-child,
 .group-menu-card > .group-menu-item:only-child,
 .group-menu-card > .cap-switch-row:only-child,
+.group-menu-card > .radio-select-row:only-child,
 .group-menu-card > .settings-item-row:only-child {
 border-radius: 20px !important;
 }
 .group-menu-card > div:not(.group-menu-divider):active,
 .group-menu-card > .group-menu-item:active,
 .group-menu-card > .cap-switch-row:active,
+.group-menu-card > .radio-select-row:active,
 .group-menu-card > .settings-item-row:active {
 border-radius: 20px !important;
-transform: none !important;
+transform: translateZ(0) !important;
 box-shadow: none !important;
 }
+/* 仅在直接点击开关控件时拦截卡片翘脚（对齐 hhznx） */
+.group-menu-card > div.no-morph,
+.group-menu-card > div.no-morph:active,
+.group-menu-card > div:has(.blue-toggle-switch:active) {
+border-radius: 2px !important;
+transition: none !important;
+}
+.group-menu-card > div:first-child.no-morph,
+.group-menu-card > div:first-child.no-morph:active,
+.group-menu-card > div:first-child:has(.blue-toggle-switch:active) {
+border-radius: 20px 20px 2px 2px !important;
+}
+.group-menu-card > div:last-child.no-morph,
+.group-menu-card > div:last-child.no-morph:active,
+.group-menu-card > div:last-child:has(.blue-toggle-switch:active) {
+border-radius: 2px 2px 20px 20px !important;
+}
+.group-menu-card > div:first-child:last-child.no-morph,
+.group-menu-card > div:first-child:last-child:has(.blue-toggle-switch:active) {
+border-radius: 20px !important;
+}
 .blue-toggle-switch {
-width: 44px;
-height: 26px;
-border-radius: 13px;
+width: 42px;
+height: 23px;
+border-radius: 11.5px;
 background: #D1D1CF;
 position: relative;
 transition: background 0.2s ease;
@@ -2885,17 +2934,19 @@ cursor: pointer;
 .blue-toggle-switch::after {
 content: '';
 position: absolute;
-top: 2px;
-left: 2px;
-width: 22px;
-height: 22px;
+top: 2.25px;
+left: 2.25px;
+width: 18.5px;
+height: 18.5px;
 border-radius: 50%;
 background: #FFFFFF;
 transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 body.night .blue-toggle-switch { background: #383834; }
-.blue-toggle-switch.active { background: var(--brand-blue) !important; }
-.blue-toggle-switch.active::after { transform: translateX(18px); }
+.blue-toggle-switch.active { background: #2878E4 !important; }
+body.night .blue-toggle-switch.active { background: #3682EE !important; }
+.blue-toggle-switch.active::after { transform: translateX(19px); }
 /* ================== 7. 悬浮迷你播控条与四标签底栏 ================== */
 .xianyin-bottom-chrome {
 position: absolute;
@@ -2921,11 +2972,11 @@ z-index: 0;
 pointer-events: none;
 background: linear-gradient(
 180deg,
-rgba(245, 245, 242, 0) 0%,
-rgba(245, 245, 242, 0.72) 14px,
-rgba(245, 245, 242, 0.96) 24px,
-#F5F5F2 34px,
-#F5F5F2 100%
+rgba(var(--bg-page-rgb, 245, 245, 242), 0) 0%,
+rgba(var(--bg-page-rgb, 245, 245, 242), 0.72) 14px,
+rgba(var(--bg-page-rgb, 245, 245, 242), 0.96) 24px,
+var(--bg-page, #F5F5F2) 34px,
+var(--bg-page, #F5F5F2) 100%
 );
 backdrop-filter: blur(8px);
 -webkit-backdrop-filter: blur(8px);
@@ -2938,11 +2989,11 @@ background: transparent;
 body.night .xianyin-bottom-chrome::before {
 background: linear-gradient(
 180deg,
-rgba(20, 20, 19, 0) 0%,
-rgba(20, 20, 19, 0.72) 14px,
-rgba(20, 20, 19, 0.96) 24px,
-#141413 34px,
-#141413 100%
+rgba(var(--bg-page-rgb, 20, 20, 19), 0) 0%,
+rgba(var(--bg-page-rgb, 20, 20, 19), 0.72) 14px,
+rgba(var(--bg-page-rgb, 20, 20, 19), 0.96) 24px,
+var(--bg-page, #141413) 34px,
+var(--bg-page, #141413) 100%
 );
 }
 body.in-search-full .xianyin-bottom-chrome {
@@ -3278,7 +3329,7 @@ width: 54%;
 min-width: 206px;
 max-width: 248px;
 height: 100%;
-background: #F0EFEC;
+background: var(--sidebar-bg, #F0EFEC);
 z-index: 570;
 display: flex;
 flex-direction: column;
@@ -3301,7 +3352,7 @@ user-select: none;
 }
 body.night .side-menu-drawer,
 body.night .sidebar-drawer {
-background: #1A1A19;
+background: var(--sidebar-bg, #1A1A19);
 box-shadow: 8px 0 36px rgba(0, 0, 0, 0.56);
 }
 .side-menu-drawer.open,
@@ -3323,7 +3374,7 @@ box-sizing: border-box;
 }
 .sidebar-profile-header {
 width: 100%;
-background: #EAE9E4;
+background: var(--sidebar-header-bg, #EAE9E4);
 padding: calc(var(--safe-top, 38px) + 16px) 24px 16px;
 box-sizing: border-box;
 display: flex;
@@ -3334,7 +3385,7 @@ cursor: pointer;
 -webkit-tap-highlight-color: transparent !important;
 }
 body.night .sidebar-profile-header {
-background: #21211F;
+background: var(--sidebar-header-bg, #21211F);
 }
 .sidebar-avatar-box {
 position: relative;
@@ -3461,6 +3512,102 @@ flex-shrink: 0;
 }
 body.night .sidebar-thin-divider {
 background: rgba(255, 255, 255, 0.08);
+}
+/* 偏好设置危险操作行（对齐项目与 hhznx 原生深红） */
+.group-menu-item.is-danger .item-icon-wrap,
+.group-menu-item.is-danger .item-main-title {
+color: var(--brand-red, #BA3B36) !important;
+}
+.group-menu-item.is-danger .item-subtitle-tight {
+color: rgba(186, 59, 54, 0.72) !important;
+}
+body.night .group-menu-item.is-danger .item-icon-wrap,
+body.night .group-menu-item.is-danger .item-main-title {
+color: #E05C55 !important;
+}
+body.night .group-menu-item.is-danger .item-subtitle-tight {
+color: rgba(224, 92, 85, 0.76) !important;
+}
+/* 外语歌词中文翻译行（由偏好设置开关控制显隐） */
+.lyric-trans-line {
+display: block;
+font-size: 0.74em;
+line-height: 1.42;
+margin-top: 4px;
+opacity: 0.74;
+font-weight: 400;
+}
+body.hide-lyric-trans .lyric-trans-line {
+display: none !important;
+}
+/* 1:1 复刻 hhznx 原生单选勾选列表行（.radio-select-row） */
+.radio-select-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 10px 16px;
+gap: 12px;
+min-height: 56px;
+cursor: pointer;
+flex-shrink: 0;
+user-select: none;
+position: relative;
+overflow: hidden !important;
+-webkit-tap-highlight-color: transparent !important;
+transition: border-radius 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s ease;
+}
+.radio-select-row:active {
+background: rgba(31, 30, 29, 0.02);
+}
+.radio-text-box {
+display: flex;
+flex-direction: column;
+gap: 2.5px;
+flex: 1;
+min-width: 0;
+}
+.radio-main {
+font-size: 16.2px;
+font-weight: 500;
+color: var(--ink-black);
+letter-spacing: -0.15px;
+line-height: 1.34;
+}
+.radio-desc {
+font-size: 14.2px;
+color: var(--ink-gray);
+line-height: 1.42;
+}
+.radio-select-row.selected .radio-main {
+color: #15337C;
+}
+.radio-select-row.selected .radio-desc {
+color: #256ABF;
+}
+.radio-check-icon {
+width: 18px;
+height: 18px;
+color: #256ABF;
+display: none;
+flex-shrink: 0;
+}
+.radio-select-row.selected .radio-check-icon {
+display: block;
+}
+body.night .radio-select-row.selected .radio-main {
+color: #A0C4FA;
+}
+body.night .radio-select-row.selected .radio-desc {
+color: #5598E7;
+}
+body.night .radio-check-icon {
+color: #5598E7;
+}
+/* 曲库备份与恢复弹窗图标略微缩小，更显精致协调 */
+#libraryBackupModal .color-option-left svg {
+flex: 0 0 20px;
+width: 20px;
+height: 20px;
 }
 /* ================== 8. 歌单详情页（统一宣纸水墨底色 + 简约横排头图 + 克制转赞评） ================== */
 .view-playlist-detail {
@@ -3828,17 +3975,26 @@ font-size: 12px; font-weight: 400; color: var(--ink-light);
 .drawer-toolbar-right {
 display: flex; align-items: center; gap: 6px; margin-right: -6px;
 }
-.drawer-tool-icon-btn {
-width: 32px; height: 32px; margin: -3px 0; border-radius: 50%;
-background: transparent; border: none; color: var(--ink-dark);
-display: flex; align-items: center; justify-content: center;
+.drawer-tool-text-btn {
+height: 28px;
+padding: 0 8px;
+border-radius: 9999px;
+background: transparent;
+border: none;
+color: var(--ink-dark);
+font-size: 13.5px;
+font-weight: 500;
+line-height: 1;
+display: inline-flex;
+align-items: center;
+justify-content: center;
 cursor: pointer;
-user-select: none; -webkit-tap-highlight-color: transparent !important;
-box-shadow: none !important; padding: 0;
+user-select: none;
+-webkit-tap-highlight-color: transparent !important;
+box-shadow: none !important;
 }
-.playlist-multi-entry-btn svg {
-width: 17.5px;
-height: 17.5px;
+body.night .drawer-tool-text-btn {
+color: rgba(250, 249, 245, 0.82);
 }
 /* 歌单列表项专属优化：正方形圆角封面、超清母带品质微标、紧凑间距（1:1 对标参考图） */
 #playlistSongsBox .song-row, #favSongsBox .song-row {
@@ -4330,65 +4486,415 @@ color: var(--ink-black, #FAF9F5) !important;
 body.night .multi-dock-action-btn.danger svg {
 stroke: var(--ink-black, #FAF9F5) !important;
 }
-/* 下拉菜单：纯文字，绝无 SVG 图标 */
+/* 歌单右上角下拉菜单定位：完全复用全站 .square-nav-menu 视觉体系 */
 .menu-backdrop { position: fixed; inset: 0; z-index: 890; display: none; background: transparent; }
 .menu-backdrop.active { display: block; }
-.corner-popup-menu {
-position: absolute; top: 66px; right: 14px; width: max-content; min-width: 138px;
-background: var(--card-bg); border-radius: 12px;
-border: 1px solid rgba(24, 26, 28, 0.07); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-display: none; flex-direction: column; padding: 5px; z-index: 900;
-transform-origin: top right; animation: menuPop 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+.playlist-corner-menu.square-nav-menu {
+position: absolute;
+top: calc(var(--safe-top, 38px) + 50px);
+right: 14px;
+z-index: 900;
 }
-body.night .corner-popup-menu { border-color: rgba(255, 255, 255, 0.09); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); }
-.corner-popup-menu.active { display: flex; }
-@keyframes menuPop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
-.popup-menu-item {
-height: 38px; padding: 0 24px 0 14px; display: flex; align-items: center; gap: 10px;
-border-radius: 8px; cursor: pointer; transition: background-color 0.12s ease;
-white-space: nowrap;
+.playlist-corner-menu.square-nav-menu.active {
+opacity: 1;
+visibility: visible;
+transform: scale(1);
+pointer-events: auto;
+transition:
+opacity 0.18s cubic-bezier(0.05, 0.7, 0.1, 1),
+transform 0.18s cubic-bezier(0.05, 0.7, 0.1, 1);
 }
-.popup-menu-item:active { background: rgba(24, 26, 28, 0.04); }
-body.night .popup-menu-item:active { background: rgba(255, 255, 255, 0.05); }
-.popup-item-icon {
-width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;
-color: var(--ink-dark); flex-shrink: 0;
-}
-.popup-item-icon svg {
-width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round;
-}
-.popup-item-text { font-size: 13.5px; font-weight: 500; color: var(--ink-black); white-space: nowrap; }
-/* ================== 8.6 外观与主题子页及弹窗 ================== */
+/* ================== 8.6 外观设置与偏好设置子页（背景与卡片 1:1 对齐 hhznx） ================== */
 .view-theme-subpage {
-position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-background: var(--settings-bg, #F8F8F6) !important;
-z-index: 80; display: flex; flex-direction: column;
-transform: translateX(100%); transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); overflow: hidden;
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+background: var(--settings-bg, #F9F9F7) !important;
+z-index: 600;
+display: flex;
+flex-direction: column;
+transform: translate3d(100%, 0, 0);
+transition: transform 0.32s cubic-bezier(0.2, 0, 0, 1);
+overflow: hidden;
 pointer-events: none;
+will-change: transform;
 }
-.view-theme-subpage.active { transform: translateX(0); pointer-events: auto; }
+.view-theme-subpage.active {
+transform: translate3d(0, 0, 0);
+pointer-events: auto;
+}
 body.night .view-theme-subpage {
-background: var(--settings-bg, #131312) !important;
+background: var(--settings-bg, #141413) !important;
+}
+.view-theme-subpage .nav-header {
+padding: 0;
+background: var(--settings-bg, #F9F9F7) !important;
+}
+body.night .view-theme-subpage .nav-header {
+background: var(--settings-bg, #141413) !important;
+}
+.view-theme-subpage .nav-title {
+font-size: 16.8px;
+font-weight: 600;
+letter-spacing: 0.15px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.view-theme-subpage .nav-header .nav-btn {
+width: 40px !important;
+height: 40px !important;
+margin: auto;
+border-radius: 50% !important;
+background: transparent !important;
+border: none !important;
+color: var(--ink-black) !important;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+flex-shrink: 0;
+}
+.view-theme-subpage .nav-header .nav-btn.fine-back {
+justify-self: start;
+margin: auto auto auto 4px;
+}
+.view-theme-subpage .nav-header .nav-btn.fine-back svg {
+width: 22px !important;
+height: 22px !important;
+stroke-width: 1.4 !important;
 }
 .settings-subview-scroll {
-flex: 1; overflow-y: auto; padding: 14px 14px max(32px, env(safe-area-inset-bottom, 24px));
-display: flex; flex-direction: column; gap: 14px;
-background: var(--settings-bg, #F8F8F6) !important;
+flex: 1;
+min-height: 0;
+overflow-y: auto;
+-webkit-overflow-scrolling: touch;
+scrollbar-width: none;
+padding: 6px 13px max(36px, calc(24px + var(--safe-bottom, 0px)));
+display: flex;
+flex-direction: column;
+gap: 13px;
+background: var(--settings-bg, #F9F9F7) !important;
+}
+.settings-subview-scroll::-webkit-scrollbar {
+display: none;
 }
 body.night .settings-subview-scroll {
-background: var(--settings-bg, #131312) !important;
+background: var(--settings-bg, #141413) !important;
 }
+/* ================== 外观设置主题配色缩略预览卡（克制单主角，参考 Claude 迷你卡片风格） ================== */
+.theme-visual-panel {
+display: flex;
+flex-direction: column;
+gap: 14px;
+padding: 15px 16px 16px;
+background: var(--card-bg);
+flex-shrink: 0;
+user-select: none;
+-webkit-tap-highlight-color: transparent !important;
+}
+.theme-panel-header {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.theme-panel-header .item-main-title {
+flex: 1;
+min-width: 0;
+}
+.theme-panel-value {
+font-size: 13.5px;
+font-weight: 400;
+color: var(--ink-gray, #7B7974);
+flex-shrink: 0;
+}
+body.night .theme-panel-value {
+color: #97958D;
+}
+.theme-palette-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 12px 10px;
+}
+.theme-palette-option {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 7px;
+background: transparent;
+border: none;
+padding: 0;
+cursor: pointer;
+user-select: none;
+-webkit-tap-highlight-color: transparent !important;
+}
+.theme-palette-thumb {
+position: relative;
+width: 100%;
+height: 66px;
+border-radius: 13px;
+overflow: hidden;
+display: block;
+padding: 6px;
+box-sizing: border-box;
+background: var(--p-bg);
+box-shadow: inset 0 0 0 1px rgba(24, 26, 28, 0.08);
+transition: box-shadow 0.2s ease;
+}
+body.night .theme-palette-thumb {
+background: var(--p-nbg);
+box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.11);
+}
+.theme-palette-option.selected .theme-palette-thumb {
+box-shadow: 0 0 0 2px #134CA8;
+}
+body.night .theme-palette-option.selected .theme-palette-thumb {
+box-shadow: 0 0 0 2px #3574DC;
+}
+.tp-mini-card {
+position: relative;
+width: 100%;
+height: 100%;
+border-radius: 8px;
+display: block;
+box-sizing: border-box;
+padding: 9px 9px 0;
+background: var(--p-card);
+box-shadow: inset 0 0 0 1px rgba(24, 26, 28, 0.055);
+}
+body.night .tp-mini-card {
+background: var(--p-ncard);
+box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.tp-line {
+display: block;
+height: 4px;
+border-radius: 999px;
+}
+.tp-line-lg {
+width: 54%;
+margin-bottom: 5px;
+background: var(--p-line1);
+}
+.tp-line-sm {
+width: 36%;
+background: var(--p-line2);
+}
+body.night .tp-line-lg {
+background: var(--p-nline1);
+}
+body.night .tp-line-sm {
+background: var(--p-nline2);
+}
+.tp-accent-dot {
+position: absolute;
+right: 8px;
+bottom: 8px;
+width: 11px;
+height: 11px;
+border-radius: 50%;
+background: var(--p-dot);
+}
+body.night .tp-accent-dot {
+background: var(--p-ndot);
+}
+.theme-palette-label {
+font-size: 13px;
+font-weight: 400;
+color: var(--ink-gray, #7B7974);
+line-height: 1.2;
+transition: color 0.18s ease;
+}
+body.night .theme-palette-label {
+color: #97958D;
+}
+.theme-palette-option.selected .theme-palette-label {
+color: #134CA8;
+font-weight: 500;
+}
+body.night .theme-palette-option.selected .theme-palette-label {
+color: #4C8AF0;
+}
+/* ================== 字体缩放滑块（1:1 复刻 hhznx 语速分段胶囊滑块） ================== */
+.font-scale-slider-row {
+flex-direction: column !important;
+align-items: stretch !important;
+gap: 6px !important;
+padding: 14px 16px 12px !important;
+cursor: default !important;
+}
+.font-scale-header {
+display: flex;
+flex-direction: column;
+gap: 3px;
+}
+.custom-tts-slider-box {
+position: relative;
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 6px 0 2px;
+width: 100%;
+user-select: none;
+-webkit-user-select: none;
+}
+.custom-tts-track-wrap {
+position: relative;
+flex: 1;
+height: 36px;
+display: flex;
+align-items: center;
+}
+.custom-tts-seg-left {
+position: absolute;
+left: 0;
+top: 50%;
+transform: translateY(-50%);
+height: 15px;
+width: calc((100% - 12px) * (3 / 8));
+background: #686560;
+border-radius: 7.5px 4px 4px 7.5px;
+pointer-events: none;
+transition: none !important;
+}
+body.night .custom-tts-seg-left {
+background: #4A4643;
+}
+.custom-tts-seg-right {
+position: absolute;
+left: calc((100% - 12px) * (3 / 8) + 12px);
+right: 0;
+top: 50%;
+transform: translateY(-50%);
+height: 15px;
+background: #E8E6E1;
+border-radius: 4px 7.5px 7.5px 4px;
+pointer-events: none;
+transition: none !important;
+}
+body.night .custom-tts-seg-right {
+background: #2D2927;
+}
+.custom-tts-ticks {
+position: absolute;
+inset: 0;
+pointer-events: none;
+z-index: 1;
+}
+.custom-tts-tick {
+position: absolute;
+top: 50%;
+transform: translate(-50%, -50%);
+width: 2.8px;
+height: 2.8px;
+border-radius: 50%;
+background: rgba(0, 0, 0, 0.22);
+transition: none !important;
+}
+.custom-tts-tick.filled {
+background: #FFFFFF;
+opacity: 0.98;
+}
+body.night .custom-tts-tick {
+background: rgba(255, 255, 255, 0.25);
+}
+body.night .custom-tts-tick.filled {
+background: #FFFFFF;
+opacity: 0.98;
+}
+.custom-tts-thumb-indicator {
+position: absolute;
+top: 50%;
+transform: translate(-50%, -50%);
+left: calc((100% - 12px) * (3 / 8) + 6px);
+width: 3.5px;
+height: 34px;
+border-radius: 1.75px;
+background: #686560;
+pointer-events: none;
+z-index: 2;
+transition: none !important;
+box-shadow: none !important;
+}
+body.night .custom-tts-thumb-indicator {
+background: #4A4643;
+box-shadow: none !important;
+}
+.custom-tts-real-input {
+position: absolute;
+left: 0;
+top: 0;
+width: 100%;
+height: 100%;
+opacity: 0;
+cursor: pointer;
+z-index: 3;
+margin: 0;
+}
+.custom-tts-speed-val-plain {
+font-size: 13.5px;
+font-weight: 500;
+min-width: 40px;
+text-align: right;
+color: var(--ink-gray, #7B7974);
+flex-shrink: 0;
+font-variant-numeric: tabular-nums;
+cursor: pointer;
+}
+body.night .custom-tts-speed-val-plain {
+color: #97958D;
+}
+/* 全站字号缩放联动（严禁触碰全屏播放详情页 #viewPlayerFull） */
+.discover-page-title { font-size: calc(22px * var(--app-font-scale, 1)); }
+.view-theme-subpage .nav-title { font-size: calc(16.8px * var(--app-font-scale, 1)); }
+.song-title, .discover-song-title, .mine-song-title, .search-item-title, #favSongsBox .song-title {
+font-size: calc(15.5px * var(--app-font-scale, 1));
+}
+.song-artist, .discover-song-artist, .mine-song-artist, .search-item-artist, #favSongsBox .song-artist {
+font-size: calc(13px * var(--app-font-scale, 1));
+}
+#playlistSongsBox .song-title {
+font-size: calc(16.5px * var(--app-font-scale, 1));
+}
+#playlistSongsBox .song-artist {
+font-size: calc(13.5px * var(--app-font-scale, 1));
+}
+#playlistSongsBox .song-index-col {
+font-size: calc(14px * var(--app-font-scale, 1));
+}
+.square-card-title { font-size: calc(13px * var(--app-font-scale, 1)); }
+.album-headline-title { font-size: calc(19px * var(--app-font-scale, 1)); }
+.creator-name-text { font-size: calc(13.5px * var(--app-font-scale, 1)); }
+.album-desc-text { font-size: calc(13px * var(--app-font-scale, 1)); }
+.playlist-hero-lite-btn { font-size: calc(13.5px * var(--app-font-scale, 1)); }
+.playlist-play-all-text { font-size: calc(16.5px * var(--app-font-scale, 1)); }
+.playlist-total-count-label { font-size: calc(13.5px * var(--app-font-scale, 1)); }
+.drawer-tool-text-btn { font-size: calc(14px * var(--app-font-scale, 1)); }
+.mine-username { font-size: calc(18px * var(--app-font-scale, 1)); }
+.mine-sub-heading { font-size: calc(15.5px * var(--app-font-scale, 1)); }
+.mine-metric-label { font-size: calc(12px * var(--app-font-scale, 1)); }
+.sidebar-nav-item { font-size: calc(15px * var(--app-font-scale, 1)); }
+.square-nav-option { font-size: calc(15px * var(--app-font-scale, 1)); }
+.item-main-title { font-size: calc(16.6px * var(--app-font-scale, 1)); }
+.item-subtitle-tight { font-size: calc(14.2px * var(--app-font-scale, 1)); }
+.cap-switch-title { font-size: calc(16.2px * var(--app-font-scale, 1)); }
+.cap-switch-sub, .cap-switch-desc { font-size: calc(14.2px * var(--app-font-scale, 1)) !important; }
+.settings-group-header, .sub-group-header, .subpage-group-title-standard { font-size: calc(15px * var(--app-font-scale, 1)); }
+.mini-player-title, .mini-player-artist { font-size: calc(13.5px * var(--app-font-scale, 1)); }
+.bottom-tab-title { font-size: calc(14.5px * var(--app-font-scale, 1)); }
+/* 颜色模式 / 字体样式 / 通用选择弹窗（1:1 严格对齐 hhznx 规范） */
 .modal-overlay {
 position: fixed;
 inset: 0;
-background: rgba(0, 0, 0, 0.45);
+background: rgba(0, 0, 0, 0.60);
 backdrop-filter: none;
 -webkit-backdrop-filter: none;
 z-index: 9999;
 display: flex;
 align-items: center;
 justify-content: center;
-padding: 16px 24px;
+padding: 0;
 opacity: 0;
 pointer-events: none;
 transition: opacity 0.22s cubic-bezier(0.2, 0, 0, 1);
@@ -4399,43 +4905,60 @@ opacity: 1;
 pointer-events: auto;
 }
 .color-modal-card {
-width: 100%;
-max-width: 320px;
-background: var(--settings-bg, #F8F8F6);
-border-radius: 16px;
-padding: 16px 0 12px;
-transform: scale(0.88);
+width: 300px;
+max-width: calc(100% - 32px);
+margin: 0 auto;
+background: #F9F9F7;
+border-radius: 12px;
+padding: 16px 0 8px 0;
+box-sizing: border-box;
+transform: scale(0.94);
 opacity: 0;
-box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.08);
+box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08), 0 12px 28px rgba(0, 0, 0, 0.08);
 display: flex;
 flex-direction: column;
 overflow: hidden;
-transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.22s cubic-bezier(0.2, 0, 0, 1);
+border: none;
+transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.20s cubic-bezier(0.2, 0, 0, 1), background 0.2s ease;
+will-change: transform, opacity;
+-webkit-backface-visibility: hidden;
+backface-visibility: hidden;
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
 }
 .modal-overlay.active .color-modal-card {
 transform: scale(1);
 opacity: 1;
 }
 body.night .color-modal-card {
-background: var(--settings-bg, #131312);
-box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+background: #151515;
+box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08), 0 12px 28px rgba(0, 0, 0, 0.24);
 }
 .color-modal-title {
-font-size: 16.5px;
+margin: 0;
+padding: 0 20px;
+font-size: 16px;
 font-weight: 600;
-color: var(--ink-black);
-padding: 0 24px 12px;
-letter-spacing: 0.2px;
-line-height: 1.25;
+line-height: 24px;
+letter-spacing: 0;
+color: #131313;
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
+}
+body.night .color-modal-title {
+color: #F9F9F7;
+}
+.color-modal-title + .color-option-row,
+.color-modal-title + ul,
+.color-modal-title + div:not(.color-modal-desc) {
+margin-top: 8px !important;
 }
 /* 弹窗标题下的素雅说明行（如音源切换弹窗的当前曲目与当前音源提示） */
 .color-modal-desc {
 font-size: 12px;
 font-weight: 400;
 color: var(--ink-light, #8A8880);
-padding: 0 24px 10px;
+padding: 4px 20px 6px;
 letter-spacing: 0.2px;
 line-height: 1.4;
 white-space: nowrap;
@@ -4448,20 +4971,31 @@ box-sizing: border-box;
 display: flex;
 align-items: center;
 justify-content: space-between;
-padding: 12px 24px;
-min-height: 48px;
+width: 100%;
+min-height: 56px;
+margin: 0;
+padding: 0 20px;
+border: 0;
+background: transparent !important;
+gap: 16px;
+font-size: 17px;
+font-weight: 400;
+line-height: 24px;
+letter-spacing: 0;
+color: #131313;
+text-align: left;
 cursor: pointer;
 box-sizing: border-box;
-width: 100%;
--webkit-tap-highlight-color: transparent !important;
 user-select: none;
 -webkit-user-select: none;
+-webkit-tap-highlight-color: transparent !important;
 outline: none !important;
 border-radius: 0 !important;
-margin: 0 !important;
-background: transparent;
 position: relative;
 overflow: hidden !important;
+}
+body.night .color-option-row {
+color: #F9F9F7;
 }
 .color-option-row:active,
 .color-option-row:hover,
@@ -4488,50 +5022,103 @@ background: transparent !important;
 .color-option-left {
 display: flex;
 align-items: center;
-gap: 20px;
-font-size: 15.5px;
-font-weight: 500;
-color: var(--ink-black);
+gap: 16px;
+flex: 1 1 auto;
+min-width: 0;
+font-size: 17px;
+font-weight: 400;
+line-height: 24px;
+color: inherit;
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
+.color-option-left > span,
+.color-option-left .pure-theme-name {
+flex: 1 1 auto;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+font-size: 17px;
+font-weight: 400;
+color: inherit;
+}
 .color-option-left svg {
+flex: 0 0 24px;
+width: 24px;
+height: 24px;
+display: block;
+color: inherit;
+}
+.color-option-left svg:not([fill="none"]) {
+fill: currentColor;
+}
+.color-option-left svg[fill="none"] {
+stroke-width: 1.5;
+}
+span.color-option-check {
+flex: 0 0 24px;
+width: 24px;
+height: 24px;
+display: flex;
+align-items: center;
+justify-content: flex-end;
+color: #184F95;
+opacity: 0;
+pointer-events: none;
+}
+body.night span.color-option-check {
+color: #6DA7EC;
+}
+span.color-option-check svg {
 width: 20px;
 height: 20px;
-stroke-width: 1.6;
-color: var(--ink-dark);
-flex-shrink: 0;
+display: block;
+fill: currentColor;
 }
-.color-option-row.selected .color-option-left { color: var(--brand-blue) !important; font-weight: 600; }
-.color-option-row.selected .color-option-left svg { color: var(--brand-blue) !important; }
-.color-option-check {
-width: 18px;
-height: 18px;
-color: var(--brand-blue) !important;
-stroke-width: 1.6 !important;
+svg.color-option-check {
+width: 20px;
+height: 20px;
+color: #184F95 !important;
+stroke-width: 1.8 !important;
 display: none;
 flex-shrink: 0;
 }
-.color-option-check polyline,
-.color-option-check path {
-stroke-width: 1.6 !important;
+body.night svg.color-option-check {
+color: #6DA7EC !important;
 }
-.color-option-row.selected .color-option-check { display: block; color: var(--brand-blue) !important; }
-body.night .color-option-row.selected .color-option-left { color: var(--brand-blue) !important; font-weight: 600; }
-body.night .color-option-row.selected .color-option-left svg { color: var(--brand-blue) !important; }
-body.night .color-option-row.selected .color-option-check { display: block; color: var(--brand-blue) !important; }
+.color-option-row.selected,
+.color-option-row.selected .color-option-left,
+.color-option-row.selected .color-option-left svg {
+color: #184F95 !important;
+font-weight: 400;
+}
+body.night .color-option-row.selected,
+body.night .color-option-row.selected .color-option-left,
+body.night .color-option-row.selected .color-option-left svg {
+color: #6DA7EC !important;
+font-weight: 400;
+}
+.color-option-row.selected span.color-option-check {
+opacity: 1;
+}
+.color-option-row.selected svg.color-option-check {
+display: block;
+}
 .pure-theme-name {
-font-size: 15.5px;
-font-weight: 500;
-color: var(--ink-black);
+font-size: 17px;
+font-weight: 400;
+color: inherit;
 }
 .color-option-row.selected .pure-theme-name {
-color: var(--brand-blue) !important;
-font-weight: 600;
+color: #184F95 !important;
+font-weight: 400;
 }
-body.night .color-option-row.selected .pure-theme-name { color: var(--brand-blue) !important; font-weight: 600; }
-.theme-cur-tag { font-size: 12.5px; font-weight: 600; color: var(--brand-blue) !important; }
-body.night .theme-cur-tag { color: var(--brand-blue) !important; }
+body.night .color-option-row.selected .pure-theme-name {
+color: #6DA7EC !important;
+font-weight: 400;
+}
+.theme-cur-tag { font-size: 12.5px; font-weight: 500; color: #184F95 !important; }
+body.night .theme-cur-tag { color: #6DA7EC !important; }
 /* ================== 设置页卡片水墨温润触控（古风典雅、零阴影、无杂色微墨呼吸） ================== */
 .settings-item-row {
 position: relative;
@@ -8937,61 +9524,9 @@ z-index: 2;
 
 
 
-    <!-- 精巧下拉菜单：左侧 SVG 图标 + 紧实雅致排布 -->
-
+    <!-- 歌单右上角下拉菜单（1:1 统一全站 .square-nav-menu 样式） -->
     <div class="menu-backdrop" id="playlistMenuBackdrop" onclick="closePlaylistMenu()"></div>
-
-    <div class="corner-popup-menu" id="playlistCornerMenu">
-
-      <div class="popup-menu-item" onclick="handleEditPlaylistMenu()">
-
-        <div class="popup-item-icon">
-
-          <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-
-        </div>
-
-        <span class="popup-item-text">编辑歌单</span>
-
-      </div>
-
-      <div class="popup-menu-item" onclick="closePlaylistMenu(); exportCurrentPlaylistJson();">
-
-        <div class="popup-item-icon">
-
-          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-
-        </div>
-
-        <span class="popup-item-text">导出歌单</span>
-
-      </div>
-
-      <div class="popup-menu-item" onclick="closePlaylistMenu(); openPlaylistImportDialog();">
-
-        <div class="popup-item-icon">
-
-          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-
-        </div>
-
-        <span class="popup-item-text">导入歌单</span>
-
-      </div>
-
-      <div class="popup-menu-item" onclick="handleDeletePlaylistMenu()">
-
-        <div class="popup-item-icon" style="color: var(--brand-red);">
-
-          <svg viewBox="0 0 24 24" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-
-        </div>
-
-        <span class="popup-item-text" style="color: var(--brand-red);">删除歌单</span>
-
-      </div>
-
-    </div>
+    <div class="square-nav-menu playlist-corner-menu" id="playlistCornerMenu" onclick="event.stopPropagation()"></div>
 
 
 
@@ -9016,19 +9551,19 @@ z-index: 2;
           </div>
         </div>
 
-        <!-- 极简线描转赞评操作行（保留赞/收藏、评论、分享接口与计数槽位，方便接入网易云） -->
+        <!-- 极简线描转赞评操作行（接入网易云具体数量：收藏 / 评论 / 分享） -->
         <div class="playlist-hero-icon-row">
           <button type="button" class="playlist-hero-lite-btn ripple-btn" id="heroCollectPlaylistBtn" onclick="toggleCollectCurrentPlaylist()" title="收藏歌单">
             <svg class="hero-collect-heart-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
             </svg>
-            <span id="heroLikeCount">收藏</span>
+            <span id="heroLikeCount">0</span>
           </button>
           <button type="button" class="playlist-hero-lite-btn ripple-btn" id="heroCommentBtn" onclick="handlePlaylistCommentAction()" title="歌单评论">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
             </svg>
-            <span id="heroCommentCount">评论</span>
+            <span id="heroCommentCount">0</span>
           </button>
           <button type="button" class="playlist-hero-lite-btn ripple-btn" id="heroShareBtn" onclick="exportCurrentPlaylistJson()" title="分享歌单">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
@@ -9038,7 +9573,7 @@ z-index: 2;
               <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
               <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
             </svg>
-            <span id="heroShareCount">分享</span>
+            <span id="heroShareCount">0</span>
           </button>
         </div>
       </div>
@@ -9054,18 +9589,8 @@ z-index: 2;
             <span class="playlist-total-count-label" id="playlistTotalCountLabel">0</span>
           </div>
           <div class="drawer-toolbar-right">
-            <button type="button" class="drawer-tool-icon-btn ripple-btn" onclick="togglePlaylistSortOrder()" title="排序">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8.5 20V4L4 8.5"/>
-                <path d="M15.5 4v16l4.5-4.5"/>
-              </svg>
-            </button>
-            <button type="button" class="drawer-tool-icon-btn playlist-multi-entry-btn ripple-btn" onclick="enterMultiSelectMode()" title="多选">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 11 12 14 22 4"/>
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-              </svg>
-            </button>
+            <button type="button" class="drawer-tool-text-btn ripple-btn" onclick="togglePlaylistSortOrder()" title="切换排序">排序</button>
+            <button type="button" class="drawer-tool-text-btn playlist-multi-entry-btn ripple-btn" onclick="enterMultiSelectMode()" title="多选管理">多选</button>
           </div>
         </div>
 
@@ -9243,252 +9768,441 @@ z-index: 2;
 
 
 
-  <!-- 4.6 外观与个性化子页（1:1 严格复刻自 hhznx） -->
-
+  <!-- 4.6 外观设置子页（背景与卡片 1:1 对齐 hhznx） -->
   <div class="view-theme-subpage" id="viewThemeSettings">
-
     <header class="nav-header">
-
-      <button class="nav-btn fine-back ripple-btn" onclick="closeThemeSettingsSubpage()" title="返回设置">
-
+      <button class="nav-btn fine-back ripple-btn" onclick="closeThemeSettingsSubpage()" title="返回">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-
-          <line x1="19" y1="12" x2="5" y2="12"/>
-
-          <polyline points="12 19 5 12 12 5"/>
-
+          <line x1="22" y1="12" x2="5" y2="12"/>
+          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
         </svg>
-
       </button>
-
-      <div class="nav-title">外观与个性化</div>
-
+      <div class="nav-title">外观设置</div>
       <div style="width:48px;"></div>
-
     </header>
 
-
-
     <div class="settings-subview-scroll">
-
       <section class="group-menu-card">
-
-        <div class="group-menu-item ripple-btn" onclick="openColorModal()">
-
-          <div class="item-left-main">
-
+        <!-- 1. 主题配色：参考图极简迷你界面预览卡（6 套整站联动东方纸色主题，日夜双态自动适配） -->
+        <div class="theme-visual-panel no-morph">
+          <div class="theme-panel-header">
             <div class="item-icon-wrap">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-
-                <circle cx="12" cy="12" r="5"/>
-
-                <line x1="12" y1="1" x2="12" y2="3"/>
-
-                <line x1="12" y1="21" x2="12" y2="23"/>
-
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-
-                <line x1="1" y1="12" x2="3" y2="12"/>
-
-                <line x1="21" y1="12" x2="23" y2="12"/>
-
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-
-              </svg>
-
-            </div>
-
-            <div class="item-content">
-
-              <span class="item-main-title">显示模式</span>
-
-              <span class="item-subtitle-tight" id="main-theme-display">跟随系统</span>
-
-            </div>
-
-          </div>
-
-          <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-
-        </div>
-
-        <div class="group-menu-item ripple-btn" onclick="openThemeColorModal()">
-
-          <div class="item-left-main">
-
-            <div class="item-icon-wrap">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/>
-
                 <circle cx="12" cy="12" r="4"/>
-
                 <line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/>
-
                 <line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/>
-
                 <line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/>
-
                 <line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/>
-
               </svg>
-
             </div>
-
-            <div class="item-content">
-
-              <span class="item-main-title">主题色调</span>
-
-              <span class="item-subtitle-tight" id="main-theme-color-display">克莱因蓝</span>
-
-            </div>
-
+            <span class="item-main-title">主题配色</span>
+            <span class="theme-panel-value" id="main-theme-color-display">宣纸陶土</span>
           </div>
 
-          <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          <div class="theme-palette-grid" id="appearanceThemeGrid">
+            <button type="button" class="theme-palette-option" data-color-id="terracotta" onclick="selectThemeColor('terracotta', '#C6613F', '宣纸陶土', null)">
+              <span class="theme-palette-thumb" style="--p-bg:#F5F5F2; --p-card:#FFFFFF; --p-line1:#9E9D98; --p-line2:#C4C3BE; --p-dot:#C6613F; --p-nbg:#141413; --p-ncard:#232321; --p-nline1:#7A7974; --p-nline2:#575652; --p-ndot:#C6613F;" aria-hidden="true">
+                <span class="tp-mini-card">
+                  <span class="tp-line tp-line-lg"></span>
+                  <span class="tp-line tp-line-sm"></span>
+                  <span class="tp-accent-dot"></span>
+                </span>
+              </span>
+              <span class="theme-palette-label">宣纸陶土</span>
+            </button>
 
+            <button type="button" class="theme-palette-option" data-color-id="green" onclick="selectThemeColor('green', '#2E6B4F', '青瓷竹韵', null)">
+              <span class="theme-palette-thumb" style="--p-bg:#E8F0EB; --p-card:#FBFDFB; --p-line1:#758C80; --p-line2:#AABCB2; --p-dot:#2E6B4F; --p-nbg:#101714; --p-ncard:#1A2621; --p-nline1:#6C877A; --p-nline2:#496156; --p-ndot:#46A679;" aria-hidden="true">
+                <span class="tp-mini-card">
+                  <span class="tp-line tp-line-lg"></span>
+                  <span class="tp-line tp-line-sm"></span>
+                  <span class="tp-accent-dot"></span>
+                </span>
+              </span>
+              <span class="theme-palette-label">青瓷竹韵</span>
+            </button>
+
+            <button type="button" class="theme-palette-option" data-color-id="blue" onclick="selectThemeColor('blue', '#2859B8', '霁蓝烟雨', null)">
+              <span class="theme-palette-thumb" style="--p-bg:#E9EFF7; --p-card:#FAFBFD; --p-line1:#77869C; --p-line2:#AEB9CA; --p-dot:#2859B8; --p-nbg:#10141C; --p-ncard:#1A2230; --p-nline1:#6C7A92; --p-nline2:#495569; --p-ndot:#5485EE;" aria-hidden="true">
+                <span class="tp-mini-card">
+                  <span class="tp-line tp-line-lg"></span>
+                  <span class="tp-line tp-line-sm"></span>
+                  <span class="tp-accent-dot"></span>
+                </span>
+              </span>
+              <span class="theme-palette-label">霁蓝烟雨</span>
+            </button>
+
+            <button type="button" class="theme-palette-option" data-color-id="amber" onclick="selectThemeColor('amber', '#B56A2B', '琥珀古卷', null)">
+              <span class="theme-palette-thumb" style="--p-bg:#F3EBDD; --p-card:#FFFDF8; --p-line1:#968470; --p-line2:#C3B4A2; --p-dot:#B56A2B; --p-nbg:#181410; --p-ncard:#262019; --p-nline1:#8B7B69; --p-nline2:#615447; --p-ndot:#D88F4E;" aria-hidden="true">
+                <span class="tp-mini-card">
+                  <span class="tp-line tp-line-lg"></span>
+                  <span class="tp-line tp-line-sm"></span>
+                  <span class="tp-accent-dot"></span>
+                </span>
+              </span>
+              <span class="theme-palette-label">琥珀古卷</span>
+            </button>
+
+            <button type="button" class="theme-palette-option" data-color-id="rose" onclick="selectThemeColor('rose', '#B54B64', '海棠胭脂', null)">
+              <span class="theme-palette-thumb" style="--p-bg:#F5ECEF; --p-card:#FFFDFE; --p-line1:#998089; --p-line2:#C7B2B9; --p-dot:#B54B64; --p-nbg:#191215; --p-ncard:#271D21; --p-nline1:#8E7780; --p-nline2:#635058; --p-ndot:#DF748C;" aria-hidden="true">
+                <span class="tp-mini-card">
+                  <span class="tp-line tp-line-lg"></span>
+                  <span class="tp-line tp-line-sm"></span>
+                  <span class="tp-accent-dot"></span>
+                </span>
+              </span>
+              <span class="theme-palette-label">海棠胭脂</span>
+            </button>
+
+            <button type="button" class="theme-palette-option" data-color-id="black" onclick="selectThemeColor('black', '#181818', '极简水墨', null)">
+              <span class="theme-palette-thumb" style="--p-bg:#EFEFEF; --p-card:#FFFFFF; --p-line1:#8E8E8E; --p-line2:#BDBDBD; --p-dot:#181818; --p-nbg:#0C0C0C; --p-ncard:#1B1B1B; --p-nline1:#7C7C7C; --p-nline2:#555555; --p-ndot:#E8E8E4;" aria-hidden="true">
+                <span class="tp-mini-card">
+                  <span class="tp-line tp-line-lg"></span>
+                  <span class="tp-line tp-line-sm"></span>
+                  <span class="tp-accent-dot"></span>
+                </span>
+              </span>
+              <span class="theme-palette-label">极简水墨</span>
+            </button>
+          </div>
         </div>
 
-        <div class="group-menu-item ripple-btn" onclick="openFontModal()">
-
+        <!-- 2. 显示模式：克制简洁的普通列表行 -->
+        <div class="group-menu-item ripple-btn" onclick="openColorModal()">
           <div class="item-left-main">
-
             <div class="item-icon-wrap">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-
-                <polyline points="4 7 4 4 20 4 20 7"/>
-
-                <line x1="9" y1="20" x2="15" y2="20"/>
-
-                <line x1="12" y1="4" x2="12" y2="20"/>
-
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
               </svg>
-
             </div>
-
             <div class="item-content">
-
-              <span class="item-main-title">应用字体</span>
-
-              <span class="item-subtitle-tight" id="main-font-display">霞鹜文楷</span>
-
+              <span class="item-main-title">颜色模式</span>
+              <span class="item-subtitle-tight" id="main-theme-display">跟随系统</span>
             </div>
-
           </div>
-
-          <svg class="item-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-
         </div>
 
+        <!-- 3. 字体样式：克制简洁的普通列表行 -->
+        <div class="group-menu-item ripple-btn" onclick="openFontModal()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12h6"/>
+                <path d="M7 12v7"/>
+                <path d="M11 6h9"/>
+                <path d="M15.5 6v13"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">字体样式</span>
+              <span class="item-subtitle-tight" id="main-font-display">霞鹜文楷</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 字体缩放（1:1 复刻 hhznx 语速胶囊分段刻度条 + 竖向手柄 + 点阵） -->
+        <div class="cap-switch-row font-scale-slider-row no-morph" id="fontScaleSliderRow">
+          <div class="font-scale-header">
+            <span class="cap-switch-title">字体缩放</span>
+            <span class="cap-switch-desc">拖动滑块实时调整界面文字大小</span>
+          </div>
+          <div class="custom-tts-slider-box">
+            <div class="custom-tts-track-wrap">
+              <div class="custom-tts-seg-left" id="font-scale-seg-left"></div>
+              <div class="custom-tts-seg-right" id="font-scale-seg-right"></div>
+              <div class="custom-tts-ticks" id="font-scale-ticks">
+                <span class="custom-tts-tick"></span>
+                <span class="custom-tts-tick"></span>
+                <span class="custom-tts-tick"></span>
+                <span class="custom-tts-tick"></span>
+                <span class="custom-tts-tick"></span>
+                <span class="custom-tts-tick"></span>
+                <span class="custom-tts-tick"></span>
+                <span class="custom-tts-tick"></span>
+              </div>
+              <div class="custom-tts-thumb-indicator" id="font-scale-thumb"></div>
+              <input type="range" class="custom-tts-real-input" id="app-font-scale-slider" min="0.85" max="1.25" step="0.05" value="1.00" oninput="updateAppFontScale(this.value, true)">
+            </div>
+            <span class="custom-tts-speed-val-plain" id="font-scale-display" onclick="resetAppFontScale()" title="点击恢复默认大小">100%</span>
+          </div>
+        </div>
       </section>
 
-
-
       <span class="sub-group-header">视觉与交互</span>
-
       <section class="group-menu-card">
-
         <div class="cap-switch-row ripple-btn" onclick="toggleCoverDisplayMode()">
-
           <div class="cap-switch-left">
-
             <div class="cap-icon-box">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-
-                <circle cx="8.5" cy="8.5" r="1.5"/>
-
-                <polyline points="21 15 16 10 5 21"/>
-
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="3" ry="3"/>
+                <circle cx="15.5" cy="8.5" r="1.5"/>
+                <path d="M3 16l5-5c.928-.893 2.072-.893 3 0l5 5"/>
+                <path d="M14 14l1-1c.928-.893 2.072-.893 3 0l3 3"/>
               </svg>
-
             </div>
-
             <div class="cap-switch-texts">
-
               <span class="cap-switch-title">唱片封面展示</span>
-
               <span class="cap-switch-desc" id="coverDisplayModeDesc">真实封面 (显示提取的专辑画作)</span>
-
             </div>
-
           </div>
-
           <div class="blue-toggle-switch active" id="coverDisplayToggle"></div>
-
         </div>
 
-
-
         <div class="cap-switch-row ripple-btn" onclick="toggleDesktopLyricsFromUI()">
-
           <div class="cap-switch-left">
-
             <div class="cap-icon-box">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="14" x="3" y="5" rx="2" ry="2"/>
+                <path d="M7 15h4M15 15h2M7 11h2M13 11h4"/>
               </svg>
-
             </div>
-
             <div class="cap-switch-texts">
-
               <span class="cap-switch-title">桌面悬浮歌词</span>
-
               <span class="cap-switch-desc" id="desktopLyricsDesc">在手机桌面与应用上方浮窗显示歌词，支持滑动切词与拖拽</span>
-
             </div>
-
           </div>
-
           <div class="blue-toggle-switch" id="desktopLyricsToggle"></div>
-
         </div>
 
         <div class="cap-switch-row ripple-btn" onclick="cycleLyricOffsetSetting()">
-
           <div class="cap-switch-left">
-
             <div class="cap-icon-box">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/>
-
                 <polyline points="12 6 12 12 16 14"/>
-
               </svg>
-
             </div>
-
             <div class="cap-switch-texts">
-
               <span class="cap-switch-title">歌词时间轴校准</span>
-
               <span class="cap-switch-desc" id="lyricOffsetSettingDesc">提前 0.15 秒 (推荐 - 抵消蓝牙与视听延迟)</span>
-
             </div>
-
           </div>
+        </div>
+      </section>
+    </div>
+  </div>
 
+  <!-- 4.7 偏好设置子页（背景与卡片 1:1 对齐 hhznx） -->
+  <div class="view-theme-subpage" id="viewPreferencesSettings">
+    <header class="nav-header">
+      <button class="nav-btn fine-back ripple-btn" onclick="closePreferencesSubpage()" title="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="12" x2="5" y2="12"/>
+          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
+        </svg>
+      </button>
+      <div class="nav-title">偏好设置</div>
+      <div style="width:48px;"></div>
+    </header>
+
+    <div class="settings-subview-scroll">
+      <section class="group-menu-card">
+        <div class="cap-switch-row ripple-btn" onclick="toggleVideoAutoPauseSetting()">
+          <div class="cap-switch-left">
+            <div class="cap-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="5" width="14.5" height="14" rx="2"/>
+                <polygon points="21.5 8 17 11.2 17 12.8 21.5 16 21.5 8"/>
+              </svg>
+            </div>
+            <div class="cap-switch-texts">
+              <span class="cap-switch-title">视频播放自动暂停</span>
+              <span class="cap-switch-desc" id="videoAutoPauseDesc">其他应用播放视频时自动暂停音乐，避免声音互相干扰</span>
+            </div>
+          </div>
+          <div class="blue-toggle-switch active" id="videoAutoPauseToggle"></div>
         </div>
 
+        <div class="cap-switch-row ripple-btn" onclick="toggleTrialFallbackSetting()">
+          <div class="cap-switch-left">
+            <div class="cap-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <div class="cap-switch-texts">
+              <span class="cap-switch-title">试听片段自动换全曲</span>
+              <span class="cap-switch-desc" id="prefTrialFallbackDesc">检测到 30 秒试听残片时自动跨源匹配完整版，防止中途切歌</span>
+            </div>
+          </div>
+          <div class="blue-toggle-switch active" id="prefTrialFallbackToggle"></div>
+        </div>
+
+        <div class="cap-switch-row ripple-btn" onclick="toggleAutoOpenPlayerSetting()">
+          <div class="cap-switch-left">
+            <div class="cap-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"/>
+                <polyline points="9 21 3 21 3 15"/>
+                <line x1="21" y1="3" x2="14" y2="10"/>
+                <line x1="3" y1="21" x2="10" y2="14"/>
+              </svg>
+            </div>
+            <div class="cap-switch-texts">
+              <span class="cap-switch-title">点歌后自动展开播放页</span>
+              <span class="cap-switch-desc" id="prefAutoOpenPlayerDesc">点击列表歌曲播放时自动展开全屏播放页，方便随时查看歌词</span>
+            </div>
+          </div>
+          <div class="blue-toggle-switch active" id="prefAutoOpenPlayerToggle"></div>
+        </div>
       </section>
 
-    </div>
+      <span class="sub-group-header">歌词与屏幕</span>
+      <section class="group-menu-card">
+        <div class="cap-switch-row ripple-btn" onclick="toggleLyricTranslationSetting()">
+          <div class="cap-switch-left">
+            <div class="cap-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m5 8 6 6"/>
+                <path d="m4 14 6-6 2-3"/>
+                <path d="M2 5h12"/>
+                <path d="M7 2h1"/>
+                <path d="m22 22-5-10-5 10"/>
+                <path d="M14 18h6"/>
+              </svg>
+            </div>
+            <div class="cap-switch-texts">
+              <span class="cap-switch-title">外语歌曲显示歌词翻译</span>
+              <span class="cap-switch-desc" id="prefLyricTransDesc">外语歌词附带中文译文时自动同步展示双语内容，方便理解词意</span>
+            </div>
+          </div>
+          <div class="blue-toggle-switch active" id="prefLyricTransToggle"></div>
+        </div>
 
+        <div class="cap-switch-row ripple-btn" onclick="toggleKeepScreenOnSetting()">
+          <div class="cap-switch-left">
+            <div class="cap-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2"/>
+                <path d="M12 20v2"/>
+                <path d="m4.93 4.93 1.41 1.41"/>
+                <path d="m17.66 17.66 1.41 1.41"/>
+                <path d="M2 12h2"/>
+                <path d="M20 12h2"/>
+                <path d="m6.34 17.66-1.41 1.41"/>
+                <path d="m19.07 4.93-1.41 1.41"/>
+              </svg>
+            </div>
+            <div class="cap-switch-texts">
+              <span class="cap-switch-title">播放页保持屏幕常亮</span>
+              <span class="cap-switch-desc" id="prefKeepScreenOnDesc">关闭后跟随系统默认息屏策略，全屏播放页不再额外保持常亮</span>
+            </div>
+          </div>
+          <div class="blue-toggle-switch" id="prefKeepScreenOnToggle"></div>
+        </div>
+      </section>
+
+      <span class="sub-group-header">启动默认进入</span>
+      <section class="group-menu-card" id="defaultHomeTabRadioGroup">
+        <div class="radio-select-row selected ripple-btn" data-tab="discover" onclick="selectDefaultHomeTab('discover', this)">
+          <div class="radio-text-box">
+            <span class="radio-main">进入首页</span>
+            <span class="radio-desc">浏览灵犀推荐与每日精选听歌流</span>
+          </div>
+          <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+
+        <div class="radio-select-row ripple-btn" data-tab="square" onclick="selectDefaultHomeTab('square', this)">
+          <div class="radio-text-box">
+            <span class="radio-main">进入歌单</span>
+            <span class="radio-desc">浏览精选歌单广场与分类榜单</span>
+          </div>
+          <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+
+        <div class="radio-select-row ripple-btn" data-tab="library" onclick="selectDefaultHomeTab('library', this)">
+          <div class="radio-text-box">
+            <span class="radio-main">进入乐库</span>
+            <span class="radio-desc">打开本地曲库、我喜欢与自建歌单</span>
+          </div>
+          <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+
+        <div class="radio-select-row ripple-btn" data-tab="settings" onclick="selectDefaultHomeTab('settings', this)">
+          <div class="radio-text-box">
+            <span class="radio-main">进入我的</span>
+            <span class="radio-desc">查看个人听歌概览、常听歌曲与播放记录</span>
+          </div>
+          <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+      </section>
+
+      <span class="sub-group-header">存储与关于</span>
+      <section class="group-menu-card">
+        <div class="group-menu-item ripple-btn" onclick="clearCachedMedia()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <line x1="10" y1="11" x2="10" y2="17"/>
+                <line x1="14" y1="11" x2="14" y2="17"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">清理媒体缓存</span>
+              <span class="item-subtitle-tight" id="cacheStorageDesc">当前已占用 0 KB 临时缓存</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openLibraryBackupModal()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                <path d="M3 12a9 3 0 0 0 5 2.69"/>
+                <path d="M21 9.3V5"/>
+                <path d="M3 5v14a9 3 0 0 0 6.47 2.88"/>
+                <path d="M12 12v4h4"/>
+                <path d="M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">曲库备份与恢复</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="checkAppUpdate(true)">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 13v8l-4-4"/>
+                <path d="m12 21 4-4"/>
+                <path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">检查应用更新</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <span class="sub-group-header">危险操作</span>
+      <section class="group-menu-card">
+        <div class="group-menu-item is-danger ripple-btn" onclick="promptResetAppData()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21Z"/>
+                <path d="M22 21H7"/>
+                <path d="m5 11 9 9"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">重置应用数据</span>
+              <span class="item-subtitle-tight">清空搜索记录并恢复默认歌单</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
 
 
@@ -10027,7 +10741,7 @@ z-index: 2;
         <div class="sidebar-thin-divider"></div>
 
         <div class="sidebar-nav-group">
-          <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
+          <div class="sidebar-nav-item ripple-btn" onclick="openThemeSettingsSubpage(true);">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2.5a9.5 9.5 0 0 0 0 19 1.6 1.6 0 0 0 1.6-1.6c0-.4-.15-.78-.41-1.07a1.55 1.55 0 0 1 1.15-2.6h1.96A5.2 5.2 0 0 0 21.5 11c0-4.7-4.25-8.5-9.5-8.5z"/>
               <circle cx="7.5" cy="11.5" r="0.85" fill="currentColor" stroke="none"/>
@@ -10038,10 +10752,20 @@ z-index: 2;
             <span class="sidebar-nav-label">外观设置</span>
           </div>
 
+          <div class="sidebar-nav-item ripple-btn" onclick="openPreferencesSubpage(true);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 8h4m-2 13v-9m0-4V3m5 13h4m-2-4V3m0 18v-5M3 14h4m-2-4V3m0 18v-7"/>
+            </svg>
+            <span class="sidebar-nav-label">偏好设置</span>
+          </div>
+
           <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openApiConfigModal();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+              <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+              <circle cx="12" cy="12" r="2"/>
+              <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+              <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
             </svg>
             <span class="sidebar-nav-label">音源接口</span>
           </div>
@@ -10931,65 +11655,72 @@ z-index: 2;
 
 
 
-  <!-- 8.12 显示模式弹窗（对齐新UI设计规范） -->
-
+  <!-- 8.12 颜色模式弹窗（1:1 严格对齐 hhznx） -->
   <div class="modal-overlay" id="color-modal-overlay" onclick="closeColorModal(event)">
-
     <div class="color-modal-card" onclick="event.stopPropagation()">
-
-      <div class="color-modal-title">显示模式</div>
-
-      
+      <div class="color-modal-title">颜色模式</div>
 
       <div class="color-option-row ripple-btn" data-mode="system" onclick="selectTheme('system', this)">
-
         <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20Z"/></svg>
-
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.6 2.328Q16.272 2.328 16.836 2.664Q17.4 3 17.736 3.564Q18.072 4.128 18.072 4.8V19.2Q18.072 19.872 17.736 20.436Q17.4 21 16.836 21.336Q16.272 21.672 15.6 21.672H8.4Q7.728 21.672 7.164 21.336Q6.6 21 6.264 20.436Q5.928 19.872 5.928 19.2V4.8Q5.928 4.128 6.264 3.564Q6.6 3 7.164 2.664Q7.728 2.328 8.4 2.328ZM15.6 3.672H8.4Q7.944 3.672 7.608 4.008Q7.272 4.344 7.272 4.8V19.2Q7.272 19.656 7.608 19.992Q7.944 20.328 8.4 20.328H15.6Q16.056 20.328 16.392 19.992Q16.728 19.656 16.728 19.2V4.8Q16.728 4.344 16.392 4.008Q16.056 3.672 15.6 3.672ZM10.2 6.072Q9.912 6.072 9.72 5.88Q9.528 5.688 9.528 5.4Q9.528 5.112 9.72 4.92Q9.912 4.728 10.2 4.728H13.8Q14.088 4.728 14.28 4.92Q14.472 5.112 14.472 5.4Q14.472 5.688 14.28 5.88Q14.088 6.072 13.8 6.072Z"/></svg>
           <span>跟随系统</span>
-
         </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
+        <span class="color-option-check" aria-hidden="true">
+          <svg viewBox="0 0 20 20" focusable="false"><path d="M3.36 9.9Q3.18 9.74 3.18 9.5Q3.18 9.26 3.36 9.1Q3.52 8.94 3.75 8.94Q3.98 8.94 4.14 9.1L8 12.96L16.1 4.86Q16.26 4.68 16.5 4.68Q16.74 4.68 16.9 4.86Q17.06 5.02 17.06 5.25Q17.06 5.48 16.9 5.64L8.4 14.14Q8.24 14.32 8 14.32Q7.76 14.32 7.6 14.14Z"/></svg>
+        </span>
       </div>
-
-
 
       <div class="color-option-row ripple-btn" data-mode="light" onclick="selectTheme('light', this)">
-
         <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
-
-          <span>浅色明亮</span>
-
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.143"/><path d="M12 3.001V4.714 M12 19.286V20.999 M3.001 12H4.714 M19.286 12H20.999 M6.848 6.848L5.637 5.637 M17.152 6.848L18.363 5.637 M17.152 17.152L18.363 18.363 M6.848 17.152L5.637 18.363"/></svg>
+          <span>浅色</span>
         </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
+        <span class="color-option-check" aria-hidden="true">
+          <svg viewBox="0 0 20 20" focusable="false"><path d="M3.36 9.9Q3.18 9.74 3.18 9.5Q3.18 9.26 3.36 9.1Q3.52 8.94 3.75 8.94Q3.98 8.94 4.14 9.1L8 12.96L16.1 4.86Q16.26 4.68 16.5 4.68Q16.74 4.68 16.9 4.86Q17.06 5.02 17.06 5.25Q17.06 5.48 16.9 5.64L8.4 14.14Q8.24 14.32 8 14.32Q7.76 14.32 7.6 14.14Z"/></svg>
+        </span>
       </div>
-
-
 
       <div class="color-option-row ripple-btn" data-mode="dark" onclick="selectTheme('dark', this)">
-
         <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-
-          <span>深色夜间</span>
-
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.112 2.976Q11.4 2.952 11.592 3.108Q11.784 3.264 11.844 3.516Q11.904 3.768 11.76 4.008Q11.184 4.896 10.884 5.928Q10.584 6.96 10.584 8.088Q10.584 9.696 11.184 11.1Q11.784 12.504 12.84 13.56Q13.896 14.616 15.3 15.216Q16.704 15.816 18.312 15.816L19.056 15.792Q19.344 15.768 19.536 15.924Q19.728 16.08 19.788 16.332Q19.848 16.584 19.68 16.824Q18.888 18.096 17.7 19.056Q16.512 20.016 15.06 20.544Q13.608 21.072 12 21.072Q10.128 21.072 8.484 20.364Q6.84 19.656 5.592 18.408Q4.344 17.16 3.636 15.516Q2.928 13.872 2.928 12Q2.928 10.224 3.552 8.664Q4.176 7.104 5.292 5.88Q6.408 4.656 7.896 3.9Q9.384 3.144 11.112 2.976ZM11.256 4.32Q9.792 4.464 8.52 5.112Q7.248 5.76 6.3 6.792Q5.352 7.824 4.812 9.156Q4.272 10.488 4.272 12Q4.272 13.608 4.872 15Q5.472 16.392 6.54 17.46Q7.608 18.528 9 19.128Q10.392 19.728 12 19.728Q13.392 19.728 14.628 19.272Q15.864 18.816 16.86 18Q17.856 17.184 18.552 16.104Q18.408 16.344 18.456 16.584Q18.504 16.824 18.708 16.992Q18.912 17.16 19.176 17.136L18.312 17.184Q16.416 17.184 14.772 16.476Q13.128 15.768 11.88 14.52Q10.632 13.272 9.924 11.628Q9.216 9.984 9.216 8.088Q9.216 6.768 9.588 5.544Q9.96 4.32 10.608 3.288Q10.464 3.528 10.512 3.768Q10.56 4.008 10.764 4.176Q10.968 4.344 11.256 4.32Z"/></svg>
+          <span>深色</span>
         </div>
+        <span class="color-option-check" aria-hidden="true">
+          <svg viewBox="0 0 20 20" focusable="false"><path d="M3.36 9.9Q3.18 9.74 3.18 9.5Q3.18 9.26 3.36 9.1Q3.52 8.94 3.75 8.94Q3.98 8.94 4.14 9.1L8 12.96L16.1 4.86Q16.26 4.68 16.5 4.68Q16.74 4.68 16.9 4.86Q17.06 5.02 17.06 5.25Q17.06 5.48 16.9 5.64L8.4 14.14Q8.24 14.32 8 14.32Q7.76 14.32 7.6 14.14Z"/></svg>
+        </span>
+      </div>
+    </div>
+  </div>
 
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+  <!-- 8.12b 曲库备份与恢复弹窗（1:1 对齐 hhznx 弹窗规范） -->
+  <div class="modal-overlay" id="libraryBackupModal" onclick="closeLibraryBackupModal(event)">
+    <div class="color-modal-card" onclick="event.stopPropagation()">
+      <div class="color-modal-title">曲库备份与恢复</div>
 
+      <div class="color-option-row ripple-btn" onclick="exportFullLibraryBackup()">
+        <div class="color-option-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>导出完整备份</span>
+        </div>
       </div>
 
+      <div class="color-option-row ripple-btn" onclick="triggerLibraryBackupImport()">
+        <div class="color-option-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>从备份文件恢复</span>
+        </div>
+      </div>
     </div>
-
   </div>
+  <input type="file" id="libraryBackupFileInput" accept=".json,application/json" style="display:none;" onchange="handleLibraryBackupImport(event)">
 
 
 
@@ -11041,48 +11772,31 @@ z-index: 2;
 
 
 
-  <!-- 8.135 应用字体弹窗（严格复用显示模式结构规范与定制SVG） -->
-
+  <!-- 8.135 字体样式弹窗（1:1 严格对齐 hhznx） -->
   <div class="modal-overlay" id="font-modal-overlay" onclick="closeFontModal(event)">
-
     <div class="color-modal-card" onclick="event.stopPropagation()">
-
-      <div class="color-modal-title">应用字体</div>
-
-      
+      <div class="color-modal-title">字体样式</div>
 
       <div class="color-option-row ripple-btn" data-font="lxgw" onclick="selectAppFont('lxgw', this)">
-
         <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="13" y2="11"/></svg>
-
-          <span style="font-family:'LXGW WenKai', serif;">霞鹜文楷 (默认)</span>
-
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="13" y2="11"/></svg>
+          <span style="font-family:var(--font-serif) !important;">霞鹜文楷</span>
         </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
+        <span class="color-option-check" aria-hidden="true">
+          <svg viewBox="0 0 20 20" focusable="false"><path d="M3.36 9.9Q3.18 9.74 3.18 9.5Q3.18 9.26 3.36 9.1Q3.52 8.94 3.75 8.94Q3.98 8.94 4.14 9.1L8 12.96L16.1 4.86Q16.26 4.68 16.5 4.68Q16.74 4.68 16.9 4.86Q17.06 5.02 17.06 5.25Q17.06 5.48 16.9 5.64L8.4 14.14Q8.24 14.32 8 14.32Q7.76 14.32 7.6 14.14Z"/></svg>
+        </span>
       </div>
-
-
 
       <div class="color-option-row ripple-btn" data-font="system" onclick="selectAppFont('system', this)">
-
         <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-
-          <span style="font-family:system-ui, -apple-system, sans-serif;">系统自带</span>
-
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span style="font-family:var(--font-system) !important;">系统自带</span>
         </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
+        <span class="color-option-check" aria-hidden="true">
+          <svg viewBox="0 0 20 20" focusable="false"><path d="M3.36 9.9Q3.18 9.74 3.18 9.5Q3.18 9.26 3.36 9.1Q3.52 8.94 3.75 8.94Q3.98 8.94 4.14 9.1L8 12.96L16.1 4.86Q16.26 4.68 16.5 4.68Q16.74 4.68 16.9 4.86Q17.06 5.02 17.06 5.25Q17.06 5.48 16.9 5.64L8.4 14.14Q8.24 14.32 8 14.32Q7.76 14.32 7.6 14.14Z"/></svg>
+        </span>
       </div>
-
     </div>
-
   </div>
 
 
@@ -11197,21 +11911,37 @@ function isLowResCoverUrl(url) {
 let defaultHomeTab = localStorage.getItem('lingxi_default_tab') || 'discover';
 let currentHomeTab = defaultHomeTab;
 
+const DEFAULT_HOME_TAB_LABELS = {
+  discover: '首页',
+  square: '歌单',
+  library: '乐库',
+  settings: '我的'
+};
+
 function updateDefaultHomeTabUI() {
-  const descEl = document.getElementById('defaultHomeTabDesc');
-  if (descEl) {
-    const curTab = localStorage.getItem('lingxi_default_tab') || 'discover';
-    descEl.textContent = curTab === 'library' ? '当前：乐库（我的曲库）' : '当前：发现（精选推荐）';
+  const curTab = localStorage.getItem('lingxi_default_tab') || 'discover';
+  const group = document.getElementById('defaultHomeTabRadioGroup');
+  if (group) {
+    group.querySelectorAll('.radio-select-row').forEach(r => {
+      r.classList.toggle('selected', r.getAttribute('data-tab') === curTab);
+    });
   }
 }
 
-function toggleDefaultHomeTabSetting() {
-  let curTab = localStorage.getItem('lingxi_default_tab') || 'discover';
-  curTab = (curTab === 'discover') ? 'library' : 'discover';
-  localStorage.setItem('lingxi_default_tab', curTab);
-  defaultHomeTab = curTab;
+function selectDefaultHomeTab(tabKey, rowEl) {
+  const target = DEFAULT_HOME_TAB_LABELS[tabKey] ? tabKey : 'discover';
+  try { localStorage.setItem('lingxi_default_tab', target); } catch (e) {}
+  defaultHomeTab = target;
   updateDefaultHomeTabUI();
-  toast(curTab === 'library' ? '已设为启动默认进入「乐库」' : '已设为启动默认进入「发现」');
+  if (rowEl) rowEl.classList.add('selected');
+  toast(`已设为启动默认进入「${DEFAULT_HOME_TAB_LABELS[target]}」`);
+}
+
+function toggleDefaultHomeTabSetting() {
+  const order = ['discover', 'square', 'library', 'settings'];
+  const cur = localStorage.getItem('lingxi_default_tab') || 'discover';
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  selectDefaultHomeTab(next);
 }
 
 /* ================== 全局完整曲库源（核心：仅保留 1 首演示曲目，支持全网收录） ================== */
@@ -11665,7 +12395,10 @@ function init() {
   if (defTab === 'library') {
     if (typeof switchBottomTab === 'function') switchBottomTab('library');
   } else if (defTab === 'square') {
-    switchHomeNavTab('square', true);
+    if (typeof switchBottomTab === 'function') switchBottomTab('square');
+    else switchHomeNavTab('square', true);
+  } else if (defTab === 'settings') {
+    if (typeof switchBottomTab === 'function') switchBottomTab('settings');
   } else {
     switchHomeNavTab('discover', true);
   }
@@ -11988,6 +12721,7 @@ function playSongFromActivePlaylist(idx) {
   const activeAlb = VINYL_ALBUMS[libraryTabIndex] || VINYL_ALBUMS[0];
   currentPlaybackQueue = [...activeAlb.songs];
   playSongAtQueue(idx);
+  if (typeof maybeAutoOpenPlayerOnSongTap === 'function') maybeAutoOpenPlayerOnSongTap();
 }
 
 /* 从主曲库点播某首歌曲 */
@@ -11995,6 +12729,7 @@ function playFromLibrary(idx) {
   isDiscoverRecommendationQueue = false;
   currentPlaybackQueue = [...ALL_LIBRARY_SONGS];
   playSongAtQueue(idx);
+  if (typeof maybeAutoOpenPlayerOnSongTap === 'function') maybeAutoOpenPlayerOnSongTap();
 }
 
 /* ================== 原生音频播放引擎与锁屏控制 ================== */
@@ -12060,7 +12795,8 @@ window.onNativePrepared = function(durationSec) {
   if (song && durationSec > 0) {
     // 关键防御：如果底层解码出的时长 <= 35 秒（平台试听片段），且该曲目为在线歌曲，立即拦截并触发跨平台全长版检索
     const isOnline = !!(song.onlineId || (song.fileUrl && song.fileUrl.startsWith('http')));
-    if (isOnline && durationSec <= 35 && !song.isLocal && !song._switchedToFull) {
+    const allowAutoFallback = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
+    if (allowAutoFallback && isOnline && durationSec <= 35 && !song.isLocal && !song._switchedToFull) {
       console.warn("Native prepared duration is only " + durationSec + "s for online song " + song.title + ", trial snippet detected!");
       song._switchedToFull = true;
       if (window.AndroidBridge && window.AndroidBridge.pauseNativeAudio) {
@@ -12082,6 +12818,11 @@ window.onNativePrepared = function(durationSec) {
 window.onNativeTrialSnippetDetected = function() {
   const song = currentPlaybackQueue[currentIndex];
   if (!song || song.isLocal) return;
+  const allowAutoFallback = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
+  if (!allowAutoFallback) {
+    toast(`《${song.title}》为试听片段，已关闭自动换全曲`);
+    return;
+  }
   console.warn("Native layer reported trial snippet (VIP preview) for", song.title);
   if (!song._switchedToFull) {
     song._switchedToFull = true;
@@ -12121,7 +12862,8 @@ window.onNativeCompletion = function() {
   }
   // 核心防御2：防止 30 秒以内的试听残片播完被误当作整曲播放完毕而草率切歌
   const isOnline = song && !!(song.onlineId || (song.fileUrl && song.fileUrl.startsWith('http')));
-  if (isOnline && currentSec <= 35 && (!song.duration || song.duration <= 35) && !song._switchedToFull) {
+  const allowAutoFallback = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
+  if (allowAutoFallback && isOnline && currentSec <= 35 && (!song.duration || song.duration <= 35) && !song._switchedToFull) {
     console.warn("Online song completed at " + currentSec + "s (trial snippet completion)");
     song._switchedToFull = true;
     tryResolveAlternativeFullTrack(song);
@@ -12230,8 +12972,9 @@ function initAudioEngine() {
         song.duration = actualDur;
         document.getElementById('totalTime').textContent = formatTime(actualDur);
         syncProgress();
-        // 自动拦截小于 50 秒的试听片段，自动跨平台无缝检索完整版！
-        if (actualDur > 0 && actualDur < 50 && !song.isLocal && !song._switchedToFull) {
+        // 自动拦截小于 50 秒的试听片段，自动跨平台无缝检索完整版（受偏好设置开关控制）
+        const allowAutoFallback = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
+        if (allowAutoFallback && actualDur > 0 && actualDur < 50 && !song.isLocal && !song._switchedToFull) {
           song._switchedToFull = true;
           tryResolveAlternativeFullTrack(song);
         } else if (actualDur <= 35 && !song._trialToastShown) {
@@ -12643,12 +13386,13 @@ function handleTrackEnd() {
 /* 智能防错校验：核验歌词文本是否明显属于其他歌曲（防止历史错误缓存） */
 function isLyricContentMismatched(title, artist, lrcText) {
   if (!title || !lrcText || typeof lrcText !== 'string') return false;
+  const mainOnly = lrcText.split('[lingxi-tlyric-sep]')[0] || lrcText;
   const norm = (s) => (s || '').replace(/[\s'’‘""“”（）()\[\]【】\-—~～,，.。!！?？:：;；、\u00b7]/g, '').toLowerCase();
   const nt = norm(title);
   if (!nt) return false;
 
   // 1. 检查歌词头部标签 [ti:xxx]
-  const tiMatch = lrcText.match(/\[ti:\s*([^\]]+)\]/i);
+  const tiMatch = mainOnly.match(/\[ti:\s*([^\]]+)\]/i);
   if (tiMatch && tiMatch[1]) {
     const ti = norm(tiMatch[1]);
     if (ti && ti.length >= 2 && !ti.includes(nt) && !nt.includes(ti)) {
@@ -12657,7 +13401,7 @@ function isLyricContentMismatched(title, artist, lrcText) {
   }
 
   // 2. 检查前 8 行是否有明确标明的 "歌手 - 歌名" 或 "歌名 - 歌手"
-  const lines = lrcText.split('\n').slice(0, 8);
+  const lines = mainOnly.split('\n').slice(0, 8);
   for (const line of lines) {
     const cleanLine = line.replace(/\[[^\]]+\]/g, '').replace(/<[^>]+>/g, '').trim();
     if (!cleanLine) continue;
@@ -12725,7 +13469,8 @@ function formatLyricItemHtml(item) {
   if (!item) return '';
   const tag = item.singerTag ? `<span class="lyric-singer-tag">${escapeHtml(item.singerTag)}</span>` : '';
   const text = item.cleanText || item.text || '';
-  return `${tag}<span class="lyric-text-body">${escapeHtml(text)}</span>`;
+  const trans = (item.trans && item.trans !== text) ? `<span class="lyric-trans-line">${escapeHtml(item.trans)}</span>` : '';
+  return `${tag}<span class="lyric-text-body">${escapeHtml(text)}</span>${trans}`;
 }
 
 function parseLineWords(text, lineStartTime) {
@@ -12796,7 +13541,10 @@ function parseLineWords(text, lineStartTime) {
 function parseLrc(lrcText) {
   if (!lrcText || typeof lrcText !== 'string') return null;
   lrcText = lrcText.replace(/^\uFEFF/, '');
-  const lines = lrcText.split('\n');
+  const sepParts = lrcText.split('[lingxi-tlyric-sep]');
+  const mainLrcText = sepParts[0] || '';
+  const transLrcText = sepParts.length > 1 ? sepParts.slice(1).join('\n') : '';
+  const lines = mainLrcText.split('\n');
   const items = [];
   const timeRegex = /\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\]/g;
 
@@ -12864,6 +13612,43 @@ function parseLrc(lrcText) {
 
   if (!items.length) return null;
   items.sort((a, b) => a.time - b.time);
+
+  // 若附带外语中文译文块（tlyric），按时间戳就近对齐挂接到各句 item.trans
+  if (transLrcText) {
+    const transItems = [];
+    const tLines = transLrcText.split('\n');
+    const tRegex = /\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\]/g;
+    for (let tl of tLines) {
+      tl = tl.trim();
+      if (!tl) continue;
+      const tContent = tl.replace(tRegex, '').replace(/<[^>]+>/g, '').trim();
+      if (!tContent) continue;
+      tRegex.lastIndex = 0;
+      let tm;
+      while ((tm = tRegex.exec(tl)) !== null) {
+        const tMin = parseInt(tm[1], 10);
+        const tSec = parseInt(tm[2], 10);
+        const tMs = tm[3] ? parseInt(tm[3].padEnd(3, '0').slice(0, 3), 10) : 0;
+        transItems.push({ time: tMin * 60 + tSec + tMs / 1000, text: tContent });
+      }
+    }
+    if (transItems.length > 0) {
+      for (let i = 0; i < items.length; i++) {
+        let best = null;
+        let bestDiff = 0.35;
+        for (let j = 0; j < transItems.length; j++) {
+          const diff = Math.abs(transItems[j].time - items[i].time);
+          if (diff <= bestDiff) {
+            bestDiff = diff;
+            best = transItems[j];
+          }
+        }
+        if (best && best.text && best.text !== items[i].cleanText && best.text !== items[i].text) {
+          items[i].trans = best.text;
+        }
+      }
+    }
+  }
 
   // 严格自适应乐句发音区间与间奏判定（基于声学人声吐字速率与 AMLL 自适应小节模型）
   for (let i = 0; i < items.length; i++) {
@@ -13415,8 +14200,10 @@ async function playOnlineTrack(idx) {
     } else {
       currentIndex = currentPlaybackQueue.findIndex(s => s.id === localSong.id);
     }
-    openedPlayerFromSearch = true;
-    openPlayerFull();
+    if (typeof isAutoOpenPlayerOnTapEnabled !== 'function' || isAutoOpenPlayerOnTapEnabled()) {
+      openedPlayerFromSearch = true;
+      openPlayerFull();
+    }
     playSongAtQueue(currentIndex);
     return;
   }
@@ -13467,11 +14254,14 @@ async function playOnlineTrack(idx) {
   }
   currentIndex = 0;
 
-  // 立即滑出全屏播放页与黑胶唱片
-  openedPlayerFromSearch = true;
+  // 立即滑出全屏播放页与黑胶唱片（受偏好设置「点歌后自动展开播放页」控制）
+  const shouldOpenFull = (typeof isAutoOpenPlayerOnTapEnabled === 'function') ? isAutoOpenPlayerOnTapEnabled() : true;
   if (typeof resetLyricStateOnSongSwitch === 'function') resetLyricStateOnSongSwitch(trackObj);
   if (typeof showLyricTransitionAnimation === 'function') showLyricTransitionAnimation(trackObj);
-  openPlayerFull();
+  if (shouldOpenFull) {
+    openedPlayerFromSearch = true;
+    openPlayerFull();
+  }
   updateUI();
   if (initialCover) {
     applySongCoverToUI(initialCover);
@@ -13481,13 +14271,14 @@ async function playOnlineTrack(idx) {
 
   // 2. 异步拉取真实音频播放 URL
   let realAudioUrl = '';
+  const allowTrialFallback = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
   try {
     const urlApi = `${currentApiBase}?types=url&id=${item.url_id}&source=${item.source}&br=${currentAudioQuality}`;
     const urlRes = await universalFetch(urlApi, { timeout: 2500 });
     if (urlRes.ok) {
       const uData = await urlRes.json();
       if (uData && uData.url && typeof uData.url === 'string' && uData.url.startsWith('http')) {
-        if (!uData.url.includes('musicrep-ts')) {
+        if (!allowTrialFallback || !uData.url.includes('musicrep-ts')) {
           realAudioUrl = uData.url;
         } else {
           console.warn("Direct URL is trial sample snippet (musicrep-ts), skipping direct url");
@@ -14079,8 +14870,15 @@ async function loadBestAvailableLyric(song) {
   }
 }
 
-/* 纯净抓取网易云系普通 LRC 原文（短超时、防阻塞），供歌词链路复用 */
+/* 纯净抓取网易云系普通 LRC 原文（短超时、防阻塞），同步保留外语中文译文 tlyric */
 async function fetchRawLrcFromNet(songId, songTitle, source = 'netease', artistName = '') {
+  const combineMainAndTrans = (mainLrc, transLrc) => {
+    if (!mainLrc || typeof mainLrc !== 'string' || !mainLrc.includes('[')) return '';
+    if (transLrc && typeof transLrc === 'string' && transLrc.includes('[')) {
+      return mainLrc + '\n[lingxi-tlyric-sep]\n' + transLrc;
+    }
+    return mainLrc;
+  };
   let rawLrc = '';
   if (songId) {
     try {
@@ -14089,7 +14887,7 @@ async function fetchRawLrcFromNet(songId, songTitle, source = 'netease', artistN
       if (res && res.ok) {
         const data = await res.json();
         if (data && data.lyric && typeof data.lyric === 'string' && data.lyric.includes('[')) {
-          rawLrc = data.lyric;
+          rawLrc = combineMainAndTrans(data.lyric, data.tlyric || '');
         }
       }
     } catch(e) {}
@@ -14101,7 +14899,8 @@ async function fetchRawLrcFromNet(songId, songTitle, source = 'netease', artistN
         if (res && res.ok) {
           const data = await res.json();
           if (data && data.lrc && data.lrc.lyric && data.lrc.lyric.includes('[')) {
-            rawLrc = data.lrc.lyric;
+            const tStr = (data.tlyric && typeof data.tlyric.lyric === 'string') ? data.tlyric.lyric : '';
+            rawLrc = combineMainAndTrans(data.lrc.lyric, tStr);
           }
         }
       } catch(e) {}
@@ -14132,7 +14931,7 @@ async function fetchRawLrcFromNet(songId, songTitle, source = 'netease', artistN
                 if (cRes && cRes.ok) {
                   const cData = await cRes.json();
                   if (cData && cData.lyric && typeof cData.lyric === 'string' && cData.lyric.includes('[')) {
-                    rawLrc = cData.lyric;
+                    rawLrc = combineMainAndTrans(cData.lyric, cData.tlyric || '');
                     break;
                   }
                 }
@@ -14156,7 +14955,7 @@ async function fetchRawLrcFromNet(songId, songTitle, source = 'netease', artistN
                 if (cRes && cRes.ok) {
                   const cData = await cRes.json();
                   if (cData && cData.lyric && typeof cData.lyric === 'string' && cData.lyric.includes('[')) {
-                    rawLrc = cData.lyric;
+                    rawLrc = combineMainAndTrans(cData.lyric, cData.tlyric || '');
                   }
                 }
               } catch(e) {}
@@ -16437,6 +17236,9 @@ async function refreshOnlineNeteasePlaylists() {
           cover: coverUrl,
           playCount: p.playCount || 0,
           playCountText: formatNeteasePlayCount(p.playCount),
+          subscribedCount: Number(p.subscribedCount) || 0,
+          commentCount: Number(p.commentCount) || 0,
+          shareCount: Number(p.shareCount) || 0,
           trackCount: p.trackCount || 0,
           creator: cleanCreator,
           desc: cleanDesc
@@ -16538,6 +17340,9 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
       author: meta ? meta.creator : '网易云音乐',
       desc: meta ? meta.desc : '',
       customCover: meta ? meta.cover : '',
+      subscribedCount: (meta && typeof meta.subscribedCount === 'number') ? meta.subscribedCount : 0,
+      commentCount: (meta && typeof meta.commentCount === 'number') ? meta.commentCount : 0,
+      shareCount: (meta && typeof meta.shareCount === 'number') ? meta.shareCount : 0,
       songs: [],
       isOnlineNetease: true,
       isCollected: false
@@ -16566,6 +17371,9 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
       if (pl.description) alb.desc = String(pl.description).replace(/[\u00b7\/]/g, ' ').trim();
       if (pl.creator && pl.creator.nickname) alb.author = String(pl.creator.nickname).replace(/[\u00b7\/]/g, ' ').trim();
       if (pl.coverImgUrl) alb.customCover = pl.coverImgUrl;
+      if (typeof pl.subscribedCount === 'number') alb.subscribedCount = pl.subscribedCount;
+      if (typeof pl.commentCount === 'number') alb.commentCount = pl.commentCount;
+      if (typeof pl.shareCount === 'number') alb.shareCount = pl.shareCount;
 
       if (activeRadioIndex === albIdx) {
         document.getElementById('heroTitle').textContent = alb.title;
@@ -16578,6 +17386,7 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
         if (metaStatsEl && meta) {
           metaStatsEl.textContent = `${meta.playCountText || ''}播放`;
         }
+        if (typeof syncPlaylistHeroCounts === 'function') syncPlaylistHeroCounts(alb);
         renderPlaylistDetailSongsOnly();
       }
     } catch (err) {
@@ -16603,6 +17412,9 @@ async function playNeteaseOnlinePlaylistFast(playlistId) {
       author: meta ? meta.creator : '网易云音乐',
       desc: meta ? meta.desc : '',
       customCover: meta ? meta.cover : '',
+      subscribedCount: (meta && typeof meta.subscribedCount === 'number') ? meta.subscribedCount : 0,
+      commentCount: (meta && typeof meta.commentCount === 'number') ? meta.commentCount : 0,
+      shareCount: (meta && typeof meta.shareCount === 'number') ? meta.shareCount : 0,
       songs: [],
       isOnlineNetease: true,
       isCollected: false
@@ -16872,7 +17684,8 @@ function playDiscoverSection(secIdx) {
 
   currentPlaybackQueue = queue;
   currentIndex = 0;
-  openPlayerFull();
+  if (typeof maybeAutoOpenPlayerOnSongTap === 'function') maybeAutoOpenPlayerOnSongTap();
+  else openPlayerFull();
   playSongAtQueue(0);
   toast(`开始播放「${sec.title}」`);
 
@@ -16906,7 +17719,8 @@ function playDiscoverTrack(idx) {
   currentPlaybackQueue = queue;
   currentIndex = targetIdx;
 
-  openPlayerFull();
+  if (typeof maybeAutoOpenPlayerOnSongTap === 'function') maybeAutoOpenPlayerOnSongTap();
+  else openPlayerFull();
   playSongAtQueue(currentIndex);
 
   if (currentIndex >= currentPlaybackQueue.length - 3) {
@@ -16931,7 +17745,8 @@ function playAllDiscoverTracks() {
 
   currentPlaybackQueue = queue;
   currentIndex = 0;
-  openPlayerFull();
+  if (typeof maybeAutoOpenPlayerOnSongTap === 'function') maybeAutoOpenPlayerOnSongTap();
+  else openPlayerFull();
   playSongAtQueue(0);
   toast('开始播放灵犀推荐');
 }
@@ -17222,7 +18037,7 @@ function updateDynamicAppVersion(ver) {
   APP_CONFIG.version = ver;
   const descEl = document.getElementById('aboutAppVersionDesc');
   if (descEl) {
-    descEl.textContent = '自用无损音乐播放器 - v' + ver;
+    descEl.textContent = '当前版本 v' + ver;
   }
 }
 window.updateDynamicAppVersion = updateDynamicAppVersion;
@@ -17263,8 +18078,8 @@ function updateVideoAutoPauseUI() {
   }
   if (desc) {
     desc.textContent = isVideoAutoPauseEnabled
-      ? '已开启 - 其他应用播放视频时自动暂停音乐'
-      : '已关闭 - 允许与其他应用视频声音并存';
+      ? '其他应用播放视频时自动暂停音乐，避免声音互相干扰'
+      : '关闭后允许与其他应用视频声音并存，不再自动暂停';
   }
 }
 
@@ -17304,7 +18119,7 @@ async function updateCacheStorageDisplay() {
   } else if (totalBytes > 0) {
     sizeStr = Math.max(1, Math.round(totalBytes / 1024)) + ' KB';
   }
-  descEl.textContent = `释放临时存储 - 当前占用 ${sizeStr}`;
+  descEl.textContent = `当前已占用 ${sizeStr} 临时缓存`;
 }
 
 async function clearCachedMedia() {
@@ -17354,7 +18169,7 @@ async function clearCachedMedia() {
 
   // 6. 动态更新设置描述文案
   const descEl = document.getElementById('cacheStorageDesc');
-  if (descEl) descEl.textContent = '释放临时存储 - 当前占用 0 KB';
+  if (descEl) descEl.textContent = '当前已占用 0 KB 临时缓存';
 
   if (freedStr && freedBytes > 1024) {
     toast(`已清理临时媒体与歌词缓存，释放 ${freedStr}`);
@@ -18535,7 +19350,8 @@ function togglePlayCurrentLibraryAlbum() {
     isDiscoverRecommendationQueue = false;
     currentPlayingAlbumIndex = targetIdx;
     currentPlaybackQueue = [...alb.songs];
-    openPlayerFull();
+    if (typeof maybeAutoOpenPlayerOnSongTap === 'function') maybeAutoOpenPlayerOnSongTap();
+    else openPlayerFull();
     playSongAtQueue(0);
     toast(`开始播放「${alb.title}」`);
   }
@@ -19088,9 +19904,27 @@ function togglePlaylistSortOrder() {
   renderPlaylistDetailSongsOnly();
 }
 
+function formatPlaylistActionCount(val) {
+  const n = Math.max(0, Number(val) || 0);
+  if (typeof formatNeteasePlayCount === 'function') return formatNeteasePlayCount(n);
+  if (n >= 100000000) return (n / 100000000).toFixed(1).replace(/\.0$/, '') + '亿';
+  if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + '万';
+  return String(n);
+}
+
+function syncPlaylistHeroCounts(alb) {
+  const target = alb || VINYL_ALBUMS[activeRadioIndex];
+  if (!target) return;
+  const likeEl = document.getElementById('heroLikeCount');
+  const commentEl = document.getElementById('heroCommentCount');
+  const shareEl = document.getElementById('heroShareCount');
+  if (likeEl) likeEl.textContent = target.likeCountText || formatPlaylistActionCount(target.subscribedCount);
+  if (commentEl) commentEl.textContent = target.commentCountText || formatPlaylistActionCount(target.commentCount);
+  if (shareEl) shareEl.textContent = target.shareCountText || formatPlaylistActionCount(target.shareCount);
+}
+
 function syncPlaylistHeroCollectBtn() {
   const btn = document.getElementById('heroCollectPlaylistBtn');
-  const likeEl = document.getElementById('heroLikeCount');
   if (!btn) return;
   const alb = VINYL_ALBUMS[activeRadioIndex];
   const isOnline = !!(alb && alb.isOnlineNetease);
@@ -19099,8 +19933,8 @@ function syncPlaylistHeroCollectBtn() {
     const collected = alb.isCollected === true;
     btn.classList.toggle('is-collected', collected);
     btn.title = collected ? '取消收藏歌单' : '收藏歌单';
-    if (likeEl) likeEl.textContent = alb.likeCountText || (collected ? '已收藏' : '收藏');
   }
+  syncPlaylistHeroCounts(alb);
 }
 
 function handlePlaylistCommentAction() {
@@ -19119,6 +19953,7 @@ function toggleCollectCurrentPlaylist() {
     return;
   }
   alb.isCollected = !(alb.isCollected === true);
+  alb.subscribedCount = Math.max(0, (Number(alb.subscribedCount) || 0) + (alb.isCollected ? 1 : -1));
   if (!alb.isCollected && libraryTabIndex === activeRadioIndex) {
     libraryTabIndex = 0;
   }
@@ -19185,12 +20020,6 @@ function openPlaylistDetail(idx) {
   if (trackCountEl) trackCountEl.textContent = '(' + (alb.songs ? alb.songs.length : 0) + '首)';
   const totalCountEl = document.getElementById('playlistTotalCountLabel');
   if (totalCountEl) totalCountEl.textContent = '' + (alb.songs ? alb.songs.length : 0);
-  const likeEl = document.getElementById('heroLikeCount');
-  const commentEl = document.getElementById('heroCommentCount');
-  const shareEl = document.getElementById('heroShareCount');
-  if (likeEl) likeEl.textContent = alb.likeCountText || (alb.isCollected ? '已收藏' : '收藏');
-  if (commentEl) commentEl.textContent = alb.commentCountText || '评论';
-  if (shareEl) shareEl.textContent = alb.shareCountText || '分享';
   syncPlaylistHeroCollectBtn();
 
   const metaStatsEl = document.getElementById('heroMetaStats');
@@ -19325,20 +20154,53 @@ function playSongFromAlbum(sIdx) {
   isPlaying = true;
   renderPlaylistDetailSongsOnly();
   playSongAtQueue(sIdx);
+  if (typeof maybeAutoOpenPlayerOnSongTap === 'function') maybeAutoOpenPlayerOnSongTap();
 }
 
 /* 歌单右上角下拉菜单 */
 
 /* ================== 外观与主题弹窗管理（严格对齐新UI规范） ================== */
 const PRESET_THEME_COLORS = [
-  { id: 'terracotta', name: '陶土色',   desc: '默认经典', color: '#C6613F', nightColor: '#C6613F', light: 'rgba(198, 97, 63, 0.12)', shadow: 'rgba(198, 97, 63, 0.35)' },
-  { id: 'blue',       name: '克莱因蓝', desc: '深海纯澈', color: '#234BB8', nightColor: '#4A76ED', light: 'rgba(35, 75, 184, 0.12)',  shadow: 'rgba(35, 75, 184, 0.35)' },
-  { id: 'green',      name: '青翠绿',   desc: '自然清新', color: '#2E6B4F', nightColor: '#3FA375', light: 'rgba(46, 107, 79, 0.12)',  shadow: 'rgba(46, 107, 79, 0.35)' },
-  { id: 'purple',     name: '深邃紫',   desc: '典雅华丽', color: '#6A1B9A', nightColor: '#A242E6', light: 'rgba(106, 27, 154, 0.12)', shadow: 'rgba(106, 27, 154, 0.35)' },
-  { id: 'black',      name: '水墨黑',   desc: '纯粹极简', color: '#171715', nightColor: '#E8E7E3', light: 'rgba(23, 23, 21, 0.12)',   shadow: 'rgba(23, 23, 21, 0.35)' }
+  {
+    id: 'terracotta', name: '宣纸陶土', desc: '默认经典',
+    color: '#C6613F', nightColor: '#C6613F', light: 'rgba(198, 97, 63, 0.12)', shadow: 'rgba(198, 97, 63, 0.35)',
+    day:   { bgPage: '#F5F5F2', bgRgb: '245, 245, 242', settingsBg: '#F9F9F7', cardBg: '#FFFFFF', sidebarBg: '#F0EFEC', sidebarHeaderBg: '#EAE9E4', pillBg: '#EEEEEB', inkBlack: '#161718', inkDark: '#353738', inkGray: '#747779' },
+    night: { bgPage: '#141413', bgRgb: '20, 20, 19',    settingsBg: '#141413', cardBg: '#20201F', sidebarBg: '#1A1A19', sidebarHeaderBg: '#21211F', pillBg: '#272724', inkBlack: '#FAF9F5', inkDark: '#C7C5BB', inkGray: '#8F8D84' }
+  },
+  {
+    id: 'green', name: '青瓷竹韵', desc: '淡雅青瓷',
+    color: '#2E6B4F', nightColor: '#46A679', light: 'rgba(46, 107, 79, 0.12)', shadow: 'rgba(46, 107, 79, 0.35)',
+    day:   { bgPage: '#EEF3EF', bgRgb: '238, 243, 239', settingsBg: '#F3F7F4', cardBg: '#FBFDFB', sidebarBg: '#E7EFE9', sidebarHeaderBg: '#DFE9E2', pillBg: '#E4ECE6', inkBlack: '#15221C', inkDark: '#30443B', inkGray: '#64796F' },
+    night: { bgPage: '#101714', bgRgb: '16, 23, 20',    settingsBg: '#101714', cardBg: '#19241F', sidebarBg: '#141D19', sidebarHeaderBg: '#1B2722', pillBg: '#202E28', inkBlack: '#F1F7F3', inkDark: '#BACCC2', inkGray: '#7B9186' }
+  },
+  {
+    id: 'blue', name: '霁蓝烟雨', desc: '天青淡纸',
+    color: '#2859B8', nightColor: '#5485EE', light: 'rgba(40, 89, 184, 0.12)', shadow: 'rgba(40, 89, 184, 0.35)',
+    day:   { bgPage: '#EFF3F8', bgRgb: '239, 243, 248', settingsBg: '#F4F7FB', cardBg: '#FAFBFD', sidebarBg: '#E7EDF5', sidebarHeaderBg: '#DFE7F2', pillBg: '#E4EBF4', inkBlack: '#151E2C', inkDark: '#303E52', inkGray: '#677487' },
+    night: { bgPage: '#10141C', bgRgb: '16, 20, 28',    settingsBg: '#10141C', cardBg: '#19202D', sidebarBg: '#141A24', sidebarHeaderBg: '#1B2331', pillBg: '#212A3A', inkBlack: '#F2F5FA', inkDark: '#BDC6D6', inkGray: '#7D889B' }
+  },
+  {
+    id: 'amber', name: '琥珀古卷', desc: '羊皮暖纸',
+    color: '#B56A2B', nightColor: '#D88F4E', light: 'rgba(181, 106, 43, 0.12)', shadow: 'rgba(181, 106, 43, 0.35)',
+    day:   { bgPage: '#F5EFE4', bgRgb: '245, 239, 228', settingsBg: '#F9F5EC', cardBg: '#FFFDF8', sidebarBg: '#EFE7D9', sidebarHeaderBg: '#E8DEC9', pillBg: '#ECE3D3', inkBlack: '#241C13', inkDark: '#473A2B', inkGray: '#827361' },
+    night: { bgPage: '#181410', bgRgb: '24, 20, 16',    settingsBg: '#181410', cardBg: '#241E18', sidebarBg: '#1E1914', sidebarHeaderBg: '#27211B', pillBg: '#2E261E', inkBlack: '#FAF4EB', inkDark: '#CFC3B4', inkGray: '#918373' }
+  },
+  {
+    id: 'rose', name: '海棠胭脂', desc: '微粉玉宣',
+    color: '#B54B64', nightColor: '#DF748C', light: 'rgba(181, 75, 100, 0.12)', shadow: 'rgba(181, 75, 100, 0.35)',
+    day:   { bgPage: '#F7F0F2', bgRgb: '247, 240, 242', settingsBg: '#FAF5F6', cardBg: '#FFFDFE', sidebarBg: '#F1E8EB', sidebarHeaderBg: '#EADEE2', pillBg: '#EFE4E8', inkBlack: '#26181D', inkDark: '#4A343C', inkGray: '#846D75' },
+    night: { bgPage: '#191215', bgRgb: '25, 18, 21',    settingsBg: '#191215', cardBg: '#251B1F', sidebarBg: '#1F171A', sidebarHeaderBg: '#281E22', pillBg: '#302328', inkBlack: '#FAF2F4', inkDark: '#D1BEC4', inkGray: '#947E86' }
+  },
+  {
+    id: 'black', name: '极简水墨', desc: '纯粹极简',
+    color: '#181818', nightColor: '#E8E8E4', light: 'rgba(24, 24, 24, 0.10)', shadow: 'rgba(24, 24, 24, 0.30)',
+    day:   { bgPage: '#F2F2F2', bgRgb: '242, 242, 242', settingsBg: '#F7F7F7', cardBg: '#FFFFFF', sidebarBg: '#ECECEC', sidebarHeaderBg: '#E4E4E4', pillBg: '#E8E8E8', inkBlack: '#121212', inkDark: '#333333', inkGray: '#737373' },
+    night: { bgPage: '#0C0C0C', bgRgb: '12, 12, 12',    settingsBg: '#0C0C0C', cardBg: '#181818', sidebarBg: '#121212', sidebarHeaderBg: '#1B1B1B', pillBg: '#222222', inkBlack: '#FAFAFA', inkDark: '#C8C8C8', inkGray: '#8A8A8A' }
+  }
 ];
-let currentThemeColorId = localStorage.getItem('yyrc_theme_color_id') || 'terracotta';
-if (currentThemeColorId === 'cinnabar' || currentThemeColorId === 'blue') currentThemeColorId = 'terracotta';
+const THEME_PALETTE_STORAGE_KEY = 'yyrc_theme_palette_v2';
+let currentThemeColorId = localStorage.getItem(THEME_PALETTE_STORAGE_KEY) || 'terracotta';
+if (!PRESET_THEME_COLORS.some(c => c.id === currentThemeColorId)) currentThemeColorId = 'terracotta';
 
 function getActiveThemeColorHex() {
   const isNight = document.body && document.body.classList.contains('night');
@@ -19349,19 +20211,32 @@ function getActiveThemeColorHex() {
 function applyThemeColorStyles() {
   const isNight = document.body.classList.contains('night');
   const item = PRESET_THEME_COLORS.find(c => c.id === currentThemeColorId) || PRESET_THEME_COLORS[0];
+  const palette = isNight ? item.night : item.day;
   const activeColor = isNight ? (item.nightColor || item.color) : item.color;
   const activeSoft = isNight ? 'rgba(255, 255, 255, 0.12)' : item.light;
 
-  const root = document.documentElement;
-  const body = document.body;
+  const targets = [document.documentElement, document.body];
+  targets.forEach(el => {
+    el.style.setProperty('--bg-page', palette.bgPage);
+    el.style.setProperty('--bg-page-rgb', palette.bgRgb);
+    el.style.setProperty('--paper-bg', palette.bgPage);
+    el.style.setProperty('--settings-bg', palette.settingsBg);
+    el.style.setProperty('--card-bg', palette.cardBg);
+    el.style.setProperty('--sidebar-bg', palette.sidebarBg);
+    el.style.setProperty('--sidebar-header-bg', palette.sidebarHeaderBg);
+    el.style.setProperty('--claude-pill-bg', palette.pillBg);
+    el.style.setProperty('--ink-black', palette.inkBlack);
+    el.style.setProperty('--ink-dark', palette.inkDark);
+    el.style.setProperty('--ink-gray', palette.inkGray);
+    el.style.setProperty('--brand-blue', activeColor);
+    el.style.setProperty('--brand-blue-press', activeColor);
+    el.style.setProperty('--brand-blue-soft', activeSoft);
+    el.style.setProperty('--sound-wave-color', activeColor);
+    el.style.setProperty('--modal-input-focus', activeColor);
+  });
 
-  root.style.setProperty('--brand-blue', activeColor);
-  root.style.setProperty('--brand-blue-press', activeColor);
-  root.style.setProperty('--brand-blue-soft', activeSoft);
-
-  body.style.setProperty('--brand-blue', activeColor);
-  body.style.setProperty('--brand-blue-press', activeColor);
-  body.style.setProperty('--brand-blue-soft', activeSoft);
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute('content', palette.bgPage);
 
   if (window.AndroidBridge && window.AndroidBridge.setDesktopThemeColor) {
     try {
@@ -19370,17 +20245,376 @@ function applyThemeColorStyles() {
   }
 }
 
-function openThemeSettingsSubpage() {
-  document.getElementById('viewThemeSettings').classList.add('active');
+function openThemeSettingsSubpage(fromSidebar) {
+  const el = document.getElementById('viewThemeSettings');
+  if (el) el.classList.add('active');
   updateSettingsSummary();
+  if (fromSidebar || document.body.classList.contains('home-sidebar-open')) {
+    setTimeout(() => {
+      if (typeof closeHomeSideDrawerSilent === 'function') closeHomeSideDrawerSilent();
+    }, 340);
+  }
 }
 
 function closeThemeSettingsSubpage() {
-  document.getElementById('viewThemeSettings').classList.remove('active');
+  const el = document.getElementById('viewThemeSettings');
+  if (el) el.classList.remove('active');
   updateSettingsSummary();
 }
 
+function openPreferencesSubpage(fromSidebar) {
+  const el = document.getElementById('viewPreferencesSettings');
+  if (el) el.classList.add('active');
+  if (typeof updatePreferenceSettingsUI === 'function') updatePreferenceSettingsUI();
+  updateSettingsSummary();
+  if (fromSidebar || document.body.classList.contains('home-sidebar-open')) {
+    setTimeout(() => {
+      if (typeof closeHomeSideDrawerSilent === 'function') closeHomeSideDrawerSilent();
+    }, 340);
+  }
+}
+
+function closePreferencesSubpage() {
+  const el = document.getElementById('viewPreferencesSettings');
+  if (el) el.classList.remove('active');
+  updateSettingsSummary();
+}
+
+/* ================== 偏好设置核心功能（试听换全曲、自动展开播放页、歌词翻译、常亮、备份恢复） ================== */
+const PREF_KEY_TRIAL_FALLBACK = 'lingxi_pref_trial_fallback';
+const PREF_KEY_AUTO_OPEN_PLAYER = 'lingxi_pref_auto_open_player';
+const PREF_KEY_LYRIC_TRANS = 'lingxi_pref_lyric_trans';
+const PREF_KEY_KEEP_SCREEN_ON = 'lingxi_pref_keep_screen_on';
+
+let prefTrialFallbackEnabled = localStorage.getItem(PREF_KEY_TRIAL_FALLBACK) !== 'false';
+let prefAutoOpenPlayerEnabled = localStorage.getItem(PREF_KEY_AUTO_OPEN_PLAYER) !== 'false';
+let prefLyricTransEnabled = localStorage.getItem(PREF_KEY_LYRIC_TRANS) !== 'false';
+let prefKeepScreenOnEnabled = localStorage.getItem(PREF_KEY_KEEP_SCREEN_ON) === 'true';
+let playerScreenWakeLock = null;
+
+function isAutoTrialFallbackEnabled() {
+  return !!prefTrialFallbackEnabled;
+}
+
+function isAutoOpenPlayerOnTapEnabled() {
+  return !!prefAutoOpenPlayerEnabled;
+}
+
+function maybeAutoOpenPlayerOnSongTap() {
+  if (isAutoOpenPlayerOnTapEnabled() && typeof openPlayerFull === 'function') {
+    openPlayerFull();
+  }
+}
+
+function isLyricTranslationEnabled() {
+  return !!prefLyricTransEnabled;
+}
+
+function isKeepScreenOnEnabled() {
+  return !!prefKeepScreenOnEnabled;
+}
+
+function updatePreferenceSettingsUI() {
+  const trialToggle = document.getElementById('prefTrialFallbackToggle');
+  const trialDesc = document.getElementById('prefTrialFallbackDesc');
+  if (trialToggle) trialToggle.classList.toggle('active', prefTrialFallbackEnabled);
+  if (trialDesc) {
+    trialDesc.textContent = prefTrialFallbackEnabled
+      ? '检测到 30 秒试听残片时自动跨源匹配完整版，防止中途切歌'
+      : '关闭后保留原平台音频流直接播放，不对试听片段做跨源替换';
+  }
+
+  const autoOpenToggle = document.getElementById('prefAutoOpenPlayerToggle');
+  const autoOpenDesc = document.getElementById('prefAutoOpenPlayerDesc');
+  if (autoOpenToggle) autoOpenToggle.classList.toggle('active', prefAutoOpenPlayerEnabled);
+  if (autoOpenDesc) {
+    autoOpenDesc.textContent = prefAutoOpenPlayerEnabled
+      ? '点击列表歌曲播放时自动展开全屏播放页，方便随时查看歌词'
+      : '关闭后点歌仅在底部播控栏播放，留在当前歌单列表继续浏览';
+  }
+
+  const lyricTransToggle = document.getElementById('prefLyricTransToggle');
+  const lyricTransDesc = document.getElementById('prefLyricTransDesc');
+  if (lyricTransToggle) lyricTransToggle.classList.toggle('active', prefLyricTransEnabled);
+  if (lyricTransDesc) {
+    lyricTransDesc.textContent = prefLyricTransEnabled
+      ? '外语歌词附带中文译文时自动同步展示双语内容，方便理解词意'
+      : '关闭后仅显示原语种歌词正文，隐藏外语歌曲附带的中文翻译';
+  }
+  if (document.body) {
+    document.body.classList.toggle('hide-lyric-trans', !prefLyricTransEnabled);
+  }
+
+  const keepScreenToggle = document.getElementById('prefKeepScreenOnToggle');
+  const keepScreenDesc = document.getElementById('prefKeepScreenOnDesc');
+  if (keepScreenToggle) keepScreenToggle.classList.toggle('active', prefKeepScreenOnEnabled);
+  if (keepScreenDesc) {
+    keepScreenDesc.textContent = prefKeepScreenOnEnabled
+      ? '停留在全屏播放页欣赏歌词或唱片时保持屏幕常亮，退出后恢复'
+      : '关闭后跟随系统默认息屏策略，全屏播放页不再额外保持常亮';
+  }
+}
+
+function toggleTrialFallbackSetting() {
+  prefTrialFallbackEnabled = !prefTrialFallbackEnabled;
+  try { localStorage.setItem(PREF_KEY_TRIAL_FALLBACK, prefTrialFallbackEnabled ? 'true' : 'false'); } catch (e) {}
+  updatePreferenceSettingsUI();
+  toast(prefTrialFallbackEnabled ? '已开启试听片段自动换全曲' : '已关闭试听片段自动换全曲');
+}
+
+function toggleAutoOpenPlayerSetting() {
+  prefAutoOpenPlayerEnabled = !prefAutoOpenPlayerEnabled;
+  try { localStorage.setItem(PREF_KEY_AUTO_OPEN_PLAYER, prefAutoOpenPlayerEnabled ? 'true' : 'false'); } catch (e) {}
+  updatePreferenceSettingsUI();
+  toast(prefAutoOpenPlayerEnabled ? '点歌后将自动展开播放页' : '点歌后将留在当前列表播放');
+}
+
+function toggleLyricTranslationSetting() {
+  prefLyricTransEnabled = !prefLyricTransEnabled;
+  try { localStorage.setItem(PREF_KEY_LYRIC_TRANS, prefLyricTransEnabled ? 'true' : 'false'); } catch (e) {}
+  updatePreferenceSettingsUI();
+  toast(prefLyricTransEnabled ? '已开启外语歌词翻译显示' : '已关闭外语歌词翻译显示');
+}
+
+async function syncPlayerScreenWakeLock() {
+  const playerEl = document.getElementById('viewPlayerFull');
+  const shouldKeepOn = !!(prefKeepScreenOnEnabled && playerEl && playerEl.classList.contains('active') && !document.hidden);
+
+  if (window.AndroidBridge && typeof window.AndroidBridge.setKeepScreenOn === 'function') {
+    try { window.AndroidBridge.setKeepScreenOn(shouldKeepOn); } catch (e) {}
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+    if (shouldKeepOn) {
+      if (!playerScreenWakeLock) {
+        try {
+          playerScreenWakeLock = await navigator.wakeLock.request('screen');
+          if (playerScreenWakeLock && typeof playerScreenWakeLock.addEventListener === 'function') {
+            playerScreenWakeLock.addEventListener('release', () => {
+              playerScreenWakeLock = null;
+            });
+          }
+        } catch (e) {}
+      }
+    } else if (playerScreenWakeLock) {
+      try { await playerScreenWakeLock.release(); } catch (e) {}
+      playerScreenWakeLock = null;
+    }
+  }
+}
+
+function toggleKeepScreenOnSetting() {
+  prefKeepScreenOnEnabled = !prefKeepScreenOnEnabled;
+  try { localStorage.setItem(PREF_KEY_KEEP_SCREEN_ON, prefKeepScreenOnEnabled ? 'true' : 'false'); } catch (e) {}
+  updatePreferenceSettingsUI();
+  syncPlayerScreenWakeLock();
+  toast(prefKeepScreenOnEnabled ? '已开启播放页屏幕常亮' : '已恢复系统默认息屏');
+}
+
+if (typeof document !== 'undefined' && !window._lingxiWakeLockListenerBound) {
+  window._lingxiWakeLockListenerBound = true;
+  document.addEventListener('visibilitychange', () => {
+    syncPlayerScreenWakeLock();
+  });
+}
+
+function openLibraryBackupModal() {
+  const overlay = document.getElementById('libraryBackupModal');
+  if (overlay) overlay.classList.add('active');
+}
+
+function closeLibraryBackupModal(e) {
+  if (!e || e.target === e.currentTarget) {
+    const overlay = document.getElementById('libraryBackupModal');
+    if (overlay) overlay.classList.remove('active');
+  }
+}
+
+function exportFullLibraryBackup() {
+  closeLibraryBackupModal();
+  try {
+    const albumsToSave = (VINYL_ALBUMS || []).filter(alb => alb && (!alb.isOnlineNetease || alb.isCollected === true));
+    const payload = {
+      app: 'lingxi-music',
+      backupVersion: 2,
+      exportedAt: new Date().toISOString(),
+      songs: Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS : [],
+      albums: albumsToSave,
+      playHistory: (typeof getMinePlayHistoryList === 'function') ? getMinePlayHistoryList() : [],
+      downloadHistory: (typeof getMineDownloadHistoryList === 'function') ? getMineDownloadHistoryList() : [],
+      searchHistory: Array.isArray(searchHistory) ? searchHistory : [],
+      listenSeconds: (typeof getMineListenSeconds === 'function') ? getMineListenSeconds() : 0
+    };
+    const jsonStr = JSON.stringify(payload, null, 2);
+
+    if (window.AndroidBridge && typeof window.AndroidBridge.backupLibraryToFile === 'function') {
+      window.AndroidBridge.backupLibraryToFile(jsonStr);
+      toast(`已导出完整备份至 Music 目录 (${payload.songs.length} 首歌曲)`);
+      return;
+    }
+
+    const now = new Date();
+    const ymd = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+    const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lingxi-music-backup-${ymd}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 300);
+    toast(`已导出曲库完整备份 (${payload.songs.length} 首歌曲)`);
+  } catch (e) {
+    console.warn('Export full backup failed:', e);
+    toast('导出备份失败，请稍后重试');
+  }
+}
+
+function triggerLibraryBackupImport() {
+  closeLibraryBackupModal();
+  const input = document.getElementById('libraryBackupFileInput');
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
+function applyRestoredLibraryBackup(data) {
+  if (!data || typeof data !== 'object') return;
+  if (Array.isArray(data.songs)) {
+    ALL_LIBRARY_SONGS = data.songs.filter(s => s && s.title);
+  }
+  if (Array.isArray(data.albums) && data.albums.length > 0) {
+    VINYL_ALBUMS = data.albums.filter(a => a && a.title);
+  }
+  if (VINYL_ALBUMS[0]) {
+    VINYL_ALBUMS[0].songs = ALL_LIBRARY_SONGS;
+  }
+  if (VINYL_ALBUMS[1]) {
+    VINYL_ALBUMS[1].songs = ALL_LIBRARY_SONGS.filter(s => s.isFav);
+  }
+  if (Array.isArray(data.playHistory)) {
+    try { localStorage.setItem('lingxi_play_history', JSON.stringify(data.playHistory.slice(0, 100))); } catch (e) {}
+  }
+  if (Array.isArray(data.downloadHistory)) {
+    try { localStorage.setItem('lingxi_download_history', JSON.stringify(data.downloadHistory.slice(0, 100))); } catch (e) {}
+  }
+  if (Array.isArray(data.searchHistory)) {
+    searchHistory = data.searchHistory.slice(0, 30);
+    try { localStorage.setItem('yyrc_search_history', JSON.stringify(searchHistory)); } catch (e) {}
+  }
+  if (typeof data.listenSeconds === 'number' && data.listenSeconds >= 0) {
+    try { localStorage.setItem('lingxi_listen_seconds', String(Math.floor(data.listenSeconds))); } catch (e) {}
+  }
+  if (typeof persistData === 'function') persistData();
+  if (typeof renderVinylDiscs === 'function') renderVinylDiscs();
+  if (typeof renderLibraryAlbumPills === 'function') renderLibraryAlbumPills();
+  if (typeof renderSongList === 'function') renderSongList();
+  if (typeof renderMinePage === 'function') renderMinePage();
+  if (typeof renderPlaylistSquare === 'function') renderPlaylistSquare();
+  if (typeof updateUI === 'function') updateUI();
+  updatePreferenceSettingsUI();
+  toast(`已成功恢复 ${ALL_LIBRARY_SONGS.length} 首曲库歌曲`);
+}
+
+function handleLibraryBackupImport(event) {
+  const file = event && event.target && event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const parsed = JSON.parse(String(ev.target && ev.target.result || ''));
+      const songCount = Array.isArray(parsed.songs) ? parsed.songs.length : 0;
+      const albumCount = Array.isArray(parsed.albums) ? parsed.albums.length : 0;
+      if (!parsed || (!Array.isArray(parsed.songs) && !Array.isArray(parsed.albums))) {
+        toast('所选文件不是有效的灵犀音乐备份');
+        return;
+      }
+      openUniversalConfirm({
+        title: '恢复曲库备份',
+        desc: `检测到备份包含 ${songCount} 首歌曲与 ${albumCount} 个歌单。恢复将覆盖当前本地曲库与歌单，确定继续吗？`,
+        confirmText: '确认恢复',
+        isDanger: false,
+        onConfirm: () => {
+          applyRestoredLibraryBackup(parsed);
+        }
+      });
+    } catch (e) {
+      toast('备份文件解析失败，请检查 JSON 格式');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function initPreferenceSettings() {
+  updatePreferenceSettingsUI();
+  syncPlayerScreenWakeLock();
+}
+
 let currentAppFont = localStorage.getItem('yyrc_app_font') || 'lxgw';
+let currentAppFontScale = parseFloat(localStorage.getItem('yyrc_font_scale') || '1') || 1;
+if (currentAppFontScale < 0.85 || currentAppFontScale > 1.25) currentAppFontScale = 1;
+
+function updateAppFontScale(val, persist = true) {
+  let scale = parseFloat(val);
+  if (isNaN(scale)) scale = 1;
+  scale = Math.max(0.85, Math.min(1.25, Math.round(scale * 20) / 20));
+  currentAppFontScale = scale;
+
+  document.documentElement.style.setProperty('--app-font-scale', String(scale));
+  if (document.body) document.body.style.setProperty('--app-font-scale', String(scale));
+
+  if (persist) {
+    try {
+      localStorage.setItem('yyrc_font_scale', scale.toFixed(2));
+    } catch (e) {}
+  }
+
+  const slider = document.getElementById('app-font-scale-slider');
+  if (slider) slider.value = scale.toFixed(2);
+
+  const display = document.getElementById('font-scale-display');
+  if (display) display.textContent = Math.round(scale * 100) + '%';
+
+  const totalSteps = 8;
+  const currStep = Math.max(0, Math.min(totalSteps, Math.round((scale - 0.85) / 0.05)));
+
+  const segLeft = document.getElementById('font-scale-seg-left');
+  const segRight = document.getElementById('font-scale-seg-right');
+  const thumb = document.getElementById('font-scale-thumb');
+
+  if (currStep === 0) {
+    if (segLeft) { segLeft.style.display = 'none'; segLeft.style.width = '0px'; }
+    if (segRight) { segRight.style.display = 'block'; segRight.style.left = '12px'; segRight.style.right = '0px'; }
+    if (thumb) thumb.style.left = '6px';
+  } else if (currStep === totalSteps) {
+    if (segLeft) { segLeft.style.display = 'block'; segLeft.style.width = 'calc(100% - 12px)'; }
+    if (segRight) segRight.style.display = 'none';
+    if (thumb) thumb.style.left = 'calc(100% - 6px)';
+  } else {
+    const ratio = '(' + currStep + ' / ' + totalSteps + ')';
+    if (segLeft) { segLeft.style.display = 'block'; segLeft.style.width = 'calc((100% - 12px) * ' + ratio + ')'; }
+    if (segRight) { segRight.style.display = 'block'; segRight.style.left = 'calc((100% - 12px) * ' + ratio + ' + 12px)'; segRight.style.right = '0px'; }
+    if (thumb) thumb.style.left = 'calc((100% - 12px) * ' + ratio + ' + 6px)';
+  }
+
+  const ticks = document.querySelectorAll('#font-scale-ticks .custom-tts-tick');
+  ticks.forEach((tick, idx) => {
+    const isLeft = idx < currStep;
+    tick.classList.toggle('filled', isLeft);
+    const posExpr = 'calc((100% - 12px) * (' + (idx + 0.5) + ' / ' + totalSteps + ')' + (isLeft ? '' : ' + 12px') + ')';
+    tick.style.left = posExpr;
+  });
+}
+
+function resetAppFontScale() {
+  if (Math.abs(currentAppFontScale - 1) < 0.001) return;
+  updateAppFontScale(1, true);
+  toast('已恢复默认字体大小');
+}
 
 function applyAppFont(fontKey) {
   currentAppFont = fontKey || 'lxgw';
@@ -19419,12 +20653,20 @@ function selectAppFont(fontKey, rowEl) {
   localStorage.setItem('yyrc_app_font', fontKey);
 
   applyAppFont(fontKey);
+  syncAppearanceVisualPickers();
+  updateAppFontScale(currentAppFontScale, false);
 
   setTimeout(() => {
     const overlay = document.getElementById('font-modal-overlay');
     if (overlay) overlay.classList.remove('active');
   }, 120);
   toast('已切换字体为 ' + (fontKey === 'system' ? '系统自带' : '霞鹜文楷'));
+}
+
+function syncAppearanceVisualPickers() {
+  document.querySelectorAll('#appearanceThemeGrid .theme-palette-option').forEach(btn => {
+    btn.classList.toggle('selected', btn.getAttribute('data-color-id') === currentThemeColorId);
+  });
 }
 
 function updateSettingsSummary() {
@@ -19434,9 +20676,28 @@ function updateSettingsSummary() {
   const sumEl = document.getElementById('themeSettingsSummary');
   if (sumEl) sumEl.textContent = `${modeText} - ${cInfo.name}`;
 
+  const themeDisp = document.getElementById('main-theme-display');
+  if (themeDisp) themeDisp.textContent = modeText;
+
+  const colorDisp = document.getElementById('main-theme-color-display');
+  if (colorDisp) colorDisp.textContent = cInfo.name;
+
   const fontDisp = document.getElementById('main-font-display');
   if (fontDisp) fontDisp.textContent = (currentAppFont === 'system' ? '系统自带' : '霞鹜文楷');
+
+  syncAppearanceVisualPickers();
+  updateAppFontScale(currentAppFontScale, false);
+
   if (typeof updateDefaultHomeTabUI === 'function') updateDefaultHomeTabUI();
+  if (typeof updateQualityDescText === 'function') updateQualityDescText();
+  if (typeof updateSleepTimerUI === 'function') updateSleepTimerUI();
+  if (typeof updateApiDescText === 'function') updateApiDescText();
+  if (typeof updateVideoAutoPauseUI === 'function') updateVideoAutoPauseUI();
+  if (typeof updateCoverDisplayToggleUI === 'function') updateCoverDisplayToggleUI();
+  if (typeof updateDesktopLyricsUI === 'function') updateDesktopLyricsUI();
+  if (typeof updateLyricOffsetSettingUI === 'function') updateLyricOffsetSettingUI();
+  if (typeof updateCacheStorageDisplay === 'function') updateCacheStorageDisplay();
+  if (typeof updateDynamicAppVersion === 'function') updateDynamicAppVersion();
 }
 
 function openColorModal() {
@@ -19524,7 +20785,7 @@ function selectThemeColor(colorId, colorHex, nameText, rowEl, notify = true) {
   }
 
   currentThemeColorId = colorId;
-  localStorage.setItem('yyrc_theme_color_id', colorId);
+  localStorage.setItem(THEME_PALETTE_STORAGE_KEY, colorId);
 
   applyThemeColorStyles();
 
@@ -19545,12 +20806,14 @@ function initThemeSettings() {
   currentThemeMode = savedMode;
   applyThemeMode();
 
-  let savedColorId = localStorage.getItem('yyrc_theme_color_id') || 'blue';
-  if (savedColorId === 'cinnabar') savedColorId = 'blue';
+  let savedColorId = localStorage.getItem(THEME_PALETTE_STORAGE_KEY) || 'terracotta';
   const cInfo = PRESET_THEME_COLORS.find(c => c.id === savedColorId) || PRESET_THEME_COLORS[0];
   selectThemeColor(cInfo.id, cInfo.color, cInfo.name, null, false);
   applyThemeColorStyles();
   applyAppFont(currentAppFont);
+  updateAppFontScale(currentAppFontScale, false);
+  syncAppearanceVisualPickers();
+  initPreferenceSettings();
   updateSettingsSummary();
 }
 
@@ -19622,7 +20885,7 @@ function copyExportedText() {
   }
 }
 
-/* ================== 动态歌单右上角下拉菜单 ================== */
+/* ================== 动态歌单右上角下拉菜单（1:1 统一 .square-nav-menu 规范） ================== */
 function renderPlaylistCornerMenu() {
   const alb = VINYL_ALBUMS[activeRadioIndex];
   const menu = document.getElementById('playlistCornerMenu');
@@ -19630,59 +20893,58 @@ function renderPlaylistCornerMenu() {
 
   if (alb.id === 'alb_local') {
     menu.innerHTML = `
-      <div class="popup-menu-item" onclick="closePlaylistMenu(); scanDeviceLocalMusic();">
-        <div class="popup-item-icon">
-          <svg viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-        </div>
-        <span class="popup-item-text">扫描手机本地音频</span>
+      <div class="square-nav-option has-leading-icon ripple-btn" onclick="closePlaylistMenu(); scanDeviceLocalMusic();">
+        <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span class="square-nav-option-text">扫描手机本地音频</span>
       </div>
-      <div class="popup-menu-item" onclick="closePlaylistMenu(); triggerFileImport();">
-        <div class="popup-item-icon">
-          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        </div>
-        <span class="popup-item-text">导入本地音频文件</span>
+      <div class="square-nav-option has-leading-icon ripple-btn" onclick="closePlaylistMenu(); triggerFileImport();">
+        <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="square-nav-option-text">导入本地音频文件</span>
       </div>
-      <div class="popup-menu-item" onclick="closePlaylistMenu(); exportCurrentPlaylistText();">
-        <div class="popup-item-icon">
-          <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-        </div>
-        <span class="popup-item-text">导出歌单文本</span>
+      <div class="square-nav-option has-leading-icon ripple-btn" onclick="closePlaylistMenu(); exportCurrentPlaylistText();">
+        <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        <span class="square-nav-option-text">导出歌单文本</span>
       </div>
-      <div class="popup-menu-item" onclick="closePlaylistMenu(); clearLocalSongs();">
-        <div class="popup-item-icon" style="color: var(--brand-red);">
-          <svg viewBox="0 0 24 24" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-        </div>
-        <span class="popup-item-text" style="color: var(--brand-red);">清空本地列表</span>
+      <div class="square-nav-divider"></div>
+      <div class="square-nav-option has-leading-icon is-danger ripple-btn" onclick="closePlaylistMenu(); clearLocalSongs();">
+        <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        <span class="square-nav-option-text">清空本地列表</span>
       </div>
     `;
   } else if (alb.id === 'alb_all' || alb.id === 'alb_fav' || alb.hasRose) {
     menu.innerHTML = `
-      <div class="popup-menu-item" onclick="closePlaylistMenu(); exportCurrentPlaylistText();">
-        <div class="popup-item-icon">
-          <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-        </div>
-        <span class="popup-item-text">导出歌单文本</span>
+      <div class="square-nav-option has-leading-icon ripple-btn" onclick="closePlaylistMenu(); exportCurrentPlaylistText();">
+        <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        <span class="square-nav-option-text">导出歌单文本</span>
       </div>
+    `;
+  } else if (alb.isOnlineNetease) {
+    menu.innerHTML = `
+      <div class="square-nav-option has-leading-icon ripple-btn" onclick="closePlaylistMenu(); exportCurrentPlaylistText();">
+        <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        <span class="square-nav-option-text">导出歌单文本</span>
+      </div>
+      ${alb.isCollected ? `
+      <div class="square-nav-divider"></div>
+      <div class="square-nav-option has-leading-icon is-danger ripple-btn" onclick="handleDeletePlaylistMenu()">
+        <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        <span class="square-nav-option-text">移除收藏</span>
+      </div>` : ''}
     `;
   } else {
     menu.innerHTML = `
-      <div class="popup-menu-item" onclick="handleEditPlaylistMenu()">
-        <div class="popup-item-icon">
-          <svg viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
-        </div>
-        <span class="popup-item-text">编辑歌单</span>
+      <div class="square-nav-option has-leading-icon ripple-btn" onclick="handleEditPlaylistMenu()">
+        <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+        <span class="square-nav-option-text">编辑歌单</span>
       </div>
-      <div class="popup-menu-item" onclick="closePlaylistMenu(); exportCurrentPlaylistText();">
-        <div class="popup-item-icon">
-          <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-        </div>
-        <span class="popup-item-text">导出歌单文本</span>
+      <div class="square-nav-option has-leading-icon ripple-btn" onclick="closePlaylistMenu(); exportCurrentPlaylistText();">
+        <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        <span class="square-nav-option-text">导出歌单文本</span>
       </div>
-      <div class="popup-menu-item" onclick="handleDeletePlaylistMenu()">
-        <div class="popup-item-icon" style="color: var(--brand-red);">
-          <svg viewBox="0 0 24 24" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-        </div>
-        <span class="popup-item-text" style="color: var(--brand-red);">删除歌单</span>
+      <div class="square-nav-divider"></div>
+      <div class="square-nav-option has-leading-icon is-danger ripple-btn" onclick="handleDeletePlaylistMenu()">
+        <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        <span class="square-nav-option-text">删除歌单</span>
       </div>
     `;
   }
@@ -19715,13 +20977,19 @@ function togglePlaylistMenu(e) {
   renderPlaylistCornerMenu();
   const menu = document.getElementById('playlistCornerMenu');
   const backdrop = document.getElementById('playlistMenuBackdrop');
-  const isAct = menu.classList.contains('active');
+  if (!menu) return;
+  menu.style.top = '';
+  menu.style.right = '';
+  const isAct = menu.classList.contains('active') || menu.classList.contains('open');
   menu.classList.toggle('active', !isAct);
-  backdrop.classList.toggle('active', !isAct);
+  menu.classList.toggle('open', !isAct);
+  if (backdrop) backdrop.classList.toggle('active', !isAct);
 }
 function closePlaylistMenu() {
-  document.getElementById('playlistCornerMenu').classList.remove('active');
-  document.getElementById('playlistMenuBackdrop').classList.remove('active');
+  const menu = document.getElementById('playlistCornerMenu');
+  const backdrop = document.getElementById('playlistMenuBackdrop');
+  if (menu) menu.classList.remove('active', 'open');
+  if (backdrop) backdrop.classList.remove('active');
 }
 
 /* 独立歌单编辑逻辑（移植自歌单.html） */
@@ -20759,7 +22027,9 @@ function playMineSongFromList(listType, idx) {
   if (typeof playSongAtQueue === 'function') {
     playSongAtQueue(idx);
   }
-  if (typeof openPlayerFull === 'function') {
+  if (typeof maybeAutoOpenPlayerOnSongTap === 'function') {
+    maybeAutoOpenPlayerOnSongTap();
+  } else if (typeof openPlayerFull === 'function') {
     openPlayerFull();
   }
 }
@@ -22247,6 +23517,7 @@ function openPlayerFull(options) {
     playerEl.classList.add('active');
   }
   document.body.classList.add('in-player-full');
+  if (typeof syncPlayerScreenWakeLock === 'function') syncPlayerScreenWakeLock();
   if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
   if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
     try { window.AndroidBridge.setSystemBarsDarkBackground(true); } catch(e) {}
@@ -22335,6 +23606,7 @@ function closePlayerFull(exitDirection) {
     player.classList.remove('active');
   }
   document.body.classList.remove('in-player-full');
+  if (typeof syncPlayerScreenWakeLock === 'function') syncPlayerScreenWakeLock();
   if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
   if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
     try {
@@ -25098,9 +26370,25 @@ function closeHomeSideDrawer() {
   document.body.classList.remove('home-sidebar-open');
 }
 
+function closeHomeSideDrawerSilent() {
+  const drawer = document.getElementById('homeSideDrawer');
+  const backdrop = document.getElementById('homeSideDrawerBackdrop');
+  if (drawer) drawer.style.transition = 'none';
+  if (backdrop) backdrop.style.transition = 'none';
+  if (drawer) drawer.classList.remove('open');
+  if (backdrop) backdrop.classList.remove('open');
+  document.body.classList.remove('home-sidebar-open');
+  if (drawer) void drawer.offsetWidth;
+  requestAnimationFrame(() => {
+    if (drawer) drawer.style.transition = '';
+    if (backdrop) backdrop.style.transition = '';
+  });
+}
+
 function handleSystemBack() {
   const sideDrawer = document.getElementById('homeSideDrawer');
-  if (sideDrawer && sideDrawer.classList.contains('open')) {
+  const activeSettingsSub = document.querySelector('#viewThemeSettings.active, #viewPreferencesSettings.active');
+  if (sideDrawer && sideDrawer.classList.contains('open') && !activeSettingsSub) {
     closeHomeSideDrawer();
     return;
   }
@@ -25135,12 +26423,14 @@ function handleSystemBack() {
   const configM = document.getElementById('apiConfigModal');
   const customApiM = document.getElementById('customApiModal');
   const updateModal = document.getElementById('appUpdateModal');
+  const backupModal = document.getElementById('libraryBackupModal');
   const chooseModal = document.getElementById('choosePlaylistModal');
   const menu = document.getElementById('songMenuOverlay');
   const playlistMenu = document.getElementById('playlistCornerMenu');
   const drawer = document.getElementById('playlistDrawer');
   const fullP = document.getElementById('viewPlayerFull');
   const themeP = document.getElementById('viewThemeSettings');
+  const prefP = document.getElementById('viewPreferencesSettings');
   const searchP = document.getElementById('viewSearchFull');
   const editP = document.getElementById('viewEditPlaylist');
   const detailP = document.getElementById('viewPlaylistDetail');
@@ -25172,11 +26462,15 @@ function handleSystemBack() {
   else if (customApiM && customApiM.classList.contains('active')) closeCustomApiModal();
   else if (configM && configM.classList.contains('active')) closeApiConfigModal();
   else if (updateModal && updateModal.classList.contains('active')) closeAppUpdateModalDirect();
+  else if (backupModal && backupModal.classList.contains('active')) {
+    if (typeof closeLibraryBackupModal === 'function') closeLibraryBackupModal();
+  }
   else if (chooseModal && chooseModal.classList.contains('active')) chooseModal.classList.remove('active');
   else if (menu && menu.classList.contains('active')) closeSongMenu();
   else if (playlistMenu && playlistMenu.classList.contains('active')) closePlaylistMenu();
   else if (drawer && drawer.classList.contains('open')) closePlaylistDrawer();
   else if (fullP && fullP.classList.contains('active')) handleHeaderBackClick();
+  else if (prefP && prefP.classList.contains('active')) closePreferencesSubpage();
   else if (themeP && themeP.classList.contains('active')) closeThemeSettingsSubpage();
   else if (searchP && searchP.classList.contains('active')) closeSearchView();
   else if (editP && editP.classList.contains('active')) closeEditPlaylistPage();
@@ -25299,7 +26593,7 @@ let currentThemeMode = localStorage.getItem('yyrc_theme_mode') || 'auto'; // 'au
 function applyThemeMode() {
   const isSystemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   let effectiveDark = false;
-  if (currentThemeMode === 'auto') {
+  if (currentThemeMode === 'auto' || currentThemeMode === 'system') {
     effectiveDark = isSystemDark;
   } else if (currentThemeMode === 'dark') {
     effectiveDark = true;
@@ -25374,6 +26668,11 @@ function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
   if (themeView && themeView.classList.contains('active')) {
     dismissedAny = true;
     if (typeof closeThemeSettingsSubpage === 'function') closeThemeSettingsSubpage();
+  }
+  const prefView = document.getElementById('viewPreferencesSettings');
+  if (prefView && prefView.classList.contains('active')) {
+    dismissedAny = true;
+    if (typeof closePreferencesSubpage === 'function') closePreferencesSubpage();
   }
   return dismissedAny;
 }
@@ -26075,8 +27374,8 @@ function checkFirstLaunchTutorial() {
 window.addEventListener('load', () => {
   checkFirstLaunchTutorial();
   if (typeof initProgressBarDrag === 'function') initProgressBarDrag();
-  if (defaultHomeTab === 'library' && typeof switchBottomTab === 'function') {
-    switchBottomTab('library');
+  if ((defaultHomeTab === 'library' || defaultHomeTab === 'square' || defaultHomeTab === 'settings') && typeof switchBottomTab === 'function') {
+    switchBottomTab(defaultHomeTab);
   }
   if (typeof updateDefaultHomeTabUI === 'function') updateDefaultHomeTabUI();
   if (typeof updateLyricOffsetSettingUI === 'function') updateLyricOffsetSettingUI();
@@ -26153,6 +27452,7 @@ window.addEventListener('load', () => {
       const fullP = document.getElementById('viewPlayerFull');
       const searchP = document.getElementById('viewSearchFull');
       const themeP = document.getElementById('viewThemeSettings');
+      const prefP = document.getElementById('viewPreferencesSettings');
       const detailP = document.getElementById('viewPlaylistDetail');
       const editP = document.getElementById('viewEditPlaylist');
       if (
@@ -26162,6 +27462,7 @@ window.addEventListener('load', () => {
         (fullP && fullP.classList.contains('active')) ||
         (searchP && searchP.classList.contains('active')) ||
         (themeP && themeP.classList.contains('active')) ||
+        (prefP && prefP.classList.contains('active')) ||
         (detailP && detailP.classList.contains('active')) ||
         (editP && editP.classList.contains('active'))
       ) {

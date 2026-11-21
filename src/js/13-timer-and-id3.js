@@ -329,9 +329,25 @@ function closeHomeSideDrawer() {
   document.body.classList.remove('home-sidebar-open');
 }
 
+function closeHomeSideDrawerSilent() {
+  const drawer = document.getElementById('homeSideDrawer');
+  const backdrop = document.getElementById('homeSideDrawerBackdrop');
+  if (drawer) drawer.style.transition = 'none';
+  if (backdrop) backdrop.style.transition = 'none';
+  if (drawer) drawer.classList.remove('open');
+  if (backdrop) backdrop.classList.remove('open');
+  document.body.classList.remove('home-sidebar-open');
+  if (drawer) void drawer.offsetWidth;
+  requestAnimationFrame(() => {
+    if (drawer) drawer.style.transition = '';
+    if (backdrop) backdrop.style.transition = '';
+  });
+}
+
 function handleSystemBack() {
   const sideDrawer = document.getElementById('homeSideDrawer');
-  if (sideDrawer && sideDrawer.classList.contains('open')) {
+  const activeSettingsSub = document.querySelector('#viewThemeSettings.active, #viewPreferencesSettings.active');
+  if (sideDrawer && sideDrawer.classList.contains('open') && !activeSettingsSub) {
     closeHomeSideDrawer();
     return;
   }
@@ -366,12 +382,14 @@ function handleSystemBack() {
   const configM = document.getElementById('apiConfigModal');
   const customApiM = document.getElementById('customApiModal');
   const updateModal = document.getElementById('appUpdateModal');
+  const backupModal = document.getElementById('libraryBackupModal');
   const chooseModal = document.getElementById('choosePlaylistModal');
   const menu = document.getElementById('songMenuOverlay');
   const playlistMenu = document.getElementById('playlistCornerMenu');
   const drawer = document.getElementById('playlistDrawer');
   const fullP = document.getElementById('viewPlayerFull');
   const themeP = document.getElementById('viewThemeSettings');
+  const prefP = document.getElementById('viewPreferencesSettings');
   const searchP = document.getElementById('viewSearchFull');
   const editP = document.getElementById('viewEditPlaylist');
   const detailP = document.getElementById('viewPlaylistDetail');
@@ -403,11 +421,15 @@ function handleSystemBack() {
   else if (customApiM && customApiM.classList.contains('active')) closeCustomApiModal();
   else if (configM && configM.classList.contains('active')) closeApiConfigModal();
   else if (updateModal && updateModal.classList.contains('active')) closeAppUpdateModalDirect();
+  else if (backupModal && backupModal.classList.contains('active')) {
+    if (typeof closeLibraryBackupModal === 'function') closeLibraryBackupModal();
+  }
   else if (chooseModal && chooseModal.classList.contains('active')) chooseModal.classList.remove('active');
   else if (menu && menu.classList.contains('active')) closeSongMenu();
   else if (playlistMenu && playlistMenu.classList.contains('active')) closePlaylistMenu();
   else if (drawer && drawer.classList.contains('open')) closePlaylistDrawer();
   else if (fullP && fullP.classList.contains('active')) handleHeaderBackClick();
+  else if (prefP && prefP.classList.contains('active')) closePreferencesSubpage();
   else if (themeP && themeP.classList.contains('active')) closeThemeSettingsSubpage();
   else if (searchP && searchP.classList.contains('active')) closeSearchView();
   else if (editP && editP.classList.contains('active')) closeEditPlaylistPage();
@@ -530,7 +552,7 @@ let currentThemeMode = localStorage.getItem('yyrc_theme_mode') || 'auto'; // 'au
 function applyThemeMode() {
   const isSystemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   let effectiveDark = false;
-  if (currentThemeMode === 'auto') {
+  if (currentThemeMode === 'auto' || currentThemeMode === 'system') {
     effectiveDark = isSystemDark;
   } else if (currentThemeMode === 'dark') {
     effectiveDark = true;
@@ -605,6 +627,11 @@ function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
   if (themeView && themeView.classList.contains('active')) {
     dismissedAny = true;
     if (typeof closeThemeSettingsSubpage === 'function') closeThemeSettingsSubpage();
+  }
+  const prefView = document.getElementById('viewPreferencesSettings');
+  if (prefView && prefView.classList.contains('active')) {
+    dismissedAny = true;
+    if (typeof closePreferencesSubpage === 'function') closePreferencesSubpage();
   }
   return dismissedAny;
 }

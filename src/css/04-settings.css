@@ -619,19 +619,20 @@ body.night .mine-empty-hint {
 }
 
 .settings-group-header, .sub-group-header, .subpage-group-title-standard {
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 500;
   color: #4A4946;
-  letter-spacing: 0.2px;
-  margin: 2px 0 -5px 14px;
+  letter-spacing: 0.15px;
+  margin: 4px 4px -4px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
 }
 body.night .settings-group-header,
 body.night .sub-group-header,
 body.night .subpage-group-title-standard {
-  color: #97958D;
+  color: #C8C7C2;
 }
 
 /* 发现页真实弹性下拉刷新交互指示器 */
@@ -739,7 +740,11 @@ body.night .subpage-group-title-standard {
   color: var(--ink-black);
   flex-shrink: 0;
 }
-.item-icon-wrap svg { width: 21px; height: 21px; stroke-width: 1.5; stroke: currentColor; fill: none; }
+.item-icon-wrap svg { width: 21px; height: 21px; stroke-width: 1.5; stroke: currentColor; fill: none; display: block; flex-shrink: 0; }
+body.night .item-icon-wrap,
+body.night .cap-icon-box {
+  color: #F0EFEC;
+}
 .item-content {
   flex: 1;
   min-width: 0;
@@ -755,6 +760,10 @@ body.night .subpage-group-title-standard {
   line-height: 1.34;
   letter-spacing: -0.15px;
 }
+body.night .item-main-title,
+body.night .cap-switch-title {
+  color: #F0EFEC;
+}
 .item-subtitle-tight {
   font-size: 14.2px;
   color: var(--ink-gray, #7B7974);
@@ -762,6 +771,11 @@ body.night .subpage-group-title-standard {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+body.night .item-subtitle-tight,
+body.night .cap-switch-sub,
+body.night .cap-switch-desc {
+  color: #97958D !important;
 }
 .item-arrow-icon {
   display: none !important;
@@ -800,7 +814,7 @@ body.night .subpage-group-title-standard {
   color: var(--ink-black);
   flex-shrink: 0;
 }
-.cap-icon-box svg { width: 21px; height: 21px; stroke-width: 1.5; stroke: currentColor; fill: none; }
+.cap-icon-box svg { width: 21px; height: 21px; stroke-width: 1.5; stroke: currentColor; fill: none; display: block; flex-shrink: 0; }
 .cap-switch-texts {
   display: flex;
   flex-direction: column;
@@ -826,6 +840,7 @@ body.night .subpage-group-title-standard {
 .group-menu-card > div:not(.group-menu-divider),
 .group-menu-card > .group-menu-item,
 .group-menu-card > .cap-switch-row,
+.group-menu-card > .radio-select-row,
 .group-menu-card > .settings-item-row {
   background: var(--card-bg);
   border-radius: 2px;
@@ -835,13 +850,15 @@ body.night .subpage-group-title-standard {
 body.night .group-menu-card > div:not(.group-menu-divider),
 body.night .group-menu-card > .group-menu-item,
 body.night .group-menu-card > .cap-switch-row,
+body.night .group-menu-card > .radio-select-row,
 body.night .group-menu-card > .settings-item-row {
-  background: #1E1E1C !important;
+  background: var(--card-bg, #20201F) !important;
 }
 
 .group-menu-card > div:not(.group-menu-divider):first-child,
 .group-menu-card > .group-menu-item:first-child,
 .group-menu-card > .cap-switch-row:first-child,
+.group-menu-card > .radio-select-row:first-child,
 .group-menu-card > .settings-item-row:first-child {
   border-radius: 20px 20px 2px 2px !important;
 }
@@ -849,6 +866,7 @@ body.night .group-menu-card > .settings-item-row {
 .group-menu-card > div:not(.group-menu-divider):last-child,
 .group-menu-card > .group-menu-item:last-child,
 .group-menu-card > .cap-switch-row:last-child,
+.group-menu-card > .radio-select-row:last-child,
 .group-menu-card > .settings-item-row:last-child {
   border-radius: 2px 2px 20px 20px !important;
 }
@@ -856,10 +874,12 @@ body.night .group-menu-card > .settings-item-row {
 .group-menu-card > div:not(.group-menu-divider):first-child:last-child,
 .group-menu-card > .group-menu-item:first-child:last-child,
 .group-menu-card > .cap-switch-row:first-child:last-child,
+.group-menu-card > .radio-select-row:first-child:last-child,
 .group-menu-card > .settings-item-row:first-child:last-child,
 .group-menu-card > div:not(.group-menu-divider):only-child,
 .group-menu-card > .group-menu-item:only-child,
 .group-menu-card > .cap-switch-row:only-child,
+.group-menu-card > .radio-select-row:only-child,
 .group-menu-card > .settings-item-row:only-child {
   border-radius: 20px !important;
 }
@@ -867,16 +887,39 @@ body.night .group-menu-card > .settings-item-row {
 .group-menu-card > div:not(.group-menu-divider):active,
 .group-menu-card > .group-menu-item:active,
 .group-menu-card > .cap-switch-row:active,
+.group-menu-card > .radio-select-row:active,
 .group-menu-card > .settings-item-row:active {
   border-radius: 20px !important;
-  transform: none !important;
+  transform: translateZ(0) !important;
   box-shadow: none !important;
 }
 
+/* 仅在直接点击开关控件时拦截卡片翘脚（对齐 hhznx） */
+.group-menu-card > div.no-morph,
+.group-menu-card > div.no-morph:active,
+.group-menu-card > div:has(.blue-toggle-switch:active) {
+  border-radius: 2px !important;
+  transition: none !important;
+}
+.group-menu-card > div:first-child.no-morph,
+.group-menu-card > div:first-child.no-morph:active,
+.group-menu-card > div:first-child:has(.blue-toggle-switch:active) {
+  border-radius: 20px 20px 2px 2px !important;
+}
+.group-menu-card > div:last-child.no-morph,
+.group-menu-card > div:last-child.no-morph:active,
+.group-menu-card > div:last-child:has(.blue-toggle-switch:active) {
+  border-radius: 2px 2px 20px 20px !important;
+}
+.group-menu-card > div:first-child:last-child.no-morph,
+.group-menu-card > div:first-child:last-child:has(.blue-toggle-switch:active) {
+  border-radius: 20px !important;
+}
+
 .blue-toggle-switch {
-  width: 44px;
-  height: 26px;
-  border-radius: 13px;
+  width: 42px;
+  height: 23px;
+  border-radius: 11.5px;
   background: #D1D1CF;
   position: relative;
   transition: background 0.2s ease;
@@ -886,17 +929,19 @@ body.night .group-menu-card > .settings-item-row {
 .blue-toggle-switch::after {
   content: '';
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 22px;
-  height: 22px;
+  top: 2.25px;
+  left: 2.25px;
+  width: 18.5px;
+  height: 18.5px;
   border-radius: 50%;
   background: #FFFFFF;
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 body.night .blue-toggle-switch { background: #383834; }
-.blue-toggle-switch.active { background: var(--brand-blue) !important; }
-.blue-toggle-switch.active::after { transform: translateX(18px); }
+.blue-toggle-switch.active { background: #2878E4 !important; }
+body.night .blue-toggle-switch.active { background: #3682EE !important; }
+.blue-toggle-switch.active::after { transform: translateX(19px); }
 
 /* ================== 7. 悬浮迷你播控条与四标签底栏 ================== */
 .xianyin-bottom-chrome {
@@ -923,11 +968,11 @@ body.night .blue-toggle-switch { background: #383834; }
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(245, 245, 242, 0) 0%,
-    rgba(245, 245, 242, 0.72) 14px,
-    rgba(245, 245, 242, 0.96) 24px,
-    #F5F5F2 34px,
-    #F5F5F2 100%
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0) 0%,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.72) 14px,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.96) 24px,
+    var(--bg-page, #F5F5F2) 34px,
+    var(--bg-page, #F5F5F2) 100%
   );
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -940,11 +985,11 @@ body.night .xianyin-bottom-chrome {
 body.night .xianyin-bottom-chrome::before {
   background: linear-gradient(
     180deg,
-    rgba(20, 20, 19, 0) 0%,
-    rgba(20, 20, 19, 0.72) 14px,
-    rgba(20, 20, 19, 0.96) 24px,
-    #141413 34px,
-    #141413 100%
+    rgba(var(--bg-page-rgb, 20, 20, 19), 0) 0%,
+    rgba(var(--bg-page-rgb, 20, 20, 19), 0.72) 14px,
+    rgba(var(--bg-page-rgb, 20, 20, 19), 0.96) 24px,
+    var(--bg-page, #141413) 34px,
+    var(--bg-page, #141413) 100%
   );
 }
 body.in-search-full .xianyin-bottom-chrome {
@@ -1290,7 +1335,7 @@ body.night .sidebar-backdrop {
   min-width: 206px;
   max-width: 248px;
   height: 100%;
-  background: #F0EFEC;
+  background: var(--sidebar-bg, #F0EFEC);
   z-index: 570;
   display: flex;
   flex-direction: column;
@@ -1313,7 +1358,7 @@ body.night .sidebar-backdrop {
 }
 body.night .side-menu-drawer,
 body.night .sidebar-drawer {
-  background: #1A1A19;
+  background: var(--sidebar-bg, #1A1A19);
   box-shadow: 8px 0 36px rgba(0, 0, 0, 0.56);
 }
 .side-menu-drawer.open,
@@ -1337,7 +1382,7 @@ body.night .sidebar-drawer {
 
 .sidebar-profile-header {
   width: 100%;
-  background: #EAE9E4;
+  background: var(--sidebar-header-bg, #EAE9E4);
   padding: calc(var(--safe-top, 38px) + 16px) 24px 16px;
   box-sizing: border-box;
   display: flex;
@@ -1348,7 +1393,7 @@ body.night .sidebar-drawer {
   -webkit-tap-highlight-color: transparent !important;
 }
 body.night .sidebar-profile-header {
-  background: #21211F;
+  background: var(--sidebar-header-bg, #21211F);
 }
 
 .sidebar-avatar-box {
@@ -1481,4 +1526,105 @@ body.night .sidebar-nav-item svg {
 body.night .sidebar-thin-divider {
   background: rgba(255, 255, 255, 0.08);
 }
+
+/* 偏好设置危险操作行（对齐项目与 hhznx 原生深红） */
+.group-menu-item.is-danger .item-icon-wrap,
+.group-menu-item.is-danger .item-main-title {
+  color: var(--brand-red, #BA3B36) !important;
+}
+.group-menu-item.is-danger .item-subtitle-tight {
+  color: rgba(186, 59, 54, 0.72) !important;
+}
+body.night .group-menu-item.is-danger .item-icon-wrap,
+body.night .group-menu-item.is-danger .item-main-title {
+  color: #E05C55 !important;
+}
+body.night .group-menu-item.is-danger .item-subtitle-tight {
+  color: rgba(224, 92, 85, 0.76) !important;
+}
+
+/* 外语歌词中文翻译行（由偏好设置开关控制显隐） */
+.lyric-trans-line {
+  display: block;
+  font-size: 0.74em;
+  line-height: 1.42;
+  margin-top: 4px;
+  opacity: 0.74;
+  font-weight: 400;
+}
+body.hide-lyric-trans .lyric-trans-line {
+  display: none !important;
+}
+
+/* 1:1 复刻 hhznx 原生单选勾选列表行（.radio-select-row） */
+.radio-select-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  gap: 12px;
+  min-height: 56px;
+  cursor: pointer;
+  flex-shrink: 0;
+  user-select: none;
+  position: relative;
+  overflow: hidden !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: border-radius 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s ease;
+}
+.radio-select-row:active {
+  background: rgba(31, 30, 29, 0.02);
+}
+.radio-text-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+  flex: 1;
+  min-width: 0;
+}
+.radio-main {
+  font-size: 16.2px;
+  font-weight: 500;
+  color: var(--ink-black);
+  letter-spacing: -0.15px;
+  line-height: 1.34;
+}
+.radio-desc {
+  font-size: 14.2px;
+  color: var(--ink-gray);
+  line-height: 1.42;
+}
+.radio-select-row.selected .radio-main {
+  color: #15337C;
+}
+.radio-select-row.selected .radio-desc {
+  color: #256ABF;
+}
+.radio-check-icon {
+  width: 18px;
+  height: 18px;
+  color: #256ABF;
+  display: none;
+  flex-shrink: 0;
+}
+.radio-select-row.selected .radio-check-icon {
+  display: block;
+}
+body.night .radio-select-row.selected .radio-main {
+  color: #A0C4FA;
+}
+body.night .radio-select-row.selected .radio-desc {
+  color: #5598E7;
+}
+body.night .radio-check-icon {
+  color: #5598E7;
+}
+
+/* 曲库备份与恢复弹窗图标略微缩小，更显精致协调 */
+#libraryBackupModal .color-option-left svg {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+}
+
 

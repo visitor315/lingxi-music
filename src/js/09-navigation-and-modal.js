@@ -39,6 +39,7 @@ function openPlayerFull(options) {
     playerEl.classList.add('active');
   }
   document.body.classList.add('in-player-full');
+  if (typeof syncPlayerScreenWakeLock === 'function') syncPlayerScreenWakeLock();
   if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
   if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
     try { window.AndroidBridge.setSystemBarsDarkBackground(true); } catch(e) {}
@@ -127,6 +128,7 @@ function closePlayerFull(exitDirection) {
     player.classList.remove('active');
   }
   document.body.classList.remove('in-player-full');
+  if (typeof syncPlayerScreenWakeLock === 'function') syncPlayerScreenWakeLock();
   if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
   if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
     try {

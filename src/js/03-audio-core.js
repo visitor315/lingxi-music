@@ -61,7 +61,8 @@ window.onNativePrepared = function(durationSec) {
   if (song && durationSec > 0) {
     // 关键防御：如果底层解码出的时长 <= 35 秒（平台试听片段），且该曲目为在线歌曲，立即拦截并触发跨平台全长版检索
     const isOnline = !!(song.onlineId || (song.fileUrl && song.fileUrl.startsWith('http')));
-    if (isOnline && durationSec <= 35 && !song.isLocal && !song._switchedToFull) {
+    const allowAutoFallback = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
+    if (allowAutoFallback && isOnline && durationSec <= 35 && !song.isLocal && !song._switchedToFull) {
       console.warn("Native prepared duration is only " + durationSec + "s for online song " + song.title + ", trial snippet detected!");
       song._switchedToFull = true;
       if (window.AndroidBridge && window.AndroidBridge.pauseNativeAudio) {
@@ -83,6 +84,11 @@ window.onNativePrepared = function(durationSec) {
 window.onNativeTrialSnippetDetected = function() {
   const song = currentPlaybackQueue[currentIndex];
   if (!song || song.isLocal) return;
+  const allowAutoFallback = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
+  if (!allowAutoFallback) {
+    toast(`《${song.title}》为试听片段，已关闭自动换全曲`);
+    return;
+  }
   console.warn("Native layer reported trial snippet (VIP preview) for", song.title);
   if (!song._switchedToFull) {
     song._switchedToFull = true;
@@ -122,7 +128,8 @@ window.onNativeCompletion = function() {
   }
   // 核心防御2：防止 30 秒以内的试听残片播完被误当作整曲播放完毕而草率切歌
   const isOnline = song && !!(song.onlineId || (song.fileUrl && song.fileUrl.startsWith('http')));
-  if (isOnline && currentSec <= 35 && (!song.duration || song.duration <= 35) && !song._switchedToFull) {
+  const allowAutoFallback = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
+  if (allowAutoFallback && isOnline && currentSec <= 35 && (!song.duration || song.duration <= 35) && !song._switchedToFull) {
     console.warn("Online song completed at " + currentSec + "s (trial snippet completion)");
     song._switchedToFull = true;
     tryResolveAlternativeFullTrack(song);
@@ -231,8 +238,9 @@ function initAudioEngine() {
         song.duration = actualDur;
         document.getElementById('totalTime').textContent = formatTime(actualDur);
         syncProgress();
-        // 自动拦截小于 50 秒的试听片段，自动跨平台无缝检索完整版！
-        if (actualDur > 0 && actualDur < 50 && !song.isLocal && !song._switchedToFull) {
+        // 自动拦截小于 50 秒的试听片段，自动跨平台无缝检索完整版（受偏好设置开关控制）
+        const allowAutoFallback = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
+        if (allowAutoFallback && actualDur > 0 && actualDur < 50 && !song.isLocal && !song._switchedToFull) {
           song._switchedToFull = true;
           tryResolveAlternativeFullTrack(song);
         } else if (actualDur <= 35 && !song._trialToastShown) {

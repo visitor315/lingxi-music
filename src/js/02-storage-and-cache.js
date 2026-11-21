@@ -188,7 +188,10 @@ function init() {
   if (defTab === 'library') {
     if (typeof switchBottomTab === 'function') switchBottomTab('library');
   } else if (defTab === 'square') {
-    switchHomeNavTab('square', true);
+    if (typeof switchBottomTab === 'function') switchBottomTab('square');
+    else switchHomeNavTab('square', true);
+  } else if (defTab === 'settings') {
+    if (typeof switchBottomTab === 'function') switchBottomTab('settings');
   } else {
     switchHomeNavTab('discover', true);
   }
@@ -511,6 +514,7 @@ function playSongFromActivePlaylist(idx) {
   const activeAlb = VINYL_ALBUMS[libraryTabIndex] || VINYL_ALBUMS[0];
   currentPlaybackQueue = [...activeAlb.songs];
   playSongAtQueue(idx);
+  if (typeof maybeAutoOpenPlayerOnSongTap === 'function') maybeAutoOpenPlayerOnSongTap();
 }
 
 /* 从主曲库点播某首歌曲 */
@@ -518,5 +522,6 @@ function playFromLibrary(idx) {
   isDiscoverRecommendationQueue = false;
   currentPlaybackQueue = [...ALL_LIBRARY_SONGS];
   playSongAtQueue(idx);
+  if (typeof maybeAutoOpenPlayerOnSongTap === 'function') maybeAutoOpenPlayerOnSongTap();
 }
 

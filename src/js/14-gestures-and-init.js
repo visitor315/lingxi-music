@@ -30,8 +30,8 @@ function checkFirstLaunchTutorial() {
 window.addEventListener('load', () => {
   checkFirstLaunchTutorial();
   if (typeof initProgressBarDrag === 'function') initProgressBarDrag();
-  if (defaultHomeTab === 'library' && typeof switchBottomTab === 'function') {
-    switchBottomTab('library');
+  if ((defaultHomeTab === 'library' || defaultHomeTab === 'square' || defaultHomeTab === 'settings') && typeof switchBottomTab === 'function') {
+    switchBottomTab(defaultHomeTab);
   }
   if (typeof updateDefaultHomeTabUI === 'function') updateDefaultHomeTabUI();
   if (typeof updateLyricOffsetSettingUI === 'function') updateLyricOffsetSettingUI();
@@ -108,6 +108,7 @@ window.addEventListener('load', () => {
       const fullP = document.getElementById('viewPlayerFull');
       const searchP = document.getElementById('viewSearchFull');
       const themeP = document.getElementById('viewThemeSettings');
+      const prefP = document.getElementById('viewPreferencesSettings');
       const detailP = document.getElementById('viewPlaylistDetail');
       const editP = document.getElementById('viewEditPlaylist');
       if (
@@ -117,6 +118,7 @@ window.addEventListener('load', () => {
         (fullP && fullP.classList.contains('active')) ||
         (searchP && searchP.classList.contains('active')) ||
         (themeP && themeP.classList.contains('active')) ||
+        (prefP && prefP.classList.contains('active')) ||
         (detailP && detailP.classList.contains('active')) ||
         (editP && editP.classList.contains('active'))
       ) {

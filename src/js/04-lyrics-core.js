@@ -3,12 +3,13 @@
 /* 智能防错校验：核验歌词文本是否明显属于其他歌曲（防止历史错误缓存） */
 function isLyricContentMismatched(title, artist, lrcText) {
   if (!title || !lrcText || typeof lrcText !== 'string') return false;
+  const mainOnly = lrcText.split('[lingxi-tlyric-sep]')[0] || lrcText;
   const norm = (s) => (s || '').replace(/[\s'’‘""“”（）()\[\]【】\-—~～,，.。!！?？:：;；、\u00b7]/g, '').toLowerCase();
   const nt = norm(title);
   if (!nt) return false;
 
   // 1. 检查歌词头部标签 [ti:xxx]
-  const tiMatch = lrcText.match(/\[ti:\s*([^\]]+)\]/i);
+  const tiMatch = mainOnly.match(/\[ti:\s*([^\]]+)\]/i);
   if (tiMatch && tiMatch[1]) {
     const ti = norm(tiMatch[1]);
     if (ti && ti.length >= 2 && !ti.includes(nt) && !nt.includes(ti)) {
@@ -17,7 +18,7 @@ function isLyricContentMismatched(title, artist, lrcText) {
   }
 
   // 2. 检查前 8 行是否有明确标明的 "歌手 - 歌名" 或 "歌名 - 歌手"
-  const lines = lrcText.split('\n').slice(0, 8);
+  const lines = mainOnly.split('\n').slice(0, 8);
   for (const line of lines) {
     const cleanLine = line.replace(/\[[^\]]+\]/g, '').replace(/<[^>]+>/g, '').trim();
     if (!cleanLine) continue;
@@ -85,7 +86,8 @@ function formatLyricItemHtml(item) {
   if (!item) return '';
   const tag = item.singerTag ? `<span class="lyric-singer-tag">${escapeHtml(item.singerTag)}</span>` : '';
   const text = item.cleanText || item.text || '';
-  return `${tag}<span class="lyric-text-body">${escapeHtml(text)}</span>`;
+  const trans = (item.trans && item.trans !== text) ? `<span class="lyric-trans-line">${escapeHtml(item.trans)}</span>` : '';
+  return `${tag}<span class="lyric-text-body">${escapeHtml(text)}</span>${trans}`;
 }
 
 function parseLineWords(text, lineStartTime) {
@@ -156,7 +158,10 @@ function parseLineWords(text, lineStartTime) {
 function parseLrc(lrcText) {
   if (!lrcText || typeof lrcText !== 'string') return null;
   lrcText = lrcText.replace(/^\uFEFF/, '');
-  const lines = lrcText.split('\n');
+  const sepParts = lrcText.split('[lingxi-tlyric-sep]');
+  const mainLrcText = sepParts[0] || '';
+  const transLrcText = sepParts.length > 1 ? sepParts.slice(1).join('\n') : '';
+  const lines = mainLrcText.split('\n');
   const items = [];
   const timeRegex = /\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\]/g;
 
@@ -224,6 +229,43 @@ function parseLrc(lrcText) {
 
   if (!items.length) return null;
   items.sort((a, b) => a.time - b.time);
+
+  // 若附带外语中文译文块（tlyric），按时间戳就近对齐挂接到各句 item.trans
+  if (transLrcText) {
+    const transItems = [];
+    const tLines = transLrcText.split('\n');
+    const tRegex = /\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\]/g;
+    for (let tl of tLines) {
+      tl = tl.trim();
+      if (!tl) continue;
+      const tContent = tl.replace(tRegex, '').replace(/<[^>]+>/g, '').trim();
+      if (!tContent) continue;
+      tRegex.lastIndex = 0;
+      let tm;
+      while ((tm = tRegex.exec(tl)) !== null) {
+        const tMin = parseInt(tm[1], 10);
+        const tSec = parseInt(tm[2], 10);
+        const tMs = tm[3] ? parseInt(tm[3].padEnd(3, '0').slice(0, 3), 10) : 0;
+        transItems.push({ time: tMin * 60 + tSec + tMs / 1000, text: tContent });
+      }
+    }
+    if (transItems.length > 0) {
+      for (let i = 0; i < items.length; i++) {
+        let best = null;
+        let bestDiff = 0.35;
+        for (let j = 0; j < transItems.length; j++) {
+          const diff = Math.abs(transItems[j].time - items[i].time);
+          if (diff <= bestDiff) {
+            bestDiff = diff;
+            best = transItems[j];
+          }
+        }
+        if (best && best.text && best.text !== items[i].cleanText && best.text !== items[i].text) {
+          items[i].trans = best.text;
+        }
+      }
+    }
+  }
 
   // 严格自适应乐句发音区间与间奏判定（基于声学人声吐字速率与 AMLL 自适应小节模型）
   for (let i = 0; i < items.length; i++) {
