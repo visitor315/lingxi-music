@@ -336,7 +336,10 @@ function playTopRecommendedTrack(idx, openFull = true) {
 /* ================== 乐库歌单切换与播放（第二页：我的曲库） ================== */
 function scrollVinylToAlbum(idx, smooth = true) {
   activeRadioIndex = Math.min(VINYL_ALBUMS.length - 1, Math.max(0, idx));
-  if (activeRadioIndex >= 0 && activeRadioIndex <= 2) libraryTabIndex = activeRadioIndex;
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  if (alb && !alb.isOnlineNetease) {
+    libraryTabIndex = activeRadioIndex;
+  }
   renderLibraryAlbumPills();
   renderSongList();
 }
@@ -345,16 +348,18 @@ function togglePlayCurrentLibraryAlbum() {
   if (typeof isGhostClickBlocked === 'function' && isGhostClickBlocked()) return;
   const overlay = document.getElementById('createPlaylistModalOverlay');
   if (overlay && overlay.classList.contains('active')) return;
-  const alb = VINYL_ALBUMS[activeRadioIndex];
+  const targetIdx = (VINYL_ALBUMS[libraryTabIndex] ? libraryTabIndex : activeRadioIndex);
+  activeRadioIndex = targetIdx;
+  const alb = VINYL_ALBUMS[targetIdx];
   if (!alb || !alb.songs || alb.songs.length === 0) {
     toast('当前歌单暂无歌曲');
     return;
   }
-  if (currentPlayingAlbumIndex === activeRadioIndex && isPlaying) {
+  if (currentPlayingAlbumIndex === targetIdx && isPlaying) {
     togglePlayState();
   } else {
     isDiscoverRecommendationQueue = false;
-    currentPlayingAlbumIndex = activeRadioIndex;
+    currentPlayingAlbumIndex = targetIdx;
     currentPlaybackQueue = [...alb.songs];
     openPlayerFull();
     playSongAtQueue(0);
@@ -422,6 +427,7 @@ function exitMultiSelectMode() {
 }
 
 function enterHomeMultiSelectMode() {
+  activeRadioIndex = (VINYL_ALBUMS[libraryTabIndex] ? libraryTabIndex : 0);
   const alb = VINYL_ALBUMS[activeRadioIndex];
   if (!alb || !alb.songs || alb.songs.length === 0) {
     toast('当前曲目库暂无歌曲可供多选');
@@ -908,6 +914,36 @@ function togglePlaylistSortOrder() {
   renderPlaylistDetailSongsOnly();
 }
 
+function syncPlaylistHeroCollectBtn() {
+  const btn = document.getElementById('heroCollectPlaylistBtn');
+  if (!btn) return;
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  const isOnline = !!(alb && alb.isOnlineNetease);
+  btn.style.display = isOnline ? 'inline-flex' : 'none';
+  if (isOnline) {
+    const collected = alb.isCollected === true;
+    btn.classList.toggle('is-collected', collected);
+    btn.title = collected ? '取消收藏歌单' : '收藏歌单';
+  }
+}
+
+function toggleCollectCurrentPlaylist() {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  if (!alb || !alb.isOnlineNetease) {
+    toast('该歌单已在我的乐库中');
+    return;
+  }
+  alb.isCollected = !(alb.isCollected === true);
+  if (!alb.isCollected && libraryTabIndex === activeRadioIndex) {
+    libraryTabIndex = 0;
+  }
+  persistData();
+  syncPlaylistHeroCollectBtn();
+  if (typeof renderLibraryAlbumPills === 'function') renderLibraryAlbumPills();
+  if (typeof renderSongList === 'function') renderSongList();
+  toast(alb.isCollected ? `已收藏歌单「${alb.title}」` : `已取消收藏「${alb.title}」`);
+}
+
 function handlePlaylistThirdAction() {
   const alb = VINYL_ALBUMS[activeRadioIndex];
   if (!alb) return;
@@ -916,7 +952,7 @@ function handlePlaylistThirdAction() {
   } else if (alb.id === 'alb_local') {
     scanDeviceLocalMusic();
   } else {
-    toast('歌单已收藏到我的曲库');
+    toggleCollectCurrentPlaylist();
   }
 }
 
@@ -1003,6 +1039,7 @@ function openPlaylistDetail(idx) {
   if (likeEl) likeEl.textContent = alb.likeCountText || '';
   if (commentEl) commentEl.textContent = alb.commentCountText || '';
   if (shareEl) shareEl.textContent = alb.shareCountText || '';
+  syncPlaylistHeroCollectBtn();
   
   const metaStatsEl = document.getElementById('heroMetaStats');
   if (metaStatsEl) {
@@ -1479,7 +1516,7 @@ function renderPlaylistCornerMenu() {
     menu.innerHTML = `
       <div class="popup-menu-item" onclick="handleEditPlaylistMenu()">
         <div class="popup-item-icon">
-          <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
         </div>
         <span class="popup-item-text">编辑歌单</span>
       </div>
@@ -1491,7 +1528,7 @@ function renderPlaylistCornerMenu() {
       </div>
       <div class="popup-menu-item" onclick="handleDeletePlaylistMenu()">
         <div class="popup-item-icon" style="color: var(--brand-red);">
-          <svg viewBox="0 0 24 24" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <svg viewBox="0 0 24 24" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
         </div>
         <span class="popup-item-text" style="color: var(--brand-red);">删除歌单</span>
       </div>
@@ -1684,6 +1721,7 @@ function saveEditedPlaylist() {
   if (cardTitle) cardTitle.textContent = alb.title;
   if (cardSub) cardSub.textContent = alb.desc || alb.sub;
 
+  renderLibraryAlbumPills();
   renderVinylDiscs();
   persistData();
   closeEditPlaylistPage();
@@ -1698,21 +1736,30 @@ function handleDeletePlaylistMenu() {
   }
   const alb = VINYL_ALBUMS[activeRadioIndex];
   if (!alb) return;
+  const isCollected = !!alb.isOnlineNetease;
   openUniversalConfirm({
-    title: '删除歌单',
-    desc: `确定要删除自建歌单「${alb.title}」吗？其中的歌曲仍将保留在全部歌曲中。`,
-    confirmText: '删除歌单',
+    title: isCollected ? '移除收藏歌单' : '删除歌单',
+    desc: isCollected
+      ? `确定要从乐库移除收藏歌单「${alb.title}」吗？`
+      : `确定要删除自建歌单「${alb.title}」吗？其中的歌曲仍将保留在全部歌曲中。`,
+    confirmText: isCollected ? '移除收藏' : '删除歌单',
     isDanger: true,
     onConfirm: () => {
-      VINYL_ALBUMS.splice(activeRadioIndex, 1);
-      activeRadioIndex = 0;
+      const delIdx = activeRadioIndex;
+      VINYL_ALBUMS.splice(delIdx, 1);
+      if (libraryTabIndex === delIdx) {
+        libraryTabIndex = 0;
+      } else if (libraryTabIndex > delIdx) {
+        libraryTabIndex--;
+      }
+      activeRadioIndex = libraryTabIndex;
       persistData();
       renderLibraryAlbumPills();
       renderVinylDiscs();
       closePlaylistDetail();
       renderSongList();
       if (typeof renderDrawerList === 'function') renderDrawerList();
-      toast(`已删除歌单「${alb.title}」`);
+      toast(isCollected ? `已移除收藏「${alb.title}」` : `已删除歌单「${alb.title}」`);
     }
   });
 }
@@ -2120,7 +2167,7 @@ function renderMineSwitchMenu() {
   if (!menu) return;
   menu.innerHTML = MINE_SWITCH_ITEMS.map(function (item) {
     const on = (currentMineTab === item.key);
-    return '<div class="square-nav-option' + (on ? ' active' : '') + '" onclick="switchMineTab(\'' + item.key + '\', event)">' +
+    return '<div class="square-nav-option ripple-btn' + (on ? ' active' : '') + '" onclick="switchMineTab(\'' + item.key + '\', event)">' +
       '<span class="square-nav-option-text">' + escapeHtml(item.label) + '</span>' +
       '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
       '</div>';
@@ -2165,14 +2212,15 @@ function renderMineFrequent() {
   if (!container) return;
   const list = getMineFrequentSongs();
   if (list.length === 0) {
-    container.innerHTML = `<div class="mine-empty-hint">常听的旋律会记录在这里</div>`;
+    container.innerHTML = (typeof renderEmptyStateHtml === 'function')
+      ? renderEmptyStateHtml('常听的旋律会记录在这里', { compact: true })
+      : '<div class="mine-empty-hint">常听的旋律会记录在这里</div>';
     return;
   }
   window._mineFrequentSongs = list;
   container.innerHTML = list.map((s, idx) => {
     const cover = s.cover ? normalizeHighResCoverUrl(s.cover) : '';
     const artistText = String(s.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' ');
-    const countBadge = (Number(s.playCount) > 1) ? `<span class="mine-freq-count">${s.playCount} 次</span>` : '';
     return `
       <div class="mine-list-row ripple-btn" onclick="playMineSongFromList('frequent', ${idx})">
         ${cover ? `<img class="mine-row-thumb" src="${escapeHtml(cover)}" alt="">` : `
@@ -2184,7 +2232,6 @@ function renderMineFrequent() {
           <div class="mine-row-title">${escapeHtml(s.title)}</div>
           <div class="mine-row-sub">${escapeHtml(artistText)}</div>
         </div>
-        ${countBadge}
       </div>
     `;
   }).join('');
@@ -2308,12 +2355,14 @@ function renderMineCollectedPlaylists() {
   const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
   const collected = [];
   albums.forEach((alb, idx) => {
-    if (alb && alb.isOnlineNetease) {
+    if (alb && alb.isOnlineNetease && alb.isCollected === true) {
       collected.push({ alb, idx });
     }
   });
   if (collected.length === 0) {
-    container.innerHTML = `<div class="mine-empty-hint">暂无收藏歌单</div>`;
+    container.innerHTML = (typeof renderEmptyStateHtml === 'function')
+      ? renderEmptyStateHtml('暂无收藏歌单')
+      : '<div class="mine-empty-hint">暂无收藏歌单</div>';
     return;
   }
   container.innerHTML = collected.map(({ alb, idx }) => {
@@ -2465,7 +2514,9 @@ function renderMineHistory() {
   if (!container) return;
   const list = getMinePlayHistoryList();
   if (list.length === 0) {
-    container.innerHTML = `<div class="mine-empty-hint">还没有播放记录，先去听首歌吧</div>`;
+    container.innerHTML = (typeof renderEmptyStateHtml === 'function')
+      ? renderEmptyStateHtml('还没有播放记录', { compact: true })
+      : '<div class="mine-empty-hint">还没有播放记录</div>';
     return;
   }
   window._mineHistorySongs = list;

@@ -195,8 +195,9 @@ body.night .mine-username {
 .mine-login-pill {
   flex-shrink: 0;
   height: auto;
-  padding: 4px 0;
-  border-radius: 0 !important;
+  padding: 6px 10px;
+  margin: -6px -10px;
+  border-radius: 10px !important;
   border: none !important;
   background: transparent !important;
   color: var(--ink-gray) !important;
@@ -209,9 +210,6 @@ body.night .mine-username {
   cursor: pointer;
   position: relative;
   -webkit-tap-highlight-color: transparent;
-}
-.mine-login-pill:active {
-  opacity: 0.55;
 }
 body.night .mine-login-pill {
   background: transparent !important;
@@ -233,12 +231,12 @@ body.night .mine-login-pill {
   flex-direction: column;
   align-items: flex-start;
   gap: 3px;
+  padding: 6px 8px;
+  margin: -6px -8px;
+  border-radius: 10px;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-}
-.mine-metric-item:active {
-  opacity: 0.6;
 }
 .mine-metric-value {
   display: flex;
@@ -359,16 +357,15 @@ body.night .mine-sub-heading {
 .mine-sub-action-btn {
   border: none;
   background: transparent;
-  padding: 4px 0;
+  padding: 6px 10px;
+  margin: -6px -10px;
+  border-radius: 10px;
   font-size: 13.5px;
   font-weight: 400;
   color: var(--ink-gray);
   cursor: pointer;
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
-}
-.mine-sub-action-btn:active {
-  opacity: 0.55;
 }
 #mineSwitchMenu.square-nav-menu.align-left {
   left: 16px;
@@ -1094,7 +1091,6 @@ body.night .mini-player-float {
   color: var(--ink-black);
   cursor: pointer;
 }
-.mini-ctrl-play-btn:active { opacity: 0.75; }
 .mini-progress-svg {
   position: absolute;
   inset: 0;
@@ -1148,8 +1144,6 @@ body.night .mini-progress-track {
   color: var(--ink-dark);
   cursor: pointer;
 }
-.mini-ctrl-queue-btn:active { opacity: 0.7; }
-
 .xianyin-bottom-nav {
   pointer-events: auto;
   position: relative;
@@ -1182,10 +1176,9 @@ body.night .xianyin-bottom-nav {
   color: var(--ink-light);
   flex: 1;
   user-select: none;
-  transition: opacity 0.15s ease, color 0.15s ease;
+  transition: color 0.16s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.bottom-tab-item:active { opacity: 0.65; }
 .bottom-tab-item.active { color: var(--ink-black); }
 .bottom-tab-title {
   font-size: 15px;
@@ -1459,13 +1452,7 @@ body.night .sidebar-nav-item {
   }
 }
 .sidebar-nav-item:active {
-  background: rgba(24, 26, 28, 0.07);
-  color: #131313;
   transform: none !important;
-}
-body.night .sidebar-nav-item:active {
-  background: rgba(255, 255, 255, 0.085);
-  color: #FAF9F5;
 }
 .sidebar-nav-item svg {
   width: 19px;

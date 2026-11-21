@@ -265,8 +265,7 @@ body.night .home-top-search-pill:active {
   transition: background 0.15s ease, transform 0.12s ease;
 }
 .listen-header-actions .header-top-search-btn.icon-btn:active {
-  background: rgba(22, 23, 24, 0.05);
-  transform: scale(0.96);
+  transform: none !important;
 }
 .listen-header-actions .header-top-search-btn.icon-btn svg {
   width: 20px;
@@ -277,6 +276,6 @@ body.night .listen-header-actions .header-top-search-btn.icon-btn {
   color: var(--ink-black);
 }
 body.night .listen-header-actions .header-top-search-btn.icon-btn:active {
-  background: rgba(255, 255, 255, 0.08);
+  transform: none !important;
 }
 

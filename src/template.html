@@ -204,51 +204,43 @@
 
       </div>
 
-      <!-- 独立歌单页面（统一收纳歌单广场、自建歌单、收藏歌单） -->
+      <!-- 独立歌单页面（纯净歌单广场，无多余下拉切换） -->
       <div class="view-square-page" id="panePlaylistSquare">
         <div class="square-grid-scroll">
           <div class="discover-page-header square-page-header">
-            <button type="button" class="page-title-dropdown-wrap" id="squareModeSwitchBtn" onclick="toggleSquareModeMenu(event)">
-              <h1 class="discover-page-title" id="squareCurrentModeTitle">歌单广场</h1>
-              <svg class="page-title-chevron" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-            <div class="square-nav-menu align-left" id="squareModeMenu" onclick="event.stopPropagation()"></div>
+            <h1 class="discover-page-title" id="squareCurrentModeTitle">歌单广场</h1>
 
-            <!-- 歌单广场态右侧：纯文字筛选入口（去除重复下箭头） -->
-            <button type="button" class="discover-section-text-action" id="squareSortFilterTrigger" onclick="toggleSquareFilterMenu(event)">
-              <span id="squareSortFilterLabel">筛选</span>
+            <!-- 歌单广场态右侧：双层原位轻盈淡入淡出（默认「筛选」居中于水波纹，激活切蓝底小圆角按钮） -->
+            <button type="button" class="square-filter-pill-btn ripple-btn" id="squareSortFilterTrigger" onclick="toggleSquareFilterMenu(event)" title="排序与分类">
+              <span class="square-filter-text-normal">筛选</span>
+              <span class="square-filter-pill-active" aria-hidden="true">
+                <span class="square-filter-pill-label" id="squareSortFilterLabel">筛选</span>
+              </span>
             </button>
             <div class="square-nav-menu" id="squareFilterMenu" onclick="event.stopPropagation()"></div>
-
-            <!-- 自建与收藏歌单态右侧：导入与新建 -->
-            <div class="library-header-text-actions" id="squareMineActions" style="display:none;">
-              <button type="button" class="discover-section-text-action" onclick="openPlaylistImportDialog()">导入</button>
-              <button type="button" class="discover-section-text-action" onclick="openCreatePlaylistPrompt(event)">新建</button>
-            </div>
           </div>
 
           <div class="square-grid-container" id="squareGridContainer"></div>
-          <div class="mine-list-stack square-personal-stack" id="minePlaylistsContainer" style="display:none;"></div>
-          <div class="mine-list-stack square-personal-stack" id="mineCollectedPlaylistsContainer" style="display:none;"></div>
         </div>
       </div>
 
 
 
-      <!-- 独立乐库页面（无顶栏 tab，大标题下拉切换全部、收藏、本地） -->
+      <!-- 独立乐库页面（大标题下拉切换全部歌曲、我喜欢的、本地歌曲与自建歌单） -->
       <div class="view-library-page" id="paneLibrary">
         <div class="song-list-panel">
 
           <div class="discover-page-header library-page-header" id="homeNormalHeader">
-            <button type="button" class="page-title-dropdown-wrap" id="libraryTitleSwitchBtn" onclick="toggleLibrarySwitchMenu(event)">
+            <button type="button" class="page-title-dropdown-wrap ripple-btn" id="libraryTitleSwitchBtn" onclick="toggleLibrarySwitchMenu(event)">
               <h1 class="discover-page-title" id="songListPanelTitle">全部歌曲</h1>
               <svg class="page-title-chevron" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             <div class="library-header-text-actions">
-              <button type="button" class="discover-section-text-action" onclick="togglePlayCurrentLibraryAlbum()">播放</button>
-              <button type="button" class="discover-section-text-action" id="homeMultiSelectBtn" onclick="enterHomeMultiSelectMode()">多选</button>
+              <button type="button" class="discover-section-text-action ripple-btn" onclick="togglePlayCurrentLibraryAlbum()">播放</button>
+              <button type="button" class="discover-section-text-action ripple-btn" id="libraryMoreActionBtn" onclick="toggleLibraryMoreMenu(event)">更多</button>
             </div>
             <div class="square-nav-menu align-left" id="librarySwitchMenu" onclick="event.stopPropagation()"></div>
+            <div class="square-nav-menu" id="libraryMoreMenu" onclick="event.stopPropagation()"></div>
           </div>
 
           <!-- 此处始终显示完整的私人专属曲目库，永不丢失截断 -->
@@ -274,20 +266,20 @@
             <span class="mine-username" id="mineProfileName">灵犀听友</span>
           </div>
 
-          <button type="button" class="mine-login-pill" id="mineLoginPill" onclick="event.stopPropagation(); handleMineNeteaseEntry();">登录网易云</button>
+          <button type="button" class="mine-login-pill ripple-btn" id="mineLoginPill" onclick="event.stopPropagation(); handleMineNeteaseEntry();">登录网易云</button>
         </div>
 
         <!-- 2. 极简宣纸平铺听歌概览（无边框、无灰块） -->
         <div class="mine-metrics-row">
-          <div class="mine-metric-item" onclick="showMineListenDetail()" title="查看听歌时长">
+          <div class="mine-metric-item ripple-btn" onclick="showMineListenDetail()" title="查看听歌时长">
             <div class="mine-metric-value"><span id="mineListenMinutes">0</span><span class="mine-metric-unit">分钟</span></div>
             <div class="mine-metric-label">听歌时长</div>
           </div>
-          <div class="mine-metric-item" onclick="switchMineTab('history')" title="查看最近播放">
+          <div class="mine-metric-item ripple-btn" onclick="switchMineTab('history')" title="查看最近播放">
             <div class="mine-metric-value"><span id="mineStatHistoryCount">0</span><span class="mine-metric-unit">首</span></div>
             <div class="mine-metric-label">听过足迹</div>
           </div>
-          <div class="mine-metric-item" onclick="playMineFavoriteSongs()" title="播放红心收藏">
+          <div class="mine-metric-item ripple-btn" onclick="playMineFavoriteSongs()" title="播放红心收藏">
             <div class="mine-metric-value"><span id="mineStatFavCount">0</span><span class="mine-metric-unit">首</span></div>
             <div class="mine-metric-label">红心收藏</div>
           </div>
@@ -306,16 +298,16 @@
 
         <!-- 3. 个人常听与最近播放二级分区行 -->
         <div class="mine-tabs-bar" id="mineTabsBar">
-          <button type="button" class="page-title-dropdown-wrap mine-sub-switch-btn" id="mineSectionSwitchBtn" onclick="toggleMineSwitchMenu(event)">
+          <button type="button" class="page-title-dropdown-wrap mine-sub-switch-btn ripple-btn" id="mineSectionSwitchBtn" onclick="toggleMineSwitchMenu(event)">
             <span class="mine-sub-heading" id="mineCurrentSectionTitle">常听歌曲</span>
             <svg class="page-title-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div class="square-nav-menu align-left" id="mineSwitchMenu" onclick="event.stopPropagation()"></div>
           <div class="library-header-text-actions" id="mineTabsActionsFrequent">
-            <button type="button" class="mine-sub-action-btn" onclick="playMineFrequentList()">播放</button>
+            <button type="button" class="mine-sub-action-btn ripple-btn" onclick="playMineFrequentList()">播放</button>
           </div>
           <div class="library-header-text-actions" id="mineTabsActionsHistory" style="display:none;">
-            <button type="button" class="mine-sub-action-btn" onclick="clearMinePlayHistory()">清空</button>
+            <button type="button" class="mine-sub-action-btn ripple-btn" onclick="clearMinePlayHistory()">清空</button>
           </div>
         </div>
 
@@ -576,12 +568,12 @@
           </div>
         </div>
 
-        <!-- 极简纯图标操作行（保留爱心 评论 分享接口，无虚构占位数字） -->
+        <!-- 极简纯图标操作行（真实收藏切换、信息、分享，无虚构占位数字） -->
         <div class="playlist-hero-icon-row">
           <div class="playlist-hero-icon-left">
-            <button type="button" class="playlist-hero-lite-btn ripple-btn" onclick="playCuratedPlaylist()" title="收藏或播放">
-              <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" stroke="none">
-                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            <button type="button" class="playlist-hero-lite-btn ripple-btn" id="heroCollectPlaylistBtn" onclick="toggleCollectCurrentPlaylist()" title="收藏歌单">
+              <svg class="hero-collect-heart-svg" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
               </svg>
               <span id="heroLikeCount"></span>
             </button>

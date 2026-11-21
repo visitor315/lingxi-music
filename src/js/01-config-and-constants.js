@@ -128,7 +128,7 @@ function loadPersistedData() {
           ALL_LIBRARY_SONGS = parsed.songs;
         }
         if (parsed.albums && Array.isArray(parsed.albums) && parsed.albums.length > 0) {
-          VINYL_ALBUMS = parsed.albums;
+          VINYL_ALBUMS = parsed.albums.filter(alb => alb && (!alb.isOnlineNetease || alb.isCollected === true));
         }
       }
     } catch(e) {
@@ -144,7 +144,8 @@ function loadPersistedData() {
     const savedAlbums = localStorage.getItem('yyrc_albums_v2');
     if (savedAlbums) {
       VINYL_ALBUMS = JSON.parse(savedAlbums);
-      // 清理歌单内的旧演示曲
+      // 清理歌单内的旧演示曲与未主动收藏的在线预览缓存
+      VINYL_ALBUMS = VINYL_ALBUMS.filter(alb => alb && (!alb.isOnlineNetease || alb.isCollected === true));
       VINYL_ALBUMS.forEach(alb => {
         if (alb.songs) alb.songs = alb.songs.filter(s => !obsoleteIds.has(s.id));
         // 清理古风作者名字并升级歌单名
@@ -228,12 +229,13 @@ function persistData() {
   try {
     if (VINYL_ALBUMS[0]) VINYL_ALBUMS[0].songs = ALL_LIBRARY_SONGS;
     if (VINYL_ALBUMS[1]) VINYL_ALBUMS[1].songs = ALL_LIBRARY_SONGS.filter(s => s.isFav);
+    const albumsToSave = VINYL_ALBUMS.filter(alb => alb && (!alb.isOnlineNetease || alb.isCollected === true));
     localStorage.setItem('yyrc_lib_songs_v2', JSON.stringify(ALL_LIBRARY_SONGS));
-    localStorage.setItem('yyrc_albums_v2', JSON.stringify(VINYL_ALBUMS));
+    localStorage.setItem('yyrc_albums_v2', JSON.stringify(albumsToSave));
     if (typeof window !== 'undefined' && window.AndroidBridge && window.AndroidBridge.backupLibraryToFile) {
       window.AndroidBridge.backupLibraryToFile(JSON.stringify({
         songs: ALL_LIBRARY_SONGS,
-        albums: VINYL_ALBUMS
+        albums: albumsToSave
       }));
     }
     if (typeof renderMinePage === 'function') renderMinePage();

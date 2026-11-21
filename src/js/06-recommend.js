@@ -141,7 +141,7 @@ const LIBRARY_SWITCH_ITEMS = [
 ];
 
 function closeAllPageMenus() {
-  ['squareModeMenu', 'squareFilterMenu', 'librarySwitchMenu', 'mineSwitchMenu'].forEach(function (id) {
+  ['squareFilterMenu', 'librarySwitchMenu', 'libraryMoreMenu', 'mineSwitchMenu'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) el.classList.remove('open');
   });
@@ -150,13 +150,112 @@ function closeAllPageMenus() {
 function renderLibrarySwitchMenu() {
   const menu = document.getElementById('librarySwitchMenu');
   if (!menu) return;
-  menu.innerHTML = LIBRARY_SWITCH_ITEMS.map(function (item) {
+
+  const defaultHtml = LIBRARY_SWITCH_ITEMS.map(function (item) {
     const on = (libraryTabIndex === item.idx);
-    return '<div class="square-nav-option' + (on ? ' active' : '') + '" onclick="selectLibraryTab(\'' + item.key + '\', event)">' +
+    return '<div class="square-nav-option ripple-btn' + (on ? ' active' : '') + '" onclick="selectLibraryTab(\'' + item.key + '\', event)">' +
       '<span class="square-nav-option-text">' + escapeHtml(item.label) + '</span>' +
       '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
       '</div>';
   }).join('');
+
+  const customItems = [];
+  const collectedItems = [];
+  if (Array.isArray(VINYL_ALBUMS)) {
+    VINYL_ALBUMS.forEach(function (alb, idx) {
+      if (!alb || alb.id === 'alb_all' || alb.id === 'alb_fav' || alb.id === 'alb_local') return;
+      if (alb.isOnlineNetease) {
+        if (alb.isCollected === true) {
+          collectedItems.push({ alb: alb, idx: idx });
+        }
+      } else {
+        customItems.push({ alb: alb, idx: idx });
+      }
+    });
+  }
+
+  let customHtml = '';
+  if (customItems.length > 0) {
+    customHtml = '<div class="square-nav-divider"></div>' +
+      customItems.map(function (entry) {
+        const on = (libraryTabIndex === entry.idx);
+        return '<div class="square-nav-option ripple-btn' + (on ? ' active' : '') + '" onclick="selectLibraryAlbum(' + entry.idx + ', event)">' +
+          '<span class="square-nav-option-text">' + escapeHtml(entry.alb.title || '未命名歌单') + '</span>' +
+          '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+          '</div>';
+      }).join('');
+  }
+
+  let collectedHtml = '';
+  if (collectedItems.length > 0) {
+    collectedHtml = '<div class="square-nav-divider"></div>' +
+      collectedItems.map(function (entry) {
+        const on = (libraryTabIndex === entry.idx);
+        return '<div class="square-nav-option ripple-btn' + (on ? ' active' : '') + '" onclick="selectLibraryAlbum(' + entry.idx + ', event)">' +
+          '<span class="square-nav-option-text">' + escapeHtml(entry.alb.title || '收藏歌单') + '</span>' +
+          '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+          '</div>';
+      }).join('');
+  }
+
+  menu.innerHTML = defaultHtml + customHtml + collectedHtml;
+}
+
+function renderLibraryMoreMenu() {
+  const menu = document.getElementById('libraryMoreMenu');
+  if (!menu) return;
+
+  const activeAlb = (Array.isArray(VINYL_ALBUMS) && VINYL_ALBUMS[libraryTabIndex]) || null;
+  const isSystem = !activeAlb || activeAlb.id === 'alb_all' || activeAlb.id === 'alb_fav' || activeAlb.id === 'alb_local';
+  const isCollected = !isSystem && !!activeAlb.isOnlineNetease && activeAlb.isCollected === true;
+  const isCustom = !isSystem && !activeAlb.isOnlineNetease;
+
+  let html = '' +
+    '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); enterHomeMultiSelectMode()">' +
+      '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' +
+      '<span class="square-nav-option-text">多选歌曲</span>' +
+    '</div>' +
+    '<div class="square-nav-divider"></div>' +
+    '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); openCreatePlaylistPrompt(event)">' +
+      '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3.5" x2="12" y2="20.5"/><line x1="3.5" y1="12" x2="20.5" y2="12"/></svg>' +
+      '<span class="square-nav-option-text">新建歌单</span>' +
+    '</div>' +
+    '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); openPlaylistImportDialog()">' +
+      '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>' +
+      '<span class="square-nav-option-text">导入歌单</span>' +
+    '</div>';
+
+  if (isCustom) {
+    html += '<div class="square-nav-divider"></div>' +
+      '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); activeRadioIndex = libraryTabIndex; openEditPlaylistPage()">' +
+        '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>' +
+        '<span class="square-nav-option-text">编辑歌单</span>' +
+      '</div>' +
+      '<div class="square-nav-option has-leading-icon is-danger ripple-btn" onclick="closeAllPageMenus(); activeRadioIndex = libraryTabIndex; handleDeletePlaylistMenu()">' +
+        '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>' +
+        '<span class="square-nav-option-text">删除歌单</span>' +
+      '</div>';
+  } else if (isCollected) {
+    html += '<div class="square-nav-divider"></div>' +
+      '<div class="square-nav-option has-leading-icon is-danger ripple-btn" onclick="closeAllPageMenus(); activeRadioIndex = libraryTabIndex; handleDeletePlaylistMenu()">' +
+        '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>' +
+        '<span class="square-nav-option-text">移除收藏</span>' +
+      '</div>';
+  }
+
+  menu.innerHTML = html;
+}
+
+function toggleLibraryMoreMenu(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('libraryMoreMenu');
+  if (!menu) return;
+  const willOpen = !menu.classList.contains('open');
+  closeAllPageMenus();
+  if (willOpen) {
+    renderLibraryMoreMenu();
+    menu.classList.add('open');
+  }
 }
 
 function toggleLibrarySwitchMenu(event) {
@@ -191,19 +290,38 @@ function selectLibraryTab(type, event) {
 
 function renderLibraryAlbumPills() {
   const panelTitle = document.getElementById('songListPanelTitle');
+  const manageBtn = document.getElementById('libraryPlaylistManageBtn');
+  if (!Array.isArray(VINYL_ALBUMS) || !VINYL_ALBUMS[libraryTabIndex]) {
+    libraryTabIndex = 0;
+  }
+  const activeAlb = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS[libraryTabIndex] : null;
   const def = LIBRARY_SWITCH_ITEMS.find(function (i) { return i.idx === libraryTabIndex; });
   if (panelTitle) {
-    const albTitle = (Array.isArray(VINYL_ALBUMS) && VINYL_ALBUMS[libraryTabIndex] && VINYL_ALBUMS[libraryTabIndex].title) || '';
+    const albTitle = (activeAlb && activeAlb.title) || '';
     panelTitle.textContent = (def ? def.label : albTitle) || '全部歌曲';
+  }
+  if (manageBtn) {
+    const isCustom = !!(activeAlb && activeAlb.id !== 'alb_all' && activeAlb.id !== 'alb_fav' && activeAlb.id !== 'alb_local' && !activeAlb.isOnlineNetease);
+    manageBtn.style.display = isCustom ? 'inline-flex' : 'none';
   }
 }
 
-function selectLibraryAlbum(idx) {
+function selectLibraryAlbum(idx, event) {
+  if (event) event.stopPropagation();
+  closeAllPageMenus();
   if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
+  if (!Array.isArray(VINYL_ALBUMS) || idx < 0 || idx >= VINYL_ALBUMS.length) idx = 0;
+  libraryTabIndex = idx;
   activeRadioIndex = idx;
-  if (idx >= 0 && idx <= 2) libraryTabIndex = idx;
   renderLibraryAlbumPills();
   renderSongList();
+}
+
+function openCurrentLibraryPlaylistMenu(event) {
+  if (event) event.stopPropagation();
+  if (typeof openMinePlaylistMenu === 'function') {
+    openMinePlaylistMenu(libraryTabIndex, event);
+  }
 }
 
 let isHomeTabAnimating = false;
@@ -1327,7 +1445,7 @@ function formatDiscoverReasonLine(song, idx) {
 
 function buildDiscoverSectionPlayPillHtml(secIdx) {
   return `
-    <button class="discover-section-play-pill" onclick="event.stopPropagation(); playDiscoverSection(${secIdx})" title="播放全部">
+    <button class="discover-section-play-pill ripple-btn" onclick="event.stopPropagation(); playDiscoverSection(${secIdx})" title="播放全部">
       <svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
     </button>
   `;
@@ -1410,7 +1528,7 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
           <h1 class="discover-page-title">${escapeHtml(sec.title)}</h1>
           ${buildDiscoverSectionPlayPillHtml(secIdx)}
         </div>
-        <button type="button" class="discover-section-text-action" onclick="refreshRecommendations(true)">换一批</button>
+        <button type="button" class="discover-section-text-action ripple-btn" onclick="refreshRecommendations(true)">换一批</button>
       </div>
       <div class="discover-song-list">
         ${sec.songs.map((song) => {
@@ -1680,7 +1798,8 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
       desc: meta ? meta.desc : '',
       customCover: meta ? meta.cover : '',
       songs: [],
-      isOnlineNetease: true
+      isOnlineNetease: true,
+      isCollected: false
     };
     VINYL_ALBUMS.push(newAlb);
     albIdx = VINYL_ALBUMS.length - 1;
@@ -1744,7 +1863,8 @@ async function playNeteaseOnlinePlaylistFast(playlistId) {
       desc: meta ? meta.desc : '',
       customCover: meta ? meta.cover : '',
       songs: [],
-      isOnlineNetease: true
+      isOnlineNetease: true,
+      isCollected: false
     };
     VINYL_ALBUMS.push(newAlb);
     albIdx = VINYL_ALBUMS.length - 1;
@@ -3115,17 +3235,37 @@ function getSquareItemsForTab(items, tabId) {
   return list;
 }
 
-/* 更新歌单页标题行右侧当前筛选与排序状态文案 */
+/* 更新歌单页标题行右侧筛选按钮（原位轻盈交叉淡入淡出，退回默认后延迟回收占位宽） */
+let _squareFilterResetTimer = null;
 function renderSquareTabs() {
+  const triggerEl = document.getElementById('squareSortFilterTrigger');
   const labelEl = document.getElementById('squareSortFilterLabel');
-  if (!labelEl) return;
+  if (!triggerEl || !labelEl) return;
   const sortDef = getSquareTabDef(window._squareActiveTab || 'recommend');
   const cat = window._squareFilterCat || '';
-  if (cat) {
-    labelEl.textContent = (sortDef.id === 'recommend') ? cat : (sortDef.label + ' ' + cat);
-  } else {
-    labelEl.textContent = (sortDef.id === 'recommend') ? '筛选' : sortDef.label;
+  const isFiltered = (sortDef.id !== 'recommend') || !!cat;
+
+  if (_squareFilterResetTimer) {
+    clearTimeout(_squareFilterResetTimer);
+    _squareFilterResetTimer = null;
   }
+
+  if (isFiltered) {
+    const activeText = cat
+      ? ((sortDef.id === 'recommend') ? cat : (sortDef.label + ' ' + cat))
+      : sortDef.label;
+    labelEl.textContent = activeText;
+    triggerEl.title = '当前筛选 ' + activeText;
+  } else {
+    triggerEl.title = '排序与分类';
+    _squareFilterResetTimer = setTimeout(function () {
+      if (!triggerEl.classList.contains('is-filter-active')) {
+        labelEl.textContent = '筛选';
+      }
+      _squareFilterResetTimer = null;
+    }, 170);
+  }
+  triggerEl.classList.toggle('is-filter-active', isFiltered);
 }
 
 function syncSquareTabInk() {}
@@ -3160,16 +3300,16 @@ function renderSquareFilterMenu() {
   const sortHtml = (window._squareTabIds || ['recommend', 'hot', 'fresh']).map(function (id) {
     const def = getSquareTabDef(id);
     const on = (window._squareActiveTab || 'recommend') === def.id;
-    return '<div class="square-nav-option' + (on ? ' active' : '') + '" onclick="switchSquareTab(\'' + def.id + '\', event)">' +
+    return '<div class="square-nav-option ripple-btn' + (on ? ' active' : '') + '" onclick="switchSquareTab(\'' + def.id + '\', event)">' +
       '<span class="square-nav-option-text">' + escapeHtml(def.label) + '</span>' +
       '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
       '</div>';
   }).join('');
 
-  const catCaption = '<div class="square-nav-menu-caption">分类</div>';
+  const catCaption = '<div class="square-nav-divider"></div><div class="square-nav-menu-caption">分类</div>';
   const catHtml = SQUARE_FILTER_CATS.map(function (def) {
     const on = (window._squareFilterCat || '') === def.cat;
-    return '<div class="square-nav-option' + (on ? ' active' : '') + '" onclick="selectSquareFilterCat(\'' + def.cat + '\', event)">' +
+    return '<div class="square-nav-option ripple-btn' + (on ? ' active' : '') + '" onclick="selectSquareFilterCat(\'' + def.cat + '\', event)">' +
       '<span class="square-nav-option-text">' + escapeHtml(def.label) + '</span>' +
       '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
       '</div>';
@@ -3225,74 +3365,15 @@ function getSquareAuthorName(item) {
   return '灵犀音乐';
 }
 
-const SQUARE_MODE_ITEMS = [
-  { key: 'square', label: '歌单广场' },
-  { key: 'created', label: '自建歌单' },
-  { key: 'collected', label: '收藏歌单' }
-];
 window._squareViewMode = 'square';
 
-function renderSquareModeMenu() {
-  const menu = document.getElementById('squareModeMenu');
-  if (!menu) return;
-  menu.innerHTML = SQUARE_MODE_ITEMS.map(function (item) {
-    const on = (window._squareViewMode === item.key);
-    return '<div class="square-nav-option' + (on ? ' active' : '') + '" onclick="switchSquareViewMode(\'' + item.key + '\', event)">' +
-      '<span class="square-nav-option-text">' + escapeHtml(item.label) + '</span>' +
-      '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
-      '</div>';
-  }).join('');
-}
-
-function toggleSquareModeMenu(event) {
-  if (event) event.stopPropagation();
-  const menu = document.getElementById('squareModeMenu');
-  if (!menu) return;
-  const willOpen = !menu.classList.contains('open');
-  closeAllPageMenus();
-  if (willOpen) {
-    renderSquareModeMenu();
-    menu.classList.add('open');
-  }
-}
-
-function switchSquareViewMode(mode, event) {
-  if (event) event.stopPropagation();
-  closeAllPageMenus();
-  window._squareViewMode = (mode === 'created' || mode === 'collected') ? mode : 'square';
-
-  const titleEl = document.getElementById('squareCurrentModeTitle');
-  const def = SQUARE_MODE_ITEMS.find(function (i) { return i.key === window._squareViewMode; });
-  if (titleEl && def) titleEl.textContent = def.label;
-
-  const sortBtn = document.getElementById('squareSortFilterTrigger');
-  const mineActs = document.getElementById('squareMineActions');
-  const gridBox = document.getElementById('squareGridContainer');
-  const createdBox = document.getElementById('minePlaylistsContainer');
-  const collectedBox = document.getElementById('mineCollectedPlaylistsContainer');
-
-  const isPlaza = (window._squareViewMode === 'square');
-  if (sortBtn) sortBtn.style.display = isPlaza ? 'inline-flex' : 'none';
-  if (mineActs) mineActs.style.display = isPlaza ? 'none' : 'inline-flex';
-  if (gridBox) gridBox.style.display = isPlaza ? 'flex' : 'none';
-  if (createdBox) createdBox.style.display = (window._squareViewMode === 'created') ? 'flex' : 'none';
-  if (collectedBox) collectedBox.style.display = (window._squareViewMode === 'collected') ? 'flex' : 'none';
-
-  if (window._squareViewMode === 'created' && typeof renderMinePlaylists === 'function') {
-    renderMinePlaylists();
-  } else if (window._squareViewMode === 'collected' && typeof renderMineCollectedPlaylists === 'function') {
-    renderMineCollectedPlaylists();
-  } else {
-    renderPlaylistSquareContent();
-  }
+function switchSquareViewMode() {
+  window._squareViewMode = 'square';
+  renderPlaylistSquareContent();
 }
 
 function renderPlaylistSquare() {
-  if (window._squareViewMode && window._squareViewMode !== 'square') {
-    switchSquareViewMode(window._squareViewMode);
-    return;
-  }
-  switchSquareViewMode('square');
+  renderPlaylistSquareContent();
 }
 
 function renderPlaylistSquareContent() {
@@ -3309,7 +3390,9 @@ function renderPlaylistSquareContent() {
   window._squareItemsCache = visibleItems;
 
   if (visibleItems.length === 0) {
-    container.innerHTML = `<div class="square-empty-state">暂无该分类的歌单</div>`;
+    container.innerHTML = (typeof renderEmptyStateHtml === 'function')
+      ? renderEmptyStateHtml('暂无该分类的歌单')
+      : '<div class="square-empty-state">暂无该分类的歌单</div>';
     return;
   }
 

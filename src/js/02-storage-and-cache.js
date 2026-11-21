@@ -297,22 +297,57 @@ function initCardTapRipple() {
   document.addEventListener('pointercancel', handlePointerEnd, { passive: true });
 }
 
+/* 统一空状态渲染：1:1 对齐 hhznx 世界书无条目格式（宣纸水墨线描插画 + 18px 深墨文案） */
+function renderEmptyStateHtml(caption, opts) {
+  const isCompact = !!(opts && opts.compact);
+  const text = caption || '暂无内容';
+  return `
+    <div class="lx-empty-state${isCompact ? ' is-compact' : ''}">
+      <svg class="lx-empty-svg" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="35" cy="39" r="16.5" stroke-width="1.6"/>
+        <circle cx="35" cy="39" r="5.2" stroke-width="1.4" opacity="0.45"/>
+        <circle cx="35" cy="39" r="1.4" fill="currentColor" stroke="none" opacity="0.45"/>
+        <path d="M24.5 31.5a13 13 0 0 1 11.5-5.5" stroke-width="1.3" stroke-dasharray="2.5 2" opacity="0.45"/>
+        <path d="M44.5 47.5a13 13 0 0 1-11.5 4.5" stroke-width="1.3" stroke-dasharray="2.5 2" opacity="0.45"/>
+        <circle cx="53.5" cy="34.5" r="8.5" fill="var(--bg-page)" stroke-width="1.6"/>
+        <line x1="59.8" y1="40.8" x2="66" y2="47" stroke-width="1.8"/>
+        <line x1="50.2" y1="34.5" x2="56.8" y2="34.5" stroke-width="1.2" opacity="0.35"/>
+        <path d="M23 16l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" fill="currentColor" stroke="none" opacity="0.35"/>
+        <circle cx="60" cy="18" r="1.2" fill="currentColor" stroke="none" opacity="0.4"/>
+      </svg>
+      <div class="lx-empty-caption">${escapeHtml(text)}</div>
+    </div>
+  `;
+}
+
 /* 渲染私人专属曲目：随当前听/选中的歌单动态联动，红心歌单移除加收藏按钮 */
 function renderSongList() {
   const container = document.getElementById('songsContainer');
   if (!container) return;
 
+  if (!VINYL_ALBUMS[libraryTabIndex]) {
+    libraryTabIndex = 0;
+  }
   const curPlayingSong = currentPlaybackQueue[currentIndex];
   const activeAlb = VINYL_ALBUMS[libraryTabIndex] || VINYL_ALBUMS[0];
-  const songs = activeAlb.songs || [];
+  const songs = (activeAlb && activeAlb.songs) || [];
 
   const titleEl = document.getElementById('songListPanelTitle');
-  if (titleEl) {
-    titleEl.textContent = activeAlb.title || '我的曲库';
+  if (titleEl && activeAlb) {
+    titleEl.textContent = activeAlb.title || '全部歌曲';
+  }
+  const manageBtn = document.getElementById('libraryPlaylistManageBtn');
+  if (manageBtn) {
+    const isCustom = !!(activeAlb && activeAlb.id !== 'alb_all' && activeAlb.id !== 'alb_fav' && activeAlb.id !== 'alb_local' && !activeAlb.isOnlineNetease);
+    manageBtn.style.display = isCustom ? 'inline-flex' : 'none';
   }
 
   if (songs.length === 0) {
-    container.innerHTML = '<div style="padding:40px 20px; text-align:center; color:var(--ink-light); font-size:13px;">曲库暂无曲目</div>';
+    let emptyCaption = '曲库暂无曲目';
+    if (activeAlb && activeAlb.id === 'alb_fav') emptyCaption = '暂无红心收藏曲目';
+    else if (activeAlb && activeAlb.id === 'alb_local') emptyCaption = '暂无本地曲目';
+    else if (activeAlb && activeAlb.id !== 'alb_all') emptyCaption = '该歌单暂无曲目';
+    container.innerHTML = renderEmptyStateHtml(emptyCaption);
     return;
   }
 

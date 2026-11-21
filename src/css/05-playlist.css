@@ -328,8 +328,14 @@ body.night .creator-avatar-dot {
   -webkit-tap-highlight-color: transparent;
 }
 .playlist-hero-lite-btn span:empty { display: none; }
-.playlist-hero-lite-btn:active { opacity: 0.6; }
 .playlist-hero-lite-btn svg { display: block; flex-shrink: 0; }
+.playlist-hero-lite-btn.is-collected {
+  color: #E04843;
+}
+.playlist-hero-lite-btn.is-collected .hero-collect-heart-svg {
+  fill: #E04843;
+  stroke: #E04843;
+}
 .playlist-hero-icon-right .drawer-tool-icon-btn {
   color: rgba(255, 255, 255, 0.74);
 }
