@@ -635,10 +635,9 @@ function syncBottomNavActiveState() {
 function switchBottomTab(tab, targetHomeTab) {
   const exitDir = (tab === 'settings') ? 'to-left' : 'to-right';
   /* 歌单页顶栏右侧只保留筛选按钮 */
-  const squareFilterBtn = document.getElementById('squareFilterBtn');
+  if (typeof closeAllPageMenus === 'function') closeAllPageMenus();
   const headerSearchBtn = document.getElementById('headerSearchBtn');
-  if (squareFilterBtn) squareFilterBtn.style.display = (tab === 'square') ? 'flex' : 'none';
-  if (headerSearchBtn) headerSearchBtn.style.display = (tab === 'square') ? 'none' : '';
+  if (headerSearchBtn) headerSearchBtn.style.display = '';
   dismissSubpagesForBottomNav(false, exitDir);
   const panePlaylistSquare = document.getElementById('panePlaylistSquare');
   const paneLibrary = document.getElementById('paneLibrary');
@@ -720,10 +719,11 @@ function switchBottomTab(tab, targetHomeTab) {
     if (typeof renderMinePage === 'function') renderMinePage();
     if (typeof updateUI === 'function') updateUI();
   } else {
-    // 首页（包含心选与发现）
+    // 首页（纯粹单页发现视图，无多余心选与顶部 tab）
     document.body.classList.remove('on-mine-view');
+    document.body.classList.remove('home-on-fav');
     document.body.classList.add('on-home-view');
-    if (homeNavTitles) homeNavTitles.style.display = 'flex';
+    if (homeNavTitles) homeNavTitles.style.display = 'none';
     if (squareNavTitles) squareNavTitles.style.display = 'none';
     if (libraryAlbumPills) libraryAlbumPills.style.display = 'none';
     if (settingsNavTitles) settingsNavTitles.style.display = 'none';
@@ -734,14 +734,10 @@ function switchBottomTab(tab, targetHomeTab) {
     if (paneLibrary) paneLibrary.classList.remove('active');
     triggerListenWaveTap();
 
-    if (targetHomeTab === 'fav' || targetHomeTab === 'discover') {
-      currentHomeTab = targetHomeTab;
-    } else if (currentHomeTab !== 'fav') {
-      currentHomeTab = 'discover';
-    }
+    currentHomeTab = 'discover';
     if (homeTabSlider) homeTabSlider.style.display = 'block';
     if (typeof switchHomeNavTab === 'function') {
-      switchHomeNavTab(currentHomeTab, true);
+      switchHomeNavTab('discover', true);
     }
     syncBottomNavActiveState();
     if (typeof updateUI === 'function') updateUI();
@@ -761,10 +757,7 @@ function handleDiscoverNavClick() {
   if (inSettings || inLibrary || inSquare) {
     switchBottomTab('discover');
   } else if (!leftOverlay) {
-    const activeId = (typeof currentHomeTab !== 'undefined' && currentHomeTab === 'fav')
-      ? 'paneFav'
-      : 'paneDiscover';
-    const scroller = document.getElementById(activeId);
+    const scroller = document.getElementById('paneDiscover');
     if (scroller && scroller.scrollTop > 20) {
       scroller.scrollTo({ top: 0, behavior: 'smooth' });
     }

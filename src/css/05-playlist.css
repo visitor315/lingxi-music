@@ -148,53 +148,27 @@ body.night .playlist-nav-action-btn:active {
   display: none !important;
 }
 
-/* 居中叠卡封面舞台 */
+/* 居中纯净封面舞台 */
 .hero-cover-stage {
   width: 100%;
   display: flex;
   justify-content: center;
-  padding: 8px 0 26px;
+  padding: 8px 0 20px;
 }
 
 .hero-cover-container {
   position: relative;
-  width: 126px;
-  height: 126px;
+  width: 136px;
+  height: 136px;
   flex-shrink: 0;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.hero-cover-stack-svg {
-  position: absolute;
-  left: 50%;
-  top: calc(50% + 4px);
-  width: 240px;
-  height: 174px;
-  transform: translate(-50%, -50%);
-  color: #FFFFFF;
-  opacity: 0.24;
-  pointer-events: none;
-  z-index: 0;
-}
-.hero-cover-stack-svg .stack-card-fill {
-  fill: var(--playlist-bg-top, #3B3631);
-  stroke: currentColor;
-}
-.hero-cover-stack-svg .stack-card-spine {
-  stroke: currentColor;
-}
-body.night .hero-cover-stack-svg {
-  color: #FAF9F5;
-  opacity: 0.25;
-}
-body.night .hero-cover-stack-svg .stack-card-fill {
-  fill: var(--playlist-bg-top-night, #2C2824);
-}
 
 .hero-main-cover-frame {
-  width: 126px;
-  height: 126px;
-  border-radius: 10px;
+  width: 136px;
+  height: 136px;
+  border-radius: 8px;
   background: var(--card-bg, #F6F4EF);
   border: none;
   display: flex;
@@ -341,7 +315,7 @@ body.night .creator-avatar-dot {
 .playlist-hero-lite-btn {
   border: none;
   background: transparent;
-  padding: 4px 0;
+  padding: 4px 2px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -353,6 +327,7 @@ body.night .creator-avatar-dot {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+.playlist-hero-lite-btn span:empty { display: none; }
 .playlist-hero-lite-btn:active { opacity: 0.6; }
 .playlist-hero-lite-btn svg { display: block; flex-shrink: 0; }
 .playlist-hero-icon-right .drawer-tool-icon-btn {

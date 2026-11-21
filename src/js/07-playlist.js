@@ -157,27 +157,21 @@ function renderVinylDiscs() {
     const curPlayingSong = currentPlaybackQueue[currentIndex];
     const target = topRecommendedTracks[activeTopTrackIndex];
     const isDailyPlaying = isPlaying && curPlayingSong && target && isSameSongIdentifier(curPlayingSong, target);
-    const pauseSvg = '<svg viewBox="0 0 24 24"><rect x="5.8" y="4.5" width="3.6" height="15" rx="0.85" fill="currentColor"/><rect x="14.6" y="4.5" width="3.6" height="15" rx="0.85" fill="currentColor"/></svg>';
-    const playSvg = '<svg viewBox="0 0 24 24"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z" fill="currentColor"/></svg>';
+    const pillIcons = {
+      daily: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+      radar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+      heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+      night: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+    };
 
     heroContainer.innerHTML = cards.map(c => {
-      const showPause = (c.id === 'daily' && isDailyPlaying);
+      const isActive = (c.id === 'daily' && isDailyPlaying);
+      const iconSvg = pillIcons[c.id] || pillIcons.daily;
       return `
-        <div class="discover-hero-card ${c.tone} ripple-btn" onclick='${c.onclick}'>
-          <div class="hero-card-fallback">
-            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          </div>
-          ${c.cover ? `<img src="${normalizeHighResCoverUrl(c.cover)}" class="hero-card-img" alt="" onerror="this.style.display='none';">` : ''}
-          <div class="hero-card-overlay"></div>
-          ${c.badge ? `<span class="hero-card-badge">${escapeHtml(c.badge)}</span>` : ''}
-          <div class="hero-card-bottom">
-            <div class="hero-card-meta">
-              <div class="hero-card-title">${escapeHtml(c.title)}</div>
-              <div class="hero-card-sub">${escapeHtml(c.sub)}</div>
-            </div>
-            <div class="hero-card-play">${showPause ? pauseSvg : playSvg}</div>
-          </div>
-        </div>
+        <button type="button" class="discover-quick-pill ripple-btn ${isActive ? 'playing' : ''}" onclick='${c.onclick}'>
+          <span class="discover-quick-pill-icon">${iconSvg}</span>
+          <span class="discover-quick-pill-label">${escapeHtml(c.title)}</span>
+        </button>
       `;
     }).join('');
     heroContainer.scrollLeft = 0;
@@ -1003,13 +997,12 @@ function openPlaylistDetail(idx) {
   if (trackCountEl) trackCountEl.textContent = '(' + (alb.songs ? alb.songs.length : 0) + '首)';
   const totalCountEl = document.getElementById('playlistTotalCountLabel');
   if (totalCountEl) totalCountEl.textContent = '' + (alb.songs ? alb.songs.length : 0);
-  const songTotal = alb.songs ? alb.songs.length : 0;
   const likeEl = document.getElementById('heroLikeCount');
   const commentEl = document.getElementById('heroCommentCount');
   const shareEl = document.getElementById('heroShareCount');
-  if (likeEl) likeEl.textContent = String(songTotal * 12 + 36);
-  if (commentEl) commentEl.textContent = String(Math.max(1, Math.floor(songTotal / 4)));
-  if (shareEl) shareEl.textContent = String(songTotal * 3 + 8);
+  if (likeEl) likeEl.textContent = alb.likeCountText || '';
+  if (commentEl) commentEl.textContent = alb.commentCountText || '';
+  if (shareEl) shareEl.textContent = alb.shareCountText || '';
   
   const metaStatsEl = document.getElementById('heroMetaStats');
   if (metaStatsEl) {
@@ -2029,6 +2022,8 @@ function recordMinePlayHistory(song) {
   if (!song || !song.title) return;
   const list = getMinePlayHistoryList();
   const key = `${song.title}__${song.artist || ''}`;
+  const prevItem = list.find(item => item && `${item.title}__${item.artist || ''}` === key);
+  const nextCount = prevItem ? ((Number(prevItem.playCount) || 1) + 1) : 1;
   const filtered = list.filter(item => item && `${item.title}__${item.artist || ''}` !== key);
   filtered.unshift({
     id: song.id || `hist_${Date.now()}`,
@@ -2041,6 +2036,7 @@ function recordMinePlayHistory(song) {
     source: song.source || 'netease',
     duration: song.duration || 0,
     isLocal: !!song.isLocal,
+    playCount: nextCount,
     playedAt: Date.now()
   });
   try {
@@ -2048,9 +2044,10 @@ function recordMinePlayHistory(song) {
   } catch (e) {}
   const histStatEl = document.getElementById('mineStatHistoryCount');
   if (histStatEl) histStatEl.textContent = String(Math.min(filtered.length, 100));
-  if (currentMineTab === 'history') {
-    const page = document.getElementById('paneSettings');
-    if (page && page.classList.contains('active')) renderMineHistory();
+  const page = document.getElementById('paneSettings');
+  if (page && page.classList.contains('active')) {
+    if (currentMineTab === 'history') renderMineHistory();
+    else renderMineFrequent();
   }
 }
 
@@ -2113,32 +2110,120 @@ function showMineListenDetail() {
   toast(`累计聆听 ${hoursText} 已记录 ${histCount} 首足迹`);
 }
 
-function switchMineTab(tab) {
-  currentMineTab = (tab === 'collected' || tab === 'history') ? tab : 'created';
-  const btns = document.querySelectorAll('#mineTabsBar .mine-tab-btn');
-  btns.forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.tab === currentMineTab);
-  });
+const MINE_SWITCH_ITEMS = [
+  { key: 'frequent', label: '常听歌曲' },
+  { key: 'history', label: '最近播放' }
+];
+
+function renderMineSwitchMenu() {
+  const menu = document.getElementById('mineSwitchMenu');
+  if (!menu) return;
+  menu.innerHTML = MINE_SWITCH_ITEMS.map(function (item) {
+    const on = (currentMineTab === item.key);
+    return '<div class="square-nav-option' + (on ? ' active' : '') + '" onclick="switchMineTab(\'' + item.key + '\', event)">' +
+      '<span class="square-nav-option-text">' + escapeHtml(item.label) + '</span>' +
+      '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+      '</div>';
+  }).join('');
+}
+
+function toggleMineSwitchMenu(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('mineSwitchMenu');
+  if (!menu) return;
+  const willOpen = !menu.classList.contains('open');
+  if (typeof closeAllPageMenus === 'function') closeAllPageMenus();
+  if (willOpen) {
+    renderMineSwitchMenu();
+    menu.classList.add('open');
+  }
+}
+
+function getMineFrequentSongs() {
+  const hist = getMinePlayHistoryList().slice();
+  if (hist.length > 0) {
+    return hist.sort(function (a, b) {
+      const ca = Number(a.playCount) || 1;
+      const cb = Number(b.playCount) || 1;
+      if (cb !== ca) return cb - ca;
+      return (Number(b.playedAt) || 0) - (Number(a.playedAt) || 0);
+    }).slice(0, 20);
+  }
+  const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
+  const favAlb = albums.find(a => a && a.id === 'alb_fav');
+  if (favAlb && Array.isArray(favAlb.songs) && favAlb.songs.length > 0) {
+    return favAlb.songs.slice(0, 20);
+  }
+  if (Array.isArray(ALL_LIBRARY_SONGS) && ALL_LIBRARY_SONGS.length > 0) {
+    return ALL_LIBRARY_SONGS.slice(0, 20);
+  }
+  return [];
+}
+
+function renderMineFrequent() {
+  const container = document.getElementById('mineFrequentContainer');
+  if (!container) return;
+  const list = getMineFrequentSongs();
+  if (list.length === 0) {
+    container.innerHTML = `<div class="mine-empty-hint">常听的旋律会记录在这里</div>`;
+    return;
+  }
+  window._mineFrequentSongs = list;
+  container.innerHTML = list.map((s, idx) => {
+    const cover = s.cover ? normalizeHighResCoverUrl(s.cover) : '';
+    const artistText = String(s.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' ');
+    const countBadge = (Number(s.playCount) > 1) ? `<span class="mine-freq-count">${s.playCount} 次</span>` : '';
+    return `
+      <div class="mine-list-row ripple-btn" onclick="playMineSongFromList('frequent', ${idx})">
+        ${cover ? `<img class="mine-row-thumb" src="${escapeHtml(cover)}" alt="">` : `
+          <div class="mine-row-thumb mine-row-thumb-ink">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+        `}
+        <div class="mine-row-info">
+          <div class="mine-row-title">${escapeHtml(s.title)}</div>
+          <div class="mine-row-sub">${escapeHtml(artistText)}</div>
+        </div>
+        ${countBadge}
+      </div>
+    `;
+  }).join('');
+}
+
+function playMineFrequentList() {
+  const list = getMineFrequentSongs();
+  if (!list || list.length === 0) {
+    toast('暂无常听歌曲');
+    return;
+  }
+  window._mineFrequentSongs = list;
+  playMineSongFromList('frequent', 0);
+}
+
+function switchMineTab(tab, event) {
+  if (event) event.stopPropagation();
+  if (typeof closeAllPageMenus === 'function') closeAllPageMenus();
+  currentMineTab = (tab === 'history') ? 'history' : 'frequent';
+  const titleEl = document.getElementById('mineCurrentSectionTitle');
+  const def = MINE_SWITCH_ITEMS.find(function (i) { return i.key === currentMineTab; });
+  if (titleEl && def) titleEl.textContent = def.label;
   const panelMap = {
-    created: 'minePanelCreated',
-    collected: 'minePanelCollected',
+    frequent: 'minePanelFrequent',
     history: 'minePanelHistory'
   };
   Object.keys(panelMap).forEach(k => {
     const el = document.getElementById(panelMap[k]);
     if (el) el.classList.toggle('active', k === currentMineTab);
   });
-  if (currentMineTab === 'created') {
-    renderMinePlaylists();
-  } else if (currentMineTab === 'collected') {
-    renderMineCollectedPlaylists();
-  } else if (currentMineTab === 'history') {
+  if (currentMineTab === 'history') {
     renderMineHistory();
+  } else {
+    renderMineFrequent();
   }
-  const actPlaylists = document.getElementById('mineTabsActionsPlaylists');
+  const actFreq = document.getElementById('mineTabsActionsFrequent');
   const actHistory = document.getElementById('mineTabsActionsHistory');
-  if (actPlaylists) actPlaylists.style.display = (currentMineTab === 'history') ? 'none' : 'flex';
-  if (actHistory) actHistory.style.display = (currentMineTab === 'history') ? 'flex' : 'none';
+  if (actFreq) actFreq.style.display = (currentMineTab === 'history') ? 'none' : 'inline-flex';
+  if (actHistory) actHistory.style.display = (currentMineTab === 'history') ? 'inline-flex' : 'none';
 }
 
 function renderMineHeroCollage() {
@@ -2173,17 +2258,16 @@ function renderMinePlaylists() {
 
   const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
   const favIdx = albums.findIndex(a => a && a.id === 'alb_fav');
-  const localIdx = albums.findIndex(a => a && a.id === 'alb_local');
   const favAlb = favIdx !== -1 ? albums[favIdx] : null;
   const favCount = (favAlb && Array.isArray(favAlb.songs)) ? favAlb.songs.length : 0;
 
   const rows = [];
 
-  // 1. 置顶「我喜欢的」
+  // 1. 置顶「我喜欢的」（对接网易云后对应我喜欢的音乐）
   rows.push(`
     <div class="mine-list-row ripple-btn" onclick="${favIdx !== -1 ? `openPlaylistDetail(${favIdx})` : 'playMineFavoriteSongs()'}">
       <div class="mine-row-thumb mine-row-thumb-fav">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
       </div>
       <div class="mine-row-info">
         <div class="mine-row-title">我喜欢的</div>
@@ -2192,9 +2276,9 @@ function renderMinePlaylists() {
     </div>
   `);
 
-  // 2. 自建歌单 + 本地歌曲（排除广场收藏歌单）
+  // 2. 仅展示真实自建歌单（不再重复堆放「本地歌曲」与凑数「导入外部歌单」卡片）
   albums.forEach((alb, idx) => {
-    if (!alb || alb.id === 'alb_all' || alb.id === 'alb_fav' || alb.isOnlineNetease) return;
+    if (!alb || alb.id === 'alb_all' || alb.id === 'alb_fav' || alb.id === 'alb_local' || alb.isOnlineNetease) return;
     let coverUrl = alb.customCover || (alb.songs && alb.songs[0] && alb.songs[0].cover) || '';
     if (coverUrl && coverUrl.startsWith('data:image/png;base64,iVBORw')) {
       coverUrl = (alb.songs && alb.songs[0] && alb.songs[0].cover) || '';
@@ -2204,7 +2288,7 @@ function renderMinePlaylists() {
       <div class="mine-list-row ripple-btn" onclick="openPlaylistDetail(${idx})">
         ${coverUrl ? `<img class="mine-row-thumb" src="${escapeHtml(coverUrl)}" alt="${escapeHtml(alb.title)}">` : `
           <div class="mine-row-thumb mine-row-thumb-ink">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
           </div>
         `}
         <div class="mine-row-info">
@@ -2214,23 +2298,6 @@ function renderMinePlaylists() {
       </div>
     `);
   });
-
-  // 3. 导入外部歌单快捷行
-  rows.push(`
-    <div class="mine-list-row ripple-btn" onclick="openPlaylistImportDialog()">
-      <div class="mine-row-thumb mine-row-thumb-ink">
-        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
-          <polyline points="10 17 15 12 10 7"/>
-          <line x1="15" y1="12" x2="3" y2="12"/>
-        </svg>
-      </div>
-      <div class="mine-row-info">
-        <div class="mine-row-title">导入外部歌单</div>
-        <div class="mine-row-sub">支持歌单文本与本地文件</div>
-      </div>
-    </div>
-  `);
 
   container.innerHTML = rows.join('');
 }
@@ -2246,20 +2313,7 @@ function renderMineCollectedPlaylists() {
     }
   });
   if (collected.length === 0) {
-    container.innerHTML = `
-      <div class="mine-list-row ripple-btn" onclick="switchBottomTab('square')">
-        <div class="mine-row-thumb mine-row-thumb-ink">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"/>
-            <polygon points="10 8 16 12 10 16 10 8"/>
-          </svg>
-        </div>
-        <div class="mine-row-info">
-          <div class="mine-row-title">暂无收藏的歌单</div>
-          <div class="mine-row-sub">去歌单广场浏览精选歌单</div>
-        </div>
-      </div>
-    `;
+    container.innerHTML = `<div class="mine-empty-hint">暂无收藏歌单</div>`;
     return;
   }
   container.innerHTML = collected.map(({ alb, idx }) => {
@@ -2495,6 +2549,7 @@ function playMineSongFromList(listType, idx) {
   if (listType === 'recommend') list = window._mineRecommendPicks || [];
   else if (listType === 'downloads') list = window._mineDownloadSongs || [];
   else if (listType === 'history') list = window._mineHistorySongs || [];
+  else if (listType === 'frequent') list = window._mineFrequentSongs || [];
   if (!Array.isArray(list) || idx < 0 || idx >= list.length) return;
   isDiscoverRecommendationQueue = false;
   currentPlaybackQueue = list.map(s => Object.assign({}, s));
@@ -2525,7 +2580,7 @@ function renderMinePage() {
 
   const loginPill = document.getElementById('mineLoginPill');
   if (loginPill) {
-    loginPill.textContent = isLinked ? '已登录' : '点击登录';
+    loginPill.textContent = isLinked ? '已登录网易云' : '登录网易云';
   }
 
   const badgeEl = document.getElementById('mineAccountBadge');

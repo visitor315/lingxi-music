@@ -175,13 +175,9 @@ window.addEventListener('load', () => {
       const absX = Math.abs(diffX);
       const absY = Math.abs(diffY);
 
-      // 横向滑动意图判定：水平距离大于 45px 且横向位移明显大于纵向位移（心选与发现横滑互通）
+      // 首页已收敛为单页发现视图，不再触发左右切心选页手势
       if (absX > 45 && absX > absY * 1.3) {
-        if (currentHomeTab === 'fav' && diffX < -45) {
-          switchHomeNavTab('discover');
-        } else if (currentHomeTab === 'discover' && diffX > 45) {
-          switchHomeNavTab('fav');
-        }
+        return;
       }
     }, { passive: true });
 
