@@ -364,8 +364,14 @@ function openHomeSideDrawer() {
   syncHomeSideDrawerState();
   const drawer = document.getElementById('homeSideDrawer');
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
-  if (drawer) drawer.classList.add('open');
+  if (drawer) {
+    const drawerW = drawer.offsetWidth || Math.min(Math.round(window.innerWidth * 0.82), 316);
+    const pushX = Math.max(0, drawerW - 24);
+    document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
+    drawer.classList.add('open');
+  }
   if (backdrop) backdrop.classList.add('open');
+  document.body.classList.add('home-sidebar-open');
 }
 
 function closeHomeSideDrawer() {
@@ -373,6 +379,7 @@ function closeHomeSideDrawer() {
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
   if (drawer) drawer.classList.remove('open');
   if (backdrop) backdrop.classList.remove('open');
+  document.body.classList.remove('home-sidebar-open');
 }
 
 function handleSystemBack() {

@@ -1187,22 +1187,20 @@ body.night .xianyin-bottom-nav {
   100% { transform: rotate(180deg); }
 }
 
-/* ================= 侧边栏浮层抽屉体系 (宣纸水墨悬浮阴影 + 丝滑错落入场动效 + hhznx 全圆角胶囊反馈) ================= */
+/* ================= 侧边栏推开抽屉体系 (物理同步推开动效 + 清晰立体阴影 + hhznx 全圆角胶囊反馈) ================= */
 .side-menu-backdrop,
 .sidebar-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(18, 18, 16, 0.36);
+  background: rgba(18, 18, 16, 0.24);
   z-index: 2010;
   opacity: 0;
   pointer-events: none;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 body.night .side-menu-backdrop,
 body.night .sidebar-backdrop {
-  background: rgba(0, 0, 0, 0.62);
+  background: rgba(0, 0, 0, 0.48);
 }
 .side-menu-backdrop.open,
 .sidebar-backdrop.open {
@@ -1224,28 +1222,23 @@ body.night .sidebar-backdrop {
   flex-direction: column;
   padding: calc(var(--safe-top, 38px) + 18px) 14px calc(20px + var(--safe-bottom, 12px));
   box-sizing: border-box;
-  border-radius: 0 28px 28px 0;
-  box-shadow: 18px 0 48px rgba(24, 26, 28, 0.16), 4px 0 16px rgba(24, 26, 28, 0.06);
+  border-radius: 0 24px 24px 0;
+  box-shadow: 16px 0 46px rgba(18, 20, 22, 0.24), 4px 0 16px rgba(18, 20, 22, 0.12);
   overflow: hidden;
-  transform: translate3d(-106%, 0, 0);
-  opacity: 0.92;
-  transition:
-    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.38s ease;
+  transform: translate3d(-105%, 0, 0);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
   user-select: none;
   -webkit-user-select: none;
-  will-change: transform, opacity;
+  will-change: transform;
 }
 body.night .side-menu-drawer,
 body.night .sidebar-drawer {
   background: #1A1A19;
-  box-shadow: 20px 0 54px rgba(0, 0, 0, 0.68), 4px 0 18px rgba(0, 0, 0, 0.42);
+  box-shadow: 20px 0 56px rgba(0, 0, 0, 0.82), 6px 0 20px rgba(0, 0, 0, 0.56);
 }
 .side-menu-drawer.open,
 .sidebar-drawer.open {
   transform: translate3d(0, 0, 0);
-  opacity: 1;
 }
 
 /* 抽屉内部五段错落入场动效（拉开如展画卷，收起利落归位） */
@@ -1418,19 +1411,19 @@ body.night .sidebar-thin-divider {
   flex-shrink: 0;
 }
 .sidebar-section-label {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #8E8B85;
-  padding: 0 12px 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #4A4844;
+  padding: 0 12px 10px;
   letter-spacing: 0.4px;
   flex-shrink: 0;
 }
 .sidebar-section-label-spaced {
-  margin-top: 20px;
+  margin-top: 22px;
   padding-bottom: 10px;
 }
 body.night .sidebar-section-label {
-  color: #8C8A82;
+  color: #BDBBB4;
 }
 
 /* 最近常听轻量封面流 */
