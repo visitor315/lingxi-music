@@ -1225,13 +1225,11 @@ body.night .sidebar-drawer {
   transform: translate3d(0, 0, 0);
 }
 
-/* 1. 顶部个人头像名片栏 */
+/* 1. 顶部纯净个人头像名片栏（零灰框、零右侧返回钮） */
 .sidebar-profile-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 2px 0 22px;
+  padding: 4px 2px 20px;
   flex-shrink: 0;
 }
 .sidebar-profile-main {
@@ -1239,7 +1237,7 @@ body.night .sidebar-drawer {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 14px;
   padding: 6px;
   margin: -6px;
   border-radius: 16px !important;
@@ -1288,14 +1286,8 @@ body.night .sidebar-profile-main:active {
   flex-direction: column;
   gap: 5px;
 }
-.sidebar-user-name-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
 .sidebar-user-name {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
   color: #181A1C;
   letter-spacing: 0.4px;
@@ -1307,40 +1299,6 @@ body.night .sidebar-profile-main:active {
 body.night .sidebar-user-name {
   color: #FAF9F5;
 }
-.sidebar-account-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 22px;
-  padding: 0 10px;
-  border-radius: 9999px !important;
-  border: none !important;
-  background: rgba(24, 26, 28, 0.065);
-  color: #4A4844;
-  font-size: 11.5px;
-  font-weight: 500;
-  cursor: pointer;
-  flex-shrink: 0;
-  box-shadow: none !important;
-  transition: opacity 0.16s ease;
-  -webkit-tap-highlight-color: transparent !important;
-}
-body.night .sidebar-account-pill {
-  background: rgba(255, 255, 255, 0.085);
-  color: #D4D2CA;
-}
-.sidebar-account-pill.is-logged-in {
-  background: #181A1C;
-  color: #FAF9F5;
-}
-body.night .sidebar-account-pill.is-logged-in {
-  background: #FAF9F5;
-  color: #141413;
-}
-.sidebar-account-pill:active {
-  opacity: 0.8;
-  transform: none !important;
-}
 .sidebar-user-meta {
   font-size: 12.5px;
   color: #8A8882;
@@ -1351,35 +1309,6 @@ body.night .sidebar-account-pill.is-logged-in {
 }
 body.night .sidebar-user-meta {
   color: #9A9890;
-}
-
-.sidebar-close-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50% !important;
-  border: none !important;
-  background: rgba(24, 26, 28, 0.045);
-  color: #363532;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  box-shadow: none !important;
-  padding: 0;
-  transition: background 0.18s ease;
-  -webkit-tap-highlight-color: transparent !important;
-}
-body.night .sidebar-close-btn {
-  background: rgba(255, 255, 255, 0.07);
-  color: #E1E0D9;
-}
-.sidebar-close-btn:active {
-  background: rgba(24, 26, 28, 0.085);
-  transform: none !important;
-}
-body.night .sidebar-close-btn:active {
-  background: rgba(255, 255, 255, 0.12);
 }
 
 /* 极细微透明分割线 */
@@ -1518,10 +1447,10 @@ body.night .sidebar-entry-badge {
   align-items: center;
   gap: 10px;
   height: 42px;
-  padding: 0 14px;
+  padding: 0 12px;
   border-radius: 9999px !important;
   border: none !important;
-  background: rgba(24, 26, 28, 0.045);
+  background: transparent;
   color: #2B2A27;
   font-size: 14.5px;
   font-weight: 400;
@@ -1531,15 +1460,23 @@ body.night .sidebar-entry-badge {
   -webkit-tap-highlight-color: transparent !important;
 }
 body.night .sidebar-footer-text-btn {
-  background: rgba(255, 255, 255, 0.065);
+  background: transparent;
   color: #E6E4DC;
 }
+@media (hover: hover) and (pointer: fine) {
+  .sidebar-footer-text-btn:hover {
+    background: rgba(24, 26, 28, 0.048);
+  }
+  body.night .sidebar-footer-text-btn:hover {
+    background: rgba(255, 255, 255, 0.055);
+  }
+}
 .sidebar-footer-text-btn:active {
-  background: rgba(24, 26, 28, 0.08);
+  background: rgba(24, 26, 28, 0.075);
   transform: none !important;
 }
 body.night .sidebar-footer-text-btn:active {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.09);
 }
 
 .sidebar-pill-action-btn {

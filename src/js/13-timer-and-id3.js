@@ -270,12 +270,6 @@ function syncHomeSideDrawerProfile() {
     const metaEl = document.getElementById('sideDrawerUserMeta');
     if (metaEl) metaEl.textContent = `${bioText}  累计聆听 ${listenMins} 分钟`;
 
-    const pillEl = document.getElementById('sideDrawerAccountPill');
-    if (pillEl) {
-      pillEl.textContent = netease.loggedIn ? '已登录' : '点击登录';
-      pillEl.classList.toggle('is-logged-in', !!netease.loggedIn);
-    }
-
     const imgEl = document.getElementById('sideDrawerAvatarImg');
     const fallbackEl = document.getElementById('sideDrawerAvatarFallback');
     if (imgEl && fallbackEl) {
@@ -336,7 +330,32 @@ function syncHomeSideDrawerState() {
   }
 }
 
+let _sideDrawerSwipeBound = false;
+function bindHomeSideDrawerSwipeClose() {
+  if (_sideDrawerSwipeBound) return;
+  const drawer = document.getElementById('homeSideDrawer');
+  if (!drawer) return;
+  _sideDrawerSwipeBound = true;
+  let sx = 0, sy = 0, tracking = false;
+  drawer.addEventListener('touchstart', (e) => {
+    if (!drawer.classList.contains('open') || !e.touches || e.touches.length !== 1) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+  drawer.addEventListener('touchend', (e) => {
+    if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (dx < -55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      closeHomeSideDrawer();
+    }
+  }, { passive: true });
+}
+
 function openHomeSideDrawer() {
+  bindHomeSideDrawerSwipeClose();
   syncHomeSideDrawerState();
   const drawer = document.getElementById('homeSideDrawer');
   const backdrop = document.getElementById('homeSideDrawerBackdrop');

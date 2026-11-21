@@ -3035,13 +3035,11 @@ box-shadow: none !important;
 .sidebar-drawer.open {
 transform: translate3d(0, 0, 0);
 }
-/* 1. 顶部个人头像名片栏 */
+/* 1. 顶部纯净个人头像名片栏（零灰框、零右侧返回钮） */
 .sidebar-profile-header {
 display: flex;
 align-items: center;
-justify-content: space-between;
-gap: 12px;
-padding: 2px 0 22px;
+padding: 4px 2px 20px;
 flex-shrink: 0;
 }
 .sidebar-profile-main {
@@ -3049,7 +3047,7 @@ flex: 1;
 min-width: 0;
 display: flex;
 align-items: center;
-gap: 13px;
+gap: 14px;
 padding: 6px;
 margin: -6px;
 border-radius: 16px !important;
@@ -3098,14 +3096,8 @@ display: flex;
 flex-direction: column;
 gap: 5px;
 }
-.sidebar-user-name-row {
-display: flex;
-align-items: center;
-gap: 8px;
-min-width: 0;
-}
 .sidebar-user-name {
-font-size: 18px;
+font-size: 19px;
 font-weight: 700;
 color: #181A1C;
 letter-spacing: 0.4px;
@@ -3117,40 +3109,6 @@ text-overflow: ellipsis;
 body.night .sidebar-user-name {
 color: #FAF9F5;
 }
-.sidebar-account-pill {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-height: 22px;
-padding: 0 10px;
-border-radius: 9999px !important;
-border: none !important;
-background: rgba(24, 26, 28, 0.065);
-color: #4A4844;
-font-size: 11.5px;
-font-weight: 500;
-cursor: pointer;
-flex-shrink: 0;
-box-shadow: none !important;
-transition: opacity 0.16s ease;
--webkit-tap-highlight-color: transparent !important;
-}
-body.night .sidebar-account-pill {
-background: rgba(255, 255, 255, 0.085);
-color: #D4D2CA;
-}
-.sidebar-account-pill.is-logged-in {
-background: #181A1C;
-color: #FAF9F5;
-}
-body.night .sidebar-account-pill.is-logged-in {
-background: #FAF9F5;
-color: #141413;
-}
-.sidebar-account-pill:active {
-opacity: 0.8;
-transform: none !important;
-}
 .sidebar-user-meta {
 font-size: 12.5px;
 color: #8A8882;
@@ -3161,34 +3119,6 @@ text-overflow: ellipsis;
 }
 body.night .sidebar-user-meta {
 color: #9A9890;
-}
-.sidebar-close-btn {
-width: 38px;
-height: 38px;
-border-radius: 50% !important;
-border: none !important;
-background: rgba(24, 26, 28, 0.045);
-color: #363532;
-display: flex;
-align-items: center;
-justify-content: center;
-cursor: pointer;
-flex-shrink: 0;
-box-shadow: none !important;
-padding: 0;
-transition: background 0.18s ease;
--webkit-tap-highlight-color: transparent !important;
-}
-body.night .sidebar-close-btn {
-background: rgba(255, 255, 255, 0.07);
-color: #E1E0D9;
-}
-.sidebar-close-btn:active {
-background: rgba(24, 26, 28, 0.085);
-transform: none !important;
-}
-body.night .sidebar-close-btn:active {
-background: rgba(255, 255, 255, 0.12);
 }
 /* 极细微透明分割线 */
 .sidebar-thin-divider {
@@ -3321,10 +3251,10 @@ display: inline-flex;
 align-items: center;
 gap: 10px;
 height: 42px;
-padding: 0 14px;
+padding: 0 12px;
 border-radius: 9999px !important;
 border: none !important;
-background: rgba(24, 26, 28, 0.045);
+background: transparent;
 color: #2B2A27;
 font-size: 14.5px;
 font-weight: 400;
@@ -3334,15 +3264,23 @@ transition: background 0.18s ease;
 -webkit-tap-highlight-color: transparent !important;
 }
 body.night .sidebar-footer-text-btn {
-background: rgba(255, 255, 255, 0.065);
+background: transparent;
 color: #E6E4DC;
 }
+@media (hover: hover) and (pointer: fine) {
+.sidebar-footer-text-btn:hover {
+background: rgba(24, 26, 28, 0.048);
+}
+body.night .sidebar-footer-text-btn:hover {
+background: rgba(255, 255, 255, 0.055);
+}
+}
 .sidebar-footer-text-btn:active {
-background: rgba(24, 26, 28, 0.08);
+background: rgba(24, 26, 28, 0.075);
 transform: none !important;
 }
 body.night .sidebar-footer-text-btn:active {
-background: rgba(255, 255, 255, 0.1);
+background: rgba(255, 255, 255, 0.09);
 }
 .sidebar-pill-action-btn {
 height: 42px;
@@ -10298,7 +10236,7 @@ transition: color 0.28s ease !important;
   <!-- 7b. 全屏侧边栏（顶部个人头像名片 + 三联轻盈快捷瓷砖 + 纯净听歌工具与设置） -->
   <div class="sidebar-backdrop" id="homeSideDrawerBackdrop" onclick="closeHomeSideDrawer()"></div>
   <aside class="sidebar-drawer" id="homeSideDrawer">
-    <!-- 1. 顶部个人头像名片区 -->
+    <!-- 1. 顶部纯净个人头像名片区（零灰框、零右侧返回键，左滑或系统返回键丝滑收回） -->
     <div class="sidebar-profile-header">
       <div class="sidebar-profile-main ripple-btn" onclick="closeHomeSideDrawer(); if(typeof openMineProfileEditModal==='function') openMineProfileEditModal();" title="编辑个人资料">
         <div class="sidebar-user-avatar" id="sideDrawerAvatarWrap">
@@ -10306,19 +10244,10 @@ transition: color 0.28s ease !important;
           <div class="sidebar-user-avatar-fallback" id="sideDrawerAvatarFallback"></div>
         </div>
         <div class="sidebar-user-info">
-          <div class="sidebar-user-name-row">
-            <span class="sidebar-user-name" id="sideDrawerUserName">灵犀听友</span>
-            <button type="button" class="sidebar-account-pill ripple-btn" id="sideDrawerAccountPill" onclick="event.stopPropagation(); closeHomeSideDrawer(); if(typeof handleMineNeteaseEntry==='function') handleMineNeteaseEntry();">点击登录</button>
-          </div>
+          <div class="sidebar-user-name" id="sideDrawerUserName">灵犀听友</div>
           <div class="sidebar-user-meta" id="sideDrawerUserMeta">净享纯音  累计聆听 0 分钟</div>
         </div>
       </div>
-
-      <button type="button" class="sidebar-close-btn ripple-btn" onclick="closeHomeSideDrawer()" title="返回主页">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 18 9 12 15 6"/>
-        </svg>
-      </button>
     </div>
 
     <!-- 2. 极细微透明分割线 -->
@@ -25241,12 +25170,6 @@ function syncHomeSideDrawerProfile() {
     const metaEl = document.getElementById('sideDrawerUserMeta');
     if (metaEl) metaEl.textContent = `${bioText}  累计聆听 ${listenMins} 分钟`;
 
-    const pillEl = document.getElementById('sideDrawerAccountPill');
-    if (pillEl) {
-      pillEl.textContent = netease.loggedIn ? '已登录' : '点击登录';
-      pillEl.classList.toggle('is-logged-in', !!netease.loggedIn);
-    }
-
     const imgEl = document.getElementById('sideDrawerAvatarImg');
     const fallbackEl = document.getElementById('sideDrawerAvatarFallback');
     if (imgEl && fallbackEl) {
@@ -25307,7 +25230,32 @@ function syncHomeSideDrawerState() {
   }
 }
 
+let _sideDrawerSwipeBound = false;
+function bindHomeSideDrawerSwipeClose() {
+  if (_sideDrawerSwipeBound) return;
+  const drawer = document.getElementById('homeSideDrawer');
+  if (!drawer) return;
+  _sideDrawerSwipeBound = true;
+  let sx = 0, sy = 0, tracking = false;
+  drawer.addEventListener('touchstart', (e) => {
+    if (!drawer.classList.contains('open') || !e.touches || e.touches.length !== 1) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+  drawer.addEventListener('touchend', (e) => {
+    if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (dx < -55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      closeHomeSideDrawer();
+    }
+  }, { passive: true });
+}
+
 function openHomeSideDrawer() {
+  bindHomeSideDrawerSwipeClose();
   syncHomeSideDrawerState();
   const drawer = document.getElementById('homeSideDrawer');
   const backdrop = document.getElementById('homeSideDrawerBackdrop');

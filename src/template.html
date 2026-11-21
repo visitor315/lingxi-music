@@ -1769,7 +1769,7 @@
   <!-- 7b. 全屏侧边栏（顶部个人头像名片 + 三联轻盈快捷瓷砖 + 纯净听歌工具与设置） -->
   <div class="sidebar-backdrop" id="homeSideDrawerBackdrop" onclick="closeHomeSideDrawer()"></div>
   <aside class="sidebar-drawer" id="homeSideDrawer">
-    <!-- 1. 顶部个人头像名片区 -->
+    <!-- 1. 顶部纯净个人头像名片区（零灰框、零右侧返回键，左滑或系统返回键丝滑收回） -->
     <div class="sidebar-profile-header">
       <div class="sidebar-profile-main ripple-btn" onclick="closeHomeSideDrawer(); if(typeof openMineProfileEditModal==='function') openMineProfileEditModal();" title="编辑个人资料">
         <div class="sidebar-user-avatar" id="sideDrawerAvatarWrap">
@@ -1777,19 +1777,10 @@
           <div class="sidebar-user-avatar-fallback" id="sideDrawerAvatarFallback"></div>
         </div>
         <div class="sidebar-user-info">
-          <div class="sidebar-user-name-row">
-            <span class="sidebar-user-name" id="sideDrawerUserName">灵犀听友</span>
-            <button type="button" class="sidebar-account-pill ripple-btn" id="sideDrawerAccountPill" onclick="event.stopPropagation(); closeHomeSideDrawer(); if(typeof handleMineNeteaseEntry==='function') handleMineNeteaseEntry();">点击登录</button>
-          </div>
+          <div class="sidebar-user-name" id="sideDrawerUserName">灵犀听友</div>
           <div class="sidebar-user-meta" id="sideDrawerUserMeta">净享纯音  累计聆听 0 分钟</div>
         </div>
       </div>
-
-      <button type="button" class="sidebar-close-btn ripple-btn" onclick="closeHomeSideDrawer()" title="返回主页">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 18 9 12 15 6"/>
-        </svg>
-      </button>
     </div>
 
     <!-- 2. 极细微透明分割线 -->
