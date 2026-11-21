@@ -1187,35 +1187,10 @@ body.night .xianyin-bottom-nav {
   100% { transform: rotate(180deg); }
 }
 
-/* ================= 推开圆角侧边栏体系（一体同步遮罩膜 + 柔和向左阴影 + 纯净工具格局） ================= */
+/* ================= 全屏侧边栏体系（顶部个人头像名片 + 三联轻盈快捷瓷砖 + 宣纸水墨功能流） ================= */
 .side-menu-backdrop,
 .sidebar-backdrop {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(240, 239, 236, 0.52);
-  border-radius: 0;
-  z-index: 55;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate3d(0, 0, 0);
-  transition:
-    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
-}
-body.night .side-menu-backdrop,
-body.night .sidebar-backdrop {
-  background: rgba(10, 10, 10, 0.5);
-}
-body.home-sidebar-open .side-menu-backdrop,
-body.home-sidebar-open .sidebar-backdrop {
-  transform: translate3d(var(--sidebar-push-x, 316px), 0, 0);
-  border-radius: 26px 0 0 26px;
-  opacity: 1;
-  pointer-events: auto;
+  display: none !important;
 }
 
 .side-menu-drawer,
@@ -1224,91 +1199,277 @@ body.home-sidebar-open .sidebar-backdrop {
   inset: 0;
   width: 100%;
   height: 100%;
-  background: #F4F3EF;
-  z-index: 20;
+  max-width: none;
+  background: #F5F4F0;
+  z-index: 2015;
   display: flex;
   flex-direction: column;
+  padding: calc(var(--safe-top, 38px) + 16px) 18px calc(20px + var(--safe-bottom, 12px));
   box-sizing: border-box;
   border-radius: 0;
   box-shadow: none !important;
   border: none !important;
   overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
-  transition: visibility 0s linear 0.34s;
+  transform: translate3d(-100%, 0, 0);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   user-select: none;
   -webkit-user-select: none;
 }
 body.night .side-menu-drawer,
 body.night .sidebar-drawer {
-  background: #1A1A19;
+  background: #151514;
   box-shadow: none !important;
 }
 .side-menu-drawer.open,
 .sidebar-drawer.open {
-  visibility: visible;
-  pointer-events: auto;
-  transition: visibility 0s linear 0s;
-}
-
-.sidebar-inner-stage {
-  position: relative;
-  width: var(--sidebar-push-x, 80%);
-  max-width: calc(100% - 64px);
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  padding: calc(var(--safe-top, 38px) + 16px) 14px calc(20px + var(--safe-bottom, 12px));
-  box-sizing: border-box;
-  transform: translate3d(-24px, 0, 0);
-  opacity: 0.72;
-  transition:
-    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
-}
-.sidebar-drawer.open .sidebar-inner-stage {
   transform: translate3d(0, 0, 0);
-  opacity: 1;
 }
 
-/* 1. 顶部纯净品牌标题栏（去叉号，大气舒展） */
-.sidebar-brand-row {
+/* 1. 顶部个人头像名片栏 */
+.sidebar-profile-header {
   display: flex;
   align-items: center;
-  padding: 4px 12px 20px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0 22px;
   flex-shrink: 0;
 }
-.sidebar-brand-title {
-  font-size: 24px;
+.sidebar-profile-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 6px;
+  margin: -6px;
+  border-radius: 16px !important;
+  cursor: pointer;
+  background: transparent;
+  transition: background 0.18s ease;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.sidebar-profile-main:active {
+  background: rgba(24, 26, 28, 0.045);
+  transform: none !important;
+}
+body.night .sidebar-profile-main:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+.sidebar-user-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #D97757;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none !important;
+}
+.sidebar-user-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sidebar-user-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sidebar-user-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.sidebar-user-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.sidebar-user-name {
+  font-size: 18px;
   font-weight: 700;
   color: #181A1C;
-  letter-spacing: 1px;
-  margin: 0;
-  padding: 0;
+  letter-spacing: 0.4px;
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-body.night .sidebar-brand-title {
+body.night .sidebar-user-name {
   color: #FAF9F5;
 }
+.sidebar-account-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 9999px !important;
+  border: none !important;
+  background: rgba(24, 26, 28, 0.065);
+  color: #4A4844;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: none !important;
+  transition: opacity 0.16s ease;
+  -webkit-tap-highlight-color: transparent !important;
+}
+body.night .sidebar-account-pill {
+  background: rgba(255, 255, 255, 0.085);
+  color: #D4D2CA;
+}
+.sidebar-account-pill.is-logged-in {
+  background: #181A1C;
+  color: #FAF9F5;
+}
+body.night .sidebar-account-pill.is-logged-in {
+  background: #FAF9F5;
+  color: #141413;
+}
+.sidebar-account-pill:active {
+  opacity: 0.8;
+  transform: none !important;
+}
+.sidebar-user-meta {
+  font-size: 12.5px;
+  color: #8A8882;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.night .sidebar-user-meta {
+  color: #9A9890;
+}
 
-/* 2. 中间无分割线三段式滚动区（底部柔雾渐隐） */
+.sidebar-close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50% !important;
+  border: none !important;
+  background: rgba(24, 26, 28, 0.045);
+  color: #363532;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: none !important;
+  padding: 0;
+  transition: background 0.18s ease;
+  -webkit-tap-highlight-color: transparent !important;
+}
+body.night .sidebar-close-btn {
+  background: rgba(255, 255, 255, 0.07);
+  color: #E1E0D9;
+}
+.sidebar-close-btn:active {
+  background: rgba(24, 26, 28, 0.085);
+  transform: none !important;
+}
+body.night .sidebar-close-btn:active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* 2. 中间滚动内容区 */
 .sidebar-scroll-middle {
   flex: 1;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  padding-bottom: 24px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 24px), transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 24px), transparent 100%);
+  padding-bottom: 18px;
 }
 .sidebar-scroll-middle::-webkit-scrollbar {
   display: none;
 }
 
-/* 导航与歌单条目组（全圆角 hhznx 胶囊反馈，平时纯透明不常驻） */
-.sidebar-nav-group,
-.sidebar-playlist-list {
+/* 三联轻盈宣纸快捷瓷砖（零描边、零彩色浅底、温润层次） */
+.sidebar-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  flex-shrink: 0;
+  margin-bottom: 4px;
+}
+.sidebar-quick-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 12px 13px;
+  border-radius: 18px !important;
+  border: none !important;
+  background: #FFFFFF;
+  color: #181A1C;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(24, 26, 28, 0.032);
+  transition: background 0.18s ease;
+  -webkit-tap-highlight-color: transparent !important;
+  box-sizing: border-box;
+  text-align: left;
+  min-width: 0;
+}
+body.night .sidebar-quick-tile {
+  background: #20201E;
+  color: #FAF9F5;
+  box-shadow: none;
+}
+.sidebar-quick-tile:active {
+  background: #ECEBE6;
+  transform: none !important;
+}
+body.night .sidebar-quick-tile:active {
+  background: #2A2A27;
+}
+.sidebar-quick-tile svg {
+  color: #2B2A27;
+  flex-shrink: 0;
+}
+body.night .sidebar-quick-tile svg {
+  color: #E6E4DC;
+}
+.sidebar-tile-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #181A1C;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+body.night .sidebar-tile-title {
+  color: #FAF9F5;
+}
+.sidebar-tile-sub {
+  font-size: 11.5px;
+  color: #8E8B85;
+  line-height: 1.1;
+  margin-top: -6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+body.night .sidebar-tile-sub {
+  color: #8E8C84;
+}
+
+/* 导航功能组（全圆角 hhznx 胶囊反馈，平时纯透明不常驻） */
+.sidebar-nav-group {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1319,7 +1480,7 @@ body.night .sidebar-brand-title {
   display: flex;
   align-items: center;
   gap: 14px;
-  height: 46px;
+  height: 48px;
   padding: 0 12px;
   border-radius: 9999px !important;
   color: #2B2A27;
@@ -1370,7 +1531,7 @@ body.night .sidebar-nav-item svg {
 }
 
 .sidebar-section-label {
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
   color: #7A7872;
   padding: 0 12px 8px;
@@ -1406,12 +1567,12 @@ body.night .sidebar-entry-badge {
   color: #9A9890;
 }
 
-/* 3. 底部极简实用栏（一键深浅色切换 + 淡墨版本号检查更新，零花哨色块） */
+/* 3. 底部实用栏（一键深浅色切换 + 沉静墨黑「我的主页 >」药丸） */
 .sidebar-footer-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 4px 0;
+  padding: 12px 2px 0;
   margin-top: auto;
   flex-shrink: 0;
 }
@@ -1419,12 +1580,12 @@ body.night .sidebar-entry-badge {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  height: 40px;
-  padding: 0 12px;
+  height: 42px;
+  padding: 0 14px;
   border-radius: 9999px !important;
   border: none !important;
-  background: transparent;
-  color: #363532;
+  background: rgba(24, 26, 28, 0.045);
+  color: #2B2A27;
   font-size: 14.5px;
   font-weight: 400;
   cursor: pointer;
@@ -1433,61 +1594,51 @@ body.night .sidebar-entry-badge {
   -webkit-tap-highlight-color: transparent !important;
 }
 body.night .sidebar-footer-text-btn {
-  color: #DCDAD2;
-}
-@media (hover: hover) and (pointer: fine) {
-  .sidebar-footer-text-btn:hover {
-    background: rgba(24, 26, 28, 0.048);
-  }
-  body.night .sidebar-footer-text-btn:hover {
-    background: rgba(255, 255, 255, 0.055);
-  }
+  background: rgba(255, 255, 255, 0.065);
+  color: #E6E4DC;
 }
 .sidebar-footer-text-btn:active {
-  background: rgba(24, 26, 28, 0.075);
+  background: rgba(24, 26, 28, 0.08);
   transform: none !important;
 }
 body.night .sidebar-footer-text-btn:active {
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.1);
 }
 
-.sidebar-footer-version-btn {
+.sidebar-pill-action-btn {
+  height: 42px;
+  box-sizing: border-box;
+  background: #181A1C;
+  color: #FFFFFF;
+  border-radius: 9999px !important;
+  padding: 0 20px;
+  font-size: 14.5px;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 9999px !important;
-  border: none !important;
-  background: transparent;
-  color: #8E8B85;
-  font-family: var(--font-system) !important;
-  font-size: 12.5px;
-  font-weight: 400;
-  letter-spacing: 0.3px;
+  gap: 6px;
   cursor: pointer;
+  transition: opacity 0.15s ease;
+  line-height: 1;
   box-shadow: none !important;
-  transition: background 0.18s ease, color 0.18s ease;
+  border: none !important;
   -webkit-tap-highlight-color: transparent !important;
 }
-body.night .sidebar-footer-version-btn {
-  color: #8E8C84;
+body.night .sidebar-pill-action-btn {
+  background: #FAF9F5;
+  color: #141413;
 }
-@media (hover: hover) and (pointer: fine) {
-  .sidebar-footer-version-btn:hover {
-    background: rgba(24, 26, 28, 0.045);
-    color: #363532;
-  }
-  body.night .sidebar-footer-version-btn:hover {
-    background: rgba(255, 255, 255, 0.055);
-    color: #E1E0D9;
-  }
-}
-.sidebar-footer-version-btn:active {
-  background: rgba(24, 26, 28, 0.07);
+.sidebar-pill-action-btn:active {
+  opacity: 0.85;
   transform: none !important;
 }
-body.night .sidebar-footer-version-btn:active {
-  background: rgba(255, 255, 255, 0.085);
+.sidebar-pill-plus-icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+  stroke-linecap: round;
+  display: block;
+  flex-shrink: 0;
 }
 

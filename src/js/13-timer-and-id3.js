@@ -254,8 +254,51 @@ function toggleSideDrawerNightMode() {
   syncHomeSideDrawerState();
 }
 
+function syncHomeSideDrawerProfile() {
+  try {
+    const localProf = typeof getLocalUserProfile === 'function' ? getLocalUserProfile() : { nickname: '灵犀听友', bio: '净享纯音', avatarUrl: '' };
+    const netease = typeof getNeteaseAccountState === 'function' ? getNeteaseAccountState() : { loggedIn: false };
+
+    const displayName = (netease.loggedIn && netease.nickname) ? netease.nickname : (localProf.nickname || '灵犀听友');
+    const avatarUrl = (netease.loggedIn && netease.avatarUrl) ? netease.avatarUrl : (localProf.avatarUrl || '');
+    const bioText = (localProf.bio || '净享纯音').replace(/\s*[\/·]\s*/g, ' ');
+    const listenMins = typeof getMineListenSeconds === 'function' ? Math.floor(getMineListenSeconds() / 60) : 0;
+
+    const nameEl = document.getElementById('sideDrawerUserName');
+    if (nameEl) nameEl.textContent = displayName;
+
+    const metaEl = document.getElementById('sideDrawerUserMeta');
+    if (metaEl) metaEl.textContent = `${bioText}  累计聆听 ${listenMins} 分钟`;
+
+    const pillEl = document.getElementById('sideDrawerAccountPill');
+    if (pillEl) {
+      pillEl.textContent = netease.loggedIn ? '已登录' : '点击登录';
+      pillEl.classList.toggle('is-logged-in', !!netease.loggedIn);
+    }
+
+    const imgEl = document.getElementById('sideDrawerAvatarImg');
+    const fallbackEl = document.getElementById('sideDrawerAvatarFallback');
+    if (imgEl && fallbackEl) {
+      if (avatarUrl && /^(https?:|data:image\/)/i.test(avatarUrl)) {
+        imgEl.src = avatarUrl;
+        imgEl.style.display = 'block';
+        fallbackEl.style.display = 'none';
+      } else {
+        imgEl.style.display = 'none';
+        fallbackEl.style.display = 'flex';
+        if (!fallbackEl.innerHTML && typeof getCleanListenerAvatarSvg === 'function') {
+          fallbackEl.innerHTML = getCleanListenerAvatarSvg(28);
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('syncHomeSideDrawerProfile error:', e);
+  }
+}
+
 function syncHomeSideDrawerState() {
   try {
+    syncHomeSideDrawerProfile();
     const qBadge = document.getElementById('sideDrawerQualityBadge');
     if (qBadge) {
       qBadge.textContent = currentAudioQuality === '320' ? '320K' : '128K';
@@ -297,13 +340,8 @@ function openHomeSideDrawer() {
   syncHomeSideDrawerState();
   const drawer = document.getElementById('homeSideDrawer');
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
-  const vp = document.querySelector('.phone-viewport');
-  const vpW = (vp && vp.offsetWidth) || window.innerWidth || 414;
-  const pushX = Math.min(Math.round(vpW * 0.80), 316);
-  document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
   if (drawer) drawer.classList.add('open');
   if (backdrop) backdrop.classList.add('open');
-  document.body.classList.add('home-sidebar-open');
 }
 
 function closeHomeSideDrawer() {
@@ -311,7 +349,6 @@ function closeHomeSideDrawer() {
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
   if (drawer) drawer.classList.remove('open');
   if (backdrop) backdrop.classList.remove('open');
-  document.body.classList.remove('home-sidebar-open');
 }
 
 function handleSystemBack() {
