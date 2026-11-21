@@ -246,30 +246,7 @@ function executeResetAppData() {
   toast('已恢复初始出厂设置');
 }
 
-function syncHomeSideDrawerState() {
-  try {
-    const localProf = typeof getLocalUserProfile === 'function' ? getLocalUserProfile() : { avatarUrl: '' };
-    const netease = typeof getNeteaseAccountState === 'function' ? getNeteaseAccountState() : { loggedIn: false };
-    const avatarUrl = (netease.loggedIn && netease.avatarUrl) ? netease.avatarUrl : (localProf.avatarUrl || '');
-    const imgEl = document.getElementById('sideDrawerAvatarImg');
-    const fallbackEl = document.getElementById('sideDrawerAvatarFallback');
-    if (imgEl && fallbackEl) {
-      if (avatarUrl && /^(https?:|data:image\/)/i.test(avatarUrl)) {
-        imgEl.src = avatarUrl;
-        imgEl.style.display = 'block';
-        fallbackEl.style.display = 'none';
-      } else {
-        imgEl.style.display = 'none';
-        fallbackEl.style.display = 'flex';
-        if (!fallbackEl.innerHTML && typeof getCleanListenerAvatarSvg === 'function') {
-          fallbackEl.innerHTML = getCleanListenerAvatarSvg(26);
-        }
-      }
-    }
-  } catch (e) {
-    console.warn('syncHomeSideDrawerState error:', e);
-  }
-}
+function syncHomeSideDrawerState() {}
 
 let _sideDrawerSwipeBound = false;
 function bindHomeSideDrawerSwipeClose() {
