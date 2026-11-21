@@ -1366,16 +1366,52 @@ body.night .sidebar-nav-item svg {
   text-overflow: ellipsis;
 }
 
-.sidebar-section-label {
-  font-size: 14.5px;
-  font-weight: 600;
-  color: #7A7872;
-  padding: 0 16px 8px;
-  margin-top: 22px;
-  letter-spacing: 0.4px;
+.sidebar-footer-bar {
+  display: flex;
+  align-items: center;
+  padding: 14px 10px 0;
+  margin-top: auto;
   flex-shrink: 0;
 }
-body.night .sidebar-section-label {
-  color: #9A9890;
+.sidebar-profile-circle-btn {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  max-width: 42px;
+  max-height: 42px;
+  box-sizing: border-box;
+  border-radius: 50% !important;
+  background: #D97757 !important;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: hidden !important;
+  box-shadow: none !important;
+  border: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: opacity 0.12s ease;
+}
+.sidebar-profile-circle-btn:active {
+  opacity: 0.88;
+  transform: none !important;
+}
+.sidebar-profile-circle-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.sidebar-user-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 

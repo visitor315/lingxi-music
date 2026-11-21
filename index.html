@@ -3172,17 +3172,53 @@ white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
 }
-.sidebar-section-label {
-font-size: 14.5px;
-font-weight: 600;
-color: #7A7872;
-padding: 0 16px 8px;
-margin-top: 22px;
-letter-spacing: 0.4px;
+.sidebar-footer-bar {
+display: flex;
+align-items: center;
+padding: 14px 10px 0;
+margin-top: auto;
 flex-shrink: 0;
 }
-body.night .sidebar-section-label {
-color: #9A9890;
+.sidebar-profile-circle-btn {
+width: 42px;
+height: 42px;
+min-width: 42px;
+min-height: 42px;
+max-width: 42px;
+max-height: 42px;
+box-sizing: border-box;
+border-radius: 50% !important;
+background: #D97757 !important;
+color: #FFFFFF;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+flex-shrink: 0;
+overflow: hidden !important;
+box-shadow: none !important;
+border: none !important;
+-webkit-tap-highlight-color: transparent !important;
+transition: opacity 0.12s ease;
+}
+.sidebar-profile-circle-btn:active {
+opacity: 0.88;
+transform: none !important;
+}
+.sidebar-profile-circle-btn img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+border-radius: 50%;
+pointer-events: none;
+}
+.sidebar-user-avatar-fallback {
+width: 100%;
+height: 100%;
+display: flex;
+align-items: center;
+justify-content: center;
 }
 /* ================== 8. 歌单详情页（复用唱片页封面取色渐变 + 叠卡画册美学） ================== */
 @property --playlist-bg-top { syntax: '<color>'; inherits: true; initial-value: #3B3631; }
@@ -10126,7 +10162,7 @@ transition: color 0.28s ease !important;
 
   </div>
 
-  <!-- 7b. 极简推开圆角侧边栏（去底栏、去叉号、去分割线、全选项尺寸间距完全统一） -->
+  <!-- 7b. 极简推开圆角侧边栏（精简 5 项核心功能 + 左下角圆形个人头像） -->
   <div class="sidebar-backdrop" id="homeSideDrawerBackdrop" onclick="closeHomeSideDrawer()"></div>
   <aside class="sidebar-drawer" id="homeSideDrawer">
     <div class="sidebar-inner-stage">
@@ -10143,14 +10179,6 @@ transition: color 0.28s ease !important;
             <span class="sidebar-nav-label">听歌识曲</span>
           </div>
 
-          <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openSleepTimerModal();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9.5"/>
-              <polyline points="12 7 12 12 15.5 14"/>
-            </svg>
-            <span class="sidebar-nav-label">定时关闭</span>
-          </div>
-
           <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openQualityModal();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
@@ -10160,19 +10188,14 @@ transition: color 0.28s ease !important;
             <span class="sidebar-nav-label">播放音质</span>
           </div>
 
-          <div class="sidebar-nav-item ripple-btn" onclick="toggleDesktopLyricsFromUI();">
+          <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openSleepTimerModal();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="5" width="18" height="14" rx="3"/>
-              <line x1="7" y1="10" x2="17" y2="10"/>
-              <line x1="7" y1="14" x2="13" y2="14"/>
+              <circle cx="12" cy="12" r="9.5"/>
+              <polyline points="12 7 12 12 15.5 14"/>
             </svg>
-            <span class="sidebar-nav-label">桌面歌词</span>
+            <span class="sidebar-nav-label">定时关闭</span>
           </div>
-        </div>
 
-        <div class="sidebar-section-label">系统设置</div>
-
-        <div class="sidebar-nav-group">
           <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <line x1="4" y1="21" x2="4" y2="14"/>
@@ -10185,7 +10208,7 @@ transition: color 0.28s ease !important;
               <line x1="9" y1="8" x2="15" y2="8"/>
               <line x1="17" y1="16" x2="23" y2="16"/>
             </svg>
-            <span class="sidebar-nav-label">外观与字体</span>
+            <span class="sidebar-nav-label">外观设置</span>
           </div>
 
           <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openApiConfigModal();">
@@ -10194,25 +10217,15 @@ transition: color 0.28s ease !important;
               <line x1="2.5" y1="12" x2="21.5" y2="12"/>
               <path d="M12 2.5a15.3 15.3 0 0 1 4 19 15.3 15.3 0 0 1-8 0 15.3 15.3 0 0 1 4-19z"/>
             </svg>
-            <span class="sidebar-nav-label">音源与接口</span>
+            <span class="sidebar-nav-label">音源接口</span>
           </div>
+        </div>
+      </div>
 
-          <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); triggerFileImport();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="17 8 12 3 7 8"/>
-              <line x1="12" y1="3" x2="12" y2="15"/>
-            </svg>
-            <span class="sidebar-nav-label">导入本地音频</span>
-          </div>
-
-          <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); checkAppUpdates(true);">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.5 2v6h-6"/>
-              <path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"/>
-            </svg>
-            <span class="sidebar-nav-label">检查新版本</span>
-          </div>
+      <div class="sidebar-footer-bar">
+        <div class="sidebar-profile-circle-btn" id="sideDrawerAvatarWrap" onclick="closeHomeSideDrawer(); if(typeof switchBottomTab==='function') switchBottomTab('mine');" title="个人主页">
+          <img id="sideDrawerAvatarImg" src="" alt="" style="display:none;">
+          <div class="sidebar-user-avatar-fallback" id="sideDrawerAvatarFallback"></div>
         </div>
       </div>
     </div>
@@ -24991,7 +25004,30 @@ function executeResetAppData() {
   toast('已恢复初始出厂设置');
 }
 
-function syncHomeSideDrawerState() {}
+function syncHomeSideDrawerState() {
+  try {
+    const localProf = typeof getLocalUserProfile === 'function' ? getLocalUserProfile() : { avatarUrl: '' };
+    const netease = typeof getNeteaseAccountState === 'function' ? getNeteaseAccountState() : { loggedIn: false };
+    const avatarUrl = (netease.loggedIn && netease.avatarUrl) ? netease.avatarUrl : (localProf.avatarUrl || '');
+    const imgEl = document.getElementById('sideDrawerAvatarImg');
+    const fallbackEl = document.getElementById('sideDrawerAvatarFallback');
+    if (imgEl && fallbackEl) {
+      if (avatarUrl && /^(https?:|data:image\/)/i.test(avatarUrl)) {
+        imgEl.src = avatarUrl;
+        imgEl.style.display = 'block';
+        fallbackEl.style.display = 'none';
+      } else {
+        imgEl.style.display = 'none';
+        fallbackEl.style.display = 'flex';
+        if (!fallbackEl.innerHTML && typeof getCleanListenerAvatarSvg === 'function') {
+          fallbackEl.innerHTML = getCleanListenerAvatarSvg(26);
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('syncHomeSideDrawerState error:', e);
+  }
+}
 
 let _sideDrawerSwipeBound = false;
 function bindHomeSideDrawerSwipeClose() {
