@@ -1187,7 +1187,7 @@ body.night .xianyin-bottom-nav {
   100% { transform: rotate(180deg); }
 }
 
-/* ================= 水平推开式侧边栏体系（零阴影、零遮罩、纯净宣纸色阶区隔） ================= */
+/* ================= 推开变形侧边栏体系（右侧主页微缩圆角变形 + 零阴影 + 零遮罩） ================= */
 .side-menu-backdrop,
 .sidebar-backdrop {
   position: absolute;
@@ -1198,7 +1198,7 @@ body.night .xianyin-bottom-nav {
   background: transparent !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  z-index: 2010;
+  z-index: 55;
   opacity: 0;
   pointer-events: none;
   display: none;
@@ -1213,24 +1213,21 @@ body.night .xianyin-bottom-nav {
 .side-menu-drawer,
 .sidebar-drawer {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 82%;
-  max-width: 316px;
+  inset: 0;
+  width: 100%;
   height: 100%;
   background: #F0EFEC;
-  z-index: 2015;
+  z-index: 20;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--safe-top, 38px) + 16px) 14px calc(20px + var(--safe-bottom, 12px));
   box-sizing: border-box;
   border-radius: 0;
   box-shadow: none !important;
   border: none !important;
   overflow: hidden;
-  transform: translate3d(-100%, 0, 0);
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 0.34s;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -1241,7 +1238,30 @@ body.night .sidebar-drawer {
 }
 .side-menu-drawer.open,
 .sidebar-drawer.open {
+  visibility: visible;
+  pointer-events: auto;
+  transition: visibility 0s linear 0s;
+}
+
+.sidebar-inner-stage {
+  position: relative;
+  width: var(--sidebar-push-x, 80%);
+  max-width: calc(100% - 64px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--safe-top, 38px) + 16px) 14px calc(20px + var(--safe-bottom, 12px));
+  box-sizing: border-box;
+  transform: translate3d(-24px, 0, 0);
+  opacity: 0.72;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+.sidebar-drawer.open .sidebar-inner-stage {
   transform: translate3d(0, 0, 0);
+  opacity: 1;
 }
 
 /* 1. 顶部品牌标题栏 */

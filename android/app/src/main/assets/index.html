@@ -2999,7 +2999,7 @@ animation: settingsGearSpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
 0% { transform: rotate(0deg); }
 100% { transform: rotate(180deg); }
 }
-/* ================= 水平推开式侧边栏体系（零阴影、零遮罩、纯净宣纸色阶区隔） ================= */
+/* ================= 推开变形侧边栏体系（右侧主页微缩圆角变形 + 零阴影 + 零遮罩） ================= */
 .side-menu-backdrop,
 .sidebar-backdrop {
 position: absolute;
@@ -3010,7 +3010,7 @@ right: 0;
 background: transparent !important;
 backdrop-filter: none !important;
 -webkit-backdrop-filter: none !important;
-z-index: 2010;
+z-index: 55;
 opacity: 0;
 pointer-events: none;
 display: none;
@@ -3024,24 +3024,21 @@ pointer-events: auto;
 .side-menu-drawer,
 .sidebar-drawer {
 position: absolute;
-top: 0;
-bottom: 0;
-left: 0;
-width: 82%;
-max-width: 316px;
+inset: 0;
+width: 100%;
 height: 100%;
 background: #F0EFEC;
-z-index: 2015;
+z-index: 20;
 display: flex;
 flex-direction: column;
-padding: calc(var(--safe-top, 38px) + 16px) 14px calc(20px + var(--safe-bottom, 12px));
 box-sizing: border-box;
 border-radius: 0;
 box-shadow: none !important;
 border: none !important;
 overflow: hidden;
-transform: translate3d(-100%, 0, 0);
-transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+visibility: hidden;
+pointer-events: none;
+transition: visibility 0s linear 0.34s;
 user-select: none;
 -webkit-user-select: none;
 }
@@ -3052,7 +3049,29 @@ box-shadow: none !important;
 }
 .side-menu-drawer.open,
 .sidebar-drawer.open {
+visibility: visible;
+pointer-events: auto;
+transition: visibility 0s linear 0s;
+}
+.sidebar-inner-stage {
+position: relative;
+width: var(--sidebar-push-x, 80%);
+max-width: calc(100% - 64px);
+height: 100%;
+display: flex;
+flex-direction: column;
+padding: calc(var(--safe-top, 38px) + 16px) 14px calc(20px + var(--safe-bottom, 12px));
+box-sizing: border-box;
+transform: translate3d(-24px, 0, 0);
+opacity: 0.72;
+transition:
+transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+will-change: transform, opacity;
+}
+.sidebar-drawer.open .sidebar-inner-stage {
 transform: translate3d(0, 0, 0);
+opacity: 1;
 }
 /* 1. 顶部品牌标题栏 */
 .sidebar-brand-row {
@@ -8481,18 +8500,30 @@ background: transparent !important;
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-title {
 color: rgba(255, 255, 255, 0.56) !important;
 }
-/* ================= 侧边栏水平推开主页联动（零阴影、零遮罩、不缩放） ================= */
+/* ================= 侧边栏推开主页形状变化联动（微缩圆角变形 + 零阴影 + 零遮罩） ================= */
 .view-xianyin {
-transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+transform-origin: 0 0 !important;
+transition:
+transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 .xianyin-bottom-chrome {
-transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease !important;
+transform-origin: 0 100% !important;
+transition:
+transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+opacity 0.22s ease !important;
 }
-body.home-sidebar-open .view-xianyin,
-body.home-sidebar-open .xianyin-bottom-chrome {
-transform: translate3d(var(--sidebar-push-x, 316px), 0, 0) !important;
+body.home-sidebar-open .view-xianyin {
+transform: translate3d(var(--sidebar-push-x, 316px), var(--sidebar-push-y, 50px), 0) scale(0.88) !important;
+border-radius: 26px 0 0 26px !important;
 box-shadow: none !important;
-border-radius: 0 !important;
+}
+body.home-sidebar-open .xianyin-bottom-chrome {
+transform: translate3d(var(--sidebar-push-x, 316px), calc(var(--sidebar-push-y, 50px) * -1), 0) scale(0.88) !important;
+border-bottom-left-radius: 26px !important;
+overflow: hidden !important;
+box-shadow: none !important;
 }
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
 color: rgba(255, 255, 255, 0.92) !important;
@@ -10260,106 +10291,108 @@ transition: color 0.28s ease !important;
 
   </div>
 
-  <!-- 7b. 水平推开式侧边栏（零阴影、零遮罩、纯净宣纸色阶区隔） -->
+  <!-- 7b. 推开变形侧边栏（右侧主页微缩变圆角 + 零阴影 + 零遮罩） -->
   <div class="sidebar-backdrop" id="homeSideDrawerBackdrop" onclick="closeHomeSideDrawer()"></div>
   <aside class="sidebar-drawer" id="homeSideDrawer">
-    <!-- 1. 顶部品牌标题栏 -->
-    <div class="sidebar-brand-row">
-      <h1 class="sidebar-brand-title">灵犀音乐</h1>
-      <button type="button" class="sidebar-close-btn ripple-btn" onclick="closeHomeSideDrawer()" title="关闭侧栏">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"/>
-          <line x1="6" y1="6" x2="18" y2="18"/>
-        </svg>
-      </button>
-    </div>
-
-    <!-- 2. 顶部快捷导航组（hhznx 全圆角胶囊反馈，平时纯透明不常驻） -->
-    <div class="sidebar-nav-group">
-      <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openSearchView();">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="7.5"/>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-        <span>全网搜歌</span>
+    <div class="sidebar-inner-stage">
+      <!-- 1. 顶部品牌标题栏 -->
+      <div class="sidebar-brand-row">
+        <h1 class="sidebar-brand-title">灵犀音乐</h1>
+        <button type="button" class="sidebar-close-btn ripple-btn" onclick="closeHomeSideDrawer()" title="关闭侧栏">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
       </div>
 
-      <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); handleAudioRecognizeClick();">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 18V5l12-2v13"/>
-          <circle cx="6" cy="18" r="3"/>
-          <circle cx="18" cy="16" r="3"/>
-        </svg>
-        <span>听歌识曲</span>
-      </div>
-    </div>
+      <!-- 2. 顶部快捷导航组（hhznx 全圆角胶囊反馈，平时纯透明不常驻） -->
+      <div class="sidebar-nav-group">
+        <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openSearchView();">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7.5"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span>全网搜歌</span>
+        </div>
 
-    <!-- 3. 极细淡墨分割线 -->
-    <div class="sidebar-thin-divider"></div>
-
-    <!-- 4. 中间滚动内容区（精简快捷调控） -->
-    <div class="sidebar-scroll-middle">
-      <div class="sidebar-section-label">快捷调控</div>
-
-      <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openQualityModal();">
-        <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-        </svg>
-        <span class="sidebar-entry-title">播放音质</span>
-        <span class="sidebar-entry-badge" id="sideDrawerQualityBadge">320K</span>
+        <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); handleAudioRecognizeClick();">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+          <span>听歌识曲</span>
+        </div>
       </div>
 
-      <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openSleepTimerModal();">
-        <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9.5"/>
-          <polyline points="12 7 12 12 15.5 14"/>
-        </svg>
-        <span class="sidebar-entry-title">定时关闭</span>
-        <span class="sidebar-entry-badge" id="sideDrawerSleepBadge">未开启</span>
+      <!-- 3. 极细淡墨分割线 -->
+      <div class="sidebar-thin-divider"></div>
+
+      <!-- 4. 中间滚动内容区（精简快捷调控） -->
+      <div class="sidebar-scroll-middle">
+        <div class="sidebar-section-label">快捷调控</div>
+
+        <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openQualityModal();">
+          <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span class="sidebar-entry-title">播放音质</span>
+          <span class="sidebar-entry-badge" id="sideDrawerQualityBadge">320K</span>
+        </div>
+
+        <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openSleepTimerModal();">
+          <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.5"/>
+            <polyline points="12 7 12 12 15.5 14"/>
+          </svg>
+          <span class="sidebar-entry-title">定时关闭</span>
+          <span class="sidebar-entry-badge" id="sideDrawerSleepBadge">未开启</span>
+        </div>
+
+        <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); triggerFileImport();">
+          <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="sidebar-entry-title">导入本地音频</span>
+        </div>
+
+        <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openPlaylistImportDialog();">
+          <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <span class="sidebar-entry-title">导入歌单文本</span>
+        </div>
+
+        <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
+          <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span class="sidebar-entry-title">外观主题</span>
+        </div>
       </div>
 
-      <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); triggerFileImport();">
-        <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-        </svg>
-        <span class="sidebar-entry-title">导入本地音频</span>
+      <!-- 5. 底部固定双件套操作栏（对齐 hhznx） -->
+      <div class="sidebar-footer-bar">
+        <button type="button" class="sidebar-profile-circle-btn ripple-btn" onclick="closeHomeSideDrawer(); switchBottomTab('settings');" title="系统设置">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1.51 1.65 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+
+        <button type="button" class="sidebar-pill-action-btn ripple-btn" onclick="closeHomeSideDrawer(); if(typeof switchBottomTab==='function') switchBottomTab('mine'); if(typeof switchMineTab==='function') switchMineTab('history');" title="播放历史">
+          <span>播放历史</span>
+          <svg class="sidebar-pill-plus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
       </div>
-
-      <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openPlaylistImportDialog();">
-        <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-          <line x1="16" y1="13" x2="8" y2="13"/>
-          <line x1="16" y1="17" x2="8" y2="17"/>
-        </svg>
-        <span class="sidebar-entry-title">导入歌单文本</span>
-      </div>
-
-      <div class="sidebar-entry-row ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
-        <svg viewBox="0 0 24 24" class="sidebar-entry-icon" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-        <span class="sidebar-entry-title">外观主题</span>
-      </div>
-    </div>
-
-    <!-- 5. 底部固定双件套操作栏（对齐 hhznx） -->
-    <div class="sidebar-footer-bar">
-      <button type="button" class="sidebar-profile-circle-btn ripple-btn" onclick="closeHomeSideDrawer(); switchBottomTab('settings');" title="系统设置">
-        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1.51 1.65 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-      </button>
-
-      <button type="button" class="sidebar-pill-action-btn ripple-btn" onclick="closeHomeSideDrawer(); if(typeof switchBottomTab==='function') switchBottomTab('mine'); if(typeof switchMineTab==='function') switchMineTab('history');" title="播放历史">
-        <span>播放历史</span>
-        <svg class="sidebar-pill-plus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 18 15 12 9 6"/>
-        </svg>
-      </button>
     </div>
   </aside>
 
@@ -25167,11 +25200,14 @@ function openHomeSideDrawer() {
   syncHomeSideDrawerState();
   const drawer = document.getElementById('homeSideDrawer');
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
-  if (drawer) {
-    const pushX = drawer.offsetWidth || Math.min(Math.round(window.innerWidth * 0.82), 316);
-    document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
-    drawer.classList.add('open');
-  }
+  const vp = document.querySelector('.phone-viewport');
+  const vpW = (vp && vp.offsetWidth) || window.innerWidth || 414;
+  const vpH = (vp && vp.offsetHeight) || window.innerHeight || 860;
+  const pushX = Math.min(Math.round(vpW * 0.80), 316);
+  const pushY = Math.round(vpH * 0.06 * 10) / 10;
+  document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
+  document.documentElement.style.setProperty('--sidebar-push-y', `${pushY}px`);
+  if (drawer) drawer.classList.add('open');
   if (backdrop) backdrop.classList.add('open');
   document.body.classList.add('home-sidebar-open');
 }

@@ -277,11 +277,14 @@ function openHomeSideDrawer() {
   syncHomeSideDrawerState();
   const drawer = document.getElementById('homeSideDrawer');
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
-  if (drawer) {
-    const pushX = drawer.offsetWidth || Math.min(Math.round(window.innerWidth * 0.82), 316);
-    document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
-    drawer.classList.add('open');
-  }
+  const vp = document.querySelector('.phone-viewport');
+  const vpW = (vp && vp.offsetWidth) || window.innerWidth || 414;
+  const vpH = (vp && vp.offsetHeight) || window.innerHeight || 860;
+  const pushX = Math.min(Math.round(vpW * 0.80), 316);
+  const pushY = Math.round(vpH * 0.06 * 10) / 10;
+  document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
+  document.documentElement.style.setProperty('--sidebar-push-y', `${pushY}px`);
+  if (drawer) drawer.classList.add('open');
   if (backdrop) backdrop.classList.add('open');
   document.body.classList.add('home-sidebar-open');
 }
