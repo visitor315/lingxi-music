@@ -3035,18 +3035,52 @@ box-shadow: none !important;
 .sidebar-drawer.open {
 transform: translate3d(0, 0, 0);
 }
+.sidebar-brand-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0 8px 0 16px;
+margin: 6px 0 20px;
+flex-shrink: 0;
+}
 .sidebar-brand-title {
 font-size: 24px;
 font-weight: 700;
 color: #131313;
 letter-spacing: 1.2px;
-padding: 0 16px;
-margin: 6px 0 20px;
+padding: 0;
+margin: 0;
 line-height: 1.2;
-flex-shrink: 0;
 }
 body.night .sidebar-brand-title {
 color: #FAF9F5;
+}
+.sidebar-close-btn {
+width: 36px;
+height: 36px;
+border-radius: 50% !important;
+border: none !important;
+background: transparent;
+color: #5A5854;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+flex-shrink: 0;
+padding: 0;
+box-shadow: none !important;
+transition: background 0.18s ease;
+-webkit-tap-highlight-color: transparent !important;
+}
+body.night .sidebar-close-btn {
+color: #BDBBB4;
+}
+.sidebar-close-btn:active {
+background: rgba(24, 26, 28, 0.06);
+transform: none !important;
+}
+body.night .sidebar-close-btn:active {
+background: rgba(255, 255, 255, 0.08);
 }
 .sidebar-nav-group {
 display: flex;
@@ -3192,15 +3226,6 @@ text-overflow: ellipsis;
 }
 body.night .sidebar-entry-title {
 color: #FAF9F5;
-}
-.sidebar-entry-badge {
-font-size: 12.5px;
-color: #8E8B85;
-flex-shrink: 0;
-letter-spacing: 0.2px;
-}
-body.night .sidebar-entry-badge {
-color: #9A9890;
 }
 .sidebar-footer-bar {
 display: flex;
@@ -10202,10 +10227,18 @@ transition: color 0.28s ease !important;
 
   </div>
 
-  <!-- 7b. 全屏侧边栏（1 比 1 复刻 hhznx 原生极简骨架、留白与底栏双件套） -->
+  <!-- 7b. 全屏侧边栏（1 比 1 复刻 hhznx 极简骨架，右上角无框关闭叉号，右侧零小字） -->
   <div class="sidebar-backdrop" id="homeSideDrawerBackdrop" onclick="closeHomeSideDrawer()"></div>
   <aside class="sidebar-drawer" id="homeSideDrawer">
-    <h1 class="sidebar-brand-title">灵犀音乐</h1>
+    <div class="sidebar-brand-row">
+      <h1 class="sidebar-brand-title">灵犀音乐</h1>
+      <button type="button" class="sidebar-close-btn ripple-btn" onclick="closeHomeSideDrawer()" title="关闭">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
 
     <div class="sidebar-nav-group">
       <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); handleAudioRecognizeClick();">
@@ -10223,7 +10256,6 @@ transition: color 0.28s ease !important;
           <polyline points="12 7 12 12 15.5 14"/>
         </svg>
         <span class="sidebar-nav-label">定时关闭</span>
-        <span class="sidebar-entry-badge" id="sideDrawerSleepBadge">未开启</span>
       </div>
     </div>
 
@@ -10236,17 +10268,15 @@ transition: color 0.28s ease !important;
           <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
         </svg>
         <span class="sidebar-entry-title">播放音质</span>
-        <span class="sidebar-entry-badge" id="sideDrawerQualityBadge">320K</span>
       </div>
 
-      <div class="sidebar-entry-row ripple-btn" onclick="toggleDesktopLyricsFromUI(); syncHomeSideDrawerState();">
+      <div class="sidebar-entry-row ripple-btn" onclick="toggleDesktopLyricsFromUI();">
         <svg class="sidebar-entry-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="5" width="18" height="14" rx="3"/>
           <line x1="7" y1="10" x2="17" y2="10"/>
           <line x1="7" y1="14" x2="13" y2="14"/>
         </svg>
         <span class="sidebar-entry-title">桌面歌词</span>
-        <span class="sidebar-entry-badge" id="sideDrawerLyricsBadge">未开启</span>
       </div>
 
       <div class="sidebar-section-label">系统设置</div>
@@ -10285,7 +10315,6 @@ transition: color 0.28s ease !important;
           <path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"/>
         </svg>
         <span class="sidebar-entry-title">检查新版本</span>
-        <span class="sidebar-entry-badge" id="sideDrawerVersionBadge">v2.6.8</span>
       </div>
     </div>
 
@@ -25121,31 +25150,6 @@ function syncHomeSideDrawerProfile() {
 function syncHomeSideDrawerState() {
   try {
     syncHomeSideDrawerProfile();
-    const qBadge = document.getElementById('sideDrawerQualityBadge');
-    if (qBadge) {
-      qBadge.textContent = currentAudioQuality === '320' ? '320K' : '128K';
-    }
-    const sBadge = document.getElementById('sideDrawerSleepBadge');
-    if (sBadge) {
-      if (currentSleepTimerType === 'off') {
-        sBadge.textContent = '未开启';
-      } else if (currentSleepTimerType === 'track') {
-        sBadge.textContent = '播完当前曲';
-      } else if (currentSleepTimerType === 'time') {
-        const remainingSec = Math.max(0, Math.ceil((sleepTimerTargetTime - Date.now()) / 1000));
-        const m = Math.floor(remainingSec / 60);
-        sBadge.textContent = `剩${m}分钟`;
-      }
-    }
-    const lBadge = document.getElementById('sideDrawerLyricsBadge');
-    if (lBadge) {
-      const active = typeof isDesktopLyricsActive !== 'undefined' && !!isDesktopLyricsActive;
-      lBadge.textContent = active ? '已开启' : '未开启';
-    }
-    const vBadge = document.getElementById('sideDrawerVersionBadge');
-    if (vBadge && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.version) {
-      vBadge.textContent = `v${APP_CONFIG.version}`;
-    }
     const isNight = document.body && document.body.classList.contains('night');
     const moonEl = document.getElementById('sideDrawerThemeIconMoon');
     const sunEl = document.getElementById('sideDrawerThemeIconSun');

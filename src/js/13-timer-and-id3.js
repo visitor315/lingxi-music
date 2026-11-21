@@ -283,31 +283,6 @@ function syncHomeSideDrawerProfile() {
 function syncHomeSideDrawerState() {
   try {
     syncHomeSideDrawerProfile();
-    const qBadge = document.getElementById('sideDrawerQualityBadge');
-    if (qBadge) {
-      qBadge.textContent = currentAudioQuality === '320' ? '320K' : '128K';
-    }
-    const sBadge = document.getElementById('sideDrawerSleepBadge');
-    if (sBadge) {
-      if (currentSleepTimerType === 'off') {
-        sBadge.textContent = '未开启';
-      } else if (currentSleepTimerType === 'track') {
-        sBadge.textContent = '播完当前曲';
-      } else if (currentSleepTimerType === 'time') {
-        const remainingSec = Math.max(0, Math.ceil((sleepTimerTargetTime - Date.now()) / 1000));
-        const m = Math.floor(remainingSec / 60);
-        sBadge.textContent = `剩${m}分钟`;
-      }
-    }
-    const lBadge = document.getElementById('sideDrawerLyricsBadge');
-    if (lBadge) {
-      const active = typeof isDesktopLyricsActive !== 'undefined' && !!isDesktopLyricsActive;
-      lBadge.textContent = active ? '已开启' : '未开启';
-    }
-    const vBadge = document.getElementById('sideDrawerVersionBadge');
-    if (vBadge && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.version) {
-      vBadge.textContent = `v${APP_CONFIG.version}`;
-    }
     const isNight = document.body && document.body.classList.contains('night');
     const moonEl = document.getElementById('sideDrawerThemeIconMoon');
     const sunEl = document.getElementById('sideDrawerThemeIconSun');
