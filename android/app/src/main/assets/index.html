@@ -8500,27 +8500,25 @@ background: transparent !important;
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-title {
 color: rgba(255, 255, 255, 0.56) !important;
 }
-/* ================= 侧边栏推开主页形状变化联动（微缩圆角变形 + 零阴影 + 零遮罩） ================= */
+/* ================= 侧边栏推开主页形状变化联动（保持原高度、左侧圆角变化、零阴影、零遮罩） ================= */
 .view-xianyin {
-transform-origin: 0 0 !important;
 transition:
 transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
 border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 .xianyin-bottom-chrome {
-transform-origin: 0 100% !important;
 transition:
 transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
 border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
 opacity 0.22s ease !important;
 }
 body.home-sidebar-open .view-xianyin {
-transform: translate3d(var(--sidebar-push-x, 316px), var(--sidebar-push-y, 50px), 0) scale(0.88) !important;
+transform: translate3d(var(--sidebar-push-x, 316px), 0, 0) !important;
 border-radius: 26px 0 0 26px !important;
 box-shadow: none !important;
 }
 body.home-sidebar-open .xianyin-bottom-chrome {
-transform: translate3d(var(--sidebar-push-x, 316px), calc(var(--sidebar-push-y, 50px) * -1), 0) scale(0.88) !important;
+transform: translate3d(var(--sidebar-push-x, 316px), 0, 0) !important;
 border-bottom-left-radius: 26px !important;
 overflow: hidden !important;
 box-shadow: none !important;
@@ -25202,11 +25200,8 @@ function openHomeSideDrawer() {
   const backdrop = document.getElementById('homeSideDrawerBackdrop');
   const vp = document.querySelector('.phone-viewport');
   const vpW = (vp && vp.offsetWidth) || window.innerWidth || 414;
-  const vpH = (vp && vp.offsetHeight) || window.innerHeight || 860;
   const pushX = Math.min(Math.round(vpW * 0.80), 316);
-  const pushY = Math.round(vpH * 0.06 * 10) / 10;
   document.documentElement.style.setProperty('--sidebar-push-x', `${pushX}px`);
-  document.documentElement.style.setProperty('--sidebar-push-y', `${pushY}px`);
   if (drawer) drawer.classList.add('open');
   if (backdrop) backdrop.classList.add('open');
   document.body.classList.add('home-sidebar-open');
