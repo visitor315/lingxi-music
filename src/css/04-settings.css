@@ -1269,7 +1269,7 @@ body.night .sidebar-drawer {
 .sidebar-profile-header {
   width: 100%;
   background: #EAE9E4;
-  padding: calc(var(--safe-top, 38px) + 22px) 24px 20px;
+  padding: calc(var(--safe-top, 38px) + 16px) 24px 16px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -1284,13 +1284,13 @@ body.night .sidebar-profile-header {
 
 .sidebar-avatar-box {
   position: relative;
-  width: 54px;
-  height: 54px;
+  width: 46px;
+  height: 46px;
   flex-shrink: 0;
 }
 .sidebar-avatar-circle {
-  width: 54px;
-  height: 54px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: #D97757;
   overflow: hidden;
@@ -1314,8 +1314,8 @@ body.night .sidebar-profile-header {
 }
 
 .sidebar-profile-name {
-  margin-top: 14px;
-  font-size: 19px;
+  margin-top: 10px;
+  font-size: 16px;
   font-weight: 400;
   color: #2B2A27;
   letter-spacing: 0.4px;
@@ -1334,29 +1334,29 @@ body.night .sidebar-profile-name {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  padding: 12px 8px calc(20px + var(--safe-bottom, 12px));
+  padding: 8px 8px calc(20px + var(--safe-bottom, 12px));
 }
 .sidebar-scroll-middle::-webkit-scrollbar {
   display: none;
 }
 
-/* 全侧边栏所有选项 100% 统一规格（原版同一高度、同一线性图标、同一字号、同一间距） */
+/* 全侧边栏所有选项 100% 统一规格（紧凑轻盈行高、统一线性图标与间距，留足下方空白） */
 .sidebar-nav-group {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
   width: 100%;
   flex-shrink: 0;
 }
 .sidebar-nav-item {
   display: flex;
   align-items: center;
-  gap: 16px;
-  height: 50px;
+  gap: 14px;
+  height: 44px;
   padding: 0 16px;
   border-radius: 9999px !important;
   color: #2B2A27;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 400;
   cursor: pointer;
   background: transparent;
@@ -1392,8 +1392,8 @@ body.night .sidebar-nav-item:active {
   color: #FAF9F5;
 }
 .sidebar-nav-item svg {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   stroke-width: 1.55 !important;
   color: #383835;
   flex-shrink: 0;
@@ -1412,7 +1412,7 @@ body.night .sidebar-nav-item svg {
 .sidebar-thin-divider {
   height: 0.8px;
   background: rgba(24, 26, 28, 0.075);
-  margin: 10px 16px 12px;
+  margin: 6px 16px 8px;
   flex-shrink: 0;
 }
 body.night .sidebar-thin-divider {

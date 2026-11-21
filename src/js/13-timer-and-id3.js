@@ -260,7 +260,7 @@ function syncHomeSideDrawerState() {
       nameEl.textContent = displayName;
     }
     if (fallbackEl && !fallbackEl.innerHTML && typeof getCleanListenerAvatarSvg === 'function') {
-      fallbackEl.innerHTML = getCleanListenerAvatarSvg(32);
+      fallbackEl.innerHTML = getCleanListenerAvatarSvg(28);
     }
     if (imgEl && fallbackEl) {
       if (displayAvatar && /^(https?:|data:image\/)/i.test(displayAvatar)) {
