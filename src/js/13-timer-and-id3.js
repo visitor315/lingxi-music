@@ -246,38 +246,12 @@ function executeResetAppData() {
   toast('已恢复初始出厂设置');
 }
 
-let _lastSideDrawerPlaylistSig = '';
-
-function renderHomeSideDrawerPlaylists() {
-  const container = document.getElementById('sideDrawerPlaylistList');
-  if (!container || typeof VINYL_ALBUMS === 'undefined' || !Array.isArray(VINYL_ALBUMS)) return;
-
-  const entries = [];
-  VINYL_ALBUMS.forEach((alb, idx) => {
-    if (!alb || !alb.title) return;
-    if (alb.id === 'alb_all') return;
-    const count = Array.isArray(alb.songs) ? alb.songs.length : 0;
-    entries.push({ idx, id: alb.id || '', title: alb.title, count });
-  });
-
-  const sig = entries.map(e => `${e.idx}:${e.title}:${e.count}`).join('|');
-  if (sig === _lastSideDrawerPlaylistSig && container.childElementCount > 0) return;
-  _lastSideDrawerPlaylistSig = sig;
-
-  const esc = typeof escapeHtml === 'function'
-    ? escapeHtml
-    : (str) => String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  const heartSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
-  const folderSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
-
-  container.innerHTML = entries.slice(0, 6).map(item => `
-    <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); if(typeof openPlaylistDetail==='function') openPlaylistDetail(${item.idx});">
-      ${item.id === 'alb_fav' ? heartSvg : folderSvg}
-      <span class="sidebar-entry-title">${esc(item.title)}</span>
-      ${item.count > 0 ? `<span class="sidebar-entry-badge">${item.count}</span>` : ''}
-    </div>
-  `).join('');
+function toggleSideDrawerNightMode() {
+  const isNight = document.body && document.body.classList.contains('night');
+  currentThemeMode = isNight ? 'light' : 'dark';
+  localStorage.setItem('yyrc_theme_mode', currentThemeMode);
+  if (typeof applyThemeMode === 'function') applyThemeMode();
+  syncHomeSideDrawerState();
 }
 
 function syncHomeSideDrawerState() {
@@ -298,11 +272,22 @@ function syncHomeSideDrawerState() {
         sBadge.textContent = `剩${m}分钟`;
       }
     }
+    const lBadge = document.getElementById('sideDrawerLyricsBadge');
+    if (lBadge) {
+      const active = typeof isDesktopLyricsActive !== 'undefined' && !!isDesktopLyricsActive;
+      lBadge.textContent = active ? '已开启' : '未开启';
+    }
     const vBadge = document.getElementById('sideDrawerVersionBadge');
     if (vBadge && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.version) {
       vBadge.textContent = `v${APP_CONFIG.version}`;
     }
-    renderHomeSideDrawerPlaylists();
+    const isNight = document.body && document.body.classList.contains('night');
+    const moonEl = document.getElementById('sideDrawerThemeIconMoon');
+    const sunEl = document.getElementById('sideDrawerThemeIconSun');
+    const themeLabel = document.getElementById('sideDrawerThemeLabel');
+    if (moonEl) moonEl.style.display = isNight ? 'none' : 'block';
+    if (sunEl) sunEl.style.display = isNight ? 'block' : 'none';
+    if (themeLabel) themeLabel.textContent = isNight ? '浅色模式' : '深色模式';
   } catch (e) {
     console.warn('syncHomeSideDrawerState error:', e);
   }

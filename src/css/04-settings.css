@@ -1398,82 +1398,88 @@ body.night .sidebar-entry-badge {
   color: #9A9890;
 }
 
-/* 3. 底部固定双件套操作栏 */
+/* 3. 底部极简实用栏（一键深浅色切换 + 淡墨版本号检查更新，零花哨色块） */
 .sidebar-footer-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 8px 0;
+  padding: 10px 4px 0;
   margin-top: auto;
   flex-shrink: 0;
 }
-.sidebar-profile-circle-btn {
-  width: 42px;
-  height: 42px;
-  min-width: 42px;
-  min-height: 42px;
-  max-width: 42px;
-  max-height: 42px;
-  box-sizing: border-box;
-  border-radius: 50% !important;
-  background: var(--brand-terracotta, #C6613F) !important;
-  color: #FFFFFF;
-  display: flex;
+.sidebar-footer-text-btn {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  overflow: hidden !important;
-  box-shadow: none !important;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 9999px !important;
   border: none !important;
+  background: transparent;
+  color: #363532;
+  font-size: 14.5px;
+  font-weight: 400;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background 0.18s ease;
   -webkit-tap-highlight-color: transparent !important;
-  transition: opacity 0.15s ease;
 }
-.sidebar-profile-circle-btn:active {
-  opacity: 0.88;
+body.night .sidebar-footer-text-btn {
+  color: #DCDAD2;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sidebar-footer-text-btn:hover {
+    background: rgba(24, 26, 28, 0.048);
+  }
+  body.night .sidebar-footer-text-btn:hover {
+    background: rgba(255, 255, 255, 0.055);
+  }
+}
+.sidebar-footer-text-btn:active {
+  background: rgba(24, 26, 28, 0.075);
   transform: none !important;
 }
-.sidebar-profile-circle-btn svg {
-  width: 21px;
-  height: 21px;
-  color: #FFFFFF !important;
-  stroke: #FFFFFF !important;
+body.night .sidebar-footer-text-btn:active {
+  background: rgba(255, 255, 255, 0.09);
 }
 
-.sidebar-pill-action-btn {
-  height: 42px;
-  box-sizing: border-box;
-  background: #181A1C;
-  color: #FFFFFF;
-  border-radius: 21px !important;
-  padding: 0 20px;
-  font-size: 15px;
-  font-weight: 500;
+.sidebar-footer-version-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-  line-height: 1;
-  box-shadow: none !important;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9999px !important;
   border: none !important;
+  background: transparent;
+  color: #8E8B85;
+  font-family: var(--font-system) !important;
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background 0.18s ease, color 0.18s ease;
   -webkit-tap-highlight-color: transparent !important;
 }
-body.night .sidebar-pill-action-btn {
-  background: #FAF9F5;
-  color: #141413;
+body.night .sidebar-footer-version-btn {
+  color: #8E8C84;
 }
-.sidebar-pill-action-btn:active {
-  opacity: 0.85;
+@media (hover: hover) and (pointer: fine) {
+  .sidebar-footer-version-btn:hover {
+    background: rgba(24, 26, 28, 0.045);
+    color: #363532;
+  }
+  body.night .sidebar-footer-version-btn:hover {
+    background: rgba(255, 255, 255, 0.055);
+    color: #E1E0D9;
+  }
+}
+.sidebar-footer-version-btn:active {
+  background: rgba(24, 26, 28, 0.07);
   transform: none !important;
 }
-.sidebar-pill-plus-icon {
-  width: 14px;
-  height: 14px;
-  stroke-width: 2;
-  stroke-linecap: round;
-  display: block;
-  flex-shrink: 0;
+body.night .sidebar-footer-version-btn:active {
+  background: rgba(255, 255, 255, 0.085);
 }
 
