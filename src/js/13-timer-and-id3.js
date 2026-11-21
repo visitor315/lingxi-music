@@ -256,19 +256,9 @@ function toggleSideDrawerNightMode() {
 
 function syncHomeSideDrawerProfile() {
   try {
-    const localProf = typeof getLocalUserProfile === 'function' ? getLocalUserProfile() : { nickname: '灵犀听友', bio: '净享纯音', avatarUrl: '' };
+    const localProf = typeof getLocalUserProfile === 'function' ? getLocalUserProfile() : { avatarUrl: '' };
     const netease = typeof getNeteaseAccountState === 'function' ? getNeteaseAccountState() : { loggedIn: false };
-
-    const displayName = (netease.loggedIn && netease.nickname) ? netease.nickname : (localProf.nickname || '灵犀听友');
     const avatarUrl = (netease.loggedIn && netease.avatarUrl) ? netease.avatarUrl : (localProf.avatarUrl || '');
-    const bioText = (localProf.bio || '净享纯音').replace(/\s*[\/·]\s*/g, ' ');
-    const listenMins = typeof getMineListenSeconds === 'function' ? Math.floor(getMineListenSeconds() / 60) : 0;
-
-    const nameEl = document.getElementById('sideDrawerUserName');
-    if (nameEl) nameEl.textContent = displayName;
-
-    const metaEl = document.getElementById('sideDrawerUserMeta');
-    if (metaEl) metaEl.textContent = `${bioText}  累计聆听 ${listenMins} 分钟`;
 
     const imgEl = document.getElementById('sideDrawerAvatarImg');
     const fallbackEl = document.getElementById('sideDrawerAvatarFallback');
@@ -281,7 +271,7 @@ function syncHomeSideDrawerProfile() {
         imgEl.style.display = 'none';
         fallbackEl.style.display = 'flex';
         if (!fallbackEl.innerHTML && typeof getCleanListenerAvatarSvg === 'function') {
-          fallbackEl.innerHTML = getCleanListenerAvatarSvg(28);
+          fallbackEl.innerHTML = getCleanListenerAvatarSvg(24);
         }
       }
     }
