@@ -2999,7 +2999,7 @@ animation: settingsGearSpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
 0% { transform: rotate(0deg); }
 100% { transform: rotate(180deg); }
 }
-/* ================= 裁宽推开侧边栏体系（80% 宽度 + 统一 20px 清晰图标 + 同轨一体柔和遮罩） ================= */
+/* ================= 裁宽推开侧边栏体系（同轨零闪烁圆角遮罩 + 统一 20px 图标 + 极细分组线） ================= */
 .side-menu-backdrop,
 .sidebar-backdrop {
 position: absolute;
@@ -3007,16 +3007,17 @@ inset: 0;
 width: 100%;
 height: 100%;
 background: rgba(240, 239, 236, 0.52);
-border-radius: 0;
+border-radius: 26px 0 0 26px;
 z-index: 55;
 opacity: 0;
 pointer-events: none;
 transform: translate3d(0, 0, 0);
 transition:
 transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 will-change: transform, opacity;
+backface-visibility: hidden;
+-webkit-backface-visibility: hidden;
 }
 body.night .side-menu-backdrop,
 body.night .sidebar-backdrop {
@@ -3025,7 +3026,6 @@ background: rgba(10, 10, 10, 0.5);
 body.home-sidebar-open .side-menu-backdrop,
 body.home-sidebar-open .sidebar-backdrop {
 transform: translate3d(var(--sidebar-push-x, 316px), 0, 0);
-border-radius: 26px 0 0 26px;
 opacity: 1;
 pointer-events: auto;
 }
@@ -3046,7 +3046,7 @@ border: none !important;
 overflow: hidden;
 visibility: hidden;
 pointer-events: none;
-transition: visibility 0s linear 0.34s;
+transition: visibility 0s linear 0.45s;
 user-select: none;
 -webkit-user-select: none;
 }
@@ -3171,6 +3171,15 @@ min-width: 0;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
+}
+.sidebar-thin-divider {
+height: 0.8px;
+background: rgba(24, 26, 28, 0.075);
+margin: 10px 16px 12px;
+flex-shrink: 0;
+}
+body.night .sidebar-thin-divider {
+background: rgba(255, 255, 255, 0.08);
 }
 .sidebar-footer-bar {
 display: flex;
@@ -8369,32 +8378,73 @@ background: transparent !important;
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-title {
 color: rgba(255, 255, 255, 0.56) !important;
 }
-/* ================= 侧边栏推开主页联动（保持原高度、左侧圆角、柔和向左投影） ================= */
-.view-xianyin {
+/* ================= 侧边栏推开主页联动（纯 GPU 同轨零圆角外闪、保持原高度、柔和向左投影） ================= */
+.phone-viewport,
+body.apk-mode .phone-viewport {
+background: #F0EFEC;
+}
+body.night .phone-viewport,
+body.night.apk-mode .phone-viewport {
+background: #1A1A19;
+}
+.view-xianyin,
+body.apk-mode .view-xianyin {
+border-radius: 0;
+transform: translate3d(0, 0, 0) !important;
+will-change: transform;
+isolation: isolate;
+backface-visibility: hidden;
+-webkit-backface-visibility: hidden;
 transition:
 transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+border-radius 0s linear 0.34s !important;
 }
 .xianyin-bottom-chrome {
+will-change: transform;
+backface-visibility: hidden;
+-webkit-backface-visibility: hidden;
 transition:
 transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
 opacity 0.22s ease !important;
 }
-body.home-sidebar-open .view-xianyin {
+.xianyin-bottom-chrome:not(.multi-hidden) {
+transform: translate3d(0, 0, 0);
+}
+.xianyin-bottom-chrome::before,
+.xianyin-bottom-chrome::after {
+border-bottom-left-radius: 0;
+transition:
+transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1),
+opacity 0.12s cubic-bezier(0.25, 1, 0.5, 1),
+border-bottom-left-radius 0s linear 0.34s !important;
+}
+body.home-sidebar-open .view-xianyin,
+body.apk-mode.home-sidebar-open .view-xianyin {
 transform: translate3d(var(--sidebar-push-x, 316px), 0, 0) !important;
 border-radius: 26px 0 0 26px !important;
 box-shadow: -12px 0 36px rgba(24, 26, 28, 0.10), -2px 0 8px rgba(24, 26, 28, 0.04) !important;
+transition:
+transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+border-radius 0s linear 0s !important;
 }
-body.night.home-sidebar-open .view-xianyin {
+body.night.home-sidebar-open .view-xianyin,
+body.night.apk-mode.home-sidebar-open .view-xianyin {
 box-shadow: -16px 0 46px rgba(0, 0, 0, 0.72), -4px 0 12px rgba(0, 0, 0, 0.42) !important;
 }
-body.home-sidebar-open .xianyin-bottom-chrome {
+body.home-sidebar-open .xianyin-bottom-chrome,
+body.apk-mode.home-sidebar-open .xianyin-bottom-chrome {
 transform: translate3d(var(--sidebar-push-x, 316px), 0, 0) !important;
-border-bottom-left-radius: 26px !important;
-overflow: hidden !important;
 box-shadow: none !important;
+}
+body.home-sidebar-open .xianyin-bottom-chrome::before,
+body.home-sidebar-open .xianyin-bottom-chrome::after {
+border-bottom-left-radius: 26px !important;
+transition:
+transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1),
+opacity 0.12s cubic-bezier(0.25, 1, 0.5, 1),
+border-bottom-left-radius 0s linear 0s !important;
 }
 body.on-playlist-detail .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
 color: rgba(255, 255, 255, 0.92) !important;
@@ -10195,7 +10245,11 @@ transition: color 0.28s ease !important;
             </svg>
             <span class="sidebar-nav-label">定时关闭</span>
           </div>
+        </div>
 
+        <div class="sidebar-thin-divider"></div>
+
+        <div class="sidebar-nav-group">
           <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openThemeSettingsSubpage();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <line x1="4" y1="21" x2="4" y2="14"/>
@@ -10218,6 +10272,25 @@ transition: color 0.28s ease !important;
               <path d="M12 2.5a15.3 15.3 0 0 1 4 19 15.3 15.3 0 0 1-8 0 15.3 15.3 0 0 1 4-19z"/>
             </svg>
             <span class="sidebar-nav-label">音源接口</span>
+          </div>
+
+          <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); triggerFileImport();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span class="sidebar-nav-label">导入本地音频</span>
+          </div>
+
+          <div class="sidebar-nav-item ripple-btn" onclick="closeHomeSideDrawer(); openPlaylistImportDialog();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <span class="sidebar-nav-label">导入歌单文本</span>
           </div>
         </div>
       </div>
