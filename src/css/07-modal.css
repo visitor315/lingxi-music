@@ -1888,9 +1888,9 @@ body.night .voice-modal-btn-primary:active {
 }
 .voice-modal-btn-primary.ready,
 .voice-modal-btn-primary.modified {
-  background: var(--brand-blue, #161718) !important;
-  border: 1.15px solid var(--brand-blue, #161718) !important;
-  color: var(--brand-on-accent, #FFFFFF) !important;
+  background: var(--dark-cold-btn, #161718) !important;
+  border: 1.15px solid var(--dark-cold-btn, #161718) !important;
+  color: #FFFFFF !important;
   font-weight: 550;
   cursor: pointer;
 }
@@ -1901,9 +1901,20 @@ body.night .voice-modal-btn-primary:active {
 }
 body.night .voice-modal-btn-primary.ready,
 body.night .voice-modal-btn-primary.modified {
-  background: var(--brand-blue, #FAF9F5) !important;
-  border-color: var(--brand-blue, #FAF9F5) !important;
-  color: var(--brand-on-accent, #141413) !important;
+  background: var(--dark-cold-btn, #FAF9F5) !important;
+  border-color: var(--dark-cold-btn, #FAF9F5) !important;
+  color: #141413 !important;
+}
+
+/* 自定义定时分钟输入框：隐藏数字微调箭头，保持与新建歌单输入框一致的干净外观 */
+#sleepTimerCustomModal .sleep-timer-minute-input::-webkit-outer-spin-button,
+#sleepTimerCustomModal .sleep-timer-minute-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+#sleepTimerCustomModal .sleep-timer-minute-input {
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
 
 /* 定时关闭底抽 1:1 对齐 hhznx 选择模型弹窗间距规范（仅作用于 #sleepTimerModal，不影响其他弹窗） */

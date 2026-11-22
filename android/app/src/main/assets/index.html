@@ -3056,8 +3056,9 @@ transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 body.night .blue-toggle-switch { background: #383834; }
-.blue-toggle-switch.active { background: var(--brand-blue, #C6613F) !important; }
-body.night .blue-toggle-switch.active { background: var(--brand-blue, #C6613F) !important; }
+/* 开关与单选选中态固定沿用旧版蓝色，不跟随主题强调色变化 */
+.blue-toggle-switch.active { background: #2878E4 !important; }
+body.night .blue-toggle-switch.active { background: #3682EE !important; }
 .blue-toggle-switch.active::after { transform: translateX(19px); }
 /* ================== 7. 悬浮迷你播控条与四标签底栏 ================== */
 .xianyin-bottom-chrome {
@@ -3840,16 +3841,16 @@ color: var(--ink-gray);
 line-height: 1.42;
 }
 .radio-select-row.selected .radio-main {
-color: var(--brand-blue, #C6613F);
+color: #15337C;
 }
 .radio-select-row.selected .radio-desc {
-color: var(--brand-blue, #C6613F);
+color: #256ABF;
 opacity: 0.72;
 }
 .radio-check-icon {
 width: 18px;
 height: 18px;
-color: var(--brand-blue, #C6613F);
+color: #256ABF;
 display: none;
 flex-shrink: 0;
 }
@@ -3857,13 +3858,13 @@ flex-shrink: 0;
 display: block;
 }
 body.night .radio-select-row.selected .radio-main {
-color: var(--brand-blue, #C6613F);
+color: #A0C4FA;
 }
 body.night .radio-select-row.selected .radio-desc {
-color: var(--brand-blue, #C6613F);
+color: #5598E7;
 }
 body.night .radio-check-icon {
-color: var(--brand-blue, #C6613F);
+color: #5598E7;
 }
 /* 曲库备份与恢复弹窗图标略微缩小，更显精致协调 */
 #libraryBackupModal .color-option-left svg {
@@ -5402,6 +5403,46 @@ font-weight: 400;
 }
 .theme-cur-tag { font-size: 12.5px; font-weight: 500; color: var(--brand-blue, #C6613F) !important; }
 body.night .theme-cur-tag { color: var(--brand-blue, #C6613F) !important; }
+/* ================== 播放音质 / 切换音源 / 音源接口：选中态固定蓝色（不随主题色变化） ================== */
+#audioQualityModal .color-option-row.selected,
+#audioQualityModal .color-option-row.selected .color-option-left,
+#sourceSwitchModal .color-option-row.selected,
+#sourceSwitchModal .color-option-row.selected .color-option-left,
+#apiConfigModal .color-option-row.selected,
+#apiConfigModal .color-option-row.selected .color-option-left {
+color: #15337C !important;
+}
+#audioQualityModal .color-option-row.selected .color-option-left svg,
+#sourceSwitchModal .color-option-row.selected .color-option-left svg,
+#apiConfigModal .color-option-row.selected .color-option-left svg,
+#audioQualityModal svg.color-option-check,
+#sourceSwitchModal svg.color-option-check,
+#apiConfigModal svg.color-option-check,
+#audioQualityModal span.color-option-check,
+#sourceSwitchModal span.color-option-check,
+#apiConfigModal span.color-option-check {
+color: #256ABF !important;
+}
+body.night #audioQualityModal .color-option-row.selected,
+body.night #audioQualityModal .color-option-row.selected .color-option-left,
+body.night #sourceSwitchModal .color-option-row.selected,
+body.night #sourceSwitchModal .color-option-row.selected .color-option-left,
+body.night #apiConfigModal .color-option-row.selected,
+body.night #apiConfigModal .color-option-row.selected .color-option-left {
+color: #A0C4FA !important;
+}
+body.night #audioQualityModal .color-option-row.selected .color-option-left svg,
+body.night #sourceSwitchModal .color-option-row.selected .color-option-left svg,
+body.night #apiConfigModal .color-option-row.selected .color-option-left svg,
+body.night #audioQualityModal svg.color-option-check,
+body.night #sourceSwitchModal svg.color-option-check,
+body.night #apiConfigModal svg.color-option-check,
+body.night #audioQualityModal span.color-option-check,
+body.night #sourceSwitchModal span.color-option-check,
+body.night #apiConfigModal span.color-option-check {
+color: #5598E7 !important;
+}
+/* 自定义私有接口弹窗：输入框描边与「自定义定时时长」完全一致（走 --modal-input-focus，不单独定色） */
 /* ================== 设置页卡片水墨温润触控（古风典雅、零阴影、无杂色微墨呼吸） ================== */
 .settings-item-row {
 position: relative;
@@ -5438,11 +5479,13 @@ position: absolute; left: 50%; transform: translateX(-50%);
 font-size: 16.5px; font-weight: 600; color: var(--ink-black); pointer-events: none;
 }
 .edit-save-capsule-btn {
-background: var(--brand-blue); color: var(--brand-on-accent, #FFFFFF); border: none; font-size: 12px;
+background: var(--dark-cold-btn, #161718); color: #FFFFFF; border: none; font-size: 12px;
 font-weight: 500; padding: 3.5px 12px; border-radius: 12px; cursor: pointer;
 transition: opacity 0.15s, background-color 0.15s; z-index: 2;
 }
-.edit-save-capsule-btn:active { background: var(--brand-blue-press); opacity: 0.85; }
+body.night .edit-save-capsule-btn { background: var(--dark-cold-btn, #FAF9F5); color: #141413; }
+.edit-save-capsule-btn:active { background: var(--dark-cold-btn, #161718); opacity: 0.82; }
+body.night .edit-save-capsule-btn:active { background: var(--dark-cold-btn, #FAF9F5); opacity: 0.82; }
 .edit-page-body { flex: 1; overflow-y: auto; padding: 8px 0; display: flex; flex-direction: column; }
 .edit-cell-row {
 height: 52px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
@@ -8627,9 +8670,9 @@ background-color: #4D4C48 !important;
 }
 .voice-modal-btn-primary.ready,
 .voice-modal-btn-primary.modified {
-background: var(--brand-blue, #161718) !important;
-border: 1.15px solid var(--brand-blue, #161718) !important;
-color: var(--brand-on-accent, #FFFFFF) !important;
+background: var(--dark-cold-btn, #161718) !important;
+border: 1.15px solid var(--dark-cold-btn, #161718) !important;
+color: #FFFFFF !important;
 font-weight: 550;
 cursor: pointer;
 }
@@ -8640,9 +8683,19 @@ opacity: 0.88 !important;
 }
 body.night .voice-modal-btn-primary.ready,
 body.night .voice-modal-btn-primary.modified {
-background: var(--brand-blue, #FAF9F5) !important;
-border-color: var(--brand-blue, #FAF9F5) !important;
-color: var(--brand-on-accent, #141413) !important;
+background: var(--dark-cold-btn, #FAF9F5) !important;
+border-color: var(--dark-cold-btn, #FAF9F5) !important;
+color: #141413 !important;
+}
+/* 自定义定时分钟输入框：隐藏数字微调箭头，保持与新建歌单输入框一致的干净外观 */
+#sleepTimerCustomModal .sleep-timer-minute-input::-webkit-outer-spin-button,
+#sleepTimerCustomModal .sleep-timer-minute-input::-webkit-inner-spin-button {
+-webkit-appearance: none;
+margin: 0;
+}
+#sleepTimerCustomModal .sleep-timer-minute-input {
+-moz-appearance: textfield;
+appearance: textfield;
 }
 /* 定时关闭底抽 1:1 对齐 hhznx 选择模型弹窗间距规范（仅作用于 #sleepTimerModal，不影响其他弹窗） */
 #sleepTimerModal .sheet-modal-card.sleep-timer-auto-sheet {
@@ -8722,8 +8775,8 @@ box-shadow: none !important;
 -webkit-tap-highlight-color: transparent !important;
 }
 .search-back-btn svg {
-width: 24px !important;
-height: 24px !important;
+width: 21px !important;
+height: 21px !important;
 stroke: var(--ink-dark) !important;
 stroke-width: 1.45 !important;
 }
@@ -8828,16 +8881,23 @@ display: none; flex-direction: column; align-items: center; justify-content: cen
 padding: 50px 20px; gap: 14px; color: var(--ink-gray); text-align: center;
 }
 .search-loading-state.active, .search-empty-state.active { display: flex; }
-.search-wave-bars { display: flex; align-items: center; gap: 2.2px; height: 20px; }
-.search-wave-bar {
-width: 1.8px; height: 6px; background: var(--sound-wave-color, #C6613F); border-radius: 1px;
-animation: searchBarWave 0.7s ease-in-out infinite alternate;
+/* 搜索加载：与「每日推荐」下拉刷新同款水墨微音波（三根竖条呼吸，非彩色） */
+.search-loading-wave {
+display: inline-flex; align-items: center; justify-content: center;
+gap: 2.4px; width: 12px; height: 12px; opacity: 0.78;
 }
-.search-wave-bar:nth-child(1) { animation-delay: 0.1s; }
-.search-wave-bar:nth-child(2) { animation-delay: 0.25s; height: 16px; }
-.search-wave-bar:nth-child(3) { animation-delay: 0.4s; height: 10px; }
-.search-wave-bar:nth-child(4) { animation-delay: 0.15s; height: 18px; }
-@keyframes searchBarWave { 0% { height: 4px; } 100% { height: 20px; } }
+.search-wave-bar {
+width: 1.65px; height: 12px; border-radius: 1.5px;
+background: currentColor; transform-origin: center center;
+animation: searchWaveDance 0.82s ease-in-out infinite alternate;
+}
+.search-wave-bar:nth-child(1) { animation-duration: 0.86s; animation-delay: 0s; }
+.search-wave-bar:nth-child(2) { animation-duration: 0.74s; animation-delay: 0.18s; }
+.search-wave-bar:nth-child(3) { animation-duration: 0.82s; animation-delay: 0.34s; }
+@keyframes searchWaveDance {
+0% { transform: scaleY(0.34); }
+100% { transform: scaleY(0.92); }
+}
 .search-results-box {
 display: flex;
 flex-direction: column;
@@ -8908,7 +8968,10 @@ body.night .modern-pill-danger {
 background: #E34948 !important; color: #FFFFFF !important; border: none !important;
 }
 .modern-pill-primary {
-background: var(--brand-blue, #C6613F) !important; color: var(--brand-on-accent, #FFFFFF) !important; border: none !important;
+background: var(--dark-cold-btn, #161718) !important; color: #FFFFFF !important; border: none !important;
+}
+body.night .modern-pill-primary {
+background: var(--dark-cold-btn, #FAF9F5) !important; color: #141413 !important;
 }
 /* 全站极简纯文字横线输入框（无圆形外框、纯文字底、单条底横线） */
 .config-input-box {
@@ -10872,9 +10935,11 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
       <button class="search-back-btn ripple-btn" onclick="closeSearchView()" title="返回">
 
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
 
-          <polyline points="15.5 19.5 8.5 12 15.5 4.5"/>
+          <line x1="22" y1="12" x2="5" y2="12"/>
+
+          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
 
         </svg>
 
@@ -10976,17 +11041,11 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
       <div class="search-loading-state" id="searchLoadingState">
 
-        <div class="search-wave-bars">
-
-          <div class="search-wave-bar"></div>
-
-          <div class="search-wave-bar"></div>
-
-          <div class="search-wave-bar"></div>
-
-          <div class="search-wave-bar"></div>
-
-        </div>
+        <span class="search-loading-wave" aria-hidden="true">
+          <span class="search-wave-bar"></span>
+          <span class="search-wave-bar"></span>
+          <span class="search-wave-bar"></span>
+        </span>
 
         <span style="font-size:13px; letter-spacing:0.5px;">正在搜索网络音乐...</span>
 
@@ -11629,7 +11688,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
         <div class="color-option-left">
 
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.4"/><path d="M5 15H4.4A2.4 2.4 0 0 1 2 12.6V4.4A2.4 2.4 0 0 1 4.4 2h8.2A2.4 2.4 0 0 1 15 4.4V5"/></svg>
 
           <span>Injahow 镜像 (高可用)</span>
 
@@ -11645,7 +11704,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
         <div class="color-option-left">
 
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20.4 7.5 12 12 3.6 7.5 12 3Z"/><path d="m4 12 8 4.5 8-4.5"/><path d="m4 16.5 8 4.5 8-4.5"/></svg>
 
           <span>GDStudio 聚合解析</span>
 
@@ -11661,7 +11720,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
         <div class="color-option-left">
 
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5v5"/><path d="M15 3.5v5"/><path d="M6.5 8.5h11v2.6a5.5 5.5 0 0 1-11 0V8.5Z"/><path d="M12 16.6V20.5"/></svg>
 
           <span>自定义私有接口</span>
 
@@ -11683,7 +11742,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
       <div class="voice-modal-title">自定义私有接口</div>
       <div class="voice-modal-input-wrap">
         <div class="voice-input-card-box">
-          <input type="text" class="voice-modal-input no-eye" id="apiServerInput" placeholder="输入 Meting 兼容接口地址 (https://...)" autocomplete="off" spellcheck="false" oninput="onCustomApiInputChanged(this)" onkeydown="if(event.key==='Enter')saveCustomApiUrl()" onblur="if(typeof forceResetViewportScroll==='function')forceResetViewportScroll()">
+          <input type="text" class="voice-modal-input no-eye" id="apiServerInput" placeholder="输入 Meting 兼容接口地址" autocomplete="off" spellcheck="false" oninput="onCustomApiInputChanged(this)" onkeydown="if(event.key==='Enter')saveCustomApiUrl()" onblur="if(typeof forceResetViewportScroll==='function')forceResetViewportScroll()">
         </div>
       </div>
       <div class="voice-modal-actions">
@@ -12019,32 +12078,20 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
 
 
-  <!-- 8.9.2 自定义定时分钟弹窗 -->
-
-  <div class="modern-dialog-backdrop" id="sleepTimerCustomModal" onclick="closeSleepTimerCustomModal(event)">
-
-    <div class="modern-dialog-card" onclick="event.stopPropagation()" style="max-width:320px; padding:22px 20px 20px;">
-
-      <div class="modern-dialog-title" style="margin-bottom:8px; font-size:16px;">自定义定时时长</div>
-
-      <div style="font-size:12.5px; color:var(--ink-gray); line-height:1.5; margin-bottom:14px; text-align:left;">
-
-        请输入定时关闭的分钟数（1 ~ 720 分钟）：
-
+  <!-- 8.9.2 自定义定时分钟弹窗（与新建歌单弹窗同款中央弹窗） -->
+  <div class="voice-central-modal-overlay" id="sleepTimerCustomModal" onclick="closeSleepTimerCustomModal(event)">
+    <div class="voice-central-modal-card" onclick="event.stopPropagation()">
+      <div class="voice-modal-title">自定义定时时长</div>
+      <div class="voice-modal-input-wrap">
+        <div class="voice-input-card-box">
+          <input type="number" class="voice-modal-input no-eye sleep-timer-minute-input" id="sleepTimerCustomInput" placeholder="输入分钟数（1 ~ 720）" min="1" max="720" inputmode="numeric" autocomplete="off" oninput="onSleepTimerCustomInputChanged(this)" onkeydown="if(event.key==='Enter')confirmSleepTimerCustom()" onblur="if(typeof forceResetViewportScroll==='function')forceResetViewportScroll()">
+        </div>
       </div>
-
-      <input type="number" id="sleepTimerCustomInput" class="config-input-box" placeholder="例如：20" min="1" max="720" style="margin-bottom:18px;">
-
-      <div class="modern-dialog-actions" style="gap:10px;">
-
-        <button class="modern-pill-btn modern-pill-cancel" onclick="closeSleepTimerCustomModal()">取消</button>
-
-        <button class="modern-pill-btn modern-pill-primary" onclick="confirmSleepTimerCustom()">确定</button>
-
+      <div class="voice-modal-actions">
+        <button type="button" class="voice-modal-btn ripple-btn" onclick="closeSleepTimerCustomModal(event)">取消</button>
+        <button type="button" class="voice-modal-btn voice-modal-btn-primary ripple-btn" id="btnConfirmSleepTimerCustom" onclick="confirmSleepTimerCustom()">确定</button>
       </div>
-
     </div>
-
   </div>
 
 
@@ -27412,15 +27459,31 @@ function selectSleepTimerCustom() {
   closeSleepTimerModal();
   const modal = document.getElementById('sleepTimerCustomModal');
   const input = document.getElementById('sleepTimerCustomInput');
-  if (input) input.value = (sleepTimerTotalMinutes > 0 ? sleepTimerTotalMinutes : '20');
+  if (input) input.value = (sleepTimerTotalMinutes > 0 ? sleepTimerTotalMinutes : 20);
+  onSleepTimerCustomInputChanged(input);
   if (modal) modal.classList.add('active');
+  if (input) setTimeout(() => input.focus(), 80);
 }
 
+function onSleepTimerCustomInputChanged(input) {
+  const btn = document.getElementById('btnConfirmSleepTimerCustom');
+  if (!btn) return;
+  const mins = parseInt(input ? input.value : '', 10);
+  const isValid = !isNaN(mins) && mins >= 1 && mins <= 720;
+  btn.classList.toggle('ready', isValid);
+}
+window.onSleepTimerCustomInputChanged = onSleepTimerCustomInputChanged;
+
 function closeSleepTimerCustomModal(e) {
-  if (!e || e.target === e.currentTarget || (e.target && e.target.classList && e.target.classList.contains('modern-dialog-backdrop')) || (e.target && e.target.classList && e.target.classList.contains('modern-pill-cancel'))) {
-    const modal = document.getElementById('sleepTimerCustomModal');
-    if (modal) modal.classList.remove('active');
+  if (e) {
+    if (typeof e.stopPropagation === 'function') e.stopPropagation();
+    if (typeof e.preventDefault === 'function') e.preventDefault();
   }
+  const modal = document.getElementById('sleepTimerCustomModal');
+  const input = document.getElementById('sleepTimerCustomInput');
+  if (input) input.blur();
+  if (modal) modal.classList.remove('active');
+  if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();
 }
 
 function confirmSleepTimerCustom() {
@@ -27430,6 +27493,7 @@ function confirmSleepTimerCustom() {
     toast('请输入有效分钟数 (1 ~ 720)');
     return;
   }
+  if (input) input.blur();
   closeSleepTimerCustomModal();
   const customLabel = document.getElementById('sleepTimerCustomLabel');
   if (customLabel) customLabel.textContent = `自定义 (${mins} 分钟)`;
@@ -27471,7 +27535,7 @@ function cancelSleepTimer(showToast = true) {
     } catch(e) {}
   }
   const customLabel = document.getElementById('sleepTimerCustomLabel');
-  if (customLabel) customLabel.textContent = '自定义分钟';
+  if (customLabel) customLabel.textContent = '自定义';
   updateSleepTimerUI();
   if (showToast) {
     toast('定时关闭已取消');

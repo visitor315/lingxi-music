@@ -965,8 +965,9 @@ body.night .group-menu-card > .settings-item-row {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 body.night .blue-toggle-switch { background: #383834; }
-.blue-toggle-switch.active { background: var(--brand-blue, #C6613F) !important; }
-body.night .blue-toggle-switch.active { background: var(--brand-blue, #C6613F) !important; }
+/* 开关与单选选中态固定沿用旧版蓝色，不跟随主题强调色变化 */
+.blue-toggle-switch.active { background: #2878E4 !important; }
+body.night .blue-toggle-switch.active { background: #3682EE !important; }
 .blue-toggle-switch.active::after { transform: translateX(19px); }
 
 /* ================== 7. 悬浮迷你播控条与四标签底栏 ================== */
@@ -1773,16 +1774,16 @@ body.hide-lyric-trans .lyric-trans-line {
   line-height: 1.42;
 }
 .radio-select-row.selected .radio-main {
-  color: var(--brand-blue, #C6613F);
+  color: #15337C;
 }
 .radio-select-row.selected .radio-desc {
-  color: var(--brand-blue, #C6613F);
+  color: #256ABF;
   opacity: 0.72;
 }
 .radio-check-icon {
   width: 18px;
   height: 18px;
-  color: var(--brand-blue, #C6613F);
+  color: #256ABF;
   display: none;
   flex-shrink: 0;
 }
@@ -1790,13 +1791,13 @@ body.hide-lyric-trans .lyric-trans-line {
   display: block;
 }
 body.night .radio-select-row.selected .radio-main {
-  color: var(--brand-blue, #C6613F);
+  color: #A0C4FA;
 }
 body.night .radio-select-row.selected .radio-desc {
-  color: var(--brand-blue, #C6613F);
+  color: #5598E7;
 }
 body.night .radio-check-icon {
-  color: var(--brand-blue, #C6613F);
+  color: #5598E7;
 }
 
 /* 曲库备份与恢复弹窗图标略微缩小，更显精致协调 */

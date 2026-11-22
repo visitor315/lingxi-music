@@ -128,15 +128,31 @@ function selectSleepTimerCustom() {
   closeSleepTimerModal();
   const modal = document.getElementById('sleepTimerCustomModal');
   const input = document.getElementById('sleepTimerCustomInput');
-  if (input) input.value = (sleepTimerTotalMinutes > 0 ? sleepTimerTotalMinutes : '20');
+  if (input) input.value = (sleepTimerTotalMinutes > 0 ? sleepTimerTotalMinutes : 20);
+  onSleepTimerCustomInputChanged(input);
   if (modal) modal.classList.add('active');
+  if (input) setTimeout(() => input.focus(), 80);
 }
 
+function onSleepTimerCustomInputChanged(input) {
+  const btn = document.getElementById('btnConfirmSleepTimerCustom');
+  if (!btn) return;
+  const mins = parseInt(input ? input.value : '', 10);
+  const isValid = !isNaN(mins) && mins >= 1 && mins <= 720;
+  btn.classList.toggle('ready', isValid);
+}
+window.onSleepTimerCustomInputChanged = onSleepTimerCustomInputChanged;
+
 function closeSleepTimerCustomModal(e) {
-  if (!e || e.target === e.currentTarget || (e.target && e.target.classList && e.target.classList.contains('modern-dialog-backdrop')) || (e.target && e.target.classList && e.target.classList.contains('modern-pill-cancel'))) {
-    const modal = document.getElementById('sleepTimerCustomModal');
-    if (modal) modal.classList.remove('active');
+  if (e) {
+    if (typeof e.stopPropagation === 'function') e.stopPropagation();
+    if (typeof e.preventDefault === 'function') e.preventDefault();
   }
+  const modal = document.getElementById('sleepTimerCustomModal');
+  const input = document.getElementById('sleepTimerCustomInput');
+  if (input) input.blur();
+  if (modal) modal.classList.remove('active');
+  if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();
 }
 
 function confirmSleepTimerCustom() {
@@ -146,6 +162,7 @@ function confirmSleepTimerCustom() {
     toast('请输入有效分钟数 (1 ~ 720)');
     return;
   }
+  if (input) input.blur();
   closeSleepTimerCustomModal();
   const customLabel = document.getElementById('sleepTimerCustomLabel');
   if (customLabel) customLabel.textContent = `自定义 (${mins} 分钟)`;
@@ -187,7 +204,7 @@ function cancelSleepTimer(showToast = true) {
     } catch(e) {}
   }
   const customLabel = document.getElementById('sleepTimerCustomLabel');
-  if (customLabel) customLabel.textContent = '自定义分钟';
+  if (customLabel) customLabel.textContent = '自定义';
   updateSleepTimerUI();
   if (showToast) {
     toast('定时关闭已取消');

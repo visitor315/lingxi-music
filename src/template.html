@@ -1229,9 +1229,11 @@
 
       <button class="search-back-btn ripple-btn" onclick="closeSearchView()" title="返回">
 
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
 
-          <polyline points="15.5 19.5 8.5 12 15.5 4.5"/>
+          <line x1="22" y1="12" x2="5" y2="12"/>
+
+          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
 
         </svg>
 
@@ -1333,17 +1335,11 @@
 
       <div class="search-loading-state" id="searchLoadingState">
 
-        <div class="search-wave-bars">
-
-          <div class="search-wave-bar"></div>
-
-          <div class="search-wave-bar"></div>
-
-          <div class="search-wave-bar"></div>
-
-          <div class="search-wave-bar"></div>
-
-        </div>
+        <span class="search-loading-wave" aria-hidden="true">
+          <span class="search-wave-bar"></span>
+          <span class="search-wave-bar"></span>
+          <span class="search-wave-bar"></span>
+        </span>
 
         <span style="font-size:13px; letter-spacing:0.5px;">正在搜索网络音乐...</span>
 
@@ -1986,7 +1982,7 @@
 
         <div class="color-option-left">
 
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.4"/><path d="M5 15H4.4A2.4 2.4 0 0 1 2 12.6V4.4A2.4 2.4 0 0 1 4.4 2h8.2A2.4 2.4 0 0 1 15 4.4V5"/></svg>
 
           <span>Injahow 镜像 (高可用)</span>
 
@@ -2002,7 +1998,7 @@
 
         <div class="color-option-left">
 
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20.4 7.5 12 12 3.6 7.5 12 3Z"/><path d="m4 12 8 4.5 8-4.5"/><path d="m4 16.5 8 4.5 8-4.5"/></svg>
 
           <span>GDStudio 聚合解析</span>
 
@@ -2018,7 +2014,7 @@
 
         <div class="color-option-left">
 
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5v5"/><path d="M15 3.5v5"/><path d="M6.5 8.5h11v2.6a5.5 5.5 0 0 1-11 0V8.5Z"/><path d="M12 16.6V20.5"/></svg>
 
           <span>自定义私有接口</span>
 
@@ -2040,7 +2036,7 @@
       <div class="voice-modal-title">自定义私有接口</div>
       <div class="voice-modal-input-wrap">
         <div class="voice-input-card-box">
-          <input type="text" class="voice-modal-input no-eye" id="apiServerInput" placeholder="输入 Meting 兼容接口地址 (https://...)" autocomplete="off" spellcheck="false" oninput="onCustomApiInputChanged(this)" onkeydown="if(event.key==='Enter')saveCustomApiUrl()" onblur="if(typeof forceResetViewportScroll==='function')forceResetViewportScroll()">
+          <input type="text" class="voice-modal-input no-eye" id="apiServerInput" placeholder="输入 Meting 兼容接口地址" autocomplete="off" spellcheck="false" oninput="onCustomApiInputChanged(this)" onkeydown="if(event.key==='Enter')saveCustomApiUrl()" onblur="if(typeof forceResetViewportScroll==='function')forceResetViewportScroll()">
         </div>
       </div>
       <div class="voice-modal-actions">
@@ -2376,32 +2372,20 @@
 
 
 
-  <!-- 8.9.2 自定义定时分钟弹窗 -->
-
-  <div class="modern-dialog-backdrop" id="sleepTimerCustomModal" onclick="closeSleepTimerCustomModal(event)">
-
-    <div class="modern-dialog-card" onclick="event.stopPropagation()" style="max-width:320px; padding:22px 20px 20px;">
-
-      <div class="modern-dialog-title" style="margin-bottom:8px; font-size:16px;">自定义定时时长</div>
-
-      <div style="font-size:12.5px; color:var(--ink-gray); line-height:1.5; margin-bottom:14px; text-align:left;">
-
-        请输入定时关闭的分钟数（1 ~ 720 分钟）：
-
+  <!-- 8.9.2 自定义定时分钟弹窗（与新建歌单弹窗同款中央弹窗） -->
+  <div class="voice-central-modal-overlay" id="sleepTimerCustomModal" onclick="closeSleepTimerCustomModal(event)">
+    <div class="voice-central-modal-card" onclick="event.stopPropagation()">
+      <div class="voice-modal-title">自定义定时时长</div>
+      <div class="voice-modal-input-wrap">
+        <div class="voice-input-card-box">
+          <input type="number" class="voice-modal-input no-eye sleep-timer-minute-input" id="sleepTimerCustomInput" placeholder="输入分钟数（1 ~ 720）" min="1" max="720" inputmode="numeric" autocomplete="off" oninput="onSleepTimerCustomInputChanged(this)" onkeydown="if(event.key==='Enter')confirmSleepTimerCustom()" onblur="if(typeof forceResetViewportScroll==='function')forceResetViewportScroll()">
+        </div>
       </div>
-
-      <input type="number" id="sleepTimerCustomInput" class="config-input-box" placeholder="例如：20" min="1" max="720" style="margin-bottom:18px;">
-
-      <div class="modern-dialog-actions" style="gap:10px;">
-
-        <button class="modern-pill-btn modern-pill-cancel" onclick="closeSleepTimerCustomModal()">取消</button>
-
-        <button class="modern-pill-btn modern-pill-primary" onclick="confirmSleepTimerCustom()">确定</button>
-
+      <div class="voice-modal-actions">
+        <button type="button" class="voice-modal-btn ripple-btn" onclick="closeSleepTimerCustomModal(event)">取消</button>
+        <button type="button" class="voice-modal-btn voice-modal-btn-primary ripple-btn" id="btnConfirmSleepTimerCustom" onclick="confirmSleepTimerCustom()">确定</button>
       </div>
-
     </div>
-
   </div>
 
 

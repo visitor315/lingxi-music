@@ -1570,6 +1570,48 @@ body.night .color-option-row.selected .pure-theme-name {
 .theme-cur-tag { font-size: 12.5px; font-weight: 500; color: var(--brand-blue, #C6613F) !important; }
 body.night .theme-cur-tag { color: var(--brand-blue, #C6613F) !important; }
 
+/* ================== 播放音质 / 切换音源 / 音源接口：选中态固定蓝色（不随主题色变化） ================== */
+#audioQualityModal .color-option-row.selected,
+#audioQualityModal .color-option-row.selected .color-option-left,
+#sourceSwitchModal .color-option-row.selected,
+#sourceSwitchModal .color-option-row.selected .color-option-left,
+#apiConfigModal .color-option-row.selected,
+#apiConfigModal .color-option-row.selected .color-option-left {
+  color: #15337C !important;
+}
+#audioQualityModal .color-option-row.selected .color-option-left svg,
+#sourceSwitchModal .color-option-row.selected .color-option-left svg,
+#apiConfigModal .color-option-row.selected .color-option-left svg,
+#audioQualityModal svg.color-option-check,
+#sourceSwitchModal svg.color-option-check,
+#apiConfigModal svg.color-option-check,
+#audioQualityModal span.color-option-check,
+#sourceSwitchModal span.color-option-check,
+#apiConfigModal span.color-option-check {
+  color: #256ABF !important;
+}
+body.night #audioQualityModal .color-option-row.selected,
+body.night #audioQualityModal .color-option-row.selected .color-option-left,
+body.night #sourceSwitchModal .color-option-row.selected,
+body.night #sourceSwitchModal .color-option-row.selected .color-option-left,
+body.night #apiConfigModal .color-option-row.selected,
+body.night #apiConfigModal .color-option-row.selected .color-option-left {
+  color: #A0C4FA !important;
+}
+body.night #audioQualityModal .color-option-row.selected .color-option-left svg,
+body.night #sourceSwitchModal .color-option-row.selected .color-option-left svg,
+body.night #apiConfigModal .color-option-row.selected .color-option-left svg,
+body.night #audioQualityModal svg.color-option-check,
+body.night #sourceSwitchModal svg.color-option-check,
+body.night #apiConfigModal svg.color-option-check,
+body.night #audioQualityModal span.color-option-check,
+body.night #sourceSwitchModal span.color-option-check,
+body.night #apiConfigModal span.color-option-check {
+  color: #5598E7 !important;
+}
+
+/* 自定义私有接口弹窗：输入框描边与「自定义定时时长」完全一致（走 --modal-input-focus，不单独定色） */
+
 /* ================== 设置页卡片水墨温润触控（古风典雅、零阴影、无杂色微墨呼吸） ================== */
 .settings-item-row {
   position: relative;
@@ -1610,11 +1652,13 @@ body.night .settings-item-row.is-pressed {
   font-size: 16.5px; font-weight: 600; color: var(--ink-black); pointer-events: none;
 }
 .edit-save-capsule-btn {
-  background: var(--brand-blue); color: var(--brand-on-accent, #FFFFFF); border: none; font-size: 12px;
+  background: var(--dark-cold-btn, #161718); color: #FFFFFF; border: none; font-size: 12px;
   font-weight: 500; padding: 3.5px 12px; border-radius: 12px; cursor: pointer;
   transition: opacity 0.15s, background-color 0.15s; z-index: 2;
 }
-.edit-save-capsule-btn:active { background: var(--brand-blue-press); opacity: 0.85; }
+body.night .edit-save-capsule-btn { background: var(--dark-cold-btn, #FAF9F5); color: #141413; }
+.edit-save-capsule-btn:active { background: var(--dark-cold-btn, #161718); opacity: 0.82; }
+body.night .edit-save-capsule-btn:active { background: var(--dark-cold-btn, #FAF9F5); opacity: 0.82; }
 
 .edit-page-body { flex: 1; overflow-y: auto; padding: 8px 0; display: flex; flex-direction: column; }
 .edit-cell-row {
