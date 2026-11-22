@@ -319,6 +319,110 @@ window.addEventListener('load', () => {
   }
 })();
 
+/* ================== 歌单广场真实弹性下拉刷新（与首页同一套手感） ================== */
+(function initSquarePulldownRefresh() {
+  function bindSquarePulldown() {
+    const pane = document.getElementById('panePlaylistSquare');
+    const scrollEl = pane ? pane.querySelector('.square-grid-scroll') : null;
+    const indicator = document.getElementById('squarePullRefresh');
+    const textEl = document.getElementById('squarePullRefreshText');
+    if (!pane || !scrollEl || !indicator || !textEl) return;
+
+    let touchStartY = 0;
+    let touchStartX = 0;
+    let isPulling = false;
+    let isRefreshing = false;
+
+    scrollEl.addEventListener('touchstart', (e) => {
+      if (isRefreshing) return;
+      if (e.touches && e.touches.length === 1) {
+        touchStartY = e.touches[0].clientY;
+        touchStartX = e.touches[0].clientX;
+        isPulling = (scrollEl.scrollTop <= 6);
+      }
+    }, { passive: true });
+
+    scrollEl.addEventListener('touchmove', (e) => {
+      if (isRefreshing || !e.touches || e.touches.length !== 1) return;
+      const currentY = e.touches[0].clientY;
+      const currentX = e.touches[0].clientX;
+      let deltaY = currentY - touchStartY;
+      const deltaX = Math.abs(currentX - touchStartX);
+
+      if (!isPulling && scrollEl.scrollTop <= 2 && deltaY > 0) {
+        isPulling = true;
+        touchStartY = currentY;
+        return;
+      }
+
+      if (isPulling && scrollEl.scrollTop <= 2 && deltaY > 0 && deltaY > deltaX * 0.85) {
+        const visualHeight = Math.min(68, deltaY * 0.45);
+        indicator.style.transition = 'none';
+        indicator.style.height = visualHeight + 'px';
+        indicator.classList.add('pulling');
+
+        if (visualHeight >= 50) {
+          indicator.classList.add('ready');
+          textEl.textContent = '释放刷新';
+        } else {
+          indicator.classList.remove('ready');
+          textEl.textContent = '下拉刷新';
+        }
+
+        if (deltaY > 6 && e.cancelable) {
+          e.preventDefault();
+        }
+      } else if (deltaY < 0 && indicator.classList.contains('pulling')) {
+        indicator.style.height = '0px';
+        indicator.classList.remove('pulling', 'ready');
+      }
+    }, { passive: false });
+
+    const finishPull = () => {
+      if (!isPulling || isRefreshing) return;
+      isPulling = false;
+
+      const currentHeight = parseFloat(indicator.style.height) || 0;
+      indicator.style.transition = 'height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)';
+
+      if (currentHeight >= 50) {
+        isRefreshing = true;
+        indicator.classList.remove('ready');
+        indicator.classList.add('refreshing');
+        indicator.style.height = '44px';
+        textEl.textContent = '正在重排歌单';
+
+        const startedAt = Date.now();
+        const finishAnim = () => {
+          const holdMs = Math.max(0, 700 - (Date.now() - startedAt));
+          setTimeout(() => {
+            indicator.style.height = '0px';
+            indicator.classList.remove('pulling', 'refreshing');
+            textEl.textContent = '下拉刷新';
+            isRefreshing = false;
+          }, holdMs);
+        };
+        Promise.race([
+          (typeof pullRefreshPlaylistSquare === 'function') ? pullRefreshPlaylistSquare() : Promise.resolve(false),
+          new Promise(resolve => setTimeout(resolve, 6500))
+        ]).then(finishAnim, finishAnim);
+      } else {
+        indicator.style.height = '0px';
+        indicator.classList.remove('pulling', 'ready');
+      }
+    };
+
+    scrollEl.addEventListener('touchend', finishPull, { passive: true });
+    scrollEl.addEventListener('touchcancel', finishPull, { passive: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindSquarePulldown);
+  } else {
+    bindSquarePulldown();
+  }
+})();
+
 
 /* ================== Google Material 3 物理水波纹引擎 (全面升级：强力抗手势误触) ================== */
 (function initGlobalRippleEngine() {
