@@ -20,6 +20,9 @@ const commentState = {
   songKey: '',
   total: 0,
   more: false,
+  sortMode: 'hot',
+  hotList: [],
+  latestList: [],
   loadedCommentIds: new Set(),
   rawLatestFetched: 0,
   loadingMore: false
@@ -154,21 +157,24 @@ function toggleCommentLike(commentId, btnEl, event) {
   const cId = String(commentId || '');
   if (!cId) return;
   const countEl = btnEl ? btnEl.querySelector('.like-count') : null;
+  const svgEl = btnEl ? btnEl.querySelector('.thumb-icon') : null;
   const isLiked = userLikedCommentIds.has(cId);
   let curCount = countEl ? (parseInt(countEl.getAttribute('data-raw-count')) || 0) : 0;
 
   if (isLiked) {
     userLikedCommentIds.delete(cId);
     if (btnEl) btnEl.classList.remove('is-liked');
+    if (svgEl) svgEl.setAttribute('fill', 'none');
     curCount = Math.max(0, curCount - 1);
   } else {
     userLikedCommentIds.add(cId);
     if (btnEl) btnEl.classList.add('is-liked');
+    if (svgEl) svgEl.setAttribute('fill', 'currentColor');
     curCount += 1;
   }
   if (countEl) {
     countEl.setAttribute('data-raw-count', curCount);
-    countEl.textContent = formatNeteaseCount(curCount);
+    countEl.textContent = curCount > 0 ? formatNeteaseCount(curCount) : '';
   }
 }
 
@@ -185,6 +191,104 @@ function getHhznxAvatarUrl(seed) {
 }
 
 
+const expandedCommentThreadIds = new Set();
+
+function renderYtThumbSvg() {
+  return `<svg class="thumb-icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>`;
+}
+
+function renderYtReplyBubbleSvg() {
+  return `<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>`;
+}
+
+function renderYtInlineReplyNodeHtml(r, isLast) {
+  const nick = (r.user && r.user.nickname) ? String(r.user.nickname) : '云村村民';
+  const seed = r.replyId || nick;
+  const fallbackAvatar = getHhznxAvatarUrl(seed);
+  const avatarUrl = (r.user && r.user.avatarUrl) ? String(r.user.avatarUrl).replace(/^http:\/\//, 'https://') : fallbackAvatar;
+  const timeAndIp = formatCommentTimeAndIp(r.timeStr, r.location);
+  const rawLikedCount = Number(r.likedCount) || 0;
+  const likedText = rawLikedCount > 0 ? formatNeteaseCount(rawLikedCount) : '';
+  const isLiked = userLikedCommentIds.has(String(r.replyId));
+  const replyTargetHtml = r.replyTo
+    ? `<span class="yt-reply-prefix">回复</span><span class="yt-reply-target">@${escapeCommentHtml(r.replyTo)}</span><span class="yt-reply-prefix"> </span>`
+    : '';
+
+  return `
+    <div class="yt-reply-node ${isLast ? 'is-last-node' : ''}">
+      <div class="yt-comment-row" onclick="openCommentActiveSheet('@${escapeCommentHtml(nick)}')">
+        <div class="yt-avatar-col">
+          <div class="yt-avatar-box">
+            <img class="comment-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.src='${fallbackAvatar}'" referrerpolicy="no-referrer" loading="lazy" alt="">
+          </div>
+        </div>
+        <div class="yt-comment-body">
+          <div class="yt-meta-line">
+            <span class="yt-username">@${escapeCommentHtml(nick)}</span>
+            <span class="yt-time">${escapeCommentHtml(timeAndIp)}</span>
+          </div>
+          <div class="yt-content">${replyTargetHtml}${formatCommentContent(r.content)}</div>
+          <div class="yt-actions-row">
+            <button type="button" class="yt-action-btn ${isLiked ? 'is-liked' : ''}" onpointerdown="event.stopPropagation()" onclick="toggleCommentLike('${r.replyId}', this, event)" title="赞">
+              ${renderYtThumbSvg()}
+              <span class="like-count" data-raw-count="${rawLikedCount}">${likedText}</span>
+            </button>
+            <button type="button" class="yt-action-btn" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); openCommentActiveSheet('@${escapeCommentHtml(nick)}')" title="回复">
+              ${renderYtReplyBubbleSvg()}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderYtRepliesTreeHtml(c) {
+  if (!c || !Array.isArray(c.beReplied) || c.beReplied.length === 0 || !c.beReplied[0]) return '';
+  const cId = String(c.commentId);
+  const allReplies = getSubRepliesForComment(c);
+  if (!allReplies.length) return '';
+
+  const isExpanded = expandedCommentThreadIds.has(cId);
+  const visibleReplies = isExpanded ? allReplies : allReplies.slice(0, 1);
+  const remainingCount = Math.max(0, allReplies.length - visibleReplies.length);
+  const showMoreBtn = allReplies.length > 1;
+
+  const nodesHtml = visibleReplies.map((r, idx) => {
+    const isLast = !showMoreBtn && (idx === visibleReplies.length - 1);
+    return renderYtInlineReplyNodeHtml(r, isLast);
+  }).join('');
+
+  const moreBtnHtml = showMoreBtn ? `
+    <div class="yt-more-replies-node">
+      <button type="button" class="yt-more-replies-btn ${isExpanded ? 'is-expanded' : ''}" onclick="event.stopPropagation(); toggleCommentRepliesExpand('${cId}')">
+        <span>${isExpanded ? '收起回复' : `${remainingCount} 条回复`}</span>
+        <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+    </div>
+  ` : '';
+
+  return `<div class="yt-replies-tree" id="ytRepliesTree_${cId}">${nodesHtml}${moreBtnHtml}</div>`;
+}
+
+function toggleCommentRepliesExpand(commentId) {
+  const cId = String(commentId || '');
+  if (!cId) return;
+  if (expandedCommentThreadIds.has(cId)) {
+    expandedCommentThreadIds.delete(cId);
+  } else {
+    expandedCommentThreadIds.add(cId);
+  }
+  const c = (commentState.allCommentsMap && commentState.allCommentsMap.get(cId)) || null;
+  const oldTree = document.getElementById(`ytRepliesTree_${cId}`);
+  if (c && oldTree) {
+    oldTree.outerHTML = renderYtRepliesTreeHtml(c);
+  } else {
+    renderSortedCommentList();
+  }
+}
+window.toggleCommentRepliesExpand = toggleCommentRepliesExpand;
+
 function renderCommentCardHtml(c) {
   if (!c) return '';
   const nick = (c.user && c.user.nickname) ? String(c.user.nickname) : '云村村民';
@@ -193,46 +297,37 @@ function renderCommentCardHtml(c) {
   const avatarUrl = (c.user && c.user.avatarUrl) ? String(c.user.avatarUrl).replace(/^http:\/\//, 'https://') : fallbackAvatar;
   const timeAndIp = formatCommentTimeAndIp(c.timeStr, c.ipLocation && c.ipLocation.location);
   const rawLikedCount = Number(c.likedCount) || 0;
-  const likedText = formatNeteaseCount(rawLikedCount);
+  const likedText = rawLikedCount > 0 ? formatNeteaseCount(rawLikedCount) : '';
   const isLiked = userLikedCommentIds.has(String(c.commentId));
-
-  // 1:1 对标参考图一与参考图二：点击查看共 X 条回复进入独立二级新页面
-  let replySectionHtml = '';
-  if (Array.isArray(c.beReplied) && c.beReplied.length > 0 && c.beReplied[0]) {
-    replySectionHtml = `
-      <div class="comment-reply-section">
-        <div class="comment-view-replies-bar" onclick="openCommentSubRepliesView('${c.commentId}')">
-          <span class="view-reply-line"></span>
-          <span class="view-reply-text">查看共8条回复</span>
-          <svg class="view-reply-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
-        </div>
-      </div>
-    `;
-  }
+  const repliesTreeHtml = renderYtRepliesTreeHtml(c);
+  const hasReplies = !!repliesTreeHtml;
 
   return `
-    <div class="comment-card">
-      <div class="comment-card-main">
-        <div class="comment-avatar-box">
-          <img class="comment-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.src='${fallbackAvatar}'" referrerpolicy="no-referrer" loading="lazy" alt="">
-        </div>
-        <div class="comment-card-center">
-          <div class="comment-username">${escapeCommentHtml(nick)}</div>
-          <div class="comment-content">${formatCommentContent(c.content)}</div>
-          <div class="comment-meta-footer">
-            <span class="comment-time">${escapeCommentHtml(timeAndIp)}</span>
-            <span class="comment-reply-action" onclick="openCommentActiveSheet('@${escapeCommentHtml(nick)}')">回复</span>
+    <div class="yt-thread-group ${hasReplies ? 'has-replies' : ''}">
+      <div class="yt-comment-row" onclick="openCommentActiveSheet('@${escapeCommentHtml(nick)}')">
+        <div class="yt-avatar-col">
+          <div class="yt-avatar-box">
+            <img class="comment-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.src='${fallbackAvatar}'" referrerpolicy="no-referrer" loading="lazy" alt="">
           </div>
-          ${replySectionHtml}
         </div>
-        <!-- 右侧独立垂直点赞：上面大拇指手势，下面点赞数字（1:1 对标参考图一/图二） -->
-        <div class="comment-right-like ${isLiked ? 'is-liked' : ''}" onclick="toggleCommentLike('${c.commentId}', this, event)" title="点赞">
-          <svg class="thumb-icon" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
-          </svg>
-          <span class="like-count" data-raw-count="${rawLikedCount}">${likedText}</span>
+        <div class="yt-comment-body">
+          <div class="yt-meta-line">
+            <span class="yt-username">@${escapeCommentHtml(nick)}</span>
+            <span class="yt-time">${escapeCommentHtml(timeAndIp)}</span>
+          </div>
+          <div class="yt-content">${formatCommentContent(c.content)}</div>
+          <div class="yt-actions-row">
+            <button type="button" class="yt-action-btn ${isLiked ? 'is-liked' : ''}" onpointerdown="event.stopPropagation()" onclick="toggleCommentLike('${c.commentId}', this, event)" title="赞">
+              ${renderYtThumbSvg()}
+              <span class="like-count" data-raw-count="${rawLikedCount}">${likedText}</span>
+            </button>
+            <button type="button" class="yt-action-btn" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); openCommentActiveSheet('@${escapeCommentHtml(nick)}')" title="回复">
+              ${renderYtReplyBubbleSvg()}
+            </button>
+          </div>
         </div>
       </div>
+      ${repliesTreeHtml}
     </div>
   `;
 }
@@ -244,13 +339,48 @@ function setCommentNotice(text, visible) {
   if (txt && text !== null && text !== undefined) txt.textContent = text;
 }
 
+function renderSortedCommentList() {
+  const box = document.getElementById('commentListContainer');
+  if (!box) return;
+  const hot = Array.isArray(commentState.hotList) ? commentState.hotList : [];
+  const latest = Array.isArray(commentState.latestList) ? commentState.latestList : [];
+  const ordered = (commentState.sortMode === 'latest') ? [...latest, ...hot] : [...hot, ...latest];
+
+  if (!ordered.length) {
+    box.innerHTML = `<div class="comment-state-row">暂无评论，来写下第一条听歌感受吧</div>`;
+    return;
+  }
+  box.innerHTML = ordered.map(renderCommentCardHtml).join('');
+
+  if (commentState.more) {
+    box.insertAdjacentHTML('beforeend', appendLoadMoreBtnHtml());
+    const endArt = document.getElementById('commentEndArtBox');
+    if (endArt) endArt.style.display = 'none';
+  } else if (commentState.total > 0) {
+    const endArt = document.getElementById('commentEndArtBox');
+    if (endArt) endArt.style.display = 'flex';
+  }
+}
+
+function toggleCommentSortMode() {
+  commentState.sortMode = (commentState.sortMode === 'hot') ? 'latest' : 'hot';
+  const btn = document.getElementById('commentSortToggleBtn');
+  if (btn) btn.classList.toggle('is-latest', commentState.sortMode === 'latest');
+  renderSortedCommentList();
+  const scrollEl = document.getElementById('commentScrollContainer');
+  if (scrollEl) scrollEl.scrollTop = 0;
+  if (typeof toast === 'function') {
+    toast(commentState.sortMode === 'latest' ? '已切换为最新评论' : '已切换为最热评论');
+  }
+}
+window.toggleCommentSortMode = toggleCommentSortMode;
+
 function buildCommentListHtml(data) {
   const hot = Array.isArray(data.hotComments) ? data.hotComments : [];
   const latestRaw = Array.isArray(data.comments) ? data.comments : [];
   const hotIds = new Set(hot.map(c => c.commentId));
   const latestDeduped = latestRaw.filter(c => !hotIds.has(c.commentId) && !commentState.loadedCommentIds.has(c.commentId));
 
-  // 1:1 对标真机：连贯自然流淌，彻底去除逆天的最新评论大横线！
   let html = '';
   if (hot.length > 0) {
     html += hot.map(renderCommentCardHtml).join('');
@@ -263,12 +393,14 @@ function buildCommentListHtml(data) {
 
 function appendLoadMoreBtnHtml() {
   if (!commentState.more) return '';
-  return `<button class="comment-load-more-btn" id="commentLoadMoreBtn" onclick="loadMoreNeteaseComments()">加载更多评论</button>`;
+  return `<button class="comment-load-more-btn ripple-btn" id="commentLoadMoreBtn" onclick="loadMoreNeteaseComments()">加载更多评论</button>`;
 }
 
 function renderCommentsStateRow(text) {
   const box = document.getElementById('commentListContainer');
   if (box) box.innerHTML = `<div class="comment-state-row">${escapeCommentHtml(text)}</div>`;
+  const endArt = document.getElementById('commentEndArtBox');
+  if (endArt) endArt.style.display = 'none';
 }
 
 function applyCommentData(data, append) {
@@ -278,35 +410,36 @@ function applyCommentData(data, append) {
   if (!append) {
     commentState.loadedCommentIds = new Set();
     commentState.allCommentsMap = new Map();
+    commentState.hotList = [];
+    commentState.latestList = [];
     commentState.rawLatestFetched = 0;
   }
   const built = buildCommentListHtml(data);
   commentState.rawLatestFetched += (Array.isArray(data.comments) ? data.comments.length : 0);
 
-  if (!append) {
-    box.innerHTML = '';
-    if (!built.hot.length && !built.latestDeduped.length) {
-      box.innerHTML = `<div class="comment-state-row">云村暂无评论，快来抢占沙发</div>`;
-      return;
+  for (const c of built.hot) {
+    if (!commentState.loadedCommentIds.has(c.commentId)) {
+      commentState.hotList.push(c);
+      commentState.loadedCommentIds.add(c.commentId);
     }
+    commentState.allCommentsMap.set(String(c.commentId), c);
+  }
+  for (const c of built.latestDeduped) {
+    if (!commentState.loadedCommentIds.has(c.commentId)) {
+      commentState.latestList.push(c);
+      commentState.loadedCommentIds.add(c.commentId);
+    }
+    commentState.allCommentsMap.set(String(c.commentId), c);
   }
 
-  for (const c of [...built.hot, ...built.latestDeduped]) {
-    commentState.loadedCommentIds.add(c.commentId);
-    if (!commentState.allCommentsMap) commentState.allCommentsMap = new Map();
-    commentState.allCommentsMap.set(String(c.commentId), c);
+  if (!append) {
+    renderSortedCommentList();
+    return;
   }
 
   const moreBtn = document.getElementById('commentLoadMoreBtn');
   if (moreBtn) moreBtn.remove();
-  const endHint = box.querySelector('.comment-end-hint');
-  if (endHint) endHint.remove();
-
-  if (!append) {
-    box.innerHTML = built.html;
-  } else {
-    box.insertAdjacentHTML('beforeend', built.html);
-  }
+  box.insertAdjacentHTML('beforeend', built.latestDeduped.map(renderCommentCardHtml).join(''));
 
   if (commentState.more) {
     box.insertAdjacentHTML('beforeend', appendLoadMoreBtnHtml());
@@ -421,17 +554,18 @@ async function loadMoreNeteaseComments() {
   if (btnAfter) { btnAfter.disabled = false; if (btnAfter.textContent === '正在加载...') btnAfter.textContent = '加载更多评论'; }
 }
 
-/* 底部评论抽屉开闭与打开时自动按当前歌曲加载 */
+/* 歌曲评论独立全屏子页开闭与状态栏深浅自适应 */
 function openCommentView(targetSong) {
-  const backdrop = document.getElementById('commentDrawerBackdrop');
   const view = document.getElementById('viewCommentFull');
-  if (backdrop) {
-    backdrop.classList.add('active');
-  }
   if (view) {
     view.classList.add('active');
   }
-  if (typeof syncCommentSongCard === 'function') syncCommentSongCard();
+  if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
+    try {
+      const isNight = document.body && document.body.classList.contains('night');
+      window.AndroidBridge.setSystemBarsDarkBackground(!!isNight);
+    } catch (e) {}
+  }
   const song = targetSong || getCommentPlayingSong();
   const songKey = song ? String(song.id || song.title || '') : '';
   if (songKey !== commentState.songKey || !commentState.threadId) {
@@ -440,19 +574,20 @@ function openCommentView(targetSong) {
 }
 
 function closeCommentView() {
-  const backdrop = document.getElementById('commentDrawerBackdrop');
   const view = document.getElementById('viewCommentFull');
-  if (backdrop) {
-    backdrop.classList.remove('active');
-  }
   if (view) {
     view.classList.remove('active');
   }
-  if (typeof closeCommentSubRepliesView === 'function') {
-    closeCommentSubRepliesView();
-  }
   if (typeof closeCommentActiveSheet === 'function') {
     closeCommentActiveSheet();
+  }
+  if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
+    try {
+      const playerFull = document.getElementById('viewPlayerFull');
+      const isPlayerOpen = !!(playerFull && playerFull.classList.contains('active'));
+      const isNight = document.body && document.body.classList.contains('night');
+      window.AndroidBridge.setSystemBarsDarkBackground(isPlayerOpen || !!isNight);
+    } catch (e) {}
   }
 }
 
@@ -533,30 +668,28 @@ function renderSubRepliesMainCardHtml(c) {
   const avatarUrl = (c.user && c.user.avatarUrl) ? String(c.user.avatarUrl).replace(/^http:\/\//, 'https://') : fallbackAvatar;
   const timeAndIp = formatCommentTimeAndIp(c.timeStr, c.ipLocation && c.ipLocation.location);
   const rawLikedCount = Number(c.likedCount) || 0;
-  const likedText = formatNeteaseCount(rawLikedCount);
+  const likedText = rawLikedCount > 0 ? formatNeteaseCount(rawLikedCount) : '';
   const isLiked = userLikedCommentIds.has(String(c.commentId));
 
   return `
-    <div class="comment-card sub-main-card-override">
-      <div class="comment-card-main">
-        <div class="comment-avatar-box">
-          <img class="comment-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.src='${fallbackAvatar}'" referrerpolicy="no-referrer" loading="lazy" alt="">
-        </div>
-        <div class="comment-card-center">
-          <div class="comment-username">${escapeCommentHtml(nick)}</div>
-          <div class="comment-content">${formatCommentContent(c.content)}</div>
-          <div class="comment-meta-footer">
+    <div class="comment-card ripple-btn" onclick="openCommentActiveSheet('@${escapeCommentHtml(nick)}')">
+      <div class="comment-avatar-box">
+        <img class="comment-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.src='${fallbackAvatar}'" referrerpolicy="no-referrer" loading="lazy" alt="">
+      </div>
+      <div class="comment-card-body">
+        <div class="comment-card-top">
+          <span class="comment-username">${escapeCommentHtml(nick)}</span>
+          <div class="comment-top-right">
             <span class="comment-time">${escapeCommentHtml(timeAndIp)}</span>
-            <span class="comment-reply-action" onclick="openCommentActiveSheet('@${escapeCommentHtml(nick)}')">回复</span>
+            <button type="button" class="comment-right-like ${isLiked ? 'is-liked' : ''}" onpointerdown="event.stopPropagation()" onclick="toggleCommentLike('${c.commentId}', this, event)" title="赞">
+              <svg class="thumb-icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+              <span class="like-count" data-raw-count="${rawLikedCount}">${likedText}</span>
+            </button>
           </div>
         </div>
-        <!-- 右侧独立垂直点赞：上面大拇指手势，下面点赞数字（1:1 对标参考图二） -->
-        <div class="comment-right-like ${isLiked ? 'is-liked' : ''}" onclick="toggleCommentLike('${c.commentId}', this, event)" title="点赞">
-          <svg class="thumb-icon" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
-          </svg>
-          <span class="like-count" data-raw-count="${rawLikedCount}">${likedText}</span>
-        </div>
+        <div class="comment-content">${formatCommentContent(c.content)}</div>
       </div>
     </div>
   `;
@@ -569,29 +702,31 @@ function renderSubReplyItemHtml(r, mainC) {
   const fallbackAvatar = getHhznxAvatarUrl(seed);
   const isLiked = userLikedCommentIds.has(String(r.replyId));
   const rawLikedCount = Number(r.likedCount) || 0;
-  const likedText = formatNeteaseCount(rawLikedCount);
+  const likedText = rawLikedCount > 0 ? formatNeteaseCount(rawLikedCount) : '';
   const timeAndIp = formatCommentTimeAndIp(r.timeStr, r.location);
-  const replyTargetHtml = r.replyTo ? `<span class="sub-reply-target">回复 @${escapeCommentHtml(r.replyTo)} : </span>` : '';
+  const replyTargetHtml = r.replyTo
+    ? `<span class="sub-reply-prefix">回复</span><span class="sub-reply-target">${escapeCommentHtml(r.replyTo)}</span><span class="sub-reply-prefix">：</span>`
+    : '';
 
   return `
-    <div class="sub-reply-item">
+    <div class="sub-reply-item ripple-btn" onclick="openCommentActiveSheet('@${escapeCommentHtml(nick)}')">
       <div class="sub-reply-avatar-box">
         <img class="sub-reply-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.src='${fallbackAvatar}'" referrerpolicy="no-referrer" loading="lazy" alt="">
       </div>
-      <div class="sub-reply-center">
-        <div class="sub-reply-username">${escapeCommentHtml(nick)}</div>
-        <div class="sub-reply-content">${replyTargetHtml}${formatCommentContent(r.content)}</div>
-        <div class="sub-reply-meta-footer">
-          <span class="sub-reply-time">${escapeCommentHtml(timeAndIp)}</span>
-          <span class="sub-reply-action" onclick="openCommentActiveSheet('@${escapeCommentHtml(nick)}')">回复</span>
+      <div class="comment-card-body">
+        <div class="comment-card-top">
+          <span class="comment-username">${escapeCommentHtml(nick)}</span>
+          <div class="comment-top-right">
+            <span class="comment-time">${escapeCommentHtml(timeAndIp)}</span>
+            <button type="button" class="comment-right-like ${isLiked ? 'is-liked' : ''}" onpointerdown="event.stopPropagation()" onclick="toggleCommentLike('${r.replyId}', this, event)" title="赞">
+              <svg class="thumb-icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+              <span class="like-count" data-raw-count="${rawLikedCount}">${likedText}</span>
+            </button>
+          </div>
         </div>
-      </div>
-      <!-- 右侧独立垂直点赞 -->
-      <div class="comment-right-like sub-reply-right-like ${isLiked ? 'is-liked' : ''}" onclick="toggleCommentLike('${r.replyId}', this, event)" title="点赞">
-        <svg class="thumb-icon" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
-        </svg>
-        <span class="like-count" data-raw-count="${rawLikedCount}">${likedText}</span>
+        <div class="comment-content">${replyTargetHtml}${formatCommentContent(r.content)}</div>
       </div>
     </div>
   `;
@@ -607,7 +742,7 @@ function openCommentSubRepliesView(commentId) {
   const subReplies = getSubRepliesForComment(c);
 
   const titleEl = document.getElementById('subRepliesNavTitle');
-  if (titleEl) titleEl.textContent = `${subReplies.length}条回复`;
+  if (titleEl) titleEl.textContent = `${subReplies.length} 条回复`;
 
   const mainCardEl = document.getElementById('subRepliesMainCard');
   if (mainCardEl) mainCardEl.innerHTML = renderSubRepliesMainCardHtml(c);
@@ -617,9 +752,9 @@ function openCommentSubRepliesView(commentId) {
     listEl.innerHTML = subReplies.map(r => renderSubReplyItemHtml(r, c)).join('');
   }
 
-  const placeholderEl = document.getElementById('commentCapsulePlaceholder');
-  if (placeholderEl) {
-    placeholderEl.textContent = `回复 @${mainNick}`;
+  const inputEl = document.getElementById('commentInlineInput');
+  if (inputEl) {
+    inputEl.placeholder = `回复 ${mainNick}...`;
   }
 
   const subView = document.getElementById('commentSubRepliesView');
@@ -638,9 +773,9 @@ function closeCommentSubRepliesView() {
   if (subView) {
     subView.classList.remove('active');
   }
-  const placeholderEl = document.getElementById('commentCapsulePlaceholder');
-  if (placeholderEl) {
-    placeholderEl.textContent = '随乐而思，写下你的评论...';
+  const inputEl = document.getElementById('commentInlineInput');
+  if (inputEl) {
+    inputEl.placeholder = '说点什么...';
   }
   currentSubReplyTargetNick = null;
 }
@@ -667,61 +802,86 @@ function syncCommentSongCard() {
   const artistEl = document.getElementById('commentSongArtist');
   const coverEl = document.getElementById('commentSongCover');
   if (nameEl) nameEl.textContent = song ? (song.title || '灵犀音乐') : '灵犀音乐';
-  if (artistEl) artistEl.textContent = song ? (song.artist || '云村') : '极简聆听';
-  if (coverEl && song && song.cover) {
-    coverEl.src = song.cover;
+  if (artistEl) artistEl.textContent = song ? (song.artist || '未知歌手') : '极简聆听';
+  if (coverEl) {
+    if (song && song.cover) {
+      coverEl.src = song.cover;
+      coverEl.style.display = 'block';
+    } else {
+      coverEl.removeAttribute('src');
+      coverEl.style.display = 'none';
+    }
   }
 }
 
 
+
+function syncCommentSelfAvatar() {
+  try {
+    const localProf = typeof getLocalUserProfile === 'function' ? getLocalUserProfile() : { avatarUrl: '' };
+    const netease = typeof getNeteaseAccountState === 'function' ? getNeteaseAccountState() : { loggedIn: false };
+    const displayAvatar = (netease && netease.loggedIn && netease.avatarUrl) ? netease.avatarUrl : (localProf && localProf.avatarUrl ? localProf.avatarUrl : '');
+    const imgEl = document.getElementById('commentSelfAvatarImg');
+    const fallbackEl = document.getElementById('commentSelfAvatarFallback');
+    if (fallbackEl && !fallbackEl.innerHTML) {
+      if (typeof getCleanListenerAvatarSvg === 'function') {
+        fallbackEl.innerHTML = getCleanListenerAvatarSvg(18);
+      } else {
+        fallbackEl.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5.5 19.5c1.3-3.2 3.8-4.8 6.5-4.8s5.2 1.6 6.5 4.8"/></svg>';
+      }
+    }
+    if (imgEl && fallbackEl) {
+      if (displayAvatar && /^(https?:|data:image\/)/i.test(displayAvatar)) {
+        imgEl.src = displayAvatar;
+        imgEl.style.display = 'block';
+        fallbackEl.style.display = 'none';
+        imgEl.onerror = () => {
+          imgEl.style.display = 'none';
+          fallbackEl.style.display = 'flex';
+        };
+      } else {
+        imgEl.removeAttribute('src');
+        imgEl.style.display = 'none';
+        fallbackEl.style.display = 'flex';
+      }
+    }
+  } catch (e) {}
+}
 
 function focusCommentComposer(prefix) {
   openCommentActiveSheet(prefix);
 }
 window.focusCommentComposer = focusCommentComposer;
 
-/* 写评论半屏弹出层逻辑（1:1 还原参考图三） */
+/* 底部 1:1 hhznx 纯白悬浮单胶囊直输逻辑 */
 function openCommentActiveSheet(replyPrefix) {
-  const backdrop = document.getElementById('commentSheetBackdrop');
-  const sheet = document.getElementById('commentActiveSheet');
-  const input = document.getElementById('sheetCommentInput');
-  if (backdrop) backdrop.classList.add('active');
-  if (sheet) sheet.classList.add('active');
-  if (input) {
-    if (replyPrefix) {
-      input.placeholder = '回复 ' + replyPrefix + '...';
-    } else if (currentSubReplyTargetNick) {
-      input.placeholder = '回复 @' + currentSubReplyTargetNick + '...';
-    } else {
-      input.placeholder = '随乐而思，写下你的评论...';
-    }
-    setTimeout(() => {
-      try { input.focus(); } catch (e) {}
-    }, 150);
+  const input = document.getElementById('commentInlineInput');
+  if (!input) return;
+  if (replyPrefix) {
+    input.placeholder = '回复 ' + String(replyPrefix).replace(/^@/, '') + '...';
+  } else if (currentSubReplyTargetNick) {
+    input.placeholder = '回复 ' + currentSubReplyTargetNick + '...';
+  } else {
+    input.placeholder = '说点什么...';
   }
+  try { input.focus(); } catch (e) {}
 }
 
 function closeCommentActiveSheet() {
-  const backdrop = document.getElementById('commentSheetBackdrop');
-  const sheet = document.getElementById('commentActiveSheet');
-  const input = document.getElementById('sheetCommentInput');
-  if (backdrop) backdrop.classList.remove('active');
-  if (sheet) sheet.classList.remove('active');
+  const input = document.getElementById('commentInlineInput');
   if (input) {
     try { input.blur(); } catch (e) {}
   }
 }
 
-function handleSheetInputChanged(el) {
-  const btn = document.getElementById('sheetSendBtn');
-  const val = (el ? el.value : '').trim();
-  if (btn) {
-    btn.disabled = !(val.length > 0);
-  }
+function handleInlineCommentInput(el) {
+  const btn = document.getElementById('commentInlineSendBtn');
+  const hasText = !!(el && (el.value || '').trim().length > 0);
+  if (btn) btn.classList.toggle('has-text', hasText);
 }
 
-function handleSendSheetComment() {
-  const input = document.getElementById('sheetCommentInput');
+function handleSendInlineComment() {
+  const input = document.getElementById('commentInlineInput');
   const val = input ? (input.value || '').trim() : '';
   if (!val) return;
   if (typeof toast === 'function') {
@@ -729,14 +889,15 @@ function handleSendSheetComment() {
   }
   if (input) {
     input.value = '';
+    handleInlineCommentInput(input);
+    try { input.blur(); } catch (e) {}
   }
-  const btn = document.getElementById('sheetSendBtn');
-  if (btn) btn.disabled = true;
-  closeCommentActiveSheet();
 }
 
 window.openCommentActiveSheet = openCommentActiveSheet;
 window.closeCommentActiveSheet = closeCommentActiveSheet;
-window.handleSheetInputChanged = handleSheetInputChanged;
-window.handleSendSheetComment = handleSendSheetComment;
+window.handleInlineCommentInput = handleInlineCommentInput;
+window.handleSendInlineComment = handleSendInlineComment;
+window.handleSheetInputChanged = handleInlineCommentInput;
+window.handleSendSheetComment = handleSendInlineComment;
 

@@ -270,7 +270,7 @@ body.night .home-top-search-pill:active {
 .listen-header-actions .header-top-search-btn.icon-btn svg {
   width: 20px;
   height: 20px;
-  stroke-width: 1.45;
+  stroke-width: 1.75;
 }
 body.night .listen-header-actions .header-top-search-btn.icon-btn {
   color: var(--ink-black);

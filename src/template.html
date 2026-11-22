@@ -92,11 +92,11 @@
 
         <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" id="headerSearchBtn" onclick="openSearchView()" title="全网搜歌">
 
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
 
-            <circle cx="11" cy="11" r="7.2"/>
+            <circle cx="10.2" cy="10.2" r="6.7"/>
 
-            <line x1="16.4" y1="16.4" x2="20.8" y2="20.8"/>
+            <line x1="21.2" y1="21.2" x2="15.0" y2="15.0"/>
 
           </svg>
 
@@ -1190,7 +1190,7 @@
 
         <div class="search-input-left">
 
-          <svg class="search-input-lens" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+          <svg class="search-input-lens" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.2" cy="10.2" r="6.7"/><line x1="21.2" y1="21.2" x2="15.0" y2="15.0"/></svg>
 
           <input type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" class="search-real-input" id="searchKeywordInput" placeholder="搜索歌曲、歌手、歌词..." oninput="handleSearchInputChange(this)" onkeydown="if(event.key==='Enter') triggerExecuteSearch()">
 
@@ -1523,114 +1523,48 @@
     </footer>
   </div>
 
-  <!-- 7.5 歌曲评论底部滑出抽屉（古典宣纸水墨风，底部滑出弹窗） -->
-  <div class="comment-drawer-backdrop" id="commentDrawerBackdrop" onclick="closeCommentView()"></div>
-  <div class="comment-bottom-drawer view-comment-full" id="viewCommentFull">
-    <!-- 原生项目标准标头：严格对齐播放队列抽屉与操作菜单，无小横条，标准 ❌ 关闭按钮，居中标题，对称留白 -->
-    <div class="add-sheet-header">
-      <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeCommentView()" title="关闭">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  <!-- 7.5 歌曲评论独立全屏子页（右侧推入 + 项目标准顶栏 + YouTube 连续树状连线楼中楼 + hhznx 纯白单胶囊输入栏） -->
+  <div class="view-comment-full" id="viewCommentFull">
+    <header class="nav-header sc-comment-header">
+      <button type="button" class="nav-btn fine-back ripple-btn" onclick="closeCommentView()" title="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="12" x2="5" y2="12"/>
+          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
+        </svg>
       </button>
-      <span class="add-sheet-title">评论 (<span id="commentDrawerCount">0</span>)</span>
-      <div class="add-sheet-header-spacer"></div>
-    </div>
+      <div class="nav-title">评论 (<span id="commentDrawerCount">0</span>)</div>
+      <button type="button" class="nav-btn comment-sort-icon-btn ripple-btn" id="commentSortToggleBtn" onclick="toggleCommentSortMode()" title="切换排序">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.2 20V4L4.5 8.7"/>
+          <path d="M14.8 4V20L19.5 15.3"/>
+        </svg>
+      </button>
+    </header>
 
-    <!-- 2. 独立滚动区域：开阔无阻，直接衔接评论列表 -->
     <div class="comment-full-scroll" id="commentScrollContainer">
       <div class="comment-list-container" id="commentListContainer"></div>
 
-      <!-- 已经到底啦美化分割组件 -->
       <div class="comment-end-art-box" id="commentEndArtBox" style="display:none;">
-        <span class="art-line left"></span>
-        <span class="art-text">一曲终了 墨痕渐歇</span>
-        <span class="art-line right"></span>
+        <span class="art-text">没有更多评论了</span>
       </div>
 
-      <!-- 网页环境轻微注脚移至列表最底部 -->
       <div class="comment-watermark-note" id="commentNoticeBox" style="display:none;">
         <span class="comment-note-text" id="commentNoticeText">当前为网页预览样例，真机环境将展示网易云实时评论</span>
       </div>
     </div>
 
-    <!-- 7.5.2 楼中楼独立二级回复页面（1:1 对标参考图二） -->
-    <div class="comment-sub-replies-view" id="commentSubRepliesView">
-      <div class="sub-replies-header">
-        <button type="button" class="sub-replies-back-btn ripple-btn" onclick="closeCommentSubRepliesView()" title="返回">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="15 18 9 12 15 6"/>
-          </svg>
-        </button>
-        <span class="sub-replies-nav-title" id="subRepliesNavTitle">8条回复</span>
-        <div class="sub-replies-header-spacer"></div>
-      </div>
+    <!-- 兼容保留二级页容器节点以防外部引用报错 -->
+    <div class="comment-sub-replies-view" id="commentSubRepliesView" style="display:none;"></div>
 
-      <div class="sub-replies-scroll" id="subRepliesScroll">
-        <!-- 置顶主楼评论卡片 -->
-        <div class="sub-replies-main-card" id="subRepliesMainCard"></div>
-        <!-- 横贯通栏分割细线（对标参考图二） -->
-        <div class="sub-replies-divider"></div>
-        <!-- 楼中楼子回复流 -->
-        <div class="sub-replies-list" id="subRepliesList"></div>
-      </div>
-    </div>
-
-    <!-- 4. 底部常态栏：一体化通栏浅灰大圆角胶囊（内嵌右侧图标，纯净无割裂） -->
+    <!-- 底栏沿用 hhznx 纯白悬浮单胶囊输入框（绝不做灰底框） -->
     <div class="comment-composer-wrapper">
-      <div class="comment-bottom-unified-capsule" id="commentBottomBar" onclick="openCommentActiveSheet()">
-        <span class="comment-capsule-placeholder" id="commentCapsulePlaceholder">随乐而思，写下你的评论...</span>
-        <div class="comment-capsule-inner-actions">
-          <span class="capsule-inner-icon" title="图片">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="3" ry="3"/>
-              <circle cx="8.5" cy="8.5" r="1.5"/>
-              <polyline points="21 15 16 10 5 21"/>
-            </svg>
-          </span>
-          <span class="capsule-inner-icon" title="表情">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
-              <line x1="9" y1="9" x2="9.01" y2="9" stroke-width="2.2"/>
-              <line x1="15" y1="9" x2="15.01" y2="9" stroke-width="2.2"/>
-            </svg>
-          </span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 7.5.1 写评论半屏弹出层（1:1 还原参考图三） -->
-  <div class="comment-sheet-backdrop" id="commentSheetBackdrop" onclick="closeCommentActiveSheet()"></div>
-  <div class="comment-active-sheet" id="commentActiveSheet">
-    <div class="sheet-input-wrapper">
-      <textarea class="sheet-comment-textarea" id="sheetCommentInput" rows="3" maxlength="300" placeholder="随乐而思，写下你的评论..." oninput="handleSheetInputChanged(this)"></textarea>
-    </div>
-    <div class="sheet-tool-bar">
-      <div class="sheet-tool-left">
-        <button type="button" class="sheet-tool-icon-btn" title="图片">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="3" ry="3"/>
-            <circle cx="8.5" cy="8.5" r="1.5"/>
-            <polyline points="21 15 16 10 5 21"/>
+      <div class="comment-inline-pill" id="commentInlinePill">
+        <input type="text" class="comment-inline-input" id="commentInlineInput" maxlength="300" placeholder="说点什么..." enterkeyhint="send" autocomplete="off" oninput="handleInlineCommentInput(this)" onkeydown="if(event.key==='Enter')handleSendInlineComment()">
+        <button type="button" class="comment-inline-send ripple-btn" id="commentInlineSendBtn" onclick="handleSendInlineComment()" title="发送">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a.993.993 0 0 0-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.49-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/>
           </svg>
         </button>
-        <button type="button" class="sheet-tool-icon-btn" title="提及">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/>
-          </svg>
-        </button>
-        <button type="button" class="sheet-tool-icon-btn" title="表情">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
-            <line x1="9" y1="9" x2="9.01" y2="9" stroke-width="2.2"/>
-            <line x1="15" y1="9" x2="15.01" y2="9" stroke-width="2.2"/>
-          </svg>
-        </button>
-      </div>
-      <div class="sheet-tool-right">
-        <button type="button" class="sheet-send-btn" id="sheetSendBtn" disabled onclick="handleSendSheetComment()">发送</button>
       </div>
     </div>
   </div>

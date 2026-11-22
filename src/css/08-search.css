@@ -60,7 +60,7 @@ body.night .search-input-pill {
 .search-input-left {
   flex: 1; display: flex; align-items: center; gap: 7px; min-width: 0; height: 100%;
 }
-.search-input-lens { width: 15px; height: 15px; stroke: var(--ink-light); fill: none; stroke-width: 1.6; flex-shrink: 0; }
+.search-input-lens { width: 15px; height: 15px; stroke: var(--ink-light); fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .search-real-input {
   flex: 1; border: none; outline: none; background: transparent;
   font-size: 13.5px; color: var(--ink-black); width: 100%; min-width: 0;
