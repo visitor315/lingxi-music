@@ -38,6 +38,57 @@ function isLowResCoverUrl(url) {
   return false;
 }
 
+/* 列表缩略图专用：按显示尺寸取合适分辨率，避免几十张 800px 大图同时解码导致后段封面集体空白 */
+function resolveThumbCoverUrl(url, size) {
+  const normalized = normalizeHighResCoverUrl(url || '');
+  if (!normalized) return '';
+  const px = Math.max(80, Math.min(800, Number(size) || 200));
+  if (!/music\.126\.net/i.test(normalized)) return normalized;
+  if (!/[?&]param=\d+y\d+/i.test(normalized)) {
+    return normalized + (normalized.includes('?') ? '&' : '?') + `param=${px}y${px}`;
+  }
+  return normalized.replace(/([?&]param=)(\d+)y(\d+)/i, (m, prefix, w, h) => {
+    if (Number(w) <= px && Number(h) <= px) return m;
+    return `${prefix}${px}y${px}`;
+  });
+}
+
+/* 兜底图地址：injahow 图床的 netease 与 tencent 通道均已实测失效（302 到 404 空图），
+   继续使用只会产生破图，故统一不再提供，封面一律由数据层批量补全后渲染 */
+function buildCoverFallbackUrl(song) {
+  return '';
+}
+
+/* 封面加载失败三级降级：缩略图 -> 原始大图 -> 低清兜底 -> 占位音符 */
+function handleCoverImgFallback(img) {
+  if (!img) return;
+  try {
+    const stage = Number(img.getAttribute('data-cover-stage') || '0');
+    const origin = img.getAttribute('data-cover-origin') || '';
+    const fb = img.getAttribute('data-cover-fb') || '';
+    const cur = img.getAttribute('src') || '';
+    if (stage < 1 && origin && cur !== origin) {
+      img.setAttribute('data-cover-stage', '1');
+      img.src = origin;
+      return;
+    }
+    if (stage < 2 && fb && cur !== fb) {
+      img.setAttribute('data-cover-stage', '2');
+      img.src = fb;
+      return;
+    }
+  } catch (e) {}
+  img.style.display = 'none';
+  if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex';
+}
+
+function resetCoverImgState(img, url) {
+  if (!img) return;
+  img.setAttribute('data-cover-stage', '0');
+  img.setAttribute('data-cover-origin', url || '');
+  img.style.display = '';
+}
+
 /* ================== 设置页主页面切换（发现 vs 乐库） ================== */
 let defaultHomeTab = localStorage.getItem('lingxi_default_tab') || 'discover';
 let currentHomeTab = defaultHomeTab;

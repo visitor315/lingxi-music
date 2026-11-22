@@ -1219,12 +1219,36 @@ function getActiveThemeColorHex() {
   return isNight ? (item.nightColor || item.color) : item.color;
 }
 
+/* 由强调色派生：叠加在强调色之上的前景色（深 / 浅）与柔和描边色 */
+function parseThemeHex(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return { r: 198, g: 97, b: 63 };
+  return {
+    r: parseInt(m[1].slice(0, 2), 16),
+    g: parseInt(m[1].slice(2, 4), 16),
+    b: parseInt(m[1].slice(4, 6), 16)
+  };
+}
+
+function getThemeOnAccent(hex) {
+  const c = parseThemeHex(hex);
+  const lum = (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
+  return lum > 0.62 ? '#141413' : '#FFFFFF';
+}
+
+function getThemeAccentLine(hex, alpha) {
+  const c = parseThemeHex(hex);
+  return `rgba(${c.r}, ${c.g}, ${c.b}, ${alpha})`;
+}
+
 function applyThemeColorStyles() {
   const isNight = document.body.classList.contains('night');
   const item = PRESET_THEME_COLORS.find(c => c.id === currentThemeColorId) || PRESET_THEME_COLORS[0];
   const palette = isNight ? item.night : item.day;
   const activeColor = isNight ? (item.nightColor || item.color) : item.color;
   const activeSoft = isNight ? 'rgba(255, 255, 255, 0.12)' : item.light;
+  const activeLine = getThemeAccentLine(activeColor, isNight ? 0.52 : 0.42);
+  const onAccent = getThemeOnAccent(activeColor);
 
   const targets = [document.documentElement, document.body];
   targets.forEach(el => {
@@ -1242,6 +1266,9 @@ function applyThemeColorStyles() {
     el.style.setProperty('--brand-blue', activeColor);
     el.style.setProperty('--brand-blue-press', activeColor);
     el.style.setProperty('--brand-blue-soft', activeSoft);
+    el.style.setProperty('--brand-blue-line', activeLine);
+    el.style.setProperty('--brand-terracotta', activeColor);
+    el.style.setProperty('--brand-on-accent', onAccent);
     el.style.setProperty('--sound-wave-color', activeColor);
     el.style.setProperty('--modal-input-focus', activeColor);
   });

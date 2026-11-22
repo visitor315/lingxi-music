@@ -903,11 +903,11 @@ body.night .drawer-song-index-col {
   color: #63625C !important;
 }
 .drawer-song-row.playing .drawer-song-index-col {
-  color: var(--brand-red, #BA3B36) !important;
+  color: var(--sound-wave-color, #C6613F) !important;
   font-weight: 600 !important;
 }
 body.night .drawer-song-row.playing .drawer-song-index-col {
-  color: #E06C66 !important;
+  color: var(--sound-wave-color, #C6613F) !important;
 }
 .drawer-song-text-wrap {
   flex: 1 1 auto !important;
@@ -947,12 +947,12 @@ body.night .drawer-song-row.playing .drawer-song-index-col {
 .drawer-song-row.playing .drawer-song-divider,
 .drawer-song-row.playing .drawer-song-artist {
   font-weight: 500 !important;
-  color: var(--brand-red, #BA3B36) !important;
+  color: var(--sound-wave-color, #C6613F) !important;
 }
 body.night .drawer-song-row.playing .drawer-song-title,
 body.night .drawer-song-row.playing .drawer-song-divider,
 body.night .drawer-song-row.playing .drawer-song-artist {
-  color: #E06C66 !important;
+  color: var(--sound-wave-color, #C6613F) !important;
 }
 .drawer-playing-bars {
   display: inline-flex !important;
@@ -967,14 +967,14 @@ body.night .drawer-song-row.playing .drawer-song-artist {
 .drawer-playing-bars .bar {
   width: 2px !important;
   height: 12px !important;
-  background: var(--brand-red, #BA3B36) !important;
+  background: var(--sound-wave-color, #C6613F) !important;
   border-radius: 1px !important;
   transform-origin: bottom !important;
   will-change: transform !important;
   display: block !important;
 }
 body.night .drawer-playing-bars .bar {
-  background: #E06C66 !important;
+  background: var(--sound-wave-color, #C6613F) !important;
 }
 .drawer-playing-bars .bar-1,
 .drawer-playing-bars .bar:nth-child(1) {
@@ -1279,11 +1279,11 @@ body.night .playlist-items .song-row.playing {
   background: transparent !important;
 }
 .playlist-items .song-row.playing .song-title {
-  color: #C6613F !important;
+  color: var(--sound-wave-color, #C6613F) !important;
   font-weight: 600 !important;
 }
 body.night .playlist-items .song-row.playing .song-title {
-  color: #C6613F !important;
+  color: var(--sound-wave-color, #C6613F) !important;
   font-weight: 600 !important;
 }
 
@@ -1411,7 +1411,7 @@ body.night .drawer-remove-btn:active {
 .choose-checkbox svg {
   width: 13px !important;
   height: 13px !important;
-  stroke: #FFFFFF !important;
+  stroke: var(--brand-on-accent, #FFFFFF) !important;
   opacity: 0;
   transform: scale(0.6);
   transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
@@ -1740,10 +1740,10 @@ body.night .app-update-progress-bar {
 .voice-central-modal-card {
   width: 100%;
   max-width: 326px;
-  background: #FFFFFF !important;
+  background: var(--card-bg, #FFFFFF) !important;
   border-radius: 12px !important;
   box-shadow: 0 16px 40px -8px rgba(24, 26, 28, 0.18), 0 2px 10px rgba(24, 26, 28, 0.06);
-  border: 1px solid rgba(24, 26, 28, 0.06);
+  border: 1px solid var(--card-border, rgba(24, 26, 28, 0.06));
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1759,8 +1759,8 @@ body.night .app-update-progress-bar {
   opacity: 1;
 }
 body.night .voice-central-modal-card {
-  background: #1E1E1C !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: var(--card-bg, #1E1E1C) !important;
+  border: 1px solid var(--card-border, rgba(255, 255, 255, 0.08)) !important;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.7);
 }
 .voice-modal-title {
@@ -1888,9 +1888,9 @@ body.night .voice-modal-btn-primary:active {
 }
 .voice-modal-btn-primary.ready,
 .voice-modal-btn-primary.modified {
-  background: var(--dark-cold-btn, #161718) !important;
-  border: 1.15px solid var(--dark-cold-btn, #161718) !important;
-  color: #FFFFFF !important;
+  background: var(--brand-blue, #161718) !important;
+  border: 1.15px solid var(--brand-blue, #161718) !important;
+  color: var(--brand-on-accent, #FFFFFF) !important;
   font-weight: 550;
   cursor: pointer;
 }
@@ -1901,8 +1901,8 @@ body.night .voice-modal-btn-primary:active {
 }
 body.night .voice-modal-btn-primary.ready,
 body.night .voice-modal-btn-primary.modified {
-  background: #FAF9F5 !important;
-  border-color: #FAF9F5 !important;
-  color: #141413 !important;
+  background: var(--brand-blue, #FAF9F5) !important;
+  border-color: var(--brand-blue, #FAF9F5) !important;
+  color: var(--brand-on-accent, #141413) !important;
 }
 

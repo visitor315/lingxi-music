@@ -357,13 +357,13 @@ body.night .album-songs-drawer-card {
 }
 .drawer-play-all-circle {
   width: 32px; height: 32px; border-radius: 50%;
-  background: var(--brand-red, #BA3B36);
+  background: var(--brand-blue, #C6613F);
   display: flex; align-items: center; justify-content: center;
-  color: #FFFFFF; flex-shrink: 0;
+  color: var(--brand-on-accent, #FFFFFF); flex-shrink: 0;
   box-shadow: none !important;
 }
 .drawer-play-all-circle svg {
-  margin-left: 2px; fill: #FFFFFF;
+  margin-left: 2px; fill: var(--brand-on-accent, #FFFFFF);
 }
 .drawer-play-all-text-group {
   display: flex; align-items: baseline; gap: 6px;
@@ -455,8 +455,9 @@ body.night #playlistSongsBox .song-cover-mini, body.night #favSongsBox .song-cov
   font-size: 15.5px; font-weight: 500; color: var(--ink-black);
   line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-#playlistSongsBox .song-row.playing .song-title {
-  color: var(--ink-black);
+#playlistSongsBox .song-row.playing .song-title,
+#favSongsBox .song-row.playing .song-title {
+  color: var(--sound-wave-color, #C6613F);
   font-weight: 600;
 }
 #playlistSongsBox .song-meta-line, #favSongsBox .song-meta-line {
@@ -465,13 +466,13 @@ body.night #playlistSongsBox .song-cover-mini, body.night #favSongsBox .song-cov
 .song-quality-tag {
   font-size: 9.5px; font-weight: 500; line-height: 1;
   padding: 1px 4.5px; border-radius: 3px;
-  color: var(--brand-terracotta, #C6613F);
-  border: 1px solid rgba(198, 97, 63, 0.45);
+  color: var(--brand-blue, #C6613F);
+  border: 1px solid var(--brand-blue-line, rgba(198, 97, 63, 0.45));
   background: transparent;
   flex-shrink: 0; display: inline-block;
 }
 body.night .song-quality-tag {
-  color: #D47B5A; border-color: rgba(212, 123, 90, 0.5);
+  color: var(--brand-blue, #C6613F); border-color: var(--brand-blue-line, rgba(198, 97, 63, 0.5));
   background: transparent;
 }
 #playlistSongsBox .song-artist, #favSongsBox .song-artist {
@@ -1330,7 +1331,7 @@ body.night .custom-tts-speed-val-plain {
   width: 300px;
   max-width: calc(100% - 32px);
   margin: 0 auto;
-  background: #F9F9F7;
+  background: var(--card-bg, #F9F9F7);
   border-radius: 12px;
   padding: 16px 0 8px 0;
   box-sizing: border-box;
@@ -1353,7 +1354,7 @@ body.night .custom-tts-speed-val-plain {
   opacity: 1;
 }
 body.night .color-modal-card {
-  background: #151515;
+  background: var(--card-bg, #151515);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08), 0 12px 28px rgba(0, 0, 0, 0.24);
 }
 
@@ -1364,12 +1365,12 @@ body.night .color-modal-card {
   font-weight: 600;
   line-height: 24px;
   letter-spacing: 0;
-  color: #131313;
+  color: var(--ink-black);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 body.night .color-modal-title {
-  color: #F9F9F7;
+  color: var(--ink-black);
 }
 
 .color-modal-title + .color-option-row,
@@ -1408,7 +1409,7 @@ body.night .color-modal-title {
   font-weight: 400;
   line-height: 24px;
   letter-spacing: 0;
-  color: #131313;
+  color: var(--ink-black);
   text-align: left;
   cursor: pointer;
   box-sizing: border-box;
@@ -1421,7 +1422,7 @@ body.night .color-modal-title {
   overflow: hidden !important;
 }
 body.night .color-option-row {
-  color: #F9F9F7;
+  color: var(--ink-black);
 }
 .color-option-row:active,
 .color-option-row:hover,
@@ -1490,12 +1491,12 @@ span.color-option-check {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  color: #184F95;
+  color: var(--brand-blue, #C6613F);
   opacity: 0;
   pointer-events: none;
 }
 body.night span.color-option-check {
-  color: #6DA7EC;
+  color: var(--brand-blue, #C6613F);
 }
 span.color-option-check svg {
   width: 20px;
@@ -1507,25 +1508,25 @@ span.color-option-check svg {
 svg.color-option-check {
   width: 20px;
   height: 20px;
-  color: #184F95 !important;
+  color: var(--brand-blue, #C6613F) !important;
   stroke-width: 1.8 !important;
   display: none;
   flex-shrink: 0;
 }
 body.night svg.color-option-check {
-  color: #6DA7EC !important;
+  color: var(--brand-blue, #C6613F) !important;
 }
 
 .color-option-row.selected,
 .color-option-row.selected .color-option-left,
 .color-option-row.selected .color-option-left svg {
-  color: #184F95 !important;
+  color: var(--brand-blue, #C6613F) !important;
   font-weight: 400;
 }
 body.night .color-option-row.selected,
 body.night .color-option-row.selected .color-option-left,
 body.night .color-option-row.selected .color-option-left svg {
-  color: #6DA7EC !important;
+  color: var(--brand-blue, #C6613F) !important;
   font-weight: 400;
 }
 .color-option-row.selected span.color-option-check {
@@ -1541,15 +1542,15 @@ body.night .color-option-row.selected .color-option-left svg {
   color: inherit;
 }
 .color-option-row.selected .pure-theme-name {
-  color: #184F95 !important;
+  color: var(--brand-blue, #C6613F) !important;
   font-weight: 400;
 }
 body.night .color-option-row.selected .pure-theme-name {
-  color: #6DA7EC !important;
+  color: var(--brand-blue, #C6613F) !important;
   font-weight: 400;
 }
-.theme-cur-tag { font-size: 12.5px; font-weight: 500; color: #184F95 !important; }
-body.night .theme-cur-tag { color: #6DA7EC !important; }
+.theme-cur-tag { font-size: 12.5px; font-weight: 500; color: var(--brand-blue, #C6613F) !important; }
+body.night .theme-cur-tag { color: var(--brand-blue, #C6613F) !important; }
 
 /* ================== 设置页卡片水墨温润触控（古风典雅、零阴影、无杂色微墨呼吸） ================== */
 .settings-item-row {
@@ -1591,7 +1592,7 @@ body.night .settings-item-row.is-pressed {
   font-size: 16.5px; font-weight: 600; color: var(--ink-black); pointer-events: none;
 }
 .edit-save-capsule-btn {
-  background: var(--brand-blue); color: #FFFFFF; border: none; font-size: 12px;
+  background: var(--brand-blue); color: var(--brand-on-accent, #FFFFFF); border: none; font-size: 12px;
   font-weight: 500; padding: 3.5px 12px; border-radius: 12px; cursor: pointer;
   transition: opacity 0.15s, background-color 0.15s; z-index: 2;
 }

@@ -202,6 +202,7 @@ window.addEventListener('load', () => {
     const textEl = document.getElementById('discoverPullRefreshText');
     if (!scrollEl || !indicator || !textEl) return;
 
+    let lastLoadMoreAt = 0;
     scrollEl.addEventListener('scroll', () => {
       const header = document.getElementById('listenHeaderBar');
       if (header) {
@@ -212,6 +213,9 @@ window.addEventListener('load', () => {
         }
       }
       if (currentHomeTab === 'discover' && scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 650) {
+        // 惯性滚动会连续触发几十次 scroll，若不加节流会一口气追加几百首导致掉帧
+        if (Date.now() - lastLoadMoreAt < 420) return;
+        lastLoadMoreAt = Date.now();
         if (typeof loadMoreDiscoverSongs === 'function') {
           loadMoreDiscoverSongs();
         }
@@ -283,18 +287,21 @@ window.addEventListener('load', () => {
         indicator.style.height = '44px';
         textEl.textContent = '正在刷新';
 
+        const startedAt = Date.now();
         const finishAnim = () => {
-          indicator.style.height = '0px';
-          indicator.classList.remove('pulling', 'refreshing');
-          textEl.textContent = '下拉刷新';
-          isRefreshing = false;
+          // 至少展示 700ms 律动动画，避免数据命中缓存时动画一闪而过像没生效
+          const holdMs = Math.max(0, 700 - (Date.now() - startedAt));
+          setTimeout(() => {
+            indicator.style.height = '0px';
+            indicator.classList.remove('pulling', 'refreshing');
+            textEl.textContent = '下拉刷新';
+            isRefreshing = false;
+          }, holdMs);
         };
         Promise.race([
-          refreshRecommendations(false),
-          new Promise(resolve => setTimeout(resolve, 4500))
-        ]).finally(() => {
-          setTimeout(finishAnim, 260);
-        });
+          refreshRecommendations(false, null, { pull: true }),
+          new Promise(resolve => setTimeout(resolve, 6000))
+        ]).then(finishAnim, finishAnim);
       } else {
         indicator.style.height = '0px';
         indicator.classList.remove('pulling', 'ready');
@@ -504,3 +511,4 @@ window.addEventListener('load', () => {
   });
 })();
 
+/* 我的页顶栏已改为常驻磨砂玻璃，结构对齐其它页面，不再叠加滚动遮罩层 */

@@ -116,6 +116,8 @@ font-display: swap;
 --brand-blue: #C6613F;
 --brand-blue-press: #A94E30;
 --brand-blue-soft: rgba(198, 97, 63, 0.12);
+--brand-blue-line: rgba(198, 97, 63, 0.42);
+--brand-on-accent: #FFFFFF;
 --lyric-inactive: #9A9DA0;
 --dark-cold-btn: #2E3034;
 --font-serif: "LXGW WenKai TC", "LXGW WenKai", "霞鹜文楷", serif;
@@ -152,6 +154,8 @@ body.night {
 --brand-blue: #C6613F;
 --brand-blue-press: #A94E30;
 --brand-blue-soft: rgba(198, 97, 63, 0.18);
+--brand-blue-line: rgba(198, 97, 63, 0.52);
+--brand-on-accent: #FFFFFF;
 --lyric-inactive: #76797D;
 --dark-cold-btn: #FAF9F5;
 }
@@ -632,25 +636,39 @@ opacity: 0.35;
 transform: translateY(2px);
 }
 .discover-load-more-footer {
-display: none;
+display: flex;
 align-items: center;
 justify-content: center;
 gap: 7px;
-padding: 14px 0 8px;
+padding: 14px 0 10px;
 font-size: 13px;
 color: var(--ink-light, #8B8880);
 letter-spacing: 0.2px;
+opacity: 0.55;
+transition: opacity 0.2s ease;
 }
-.discover-load-more-footer.is-loading {
-display: flex;
+.discover-load-more-footer.is-loading,
+.discover-load-more-footer.is-exhausted {
+opacity: 1;
 }
 .discover-load-more-spinner {
+display: none;
 width: 12px;
 height: 12px;
 border-radius: 50%;
 border: 1.6px solid rgba(122, 120, 114, 0.26);
 border-top-color: currentColor;
 animation: discoverBatchSpin 0.72s linear infinite;
+}
+.discover-load-more-footer.is-loading .discover-load-more-spinner {
+display: block;
+}
+.discover-song-list.discover-list-enter {
+animation: discoverListEnter 0.3s cubic-bezier(0.22, 0.9, 0.24, 1) both;
+}
+@keyframes discoverListEnter {
+from { opacity: 0; transform: translateY(8px); }
+to { opacity: 1; transform: none; }
 }
 .library-header-text-actions .discover-section-text-action {
 margin: 0;
@@ -911,7 +929,7 @@ overflow: hidden;
 text-overflow: ellipsis;
 }
 .discover-spotlight-song.playing .discover-spotlight-song-title {
-color: var(--brand-red);
+color: var(--sound-wave-color, #C6613F);
 font-weight: 600;
 }
 .discover-spotlight-song-artist {
@@ -994,7 +1012,7 @@ overflow: hidden;
 text-overflow: ellipsis;
 }
 .discover-card-row.playing .discover-card-title {
-color: var(--brand-red);
+color: var(--sound-wave-color, #C6613F);
 font-weight: 600;
 }
 .discover-card-meta {
@@ -1266,7 +1284,7 @@ padding: 4px 0 6px;
 border-radius: 14px;
 overflow-y: auto;
 overflow-x: hidden;
-background: #FFFFFF;
+background: var(--card-bg, #FFFFFF);
 border: none;
 box-shadow:
 0 0 2px rgba(0, 0, 0, 0.06),
@@ -1303,7 +1321,7 @@ opacity 0.18s cubic-bezier(0.05, 0.7, 0.1, 1),
 transform 0.18s cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 body.night .square-nav-menu {
-background: #1E1E1D;
+background: var(--card-bg, #1E1E1D);
 border: none;
 box-shadow:
 0 0 3px rgba(0, 0, 0, 0.35),
@@ -2035,13 +2053,13 @@ animation-play-state: paused !important;
 .song-row.playing .song-title,
 .song-row[data-playing="true"] .song-title,
 .discover-card-row.playing .discover-card-title {
-color: #C6613F !important;
+color: var(--sound-wave-color, #C6613F) !important;
 font-weight: 600 !important;
 }
 body.night .song-row.playing .song-title,
 body.night .song-row[data-playing="true"] .song-title,
 body.night .discover-card-row.playing .discover-card-title {
-color: #C6613F !important;
+color: var(--sound-wave-color, #C6613F) !important;
 font-weight: 600 !important;
 }
 .song-artist { font-size: 12.5px; color: var(--ink-gray); margin-top: 3px; }
@@ -2096,17 +2114,7 @@ body.night .more-dots-btn svg {
 fill: currentColor;
 }
 ﻿/* ================== 6. 我的主页 (水墨宣纸沉浸个人中心) ================== */
-/* 我的页面全屏通顶：将外层顶部栏透明悬浮于水墨背景之上 */
-body.on-mine-view .listen-header-bar,
-body.apk-mode.on-mine-view .listen-header-bar {
-position: absolute !important;
-top: 0 !important;
-left: 0 !important;
-right: 0 !important;
-z-index: 50 !important;
-background: transparent !important;
-box-sizing: border-box !important;
-}
+/* 我的页面顶栏定位与磨砂样式由 09-effects-and-adapt.css 统一接管，此处不再单独声明底色 */
 body.on-mine-view .xianyin-content-scroll,
 body.apk-mode.on-mine-view .xianyin-content-scroll {
 position: absolute !important;
@@ -2214,7 +2222,7 @@ margin-top: 2px;
 }
 body.night .mine-listen-num,
 body.night .mine-listen-unit {
-color: #FAF9F5;
+color: var(--ink-black);
 }
 body.night .mine-listen-label,
 body.night .mine-listen-chevron {
@@ -2283,23 +2291,26 @@ overflow: hidden;
 text-overflow: ellipsis;
 }
 body.night .mine-username {
-color: #FAF9F5;
+color: var(--ink-black);
 }
+/* 与乐库「更多」、我的「播放」共用同一套文字按钮规格：水波纹为同款 44×24 胶囊 */
 .mine-login-pill {
 flex-shrink: 0;
-height: auto;
-padding: 6px 10px;
-margin: -6px -10px;
-border-radius: 10px !important;
+min-width: 44px;
+height: 24px;
+padding: 0 8px;
+margin: 0 -8px 0 0;
+border-radius: 9999px !important;
 border: none !important;
 background: transparent !important;
 color: var(--ink-gray) !important;
 font-size: 14px;
 font-weight: 400;
-line-height: 1.2;
+line-height: 1;
 display: inline-flex;
 align-items: center;
 justify-content: center;
+white-space: nowrap;
 cursor: pointer;
 position: relative;
 -webkit-tap-highlight-color: transparent;
@@ -2343,7 +2354,7 @@ line-height: 1.2;
 font-variant-numeric: tabular-nums;
 }
 body.night .mine-metric-value {
-color: #FAF9F5;
+color: var(--ink-black);
 }
 .mine-metric-unit {
 font-size: 12.5px;
@@ -2388,7 +2399,7 @@ body.night .mine-stat-inline {
 color: rgba(255, 255, 255, 0.6);
 }
 body.night .mine-stat-inline strong {
-color: #FAF9F5;
+color: var(--ink-black);
 }
 /* 4. 双栏水墨功能按钮 */
 .mine-quick-grid {
@@ -2420,7 +2431,7 @@ box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 }
 body.night .mine-quick-card {
 background: rgba(255, 255, 255, 0.065);
-color: #FAF9F5;
+color: var(--ink-black);
 box-shadow: none;
 }
 /* 5. 二级分区切换行（明显小于顶部昵称，保持主次分明） */
@@ -2444,17 +2455,25 @@ color: var(--ink-black);
 line-height: 1.3;
 }
 body.night .mine-sub-heading {
-color: #FAF9F5;
+color: var(--ink-black);
 }
+/* 与乐库右上角「更多」严格共用同一右侧边距（文字右缘距屏幕 16px） */
 .mine-sub-action-btn {
+min-width: 44px;
+height: 24px;
 border: none;
 background: transparent;
-padding: 6px 10px;
-margin: -6px -10px;
-border-radius: 10px;
-font-size: 13.5px;
+padding: 0 8px;
+margin: 0;
+border-radius: 9999px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+font-size: 14px;
 font-weight: 400;
+line-height: 1;
 color: var(--ink-gray);
+white-space: nowrap;
 cursor: pointer;
 flex-shrink: 0;
 -webkit-tap-highlight-color: transparent;
@@ -2516,10 +2535,10 @@ body.night .mine-tab-btn {
 color: rgba(255, 255, 255, 0.55);
 }
 body.night .mine-tab-btn.active {
-color: #FAF9F5;
+color: var(--ink-black);
 }
 body.night .mine-tab-btn.active::after {
-background: #FAF9F5;
+background: var(--ink-black);
 }
 /* 6. 标签内容容器 */
 .mine-tab-panels {
@@ -2574,7 +2593,7 @@ overflow: hidden;
 -webkit-tap-highlight-color: transparent;
 }
 body.night .mine-icon-action {
-color: #FAF9F5;
+color: var(--ink-black);
 }
 .mine-text-action {
 border: none;
@@ -2594,7 +2613,7 @@ overflow: hidden;
 -webkit-tap-highlight-color: transparent;
 }
 body.night .mine-text-action {
-color: #FAF9F5;
+color: var(--ink-black);
 }
 /* 列表项：歌单 / 快捷入口 / 推荐 / 历史 / 下载 */
 .mine-list-stack {
@@ -2630,7 +2649,7 @@ overflow: hidden;
 }
 body.night .mine-row-thumb {
 background: rgba(255, 255, 255, 0.08);
-color: #FAF9F5;
+color: var(--ink-black);
 }
 .mine-row-thumb-fav {
 background: var(--claude-pill-bg);
@@ -2638,7 +2657,7 @@ color: var(--ink-dark);
 }
 body.night .mine-row-thumb-fav {
 background: rgba(255, 255, 255, 0.08);
-color: #FAF9F5;
+color: var(--ink-black);
 }
 .mine-row-thumb-ink {
 background: var(--claude-pill-bg);
@@ -2646,7 +2665,7 @@ color: var(--ink-dark);
 }
 body.night .mine-row-thumb-ink {
 background: rgba(255, 255, 255, 0.08);
-color: #FAF9F5;
+color: var(--ink-black);
 }
 .mine-row-info {
 flex: 1;
@@ -2666,7 +2685,7 @@ overflow: hidden;
 text-overflow: ellipsis;
 }
 body.night .mine-row-title {
-color: #FAF9F5;
+color: var(--ink-black);
 }
 .mine-row-sub {
 font-size: 12.5px;
@@ -2695,7 +2714,7 @@ padding: 0;
 }
 body.night .mine-row-play-btn {
 background: rgba(255, 255, 255, 0.09);
-color: #FAF9F5;
+color: var(--ink-black);
 }
 .mine-empty-hint {
 padding: 28px 12px;
@@ -3036,8 +3055,8 @@ transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 body.night .blue-toggle-switch { background: #383834; }
-.blue-toggle-switch.active { background: #2878E4 !important; }
-body.night .blue-toggle-switch.active { background: #3682EE !important; }
+.blue-toggle-switch.active { background: var(--brand-blue, #C6613F) !important; }
+body.night .blue-toggle-switch.active { background: var(--brand-blue, #C6613F) !important; }
 .blue-toggle-switch.active::after { transform: translateX(19px); }
 /* ================== 7. 悬浮迷你播控条与四标签底栏 ================== */
 .xianyin-bottom-chrome {
@@ -3573,7 +3592,7 @@ color: #131313;
 }
 body.night .sidebar-nav-item:hover {
 background: rgba(255, 255, 255, 0.055);
-color: #FAF9F5;
+color: var(--ink-black);
 }
 }
 .sidebar-nav-item:active {
@@ -3671,15 +3690,16 @@ color: var(--ink-gray);
 line-height: 1.42;
 }
 .radio-select-row.selected .radio-main {
-color: #15337C;
+color: var(--brand-blue, #C6613F);
 }
 .radio-select-row.selected .radio-desc {
-color: #256ABF;
+color: var(--brand-blue, #C6613F);
+opacity: 0.72;
 }
 .radio-check-icon {
 width: 18px;
 height: 18px;
-color: #256ABF;
+color: var(--brand-blue, #C6613F);
 display: none;
 flex-shrink: 0;
 }
@@ -3687,13 +3707,13 @@ flex-shrink: 0;
 display: block;
 }
 body.night .radio-select-row.selected .radio-main {
-color: #A0C4FA;
+color: var(--brand-blue, #C6613F);
 }
 body.night .radio-select-row.selected .radio-desc {
-color: #5598E7;
+color: var(--brand-blue, #C6613F);
 }
 body.night .radio-check-icon {
-color: #5598E7;
+color: var(--brand-blue, #C6613F);
 }
 /* 曲库备份与恢复弹窗图标略微缩小，更显精致协调 */
 #libraryBackupModal .color-option-left svg {
@@ -4047,13 +4067,13 @@ user-select: none; -webkit-tap-highlight-color: transparent !important;
 }
 .drawer-play-all-circle {
 width: 32px; height: 32px; border-radius: 50%;
-background: var(--brand-red, #BA3B36);
+background: var(--brand-blue, #C6613F);
 display: flex; align-items: center; justify-content: center;
-color: #FFFFFF; flex-shrink: 0;
+color: var(--brand-on-accent, #FFFFFF); flex-shrink: 0;
 box-shadow: none !important;
 }
 .drawer-play-all-circle svg {
-margin-left: 2px; fill: #FFFFFF;
+margin-left: 2px; fill: var(--brand-on-accent, #FFFFFF);
 }
 .drawer-play-all-text-group {
 display: flex; align-items: baseline; gap: 6px;
@@ -4143,8 +4163,9 @@ flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: c
 font-size: 15.5px; font-weight: 500; color: var(--ink-black);
 line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-#playlistSongsBox .song-row.playing .song-title {
-color: var(--ink-black);
+#playlistSongsBox .song-row.playing .song-title,
+#favSongsBox .song-row.playing .song-title {
+color: var(--sound-wave-color, #C6613F);
 font-weight: 600;
 }
 #playlistSongsBox .song-meta-line, #favSongsBox .song-meta-line {
@@ -4153,13 +4174,13 @@ display: flex; align-items: center; gap: 6px;
 .song-quality-tag {
 font-size: 9.5px; font-weight: 500; line-height: 1;
 padding: 1px 4.5px; border-radius: 3px;
-color: var(--brand-terracotta, #C6613F);
-border: 1px solid rgba(198, 97, 63, 0.45);
+color: var(--brand-blue, #C6613F);
+border: 1px solid var(--brand-blue-line, rgba(198, 97, 63, 0.45));
 background: transparent;
 flex-shrink: 0; display: inline-block;
 }
 body.night .song-quality-tag {
-color: #D47B5A; border-color: rgba(212, 123, 90, 0.5);
+color: var(--brand-blue, #C6613F); border-color: var(--brand-blue-line, rgba(198, 97, 63, 0.5));
 background: transparent;
 }
 #playlistSongsBox .song-artist, #favSongsBox .song-artist {
@@ -5002,7 +5023,7 @@ pointer-events: auto;
 width: 300px;
 max-width: calc(100% - 32px);
 margin: 0 auto;
-background: #F9F9F7;
+background: var(--card-bg, #F9F9F7);
 border-radius: 12px;
 padding: 16px 0 8px 0;
 box-sizing: border-box;
@@ -5025,7 +5046,7 @@ transform: scale(1);
 opacity: 1;
 }
 body.night .color-modal-card {
-background: #151515;
+background: var(--card-bg, #151515);
 box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08), 0 12px 28px rgba(0, 0, 0, 0.24);
 }
 .color-modal-title {
@@ -5035,12 +5056,12 @@ font-size: 16px;
 font-weight: 600;
 line-height: 24px;
 letter-spacing: 0;
-color: #131313;
+color: var(--ink-black);
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
 body.night .color-modal-title {
-color: #F9F9F7;
+color: var(--ink-black);
 }
 .color-modal-title + .color-option-row,
 .color-modal-title + ul,
@@ -5076,7 +5097,7 @@ font-size: 17px;
 font-weight: 400;
 line-height: 24px;
 letter-spacing: 0;
-color: #131313;
+color: var(--ink-black);
 text-align: left;
 cursor: pointer;
 box-sizing: border-box;
@@ -5089,7 +5110,7 @@ position: relative;
 overflow: hidden !important;
 }
 body.night .color-option-row {
-color: #F9F9F7;
+color: var(--ink-black);
 }
 .color-option-row:active,
 .color-option-row:hover,
@@ -5156,12 +5177,12 @@ height: 24px;
 display: flex;
 align-items: center;
 justify-content: flex-end;
-color: #184F95;
+color: var(--brand-blue, #C6613F);
 opacity: 0;
 pointer-events: none;
 }
 body.night span.color-option-check {
-color: #6DA7EC;
+color: var(--brand-blue, #C6613F);
 }
 span.color-option-check svg {
 width: 20px;
@@ -5172,24 +5193,24 @@ fill: currentColor;
 svg.color-option-check {
 width: 20px;
 height: 20px;
-color: #184F95 !important;
+color: var(--brand-blue, #C6613F) !important;
 stroke-width: 1.8 !important;
 display: none;
 flex-shrink: 0;
 }
 body.night svg.color-option-check {
-color: #6DA7EC !important;
+color: var(--brand-blue, #C6613F) !important;
 }
 .color-option-row.selected,
 .color-option-row.selected .color-option-left,
 .color-option-row.selected .color-option-left svg {
-color: #184F95 !important;
+color: var(--brand-blue, #C6613F) !important;
 font-weight: 400;
 }
 body.night .color-option-row.selected,
 body.night .color-option-row.selected .color-option-left,
 body.night .color-option-row.selected .color-option-left svg {
-color: #6DA7EC !important;
+color: var(--brand-blue, #C6613F) !important;
 font-weight: 400;
 }
 .color-option-row.selected span.color-option-check {
@@ -5204,15 +5225,15 @@ font-weight: 400;
 color: inherit;
 }
 .color-option-row.selected .pure-theme-name {
-color: #184F95 !important;
+color: var(--brand-blue, #C6613F) !important;
 font-weight: 400;
 }
 body.night .color-option-row.selected .pure-theme-name {
-color: #6DA7EC !important;
+color: var(--brand-blue, #C6613F) !important;
 font-weight: 400;
 }
-.theme-cur-tag { font-size: 12.5px; font-weight: 500; color: #184F95 !important; }
-body.night .theme-cur-tag { color: #6DA7EC !important; }
+.theme-cur-tag { font-size: 12.5px; font-weight: 500; color: var(--brand-blue, #C6613F) !important; }
+body.night .theme-cur-tag { color: var(--brand-blue, #C6613F) !important; }
 /* ================== 设置页卡片水墨温润触控（古风典雅、零阴影、无杂色微墨呼吸） ================== */
 .settings-item-row {
 position: relative;
@@ -5249,7 +5270,7 @@ position: absolute; left: 50%; transform: translateX(-50%);
 font-size: 16.5px; font-weight: 600; color: var(--ink-black); pointer-events: none;
 }
 .edit-save-capsule-btn {
-background: var(--brand-blue); color: #FFFFFF; border: none; font-size: 12px;
+background: var(--brand-blue); color: var(--brand-on-accent, #FFFFFF); border: none; font-size: 12px;
 font-weight: 500; padding: 3.5px 12px; border-radius: 12px; cursor: pointer;
 transition: opacity 0.15s, background-color 0.15s; z-index: 2;
 }
@@ -6081,15 +6102,18 @@ pointer-events: auto;
 .view-comment-full .sc-comment-header {
 background: var(--bg-page, #F5F5F2) !important;
 flex-shrink: 0;
+/* 与主界面侧边栏菜单键完全同一套几何：左右 16px 内边距 + 34px 圆形按钮 -10px 外扩 */
+padding: 0 16px !important;
+grid-template-columns: 34px 1fr 34px !important;
 }
 body.night .view-comment-full .sc-comment-header {
 background: #141413 !important;
 }
 .view-comment-full .sc-comment-header .nav-btn {
-width: 40px !important;
-height: 40px !important;
-min-width: 40px !important;
-min-height: 40px !important;
+width: 34px !important;
+height: 34px !important;
+min-width: 34px !important;
+min-height: 34px !important;
 padding: 0 !important;
 border-radius: 50% !important;
 position: relative;
@@ -6111,12 +6135,12 @@ transform: none !important;
 }
 .view-comment-full .sc-comment-header .nav-btn.fine-back {
 justify-self: start;
-margin: auto auto auto 4px;
+margin: 0 0 0 -10px;
 }
 .view-comment-full .sc-comment-header .nav-btn.fine-back svg {
-width: 22px !important;
-height: 22px !important;
-stroke-width: 1.4 !important;
+width: 20px !important;
+height: 20px !important;
+stroke-width: 1.45 !important;
 }
 .view-comment-full .sc-comment-header .nav-title {
 text-align: center;
@@ -6130,11 +6154,11 @@ color: #FAF9F5;
 }
 .view-comment-full .sc-comment-header .comment-sort-icon-btn {
 justify-self: end;
-margin: auto 4px auto auto;
+margin: 0 -10px 0 0;
 }
 .view-comment-full .sc-comment-header .comment-sort-icon-btn svg {
-width: 22px !important;
-height: 22px !important;
+width: 20px !important;
+height: 20px !important;
 stroke-width: 1.45 !important;
 }
 /* 滚动容器 */
@@ -6595,11 +6619,11 @@ pointer-events: none;
 }
 .comment-inline-send.has-text {
 background: var(--brand-terracotta, #D97757);
-color: #FFFFFF;
+color: var(--brand-on-accent, #FFFFFF);
 }
 body.night .comment-inline-send.has-text {
 background: var(--brand-terracotta, #D97757);
-color: #FFFFFF;
+color: var(--brand-on-accent, #FFFFFF);
 }
 /* ================== 11. 弹窗与抽屉（严格分层体系：操作菜单置于抽屉之上，避免层级遮挡） ================== */
 .playlist-drawer-backdrop {
@@ -7485,11 +7509,11 @@ body.night .drawer-song-index-col {
 color: #63625C !important;
 }
 .drawer-song-row.playing .drawer-song-index-col {
-color: var(--brand-red, #BA3B36) !important;
+color: var(--sound-wave-color, #C6613F) !important;
 font-weight: 600 !important;
 }
 body.night .drawer-song-row.playing .drawer-song-index-col {
-color: #E06C66 !important;
+color: var(--sound-wave-color, #C6613F) !important;
 }
 .drawer-song-text-wrap {
 flex: 1 1 auto !important;
@@ -7529,12 +7553,12 @@ min-width: 0 !important;
 .drawer-song-row.playing .drawer-song-divider,
 .drawer-song-row.playing .drawer-song-artist {
 font-weight: 500 !important;
-color: var(--brand-red, #BA3B36) !important;
+color: var(--sound-wave-color, #C6613F) !important;
 }
 body.night .drawer-song-row.playing .drawer-song-title,
 body.night .drawer-song-row.playing .drawer-song-divider,
 body.night .drawer-song-row.playing .drawer-song-artist {
-color: #E06C66 !important;
+color: var(--sound-wave-color, #C6613F) !important;
 }
 .drawer-playing-bars {
 display: inline-flex !important;
@@ -7549,14 +7573,14 @@ flex-shrink: 0 !important;
 .drawer-playing-bars .bar {
 width: 2px !important;
 height: 12px !important;
-background: var(--brand-red, #BA3B36) !important;
+background: var(--sound-wave-color, #C6613F) !important;
 border-radius: 1px !important;
 transform-origin: bottom !important;
 will-change: transform !important;
 display: block !important;
 }
 body.night .drawer-playing-bars .bar {
-background: #E06C66 !important;
+background: var(--sound-wave-color, #C6613F) !important;
 }
 .drawer-playing-bars .bar-1,
 .drawer-playing-bars .bar:nth-child(1) {
@@ -7854,11 +7878,11 @@ body.night .playlist-items .song-row.playing {
 background: transparent !important;
 }
 .playlist-items .song-row.playing .song-title {
-color: #C6613F !important;
+color: var(--sound-wave-color, #C6613F) !important;
 font-weight: 600 !important;
 }
 body.night .playlist-items .song-row.playing .song-title {
-color: #C6613F !important;
+color: var(--sound-wave-color, #C6613F) !important;
 font-weight: 600 !important;
 }
 .add-clean-icon {
@@ -7980,7 +8004,7 @@ flex-shrink: 0 !important;
 .choose-checkbox svg {
 width: 13px !important;
 height: 13px !important;
-stroke: #FFFFFF !important;
+stroke: var(--brand-on-accent, #FFFFFF) !important;
 opacity: 0;
 transform: scale(0.6);
 transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
@@ -8280,10 +8304,10 @@ pointer-events: auto;
 .voice-central-modal-card {
 width: 100%;
 max-width: 326px;
-background: #FFFFFF !important;
+background: var(--card-bg, #FFFFFF) !important;
 border-radius: 12px !important;
 box-shadow: 0 16px 40px -8px rgba(24, 26, 28, 0.18), 0 2px 10px rgba(24, 26, 28, 0.06);
-border: 1px solid rgba(24, 26, 28, 0.06);
+border: 1px solid var(--card-border, rgba(24, 26, 28, 0.06));
 overflow: hidden;
 display: flex;
 flex-direction: column;
@@ -8299,8 +8323,8 @@ transform: scale(1) translateZ(0);
 opacity: 1;
 }
 body.night .voice-central-modal-card {
-background: #1E1E1C !important;
-border: 1px solid rgba(255, 255, 255, 0.08) !important;
+background: var(--card-bg, #1E1E1C) !important;
+border: 1px solid var(--card-border, rgba(255, 255, 255, 0.08)) !important;
 box-shadow: 0 20px 48px rgba(0, 0, 0, 0.7);
 }
 .voice-modal-title {
@@ -8428,9 +8452,9 @@ background-color: #4D4C48 !important;
 }
 .voice-modal-btn-primary.ready,
 .voice-modal-btn-primary.modified {
-background: var(--dark-cold-btn, #161718) !important;
-border: 1.15px solid var(--dark-cold-btn, #161718) !important;
-color: #FFFFFF !important;
+background: var(--brand-blue, #161718) !important;
+border: 1.15px solid var(--brand-blue, #161718) !important;
+color: var(--brand-on-accent, #FFFFFF) !important;
 font-weight: 550;
 cursor: pointer;
 }
@@ -8441,9 +8465,9 @@ opacity: 0.88 !important;
 }
 body.night .voice-modal-btn-primary.ready,
 body.night .voice-modal-btn-primary.modified {
-background: #FAF9F5 !important;
-border-color: #FAF9F5 !important;
-color: #141413 !important;
+background: var(--brand-blue, #FAF9F5) !important;
+border-color: var(--brand-blue, #FAF9F5) !important;
+color: var(--brand-on-accent, #141413) !important;
 }
 /* ================== 12. 全屏搜索页面（搜索视图） ================== */
 .view-search-full {
@@ -8623,7 +8647,7 @@ opacity: 1; pointer-events: auto;
 }
 #customApiModal { z-index: 100000 !important; }
 .modern-dialog-card, .config-modal-card {
-width: calc(100% - 40px); max-width: 420px; background: #FFFFFF; border-radius: 16px;
+width: calc(100% - 40px); max-width: 420px; background: var(--card-bg, #FFFFFF); border-radius: 16px;
 padding: 24px 24px 20px; display: flex; flex-direction: column; gap: 8px;
 box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.08); border: none;
 transform: scale(0.92);
@@ -8638,7 +8662,7 @@ transform: scale(1);
 opacity: 1;
 }
 body.night .modern-dialog-card, body.night .config-modal-card {
-background: #20201F; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+background: var(--card-bg, #20201F); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
 }
 .modern-dialog-title, .config-modal-title {
 font-size: 20px; font-weight: 600; color: var(--ink-black); line-height: 1.3; letter-spacing: -0.3px;
@@ -8669,7 +8693,7 @@ body.night .modern-pill-danger {
 background: #E34948 !important; color: #FFFFFF !important; border: none !important;
 }
 .modern-pill-primary {
-background: var(--brand-blue, #C6613F) !important; color: #FFFFFF !important; border: none !important;
+background: var(--brand-blue, #C6613F) !important; color: var(--brand-on-accent, #FFFFFF) !important; border: none !important;
 }
 /* 全站极简纯文字横线输入框（无圆形外框、纯文字底、单条底横线） */
 .config-input-box {
@@ -8782,9 +8806,11 @@ body.apk-mode .listen-header-bar:not(.mine-cloud-top-bar) {
 height: auto !important;
 min-height: 52px !important;
 padding: calc(var(--safe-top, 38px) + 12px) 16px 2px !important;
-background: var(--bg-page) !important;
-position: relative !important;
-z-index: 12 !important;
+position: absolute !important;
+top: 0 !important;
+left: 0 !important;
+right: 0 !important;
+z-index: 50 !important;
 }
 body.apk-mode .xianyin-bottom-chrome {
 position: absolute !important;
@@ -8977,9 +9003,11 @@ background: var(--bg-page) !important;
 height: auto !important;
 min-height: 52px !important;
 padding: calc(var(--safe-top, 38px) + 12px) 16px 2px !important;
-background: var(--bg-page) !important;
-position: relative !important;
-z-index: 12 !important;
+position: absolute !important;
+top: 0 !important;
+left: 0 !important;
+right: 0 !important;
+z-index: 50 !important;
 }
 .mine-cloud-top-bar.listen-header-bar,
 body.apk-mode .mine-cloud-top-bar.listen-header-bar {
@@ -9159,28 +9187,15 @@ background: var(--bg-page) !important;
 padding-top: calc(var(--safe-top, 38px) + 52px) !important;
 padding-bottom: calc(122px + var(--safe-bottom, 0px)) !important;
 }
-/* 首页与我的页面 Header 永久保持完全通透，绝不在切 Tab 瞬间赋加或撤销任何背景色，物理级彻底杜绝闪白 */
-body.on-home-view .listen-header-bar,
-body.apk-mode.on-home-view .listen-header-bar,
-body.home-on-fav .listen-header-bar,
-body.apk-mode.home-on-fav .listen-header-bar,
-body.on-mine-view .listen-header-bar,
-body.apk-mode.on-mine-view .listen-header-bar,
-body.delay-mini-player .listen-header-bar {
-background: transparent !important;
-}
+/* 首页/我的/乐库/歌单广场的顶栏底色统一由文末磨砂玻璃层接管（心选除外，见下） */
 /* 心选状态下 Header 及任何状态绝对保持 100% 完全透明，严禁任何实体背景 */
 body.home-on-fav .listen-header-bar,
 body.apk-mode.home-on-fav .listen-header-bar,
 body.home-on-fav .listen-header-bar.header-scrolled {
 background: transparent !important;
 }
-/* 仅在发现页实际向上滚动列表浏览卡片时，才柔和叠加上宣纸背景遮盖滚入的卡片 */
-body.on-home-view:not(.home-on-fav) .listen-header-bar.header-scrolled,
-body.apk-mode.on-home-view:not(.home-on-fav) .listen-header-bar.header-scrolled {
-background: var(--bg-page) !important;
-transition: background-color 0.2s ease !important;
-}
+/* 注意：发现页滚动时不再给顶栏补实底，统一交给文末的磨砂玻璃层处理，
+否则高优先级的实色背景会把磨砂彻底盖死（滚动后完全不透的根因） */
 /* 顶栏图标与文字 0.28s 平滑同步过渡，绝不分步跳动 */
 .listen-header-bar .header-menu-btn.icon-btn,
 .listen-header-bar .header-search-btn.icon-btn,
@@ -9261,6 +9276,45 @@ will-change: transform, opacity;
 body:not(.home-on-fav):not(.delay-mini-player) .mini-player-float {
 position: relative;
 z-index: 2;
+}
+/* ================= 全站顶部栏统一磨砂玻璃（首页/歌单/乐库/我的完全同一套） ================= */
+/* 顶栏统一悬浮于内容之上：列表上滑从磨砂层下穿过，绝不再各自为政 */
+body .listen-header-bar,
+body.apk-mode .listen-header-bar {
+position: absolute !important;
+top: 0 !important;
+left: 0 !important;
+right: 0 !important;
+z-index: 50 !important;
+box-sizing: border-box !important;
+}
+/* 磨砂底色只声明一次，滚动时仅切换透明度变量：
+避免两条高优先级规则互相压制，导致滚动后磨砂被实底盖死 */
+body .listen-header-bar {
+background: rgba(var(--bg-page-rgb, 245, 245, 242), var(--header-glass-alpha, 0.72)) !important;
+-webkit-backdrop-filter: blur(20px) saturate(180%);
+backdrop-filter: blur(20px) saturate(180%);
+transition: background-color 0.22s ease !important;
+}
+/* 内容上滑时磨砂略微加深一点点，保证图标与标题依旧清晰可读，但绝不失去通透感 */
+body .listen-header-bar.header-scrolled {
+--header-glass-alpha: 0.76;
+}
+/* 心选（深色沉浸）页顶栏保持完全通透，图标反白，不做磨砂 */
+body.home-on-fav .listen-header-bar,
+body.apk-mode.home-on-fav .listen-header-bar,
+body.on-home-view.home-on-fav .listen-header-bar {
+background: transparent !important;
+-webkit-backdrop-filter: none !important;
+backdrop-filter: none !important;
+}
+/* 歌单广场与乐库同样改为顶栏悬浮：列表从顶栏下方穿过并被磨砂虚化 */
+#panePlaylistSquare .square-grid-scroll,
+body.on-mine-view #panePlaylistSquare .square-grid-scroll {
+padding-top: calc(var(--safe-top, 38px) + 52px) !important;
+}
+#paneLibrary .song-list-panel {
+padding-top: calc(var(--safe-top, 38px) + 52px) !important;
 }
 
 </style>
@@ -11893,7 +11947,7 @@ const OTHER_AVATAR_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="
 const APP_CONFIG = {
   name: '灵犀音乐',
   version: '2.6.8',
-  build: '2026.11.21',
+  build: '2026.11.22',
   codename: 'Pure Sound'
 };
 
@@ -11918,6 +11972,57 @@ function isLowResCoverUrl(url) {
   const paramMatch = trimmed.match(/[?&]param=(\d+)y(\d+)/i);
   if (paramMatch && (Number(paramMatch[1]) < 500 || Number(paramMatch[2]) < 500)) return true;
   return false;
+}
+
+/* 列表缩略图专用：按显示尺寸取合适分辨率，避免几十张 800px 大图同时解码导致后段封面集体空白 */
+function resolveThumbCoverUrl(url, size) {
+  const normalized = normalizeHighResCoverUrl(url || '');
+  if (!normalized) return '';
+  const px = Math.max(80, Math.min(800, Number(size) || 200));
+  if (!/music\.126\.net/i.test(normalized)) return normalized;
+  if (!/[?&]param=\d+y\d+/i.test(normalized)) {
+    return normalized + (normalized.includes('?') ? '&' : '?') + `param=${px}y${px}`;
+  }
+  return normalized.replace(/([?&]param=)(\d+)y(\d+)/i, (m, prefix, w, h) => {
+    if (Number(w) <= px && Number(h) <= px) return m;
+    return `${prefix}${px}y${px}`;
+  });
+}
+
+/* 兜底图地址：injahow 图床的 netease 与 tencent 通道均已实测失效（302 到 404 空图），
+   继续使用只会产生破图，故统一不再提供，封面一律由数据层批量补全后渲染 */
+function buildCoverFallbackUrl(song) {
+  return '';
+}
+
+/* 封面加载失败三级降级：缩略图 -> 原始大图 -> 低清兜底 -> 占位音符 */
+function handleCoverImgFallback(img) {
+  if (!img) return;
+  try {
+    const stage = Number(img.getAttribute('data-cover-stage') || '0');
+    const origin = img.getAttribute('data-cover-origin') || '';
+    const fb = img.getAttribute('data-cover-fb') || '';
+    const cur = img.getAttribute('src') || '';
+    if (stage < 1 && origin && cur !== origin) {
+      img.setAttribute('data-cover-stage', '1');
+      img.src = origin;
+      return;
+    }
+    if (stage < 2 && fb && cur !== fb) {
+      img.setAttribute('data-cover-stage', '2');
+      img.src = fb;
+      return;
+    }
+  } catch (e) {}
+  img.style.display = 'none';
+  if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex';
+}
+
+function resetCoverImgState(img, url) {
+  if (!img) return;
+  img.setAttribute('data-cover-stage', '0');
+  img.setAttribute('data-cover-origin', url || '');
+  img.style.display = '';
 }
 
 /* ================== 设置页主页面切换（发现 vs 乐库） ================== */
@@ -14022,20 +14127,234 @@ async function batchFillNetEaseCovers(songList) {
 
     const stillMissing = chunk.filter(s => isLowResCoverUrl(s.cover) && s.pic_id && /^\d+$/.test(String(s.pic_id)));
     if (stillMissing.length > 0) {
-      await Promise.all(stillMissing.map(async s => {
-        try {
-          const gdRes = await universalFetch(`https://music-api.gdstudio.xyz/api.php?types=pic&id=${s.pic_id}&source=netease&size=800`, { timeout: 2500 });
-          if (gdRes.ok) {
-            const gdData = await gdRes.json();
-            if (gdData && gdData.url && gdData.url.startsWith('http')) {
-              s.cover = normalizeHighResCoverUrl(gdData.url);
-              updateSongRowCover(s);
+      // 限制并发为 4，避免一次性并发几十个图源请求被限流导致后半段封面全部补全失败
+      for (let j = 0; j < stillMissing.length; j += 4) {
+        const wave = stillMissing.slice(j, j + 4);
+        await Promise.all(wave.map(async s => {
+          try {
+            const gdRes = await universalFetch(`https://music-api.gdstudio.xyz/api.php?types=pic&id=${s.pic_id}&source=netease&size=800`, { timeout: 2500 });
+            if (gdRes.ok) {
+              const gdData = await gdRes.json();
+              if (gdData && gdData.url && gdData.url.startsWith('http')) {
+                s.cover = normalizeHighResCoverUrl(gdData.url);
+                updateSongRowCover(s);
+              }
             }
-          }
-        } catch(e) {}
-      }));
+          } catch(e) {}
+        }));
+      }
     }
   }
+}
+
+// 网易封面数据层补全：搜索接口只回 pic_id 不回图片地址，必须在渲染前批量换取真实封面，
+// 否则发现页首屏会出现大片无图（这也是此前只有前几张有封面的根本原因）
+function getSongNeteaseId(song) {
+  if (!song) return '';
+  return String(
+    song.url_id || song.onlineId ||
+    (song.id ? String(song.id).replace('online_', '').replace('init_', '') : '') || ''
+  ).trim();
+}
+
+/* 封面补全调度器：同一时间窗内的所有请求合并成一次接口调用。
+   历史问题：曾用全局串行队列逐个等接口返回，发现页 6 路并发搜索会排成 6 次串行请求，
+   排在后面的任务还没发出去就到了截止时间，直接 break，于是后半段歌曲永久没有封面；
+   同时把整体刷新拖过 4.5s 超时线，表现就是「等很久才出新歌，还只出一部分封面」。
+   现在改为：窗口内所有 id 去重合并 -> 50 首一批 -> 最多 3 批并发，总耗时稳定在一次请求量级。 */
+const COVER_BATCH_SIZE = 50;
+const COVER_BATCH_CONCURRENCY = 3;
+let coverAggTimer = null;
+let coverAggWaiters = [];
+
+function requestNeteaseCoverMapShared(ids) {
+  const uniq = [];
+  const seen = new Set();
+  (ids || []).forEach(raw => {
+    const id = String(raw || '').trim();
+    if (!/^\d+$/.test(id) || seen.has(id)) return;
+    seen.add(id);
+    uniq.push(id);
+  });
+  if (uniq.length === 0) return Promise.resolve(new Map());
+
+  return new Promise(resolve => {
+    let settled = false;
+    const done = (m) => {
+      if (settled) return;
+      settled = true;
+      resolve(m || new Map());
+    };
+    coverAggWaiters.push({ ids: uniq, resolve: done });
+    if (!coverAggTimer) {
+      coverAggTimer = setTimeout(flushCoverAggregator, 18);
+    }
+    // 兜底：底层桥/网络任何一环丢回调都不允许把上层刷新永久挂住
+    setTimeout(() => done(new Map()), 4200);
+  });
+}
+
+async function flushCoverAggregator() {
+  coverAggTimer = null;
+  const waiters = coverAggWaiters;
+  coverAggWaiters = [];
+  if (waiters.length === 0) return;
+
+  const mergedMap = new Map();
+  try {
+    const allIds = [];
+    const seen = new Set();
+    waiters.forEach(w => {
+      w.ids.forEach(id => {
+        if (seen.has(id)) return;
+        seen.add(id);
+        allIds.push(id);
+      });
+    });
+
+    const batches = [];
+    for (let i = 0; i < allIds.length; i += COVER_BATCH_SIZE) {
+      batches.push(allIds.slice(i, i + COVER_BATCH_SIZE));
+    }
+
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < batches.length) {
+        const batch = batches[cursor++];
+        try {
+          const part = await fetchNeteaseCoverMap(batch, 2600);
+          part.forEach((v, k) => mergedMap.set(k, v));
+        } catch (e) {}
+      }
+    };
+    const workerCount = Math.min(COVER_BATCH_CONCURRENCY, batches.length);
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  } catch (e) {
+    // 任何异常都不能让等待方永远挂着
+  } finally {
+    waiters.forEach(w => {
+      const sub = new Map();
+      try {
+        w.ids.forEach(id => {
+          if (mergedMap.has(id)) sub.set(id, mergedMap.get(id));
+        });
+      } catch (e) {}
+      try { w.resolve(sub); } catch (e) {}
+    });
+  }
+}
+
+async function fetchNeteaseCoverMap(ids, timeoutMs) {
+  const cleanIds = ids
+    .map(id => String(id || '').trim())
+    .filter(id => /^\d+$/.test(id))
+    .map(Number)
+    .filter(id => id > 0);
+  if (cleanIds.length === 0) return new Map();
+
+  const idsParam = '%5B' + cleanIds.join('%2C') + '%5D';
+  const url = `https://music.163.com/api/song/detail/?ids=${idsParam}`;
+  const res = await universalFetch(url, { timeout: Math.max(900, timeoutMs || 2500) });
+  if (!res.ok) return new Map();
+
+  const data = await res.json();
+  const map = new Map();
+  (data && data.songs || []).forEach(item => {
+    if (item && item.id && item.album && item.album.picUrl) {
+      map.set(String(item.id), {
+        cover: normalizeHighResCoverUrl(item.album.picUrl),
+        picId: item.album.picId ? String(item.album.picId) : ''
+      });
+    }
+  });
+  return map;
+}
+
+// 返回本次实际补到封面的歌曲数量；失败静默，不阻塞主流程
+const neteaseCoverMemCache = new Map();
+
+function rememberNeteaseCover(id, cover) {
+  if (!id || !cover) return;
+  if (neteaseCoverMemCache.size > 800) {
+    const firstKey = neteaseCoverMemCache.keys().next().value;
+    neteaseCoverMemCache.delete(firstKey);
+  }
+  neteaseCoverMemCache.set(String(id), cover);
+}
+
+async function hydrateNeteaseSongCovers(songList, opts = {}) {
+  if (!Array.isArray(songList) || songList.length === 0) return 0;
+
+  // 进程内封面缓存优先命中，避免反复刷新时重复请求官方详情接口
+  songList.forEach(s => {
+    if (!s) return;
+    const sid = getSongNeteaseId(s);
+    if (sid && neteaseCoverMemCache.has(sid) && isLowResCoverUrl(s.cover)) {
+      s.cover = neteaseCoverMemCache.get(sid);
+    }
+  });
+
+  const targets = songList.filter(s => {
+    if (!s) return false;
+    const isNetease = !s.source || s.source === 'netease';
+    if (!isNetease) return false;
+    if (!/^\d+$/.test(getSongNeteaseId(s))) return false;
+    return isLowResCoverUrl(s.cover);
+  });
+  if (targets.length === 0) return 0;
+
+  // 同一 id 可能对应多条记录（多分区/多批次），统一归组后一起回填
+  const idToSongs = new Map();
+  targets.forEach(s => {
+    const sid = getSongNeteaseId(s);
+    if (!idToSongs.has(sid)) idToSongs.set(sid, []);
+    idToSongs.get(sid).push(s);
+  });
+
+  let filled = 0;
+  let coverMap = new Map();
+  try {
+    coverMap = await requestNeteaseCoverMapShared(Array.from(idToSongs.keys()));
+  } catch (e) {
+    coverMap = new Map();
+  }
+
+  coverMap.forEach((info, sid) => {
+    if (!info || !info.cover) return;
+    const group = idToSongs.get(sid) || [];
+    group.forEach(s => {
+      s.cover = info.cover;
+      if (info.picId) s.pic_id = info.picId;
+      filled++;
+    });
+    rememberNeteaseCover(sid, info.cover);
+  });
+
+  // 官方详情接口仍未给出的，用 pic_id 走图源接口补齐（限 24 首，4 路并发，独立预算不挤占主链路）
+  const stillMissing = targets
+    .filter(s => isLowResCoverUrl(s.cover) && /^\d+$/.test(String(s.pic_id || '')))
+    .slice(0, 24);
+
+  for (let i = 0; i < stillMissing.length; i += 4) {
+    await Promise.all(stillMissing.slice(i, i + 4).map(async s => {
+      try {
+        const picId = String(s.pic_id);
+        const r = await universalFetch(
+          `https://music-api.gdstudio.xyz/api.php?types=pic&id=${picId}&source=netease&size=800`,
+          { timeout: 1900 }
+        );
+        if (!r.ok) return;
+        const d = await r.json();
+        if (d && typeof d.url === 'string' && d.url.startsWith('http')) {
+          s.cover = normalizeHighResCoverUrl(d.url);
+          rememberNeteaseCover(getSongNeteaseId(s), s.cover);
+          filled++;
+        }
+      } catch (e) {}
+    }));
+  }
+
+  return filled;
 }
 
 // 多源高可用全网音乐检索服务（智能级联：用户自建API -> Meting官方云源 -> 多平台备用源，全异步无阻塞）
@@ -14145,6 +14464,13 @@ async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = 
       });
 
       if (normalized.length > 0) {
+        // 关键：先把封面补齐再返回，保证发现页与搜索页首屏拿到数据时就有完整封面。
+        // 合并调度后 6 路并发搜索共享同一批请求，通常 200~400ms 即可返回；
+        // 再加 1500ms 硬上限，接口异常时也不会拖死刷新（超时后补全仍在后台继续回填）。
+        await Promise.race([
+          hydrateNeteaseSongCovers(normalized, { timeout: 2000 }).catch(() => {}),
+          new Promise(resolve => setTimeout(resolve, 1500))
+        ]);
         // 后台异步自动补充网易原生高清封面
         batchFillNetEaseCovers(normalized);
         if (searchResultCache.size > 50) {
@@ -16666,10 +16992,18 @@ function isQualityMusic(song, allowEnglish = true) {
 
 let discoverRefreshSeq = 0;
 
-async function refreshRecommendations(showToast = false, triggerBtn = null) {
-  if (!showToast && isDiscoverLoading) return;
+async function refreshRecommendations(showToast = false, triggerBtn = null, opts = {}) {
+  const isPullRefresh = !!(opts && opts.pull);
+  const force = isPullRefresh || !!(opts && opts.force);
+  // 下拉刷新必须「有响应」：即使上一轮还在跑也立刻抢占重开，
+  // 否则 isDiscoverLoading 会让函数在第一行就 return，动画瞬间收回、看起来像没生效
+  if (!showToast && isDiscoverLoading && !force) return;
   const mySeq = ++discoverRefreshSeq;
   isDiscoverLoading = true;
+  // 看门狗：任何未预料的挂起都不允许把刷新状态永久锁死（锁死等于下拉和上滑全部失灵）
+  const loadingWatchdog = setTimeout(() => {
+    if (mySeq === discoverRefreshSeq) isDiscoverLoading = false;
+  }, 9000);
   const startTs = Date.now();
   const activeBtn = triggerBtn || document.querySelector('#discoverSectionsContainer .discover-refresh-batch-btn');
   const songListEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
@@ -16678,7 +17012,7 @@ async function refreshRecommendations(showToast = false, triggerBtn = null) {
     const lbl = activeBtn.querySelector('.discover-refresh-label');
     if (lbl) lbl.textContent = '刷新中';
   }
-  if (showToast && songListEl) {
+  if ((showToast || isPullRefresh) && songListEl) {
     songListEl.classList.add('is-refreshing');
   }
   const container = document.getElementById('discoverSectionsContainer');
@@ -16879,9 +17213,20 @@ async function refreshRecommendations(showToast = false, triggerBtn = null) {
       const fallbackKws = userListensEnglish
         ? ['经典流行', '热门金曲', '悠扬旋律', '宝藏好歌', '流行榜单']
         : ['国风雅韵', '经典华语', '深情好歌', '诗意古风', '清欢民谣'];
+      // 兜底补歌单独设总预算，避免极端网络下把刷新拖到十几秒（用户会以为卡死）
+      const fallbackDeadline = Date.now() + 2200;
       for (const fbKw of fallbackKws) {
         if (merged.length >= 18) break;
-        const fallbackList = await requestOnlineSearch(fbKw, 25, Math.floor(Math.random() * 3) + 1, true);
+        if (Date.now() > fallbackDeadline) break;
+        let fallbackList = [];
+        try {
+          fallbackList = await Promise.race([
+            requestOnlineSearch(fbKw, 25, Math.floor(Math.random() * 3) + 1, true),
+            new Promise(resolve => setTimeout(() => resolve([]), Math.max(700, fallbackDeadline - Date.now())))
+          ]);
+        } catch (e) {
+          fallbackList = [];
+        }
         if (Array.isArray(fallbackList)) {
           for (const fbSong of fallbackList) {
             const rawTitle = fbSong.name || fbSong.title || '';
@@ -16947,8 +17292,8 @@ async function refreshRecommendations(showToast = false, triggerBtn = null) {
       });
     });
 
-    // 先极速出列表，高清封面后台异步补齐热更新，不卡首屏渲染
-    batchFillNetEaseCovers(currentDiscoverSongs).then(() => {
+    // 渲染后再补一轮（缓存命中即时返回，未命中的才发请求），确保极端网络下也能回填封面
+    hydrateNeteaseSongCovers(currentDiscoverSongs, { timeout: 3200 }).then(() => {
       if (mySeq === discoverRefreshSeq) patchDiscoverRenderedCovers(currentDiscoverSongs);
     }).catch(() => {});
     // 同步在后台预热缓冲池，确保下滑一路丝滑
@@ -16976,10 +17321,22 @@ async function refreshRecommendations(showToast = false, triggerBtn = null) {
 
     if (mySeq !== discoverRefreshSeq) return;
     renderDiscoverPane();
+
+    // 刷新后回到顶部：用户若停在旧内容中间，新歌换掉了也看不见，会误以为「没反应」
+    const discoverPane = document.getElementById('paneDiscover');
+    const discoverVisible = (typeof currentHomeTab === 'undefined') || currentHomeTab === 'discover';
+    if (discoverPane && discoverVisible && discoverPane.scrollTop > 0) {
+      if (typeof discoverPane.scrollTo === 'function') {
+        discoverPane.scrollTo({ top: 0, behavior: 'auto' });
+      } else {
+        discoverPane.scrollTop = 0;
+      }
+    }
   } catch (err) {
     if (mySeq !== discoverRefreshSeq) return;
     console.warn('推荐生成异常:', err);
   } finally {
+    clearTimeout(loadingWatchdog);
     if (mySeq === discoverRefreshSeq) {
       isDiscoverLoading = false;
       document.querySelectorAll('#discoverSectionsContainer .discover-refresh-batch-btn.is-loading').forEach(btn => {
@@ -17067,7 +17424,9 @@ function buildDiscoverSpotlightSectionHtml(sec, secIdx, curPlayingSong) {
       <div class="discover-spotlight-scroll ${hasMulti ? 'has-multi' : ''}">
         ${cards.map((chunkSongs, cardIdx) => {
           const leadSong = chunkSongs.find(s => s && (s.cover || s.pic)) || chunkSongs[0];
-          const leadCover = normalizeHighResCoverUrl((leadSong && (leadSong.cover || leadSong.pic)) || '');
+          const leadFullCover = normalizeHighResCoverUrl((leadSong && (leadSong.cover || leadSong.pic)) || '');
+          const leadCover = resolveThumbCoverUrl(leadFullCover, 420) || buildCoverFallbackUrl(leadSong);
+          const leadCoverFallback = buildCoverFallbackUrl(leadSong);
           const genreTag = typeof extractGenreTagForSection === 'function'
             ? extractGenreTagForSection(chunkSongs, cardIdx === 0 ? [] : [extractGenreTagForSection(cards[0], [])])
             : '精选';
@@ -17080,7 +17439,7 @@ function buildDiscoverSpotlightSectionHtml(sec, secIdx, curPlayingSong) {
             <div class="discover-spotlight-card">
               <div class="discover-spotlight-cover-wrap" onclick="playDiscoverTrack(${leadGlobalIdx})">
                 ${leadCover ? `
-                  <img src="${leadCover}" class="discover-spotlight-cover" alt="cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <img src="${leadCover}" class="discover-spotlight-cover" alt="cover" loading="lazy" decoding="async" data-cover-stage="0" data-cover-origin="${escapeHtml(leadFullCover || leadCover)}" data-cover-fb="${escapeHtml(leadCoverFallback)}" onerror="handleCoverImgFallback(this)">
                 ` : ''}
                 <div style="display:${leadCover ? 'none' : 'flex'}; width:100%; height:100%; align-items:center; justify-content:center; color:var(--ink-light); background:var(--claude-pill-bg);">
                   <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -17117,14 +17476,16 @@ function buildDiscoverSongRowHtml(song, curPlayingSong) {
   const globalIdx = song._globalIdx;
   const isCurSong = curPlayingSong &&
     (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist));
-  const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
+  const coverFullUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
+  const coverUrl = resolveThumbCoverUrl(coverFullUrl, 200) || buildCoverFallbackUrl(song);
+  const coverFallback = buildCoverFallbackUrl(song);
   const isFav = isDiscoverSongFavorited(song);
 
   return `
     <div class="discover-card-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
       <div class="discover-card-cover-wrap">
         ${coverUrl ? `
-          <img src="${coverUrl}" class="discover-card-cover" alt="cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <img src="${coverUrl}" class="discover-card-cover" alt="cover" loading="lazy" decoding="async" data-cover-stage="0" data-cover-origin="${escapeHtml(coverFullUrl || coverUrl)}" data-cover-fb="${escapeHtml(coverFallback)}" onerror="handleCoverImgFallback(this)">
         ` : ''}
         <div style="display:${coverUrl ? 'none' : 'flex'}; width:100%; height:100%; align-items:center; justify-content:center; color:var(--ink-light); background:var(--claude-pill-bg);">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -17166,7 +17527,10 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
 
 let discoverPrefetchPool = [];
 let isDiscoverPrefetching = false;
+let discoverPrefetchPromise = null;
 let isDiscoverLoadingMore = false;
+let discoverLoadMoreExhaustedAt = 0;
+let discoverLoadMoreEmptyRounds = 0;
 const DISCOVER_MORE_KEYWORDS = [
   '周杰伦', '林俊杰', '陈奕迅', '陶喆', '王菲', '邓紫棋', '薛之谦',
   '毛不易', '许嵩', '李荣浩', '方大同', '孙燕姿', '梁静茹', '林宥嘉',
@@ -17178,28 +17542,29 @@ function patchDiscoverRenderedCovers(songs) {
   const listEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
   if (!listEl) return;
   songs.forEach(song => {
-    const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
-    if (!coverUrl) return;
+    const coverFullUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
+    if (!coverFullUrl) return;
+    const coverUrl = resolveThumbCoverUrl(coverFullUrl, 200);
     const row = listEl.querySelector(`.discover-card-row[data-song-id="${song.id}"]`);
     if (!row) return;
     const wrap = row.querySelector('.discover-card-cover-wrap');
     if (!wrap) return;
     let img = wrap.querySelector('img.discover-card-cover');
     if (img) {
-      if (img.src !== coverUrl) {
+      if ((img.getAttribute('src') || '') !== coverUrl) {
         img.src = coverUrl;
-        img.style.display = '';
-        if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
       }
+      resetCoverImgState(img, coverFullUrl);
+      if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
     } else {
       img = document.createElement('img');
       img.src = coverUrl;
       img.className = 'discover-card-cover';
       img.alt = 'cover';
-      img.onerror = function() {
-        this.style.display = 'none';
-        if (this.nextElementSibling) this.nextElementSibling.style.display = 'flex';
-      };
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.onerror = function() { handleCoverImgFallback(this); };
+      resetCoverImgState(img, coverFullUrl);
       wrap.insertBefore(img, wrap.firstChild);
       if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
     }
@@ -17207,10 +17572,13 @@ function patchDiscoverRenderedCovers(songs) {
 }
 
 async function prefetchDiscoverPoolInBackground() {
-  if (isDiscoverPrefetching) return;
+  // 已有预取在跑时复用同一个 Promise：上滑加载能真正等到结果落地，
+  // 而不是拿到一个立刻 resolve 的空任务、池子还是空、屏幕毫无反应
+  if (discoverPrefetchPromise) return discoverPrefetchPromise;
   if (discoverPrefetchPool.length >= 36) return;
+
   isDiscoverPrefetching = true;
-  try {
+  discoverPrefetchPromise = (async () => {
     const userListensEnglish = checkUserListensToEnglish();
     const shuffled = [...DISCOVER_MORE_KEYWORDS].sort(() => Math.random() - 0.5);
     const pickSeeds = shuffled.slice(0, 2);
@@ -17249,11 +17617,14 @@ async function prefetchDiscoverPoolInBackground() {
       discoverPrefetchPool.push(...added);
       batchFillNetEaseCovers(added).catch(() => {});
     }
-  } catch (err) {
+  })().catch(err => {
     console.warn('发现页后台预取异常:', err);
-  } finally {
+  }).then(() => {
     isDiscoverPrefetching = false;
-  }
+    discoverPrefetchPromise = null;
+  });
+
+  return discoverPrefetchPromise;
 }
 
 function appendDiscoverBatchToDom(batch) {
@@ -17269,13 +17640,20 @@ function appendDiscoverBatchToDom(batch) {
     appendedHtml.push(buildDiscoverSongRowHtml(song, curPlayingSong));
   });
   listEl.insertAdjacentHTML('beforeend', appendedHtml.join(''));
-  batchFillNetEaseCovers(batch).then(() => patchDiscoverRenderedCovers(batch)).catch(() => {});
+  hydrateNeteaseSongCovers(batch, { timeout: 3200 }).then(() => patchDiscoverRenderedCovers(batch)).catch(() => {});
 }
 
 async function loadMoreDiscoverSongs() {
   if (isDiscoverLoadingMore || isDiscoverLoading) return;
   if (!currentDiscoverSongs || currentDiscoverSongs.length === 0) return;
-  if (currentDiscoverSongs.length >= 160) return;
+
+  const maxDiscoverLen = 300;
+  if (currentDiscoverSongs.length >= maxDiscoverLen) {
+    setDiscoverLoadMoreFooterState('exhausted');
+    return;
+  }
+  // 连续两轮都没拉到新歌时先冷静一段时间，避免用户反复上滑把接口打爆
+  if (discoverLoadMoreExhaustedAt && Date.now() - discoverLoadMoreExhaustedAt < 12000) return;
 
   // 优先从内存缓冲池 0ms 秒出，全程无 loading 打断
   if (discoverPrefetchPool.length > 0) {
@@ -17287,26 +17665,48 @@ async function loadMoreDiscoverSongs() {
     return;
   }
 
-  // 缓冲池暂时空了才轻展示底部加载，并立刻拉取一批
+  // 缓冲池空了：立刻亮起底部加载提示，并真正等待这一批网络结果落地
   isDiscoverLoadingMore = true;
-  const footer = document.getElementById('discoverLoadMoreFooter');
-  if (footer) footer.classList.add('is-loading');
+  setDiscoverLoadMoreFooterState('loading');
 
   try {
     await prefetchDiscoverPoolInBackground();
     if (discoverPrefetchPool.length > 0) {
       const batch = discoverPrefetchPool.splice(0, 15);
       appendDiscoverBatchToDom(batch);
+      discoverLoadMoreEmptyRounds = 0;
       if (discoverPrefetchPool.length < 20) {
         prefetchDiscoverPoolInBackground();
+      }
+    } else {
+      discoverLoadMoreEmptyRounds++;
+      if (discoverLoadMoreEmptyRounds >= 2) {
+        discoverLoadMoreExhaustedAt = Date.now();
+        discoverLoadMoreEmptyRounds = 0;
       }
     }
   } finally {
     isDiscoverLoadingMore = false;
-    const f = document.getElementById('discoverLoadMoreFooter');
-    if (f) f.classList.remove('is-loading');
+    const done = currentDiscoverSongs.length >= maxDiscoverLen || !!discoverLoadMoreExhaustedAt;
+    setDiscoverLoadMoreFooterState(done ? 'exhausted' : 'idle');
   }
 }
+
+/* 底部加载状态文案与动效统一入口：idle=上滑加载更多 / loading=加载中 / exhausted=到底了 */
+function setDiscoverLoadMoreFooterState(state) {
+  const footer = document.getElementById('discoverLoadMoreFooter');
+  if (!footer) return;
+  const textEl = footer.querySelector('.discover-load-more-text');
+  const nextState = state || 'idle';
+  footer.classList.toggle('is-loading', nextState === 'loading');
+  footer.classList.toggle('is-exhausted', nextState === 'exhausted');
+  if (textEl) {
+    textEl.textContent = nextState === 'loading'
+      ? '正在加载更多'
+      : (nextState === 'exhausted' ? '已经到底啦，换个关键词探索' : '上滑加载更多');
+  }
+}
+window.setDiscoverLoadMoreFooterState = setDiscoverLoadMoreFooterState;
 
 /* ================== 网易云真实推荐歌单体系（对接官方免加密公开接口） ================== */
 const NETEASE_PLAYLIST_CACHE_KEY = 'lingxi_netease_playlists_cache_v2';
@@ -17703,11 +18103,24 @@ function buildDiscoverPlaylistShelfHtml() {
   `;
 }
 
+let discoverRenderSignature = '';
+
+function buildDiscoverRenderSignature() {
+  const secSig = (currentDiscoverSections || [])
+    .map(sec => (sec && sec.title ? sec.title : '') + ':' + ((sec && sec.songs && sec.songs.length) || 0))
+    .join('|');
+  const songSig = (currentDiscoverSongs || [])
+    .map(s => String((s && (s.id || s.url_id)) || ''))
+    .join(',');
+  return secSig + '#' + songSig;
+}
+
 function renderDiscoverPane() {
   const container = document.getElementById('discoverSectionsContainer');
   if (!container) return;
 
   if (!currentDiscoverSections || currentDiscoverSections.length === 0 || currentDiscoverSongs.length === 0) {
+    discoverRenderSignature = '';
     container.innerHTML = `
       <div style="padding:60px 20px; text-align:center; color:var(--ink-light); font-size:13px; display:flex; flex-direction:column; align-items:center; gap:12px;">
         <span>暂无推荐歌曲，点击下方刷新探索</span>
@@ -17718,6 +18131,18 @@ function renderDiscoverPane() {
     `;
     return;
   }
+
+  // 数据完全一致时绝不重建整块列表：仅做播放态与封面的增量补丁，
+  // 彻底根除切回首页时封面重新加载导致的闪烁与列表多余位移
+  const nextSignature = buildDiscoverRenderSignature();
+  if (nextSignature === discoverRenderSignature && container.querySelector('.discover-sections-wrap')) {
+    updateDiscoverCardPlayingStates();
+    if (typeof patchDiscoverRenderedCovers === 'function') {
+      patchDiscoverRenderedCovers(currentDiscoverSongs);
+    }
+    return;
+  }
+  discoverRenderSignature = nextSignature;
 
   const curPlayingSong = currentPlaybackQueue[currentIndex];
   const unifiedRecommendHtml = buildDiscoverSectionHtml(
@@ -17731,10 +18156,21 @@ function renderDiscoverPane() {
       ${unifiedRecommendHtml}
       <div class="discover-load-more-footer" id="discoverLoadMoreFooter">
         <span class="discover-load-more-spinner" aria-hidden="true"></span>
-        <span>正在加载更多</span>
+        <span class="discover-load-more-text">上滑加载更多</span>
       </div>
     </div>
   `;
+
+  // 刷新出新歌时给列表一个轻盈的入场，避免内容「啪」地整块替换显得没反应
+  const freshList = container.querySelector('.discover-song-list');
+  if (freshList) {
+    freshList.classList.add('discover-list-enter');
+    freshList.addEventListener('animationend', () => {
+      freshList.classList.remove('discover-list-enter');
+    }, { once: true });
+  }
+  discoverLoadMoreExhaustedAt = 0;
+  setDiscoverLoadMoreFooterState('idle');
 }
 
 function updateDiscoverCardPlayingStates() {
@@ -20425,12 +20861,36 @@ function getActiveThemeColorHex() {
   return isNight ? (item.nightColor || item.color) : item.color;
 }
 
+/* 由强调色派生：叠加在强调色之上的前景色（深 / 浅）与柔和描边色 */
+function parseThemeHex(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return { r: 198, g: 97, b: 63 };
+  return {
+    r: parseInt(m[1].slice(0, 2), 16),
+    g: parseInt(m[1].slice(2, 4), 16),
+    b: parseInt(m[1].slice(4, 6), 16)
+  };
+}
+
+function getThemeOnAccent(hex) {
+  const c = parseThemeHex(hex);
+  const lum = (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
+  return lum > 0.62 ? '#141413' : '#FFFFFF';
+}
+
+function getThemeAccentLine(hex, alpha) {
+  const c = parseThemeHex(hex);
+  return `rgba(${c.r}, ${c.g}, ${c.b}, ${alpha})`;
+}
+
 function applyThemeColorStyles() {
   const isNight = document.body.classList.contains('night');
   const item = PRESET_THEME_COLORS.find(c => c.id === currentThemeColorId) || PRESET_THEME_COLORS[0];
   const palette = isNight ? item.night : item.day;
   const activeColor = isNight ? (item.nightColor || item.color) : item.color;
   const activeSoft = isNight ? 'rgba(255, 255, 255, 0.12)' : item.light;
+  const activeLine = getThemeAccentLine(activeColor, isNight ? 0.52 : 0.42);
+  const onAccent = getThemeOnAccent(activeColor);
 
   const targets = [document.documentElement, document.body];
   targets.forEach(el => {
@@ -20448,6 +20908,9 @@ function applyThemeColorStyles() {
     el.style.setProperty('--brand-blue', activeColor);
     el.style.setProperty('--brand-blue-press', activeColor);
     el.style.setProperty('--brand-blue-soft', activeSoft);
+    el.style.setProperty('--brand-blue-line', activeLine);
+    el.style.setProperty('--brand-terracotta', activeColor);
+    el.style.setProperty('--brand-on-accent', onAccent);
     el.style.setProperty('--sound-wave-color', activeColor);
     el.style.setProperty('--modal-input-focus', activeColor);
   });
@@ -27912,6 +28375,7 @@ window.addEventListener('load', () => {
     const textEl = document.getElementById('discoverPullRefreshText');
     if (!scrollEl || !indicator || !textEl) return;
 
+    let lastLoadMoreAt = 0;
     scrollEl.addEventListener('scroll', () => {
       const header = document.getElementById('listenHeaderBar');
       if (header) {
@@ -27922,6 +28386,9 @@ window.addEventListener('load', () => {
         }
       }
       if (currentHomeTab === 'discover' && scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 650) {
+        // 惯性滚动会连续触发几十次 scroll，若不加节流会一口气追加几百首导致掉帧
+        if (Date.now() - lastLoadMoreAt < 420) return;
+        lastLoadMoreAt = Date.now();
         if (typeof loadMoreDiscoverSongs === 'function') {
           loadMoreDiscoverSongs();
         }
@@ -27993,18 +28460,21 @@ window.addEventListener('load', () => {
         indicator.style.height = '44px';
         textEl.textContent = '正在刷新';
 
+        const startedAt = Date.now();
         const finishAnim = () => {
-          indicator.style.height = '0px';
-          indicator.classList.remove('pulling', 'refreshing');
-          textEl.textContent = '下拉刷新';
-          isRefreshing = false;
+          // 至少展示 700ms 律动动画，避免数据命中缓存时动画一闪而过像没生效
+          const holdMs = Math.max(0, 700 - (Date.now() - startedAt));
+          setTimeout(() => {
+            indicator.style.height = '0px';
+            indicator.classList.remove('pulling', 'refreshing');
+            textEl.textContent = '下拉刷新';
+            isRefreshing = false;
+          }, holdMs);
         };
         Promise.race([
-          refreshRecommendations(false),
-          new Promise(resolve => setTimeout(resolve, 4500))
-        ]).finally(() => {
-          setTimeout(finishAnim, 260);
-        });
+          refreshRecommendations(false, null, { pull: true }),
+          new Promise(resolve => setTimeout(resolve, 6000))
+        ]).then(finishAnim, finishAnim);
       } else {
         indicator.style.height = '0px';
         indicator.classList.remove('pulling', 'ready');
@@ -28212,6 +28682,8 @@ window.addEventListener('load', () => {
     }
   });
 })();
+
+/* 我的页顶栏已改为常驻磨砂玻璃，结构对齐其它页面，不再叠加滚动遮罩层 */
 
 /* 网易云真实评论区：拉取、缓存与抽屉渲染
    接口结论实测存档（zcode-sandbox/netease-comment-api/工作记录.md）：

@@ -88,6 +88,8 @@
   --brand-blue: #C6613F;
   --brand-blue-press: #A94E30;
   --brand-blue-soft: rgba(198, 97, 63, 0.12);
+  --brand-blue-line: rgba(198, 97, 63, 0.42);
+  --brand-on-accent: #FFFFFF;
   --lyric-inactive: #9A9DA0;
 
   --dark-cold-btn: #2E3034;
@@ -129,6 +131,8 @@ body.night {
   --brand-blue: #C6613F;
   --brand-blue-press: #A94E30;
   --brand-blue-soft: rgba(198, 97, 63, 0.18);
+  --brand-blue-line: rgba(198, 97, 63, 0.52);
+  --brand-on-accent: #FFFFFF;
   --lyric-inactive: #76797D;
       
   --dark-cold-btn: #FAF9F5;

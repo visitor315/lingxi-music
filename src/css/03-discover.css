@@ -140,25 +140,39 @@
   transform: translateY(2px);
 }
 .discover-load-more-footer {
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 14px 0 8px;
+  padding: 14px 0 10px;
   font-size: 13px;
   color: var(--ink-light, #8B8880);
   letter-spacing: 0.2px;
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
 }
-.discover-load-more-footer.is-loading {
-  display: flex;
+.discover-load-more-footer.is-loading,
+.discover-load-more-footer.is-exhausted {
+  opacity: 1;
 }
 .discover-load-more-spinner {
+  display: none;
   width: 12px;
   height: 12px;
   border-radius: 50%;
   border: 1.6px solid rgba(122, 120, 114, 0.26);
   border-top-color: currentColor;
   animation: discoverBatchSpin 0.72s linear infinite;
+}
+.discover-load-more-footer.is-loading .discover-load-more-spinner {
+  display: block;
+}
+.discover-song-list.discover-list-enter {
+  animation: discoverListEnter 0.3s cubic-bezier(0.22, 0.9, 0.24, 1) both;
+}
+@keyframes discoverListEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
 .library-header-text-actions .discover-section-text-action {
   margin: 0;
@@ -422,7 +436,7 @@ body.night .square-filter-pill-btn .square-filter-pill-active {
   text-overflow: ellipsis;
 }
 .discover-spotlight-song.playing .discover-spotlight-song-title {
-  color: var(--brand-red);
+  color: var(--sound-wave-color, #C6613F);
   font-weight: 600;
 }
 .discover-spotlight-song-artist {
@@ -506,7 +520,7 @@ body.night .square-filter-pill-btn .square-filter-pill-active {
   text-overflow: ellipsis;
 }
 .discover-card-row.playing .discover-card-title {
-  color: var(--brand-red);
+  color: var(--sound-wave-color, #C6613F);
   font-weight: 600;
 }
 .discover-card-meta {
@@ -793,7 +807,7 @@ body.night .discover-card-play-btn {
   border-radius: 14px;
   overflow-y: auto;
   overflow-x: hidden;
-  background: #FFFFFF;
+  background: var(--card-bg, #FFFFFF);
   border: none;
   box-shadow:
     0 0 2px rgba(0, 0, 0, 0.06),
@@ -832,7 +846,7 @@ body.night .discover-card-play-btn {
 }
 
 body.night .square-nav-menu {
-  background: #1E1E1D;
+  background: var(--card-bg, #1E1E1D);
   border: none;
   box-shadow:
     0 0 3px rgba(0, 0, 0, 0.35),
@@ -1610,13 +1624,13 @@ body.night .library-album-pill.active {
 .song-row.playing .song-title,
 .song-row[data-playing="true"] .song-title,
 .discover-card-row.playing .discover-card-title {
-  color: #C6613F !important;
+  color: var(--sound-wave-color, #C6613F) !important;
   font-weight: 600 !important;
 }
 body.night .song-row.playing .song-title,
 body.night .song-row[data-playing="true"] .song-title,
 body.night .discover-card-row.playing .discover-card-title {
-  color: #C6613F !important;
+  color: var(--sound-wave-color, #C6613F) !important;
   font-weight: 600 !important;
 }
 .song-artist { font-size: 12.5px; color: var(--ink-gray); margin-top: 3px; }

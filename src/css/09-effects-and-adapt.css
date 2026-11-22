@@ -36,9 +36,11 @@ body.apk-mode .listen-header-bar:not(.mine-cloud-top-bar) {
   height: auto !important;
   min-height: 52px !important;
   padding: calc(var(--safe-top, 38px) + 12px) 16px 2px !important;
-  background: var(--bg-page) !important;
-  position: relative !important;
-  z-index: 12 !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 50 !important;
 }
 
 body.apk-mode .xianyin-bottom-chrome {
@@ -254,9 +256,11 @@ body.in-pip-mode .view-player-full {
   height: auto !important;
   min-height: 52px !important;
   padding: calc(var(--safe-top, 38px) + 12px) 16px 2px !important;
-  background: var(--bg-page) !important;
-  position: relative !important;
-  z-index: 12 !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 50 !important;
 }
 
 .mine-cloud-top-bar.listen-header-bar,
@@ -457,16 +461,7 @@ body.apk-mode.on-mine-view .view-settings-page {
   padding-bottom: calc(122px + var(--safe-bottom, 0px)) !important;
 }
 
-/* 首页与我的页面 Header 永久保持完全通透，绝不在切 Tab 瞬间赋加或撤销任何背景色，物理级彻底杜绝闪白 */
-body.on-home-view .listen-header-bar,
-body.apk-mode.on-home-view .listen-header-bar,
-body.home-on-fav .listen-header-bar,
-body.apk-mode.home-on-fav .listen-header-bar,
-body.on-mine-view .listen-header-bar,
-body.apk-mode.on-mine-view .listen-header-bar,
-body.delay-mini-player .listen-header-bar {
-  background: transparent !important;
-}
+/* 首页/我的/乐库/歌单广场的顶栏底色统一由文末磨砂玻璃层接管（心选除外，见下） */
 
 /* 心选状态下 Header 及任何状态绝对保持 100% 完全透明，严禁任何实体背景 */
 body.home-on-fav .listen-header-bar,
@@ -475,12 +470,8 @@ body.home-on-fav .listen-header-bar.header-scrolled {
   background: transparent !important;
 }
 
-/* 仅在发现页实际向上滚动列表浏览卡片时，才柔和叠加上宣纸背景遮盖滚入的卡片 */
-body.on-home-view:not(.home-on-fav) .listen-header-bar.header-scrolled,
-body.apk-mode.on-home-view:not(.home-on-fav) .listen-header-bar.header-scrolled {
-  background: var(--bg-page) !important;
-  transition: background-color 0.2s ease !important;
-}
+/* 注意：发现页滚动时不再给顶栏补实底，统一交给文末的磨砂玻璃层处理，
+   否则高优先级的实色背景会把磨砂彻底盖死（滚动后完全不透的根因） */
 
 /* 顶栏图标与文字 0.28s 平滑同步过渡，绝不分步跳动 */
 .listen-header-bar .header-menu-btn.icon-btn,
@@ -579,4 +570,49 @@ body.home-on-fav .xianyin-bottom-nav .bottom-tab-item.active .bottom-tab-title {
 body:not(.home-on-fav):not(.delay-mini-player) .mini-player-float {
   position: relative;
   z-index: 2;
+}
+
+/* ================= 全站顶部栏统一磨砂玻璃（首页/歌单/乐库/我的完全同一套） ================= */
+/* 顶栏统一悬浮于内容之上：列表上滑从磨砂层下穿过，绝不再各自为政 */
+body .listen-header-bar,
+body.apk-mode .listen-header-bar {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 50 !important;
+  box-sizing: border-box !important;
+}
+
+/* 磨砂底色只声明一次，滚动时仅切换透明度变量：
+   避免两条高优先级规则互相压制，导致滚动后磨砂被实底盖死 */
+body .listen-header-bar {
+  background: rgba(var(--bg-page-rgb, 245, 245, 242), var(--header-glass-alpha, 0.72)) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  transition: background-color 0.22s ease !important;
+}
+
+/* 内容上滑时磨砂略微加深一点点，保证图标与标题依旧清晰可读，但绝不失去通透感 */
+body .listen-header-bar.header-scrolled {
+  --header-glass-alpha: 0.76;
+}
+
+/* 心选（深色沉浸）页顶栏保持完全通透，图标反白，不做磨砂 */
+body.home-on-fav .listen-header-bar,
+body.apk-mode.home-on-fav .listen-header-bar,
+body.on-home-view.home-on-fav .listen-header-bar {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 歌单广场与乐库同样改为顶栏悬浮：列表从顶栏下方穿过并被磨砂虚化 */
+#panePlaylistSquare .square-grid-scroll,
+body.on-mine-view #panePlaylistSquare .square-grid-scroll {
+  padding-top: calc(var(--safe-top, 38px) + 52px) !important;
+}
+
+#paneLibrary .song-list-panel {
+  padding-top: calc(var(--safe-top, 38px) + 52px) !important;
 }

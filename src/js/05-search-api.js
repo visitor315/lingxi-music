@@ -316,20 +316,234 @@ async function batchFillNetEaseCovers(songList) {
 
     const stillMissing = chunk.filter(s => isLowResCoverUrl(s.cover) && s.pic_id && /^\d+$/.test(String(s.pic_id)));
     if (stillMissing.length > 0) {
-      await Promise.all(stillMissing.map(async s => {
-        try {
-          const gdRes = await universalFetch(`https://music-api.gdstudio.xyz/api.php?types=pic&id=${s.pic_id}&source=netease&size=800`, { timeout: 2500 });
-          if (gdRes.ok) {
-            const gdData = await gdRes.json();
-            if (gdData && gdData.url && gdData.url.startsWith('http')) {
-              s.cover = normalizeHighResCoverUrl(gdData.url);
-              updateSongRowCover(s);
+      // 限制并发为 4，避免一次性并发几十个图源请求被限流导致后半段封面全部补全失败
+      for (let j = 0; j < stillMissing.length; j += 4) {
+        const wave = stillMissing.slice(j, j + 4);
+        await Promise.all(wave.map(async s => {
+          try {
+            const gdRes = await universalFetch(`https://music-api.gdstudio.xyz/api.php?types=pic&id=${s.pic_id}&source=netease&size=800`, { timeout: 2500 });
+            if (gdRes.ok) {
+              const gdData = await gdRes.json();
+              if (gdData && gdData.url && gdData.url.startsWith('http')) {
+                s.cover = normalizeHighResCoverUrl(gdData.url);
+                updateSongRowCover(s);
+              }
             }
-          }
-        } catch(e) {}
-      }));
+          } catch(e) {}
+        }));
+      }
     }
   }
+}
+
+// 网易封面数据层补全：搜索接口只回 pic_id 不回图片地址，必须在渲染前批量换取真实封面，
+// 否则发现页首屏会出现大片无图（这也是此前只有前几张有封面的根本原因）
+function getSongNeteaseId(song) {
+  if (!song) return '';
+  return String(
+    song.url_id || song.onlineId ||
+    (song.id ? String(song.id).replace('online_', '').replace('init_', '') : '') || ''
+  ).trim();
+}
+
+/* 封面补全调度器：同一时间窗内的所有请求合并成一次接口调用。
+   历史问题：曾用全局串行队列逐个等接口返回，发现页 6 路并发搜索会排成 6 次串行请求，
+   排在后面的任务还没发出去就到了截止时间，直接 break，于是后半段歌曲永久没有封面；
+   同时把整体刷新拖过 4.5s 超时线，表现就是「等很久才出新歌，还只出一部分封面」。
+   现在改为：窗口内所有 id 去重合并 -> 50 首一批 -> 最多 3 批并发，总耗时稳定在一次请求量级。 */
+const COVER_BATCH_SIZE = 50;
+const COVER_BATCH_CONCURRENCY = 3;
+let coverAggTimer = null;
+let coverAggWaiters = [];
+
+function requestNeteaseCoverMapShared(ids) {
+  const uniq = [];
+  const seen = new Set();
+  (ids || []).forEach(raw => {
+    const id = String(raw || '').trim();
+    if (!/^\d+$/.test(id) || seen.has(id)) return;
+    seen.add(id);
+    uniq.push(id);
+  });
+  if (uniq.length === 0) return Promise.resolve(new Map());
+
+  return new Promise(resolve => {
+    let settled = false;
+    const done = (m) => {
+      if (settled) return;
+      settled = true;
+      resolve(m || new Map());
+    };
+    coverAggWaiters.push({ ids: uniq, resolve: done });
+    if (!coverAggTimer) {
+      coverAggTimer = setTimeout(flushCoverAggregator, 18);
+    }
+    // 兜底：底层桥/网络任何一环丢回调都不允许把上层刷新永久挂住
+    setTimeout(() => done(new Map()), 4200);
+  });
+}
+
+async function flushCoverAggregator() {
+  coverAggTimer = null;
+  const waiters = coverAggWaiters;
+  coverAggWaiters = [];
+  if (waiters.length === 0) return;
+
+  const mergedMap = new Map();
+  try {
+    const allIds = [];
+    const seen = new Set();
+    waiters.forEach(w => {
+      w.ids.forEach(id => {
+        if (seen.has(id)) return;
+        seen.add(id);
+        allIds.push(id);
+      });
+    });
+
+    const batches = [];
+    for (let i = 0; i < allIds.length; i += COVER_BATCH_SIZE) {
+      batches.push(allIds.slice(i, i + COVER_BATCH_SIZE));
+    }
+
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < batches.length) {
+        const batch = batches[cursor++];
+        try {
+          const part = await fetchNeteaseCoverMap(batch, 2600);
+          part.forEach((v, k) => mergedMap.set(k, v));
+        } catch (e) {}
+      }
+    };
+    const workerCount = Math.min(COVER_BATCH_CONCURRENCY, batches.length);
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  } catch (e) {
+    // 任何异常都不能让等待方永远挂着
+  } finally {
+    waiters.forEach(w => {
+      const sub = new Map();
+      try {
+        w.ids.forEach(id => {
+          if (mergedMap.has(id)) sub.set(id, mergedMap.get(id));
+        });
+      } catch (e) {}
+      try { w.resolve(sub); } catch (e) {}
+    });
+  }
+}
+
+async function fetchNeteaseCoverMap(ids, timeoutMs) {
+  const cleanIds = ids
+    .map(id => String(id || '').trim())
+    .filter(id => /^\d+$/.test(id))
+    .map(Number)
+    .filter(id => id > 0);
+  if (cleanIds.length === 0) return new Map();
+
+  const idsParam = '%5B' + cleanIds.join('%2C') + '%5D';
+  const url = `https://music.163.com/api/song/detail/?ids=${idsParam}`;
+  const res = await universalFetch(url, { timeout: Math.max(900, timeoutMs || 2500) });
+  if (!res.ok) return new Map();
+
+  const data = await res.json();
+  const map = new Map();
+  (data && data.songs || []).forEach(item => {
+    if (item && item.id && item.album && item.album.picUrl) {
+      map.set(String(item.id), {
+        cover: normalizeHighResCoverUrl(item.album.picUrl),
+        picId: item.album.picId ? String(item.album.picId) : ''
+      });
+    }
+  });
+  return map;
+}
+
+// 返回本次实际补到封面的歌曲数量；失败静默，不阻塞主流程
+const neteaseCoverMemCache = new Map();
+
+function rememberNeteaseCover(id, cover) {
+  if (!id || !cover) return;
+  if (neteaseCoverMemCache.size > 800) {
+    const firstKey = neteaseCoverMemCache.keys().next().value;
+    neteaseCoverMemCache.delete(firstKey);
+  }
+  neteaseCoverMemCache.set(String(id), cover);
+}
+
+async function hydrateNeteaseSongCovers(songList, opts = {}) {
+  if (!Array.isArray(songList) || songList.length === 0) return 0;
+
+  // 进程内封面缓存优先命中，避免反复刷新时重复请求官方详情接口
+  songList.forEach(s => {
+    if (!s) return;
+    const sid = getSongNeteaseId(s);
+    if (sid && neteaseCoverMemCache.has(sid) && isLowResCoverUrl(s.cover)) {
+      s.cover = neteaseCoverMemCache.get(sid);
+    }
+  });
+
+  const targets = songList.filter(s => {
+    if (!s) return false;
+    const isNetease = !s.source || s.source === 'netease';
+    if (!isNetease) return false;
+    if (!/^\d+$/.test(getSongNeteaseId(s))) return false;
+    return isLowResCoverUrl(s.cover);
+  });
+  if (targets.length === 0) return 0;
+
+  // 同一 id 可能对应多条记录（多分区/多批次），统一归组后一起回填
+  const idToSongs = new Map();
+  targets.forEach(s => {
+    const sid = getSongNeteaseId(s);
+    if (!idToSongs.has(sid)) idToSongs.set(sid, []);
+    idToSongs.get(sid).push(s);
+  });
+
+  let filled = 0;
+  let coverMap = new Map();
+  try {
+    coverMap = await requestNeteaseCoverMapShared(Array.from(idToSongs.keys()));
+  } catch (e) {
+    coverMap = new Map();
+  }
+
+  coverMap.forEach((info, sid) => {
+    if (!info || !info.cover) return;
+    const group = idToSongs.get(sid) || [];
+    group.forEach(s => {
+      s.cover = info.cover;
+      if (info.picId) s.pic_id = info.picId;
+      filled++;
+    });
+    rememberNeteaseCover(sid, info.cover);
+  });
+
+  // 官方详情接口仍未给出的，用 pic_id 走图源接口补齐（限 24 首，4 路并发，独立预算不挤占主链路）
+  const stillMissing = targets
+    .filter(s => isLowResCoverUrl(s.cover) && /^\d+$/.test(String(s.pic_id || '')))
+    .slice(0, 24);
+
+  for (let i = 0; i < stillMissing.length; i += 4) {
+    await Promise.all(stillMissing.slice(i, i + 4).map(async s => {
+      try {
+        const picId = String(s.pic_id);
+        const r = await universalFetch(
+          `https://music-api.gdstudio.xyz/api.php?types=pic&id=${picId}&source=netease&size=800`,
+          { timeout: 1900 }
+        );
+        if (!r.ok) return;
+        const d = await r.json();
+        if (d && typeof d.url === 'string' && d.url.startsWith('http')) {
+          s.cover = normalizeHighResCoverUrl(d.url);
+          rememberNeteaseCover(getSongNeteaseId(s), s.cover);
+          filled++;
+        }
+      } catch (e) {}
+    }));
+  }
+
+  return filled;
 }
 
 // 多源高可用全网音乐检索服务（智能级联：用户自建API -> Meting官方云源 -> 多平台备用源，全异步无阻塞）
@@ -439,6 +653,13 @@ async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = 
       });
 
       if (normalized.length > 0) {
+        // 关键：先把封面补齐再返回，保证发现页与搜索页首屏拿到数据时就有完整封面。
+        // 合并调度后 6 路并发搜索共享同一批请求，通常 200~400ms 即可返回；
+        // 再加 1500ms 硬上限，接口异常时也不会拖死刷新（超时后补全仍在后台继续回填）。
+        await Promise.race([
+          hydrateNeteaseSongCovers(normalized, { timeout: 2000 }).catch(() => {}),
+          new Promise(resolve => setTimeout(resolve, 1500))
+        ]);
         // 后台异步自动补充网易原生高清封面
         batchFillNetEaseCovers(normalized);
         if (searchResultCache.size > 50) {

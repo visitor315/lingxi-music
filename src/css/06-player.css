@@ -1006,15 +1006,18 @@ body.night .view-comment-full {
 .view-comment-full .sc-comment-header {
   background: var(--bg-page, #F5F5F2) !important;
   flex-shrink: 0;
+  /* 与主界面侧边栏菜单键完全同一套几何：左右 16px 内边距 + 34px 圆形按钮 -10px 外扩 */
+  padding: 0 16px !important;
+  grid-template-columns: 34px 1fr 34px !important;
 }
 body.night .view-comment-full .sc-comment-header {
   background: #141413 !important;
 }
 .view-comment-full .sc-comment-header .nav-btn {
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
-  min-height: 40px !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
   padding: 0 !important;
   border-radius: 50% !important;
   position: relative;
@@ -1036,12 +1039,12 @@ body.night .view-comment-full .sc-comment-header .nav-btn {
 }
 .view-comment-full .sc-comment-header .nav-btn.fine-back {
   justify-self: start;
-  margin: auto auto auto 4px;
+  margin: 0 0 0 -10px;
 }
 .view-comment-full .sc-comment-header .nav-btn.fine-back svg {
-  width: 22px !important;
-  height: 22px !important;
-  stroke-width: 1.4 !important;
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 1.45 !important;
 }
 .view-comment-full .sc-comment-header .nav-title {
   text-align: center;
@@ -1055,11 +1058,11 @@ body.night .view-comment-full .sc-comment-header .nav-title {
 }
 .view-comment-full .sc-comment-header .comment-sort-icon-btn {
   justify-self: end;
-  margin: auto 4px auto auto;
+  margin: 0 -10px 0 0;
 }
 .view-comment-full .sc-comment-header .comment-sort-icon-btn svg {
-  width: 22px !important;
-  height: 22px !important;
+  width: 20px !important;
+  height: 20px !important;
   stroke-width: 1.45 !important;
 }
 
@@ -1541,9 +1544,9 @@ body.night .comment-inline-send {
 }
 .comment-inline-send.has-text {
   background: var(--brand-terracotta, #D97757);
-  color: #FFFFFF;
+  color: var(--brand-on-accent, #FFFFFF);
 }
 body.night .comment-inline-send.has-text {
   background: var(--brand-terracotta, #D97757);
-  color: #FFFFFF;
+  color: var(--brand-on-accent, #FFFFFF);
 }

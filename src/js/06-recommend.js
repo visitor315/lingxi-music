@@ -1113,10 +1113,18 @@ function isQualityMusic(song, allowEnglish = true) {
 
 let discoverRefreshSeq = 0;
 
-async function refreshRecommendations(showToast = false, triggerBtn = null) {
-  if (!showToast && isDiscoverLoading) return;
+async function refreshRecommendations(showToast = false, triggerBtn = null, opts = {}) {
+  const isPullRefresh = !!(opts && opts.pull);
+  const force = isPullRefresh || !!(opts && opts.force);
+  // 下拉刷新必须「有响应」：即使上一轮还在跑也立刻抢占重开，
+  // 否则 isDiscoverLoading 会让函数在第一行就 return，动画瞬间收回、看起来像没生效
+  if (!showToast && isDiscoverLoading && !force) return;
   const mySeq = ++discoverRefreshSeq;
   isDiscoverLoading = true;
+  // 看门狗：任何未预料的挂起都不允许把刷新状态永久锁死（锁死等于下拉和上滑全部失灵）
+  const loadingWatchdog = setTimeout(() => {
+    if (mySeq === discoverRefreshSeq) isDiscoverLoading = false;
+  }, 9000);
   const startTs = Date.now();
   const activeBtn = triggerBtn || document.querySelector('#discoverSectionsContainer .discover-refresh-batch-btn');
   const songListEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
@@ -1125,7 +1133,7 @@ async function refreshRecommendations(showToast = false, triggerBtn = null) {
     const lbl = activeBtn.querySelector('.discover-refresh-label');
     if (lbl) lbl.textContent = '刷新中';
   }
-  if (showToast && songListEl) {
+  if ((showToast || isPullRefresh) && songListEl) {
     songListEl.classList.add('is-refreshing');
   }
   const container = document.getElementById('discoverSectionsContainer');
@@ -1326,9 +1334,20 @@ async function refreshRecommendations(showToast = false, triggerBtn = null) {
       const fallbackKws = userListensEnglish
         ? ['经典流行', '热门金曲', '悠扬旋律', '宝藏好歌', '流行榜单']
         : ['国风雅韵', '经典华语', '深情好歌', '诗意古风', '清欢民谣'];
+      // 兜底补歌单独设总预算，避免极端网络下把刷新拖到十几秒（用户会以为卡死）
+      const fallbackDeadline = Date.now() + 2200;
       for (const fbKw of fallbackKws) {
         if (merged.length >= 18) break;
-        const fallbackList = await requestOnlineSearch(fbKw, 25, Math.floor(Math.random() * 3) + 1, true);
+        if (Date.now() > fallbackDeadline) break;
+        let fallbackList = [];
+        try {
+          fallbackList = await Promise.race([
+            requestOnlineSearch(fbKw, 25, Math.floor(Math.random() * 3) + 1, true),
+            new Promise(resolve => setTimeout(() => resolve([]), Math.max(700, fallbackDeadline - Date.now())))
+          ]);
+        } catch (e) {
+          fallbackList = [];
+        }
         if (Array.isArray(fallbackList)) {
           for (const fbSong of fallbackList) {
             const rawTitle = fbSong.name || fbSong.title || '';
@@ -1394,8 +1413,8 @@ async function refreshRecommendations(showToast = false, triggerBtn = null) {
       });
     });
 
-    // 先极速出列表，高清封面后台异步补齐热更新，不卡首屏渲染
-    batchFillNetEaseCovers(currentDiscoverSongs).then(() => {
+    // 渲染后再补一轮（缓存命中即时返回，未命中的才发请求），确保极端网络下也能回填封面
+    hydrateNeteaseSongCovers(currentDiscoverSongs, { timeout: 3200 }).then(() => {
       if (mySeq === discoverRefreshSeq) patchDiscoverRenderedCovers(currentDiscoverSongs);
     }).catch(() => {});
     // 同步在后台预热缓冲池，确保下滑一路丝滑
@@ -1423,10 +1442,22 @@ async function refreshRecommendations(showToast = false, triggerBtn = null) {
 
     if (mySeq !== discoverRefreshSeq) return;
     renderDiscoverPane();
+
+    // 刷新后回到顶部：用户若停在旧内容中间，新歌换掉了也看不见，会误以为「没反应」
+    const discoverPane = document.getElementById('paneDiscover');
+    const discoverVisible = (typeof currentHomeTab === 'undefined') || currentHomeTab === 'discover';
+    if (discoverPane && discoverVisible && discoverPane.scrollTop > 0) {
+      if (typeof discoverPane.scrollTo === 'function') {
+        discoverPane.scrollTo({ top: 0, behavior: 'auto' });
+      } else {
+        discoverPane.scrollTop = 0;
+      }
+    }
   } catch (err) {
     if (mySeq !== discoverRefreshSeq) return;
     console.warn('推荐生成异常:', err);
   } finally {
+    clearTimeout(loadingWatchdog);
     if (mySeq === discoverRefreshSeq) {
       isDiscoverLoading = false;
       document.querySelectorAll('#discoverSectionsContainer .discover-refresh-batch-btn.is-loading').forEach(btn => {
@@ -1514,7 +1545,9 @@ function buildDiscoverSpotlightSectionHtml(sec, secIdx, curPlayingSong) {
       <div class="discover-spotlight-scroll ${hasMulti ? 'has-multi' : ''}">
         ${cards.map((chunkSongs, cardIdx) => {
           const leadSong = chunkSongs.find(s => s && (s.cover || s.pic)) || chunkSongs[0];
-          const leadCover = normalizeHighResCoverUrl((leadSong && (leadSong.cover || leadSong.pic)) || '');
+          const leadFullCover = normalizeHighResCoverUrl((leadSong && (leadSong.cover || leadSong.pic)) || '');
+          const leadCover = resolveThumbCoverUrl(leadFullCover, 420) || buildCoverFallbackUrl(leadSong);
+          const leadCoverFallback = buildCoverFallbackUrl(leadSong);
           const genreTag = typeof extractGenreTagForSection === 'function'
             ? extractGenreTagForSection(chunkSongs, cardIdx === 0 ? [] : [extractGenreTagForSection(cards[0], [])])
             : '精选';
@@ -1527,7 +1560,7 @@ function buildDiscoverSpotlightSectionHtml(sec, secIdx, curPlayingSong) {
             <div class="discover-spotlight-card">
               <div class="discover-spotlight-cover-wrap" onclick="playDiscoverTrack(${leadGlobalIdx})">
                 ${leadCover ? `
-                  <img src="${leadCover}" class="discover-spotlight-cover" alt="cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <img src="${leadCover}" class="discover-spotlight-cover" alt="cover" loading="lazy" decoding="async" data-cover-stage="0" data-cover-origin="${escapeHtml(leadFullCover || leadCover)}" data-cover-fb="${escapeHtml(leadCoverFallback)}" onerror="handleCoverImgFallback(this)">
                 ` : ''}
                 <div style="display:${leadCover ? 'none' : 'flex'}; width:100%; height:100%; align-items:center; justify-content:center; color:var(--ink-light); background:var(--claude-pill-bg);">
                   <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -1564,14 +1597,16 @@ function buildDiscoverSongRowHtml(song, curPlayingSong) {
   const globalIdx = song._globalIdx;
   const isCurSong = curPlayingSong &&
     (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist));
-  const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
+  const coverFullUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
+  const coverUrl = resolveThumbCoverUrl(coverFullUrl, 200) || buildCoverFallbackUrl(song);
+  const coverFallback = buildCoverFallbackUrl(song);
   const isFav = isDiscoverSongFavorited(song);
 
   return `
     <div class="discover-card-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
       <div class="discover-card-cover-wrap">
         ${coverUrl ? `
-          <img src="${coverUrl}" class="discover-card-cover" alt="cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <img src="${coverUrl}" class="discover-card-cover" alt="cover" loading="lazy" decoding="async" data-cover-stage="0" data-cover-origin="${escapeHtml(coverFullUrl || coverUrl)}" data-cover-fb="${escapeHtml(coverFallback)}" onerror="handleCoverImgFallback(this)">
         ` : ''}
         <div style="display:${coverUrl ? 'none' : 'flex'}; width:100%; height:100%; align-items:center; justify-content:center; color:var(--ink-light); background:var(--claude-pill-bg);">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -1613,7 +1648,10 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
 
 let discoverPrefetchPool = [];
 let isDiscoverPrefetching = false;
+let discoverPrefetchPromise = null;
 let isDiscoverLoadingMore = false;
+let discoverLoadMoreExhaustedAt = 0;
+let discoverLoadMoreEmptyRounds = 0;
 const DISCOVER_MORE_KEYWORDS = [
   '周杰伦', '林俊杰', '陈奕迅', '陶喆', '王菲', '邓紫棋', '薛之谦',
   '毛不易', '许嵩', '李荣浩', '方大同', '孙燕姿', '梁静茹', '林宥嘉',
@@ -1625,28 +1663,29 @@ function patchDiscoverRenderedCovers(songs) {
   const listEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
   if (!listEl) return;
   songs.forEach(song => {
-    const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
-    if (!coverUrl) return;
+    const coverFullUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
+    if (!coverFullUrl) return;
+    const coverUrl = resolveThumbCoverUrl(coverFullUrl, 200);
     const row = listEl.querySelector(`.discover-card-row[data-song-id="${song.id}"]`);
     if (!row) return;
     const wrap = row.querySelector('.discover-card-cover-wrap');
     if (!wrap) return;
     let img = wrap.querySelector('img.discover-card-cover');
     if (img) {
-      if (img.src !== coverUrl) {
+      if ((img.getAttribute('src') || '') !== coverUrl) {
         img.src = coverUrl;
-        img.style.display = '';
-        if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
       }
+      resetCoverImgState(img, coverFullUrl);
+      if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
     } else {
       img = document.createElement('img');
       img.src = coverUrl;
       img.className = 'discover-card-cover';
       img.alt = 'cover';
-      img.onerror = function() {
-        this.style.display = 'none';
-        if (this.nextElementSibling) this.nextElementSibling.style.display = 'flex';
-      };
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.onerror = function() { handleCoverImgFallback(this); };
+      resetCoverImgState(img, coverFullUrl);
       wrap.insertBefore(img, wrap.firstChild);
       if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
     }
@@ -1654,10 +1693,13 @@ function patchDiscoverRenderedCovers(songs) {
 }
 
 async function prefetchDiscoverPoolInBackground() {
-  if (isDiscoverPrefetching) return;
+  // 已有预取在跑时复用同一个 Promise：上滑加载能真正等到结果落地，
+  // 而不是拿到一个立刻 resolve 的空任务、池子还是空、屏幕毫无反应
+  if (discoverPrefetchPromise) return discoverPrefetchPromise;
   if (discoverPrefetchPool.length >= 36) return;
+
   isDiscoverPrefetching = true;
-  try {
+  discoverPrefetchPromise = (async () => {
     const userListensEnglish = checkUserListensToEnglish();
     const shuffled = [...DISCOVER_MORE_KEYWORDS].sort(() => Math.random() - 0.5);
     const pickSeeds = shuffled.slice(0, 2);
@@ -1696,11 +1738,14 @@ async function prefetchDiscoverPoolInBackground() {
       discoverPrefetchPool.push(...added);
       batchFillNetEaseCovers(added).catch(() => {});
     }
-  } catch (err) {
+  })().catch(err => {
     console.warn('发现页后台预取异常:', err);
-  } finally {
+  }).then(() => {
     isDiscoverPrefetching = false;
-  }
+    discoverPrefetchPromise = null;
+  });
+
+  return discoverPrefetchPromise;
 }
 
 function appendDiscoverBatchToDom(batch) {
@@ -1716,13 +1761,20 @@ function appendDiscoverBatchToDom(batch) {
     appendedHtml.push(buildDiscoverSongRowHtml(song, curPlayingSong));
   });
   listEl.insertAdjacentHTML('beforeend', appendedHtml.join(''));
-  batchFillNetEaseCovers(batch).then(() => patchDiscoverRenderedCovers(batch)).catch(() => {});
+  hydrateNeteaseSongCovers(batch, { timeout: 3200 }).then(() => patchDiscoverRenderedCovers(batch)).catch(() => {});
 }
 
 async function loadMoreDiscoverSongs() {
   if (isDiscoverLoadingMore || isDiscoverLoading) return;
   if (!currentDiscoverSongs || currentDiscoverSongs.length === 0) return;
-  if (currentDiscoverSongs.length >= 160) return;
+
+  const maxDiscoverLen = 300;
+  if (currentDiscoverSongs.length >= maxDiscoverLen) {
+    setDiscoverLoadMoreFooterState('exhausted');
+    return;
+  }
+  // 连续两轮都没拉到新歌时先冷静一段时间，避免用户反复上滑把接口打爆
+  if (discoverLoadMoreExhaustedAt && Date.now() - discoverLoadMoreExhaustedAt < 12000) return;
 
   // 优先从内存缓冲池 0ms 秒出，全程无 loading 打断
   if (discoverPrefetchPool.length > 0) {
@@ -1734,26 +1786,48 @@ async function loadMoreDiscoverSongs() {
     return;
   }
 
-  // 缓冲池暂时空了才轻展示底部加载，并立刻拉取一批
+  // 缓冲池空了：立刻亮起底部加载提示，并真正等待这一批网络结果落地
   isDiscoverLoadingMore = true;
-  const footer = document.getElementById('discoverLoadMoreFooter');
-  if (footer) footer.classList.add('is-loading');
+  setDiscoverLoadMoreFooterState('loading');
 
   try {
     await prefetchDiscoverPoolInBackground();
     if (discoverPrefetchPool.length > 0) {
       const batch = discoverPrefetchPool.splice(0, 15);
       appendDiscoverBatchToDom(batch);
+      discoverLoadMoreEmptyRounds = 0;
       if (discoverPrefetchPool.length < 20) {
         prefetchDiscoverPoolInBackground();
+      }
+    } else {
+      discoverLoadMoreEmptyRounds++;
+      if (discoverLoadMoreEmptyRounds >= 2) {
+        discoverLoadMoreExhaustedAt = Date.now();
+        discoverLoadMoreEmptyRounds = 0;
       }
     }
   } finally {
     isDiscoverLoadingMore = false;
-    const f = document.getElementById('discoverLoadMoreFooter');
-    if (f) f.classList.remove('is-loading');
+    const done = currentDiscoverSongs.length >= maxDiscoverLen || !!discoverLoadMoreExhaustedAt;
+    setDiscoverLoadMoreFooterState(done ? 'exhausted' : 'idle');
   }
 }
+
+/* 底部加载状态文案与动效统一入口：idle=上滑加载更多 / loading=加载中 / exhausted=到底了 */
+function setDiscoverLoadMoreFooterState(state) {
+  const footer = document.getElementById('discoverLoadMoreFooter');
+  if (!footer) return;
+  const textEl = footer.querySelector('.discover-load-more-text');
+  const nextState = state || 'idle';
+  footer.classList.toggle('is-loading', nextState === 'loading');
+  footer.classList.toggle('is-exhausted', nextState === 'exhausted');
+  if (textEl) {
+    textEl.textContent = nextState === 'loading'
+      ? '正在加载更多'
+      : (nextState === 'exhausted' ? '已经到底啦，换个关键词探索' : '上滑加载更多');
+  }
+}
+window.setDiscoverLoadMoreFooterState = setDiscoverLoadMoreFooterState;
 
 /* ================== 网易云真实推荐歌单体系（对接官方免加密公开接口） ================== */
 const NETEASE_PLAYLIST_CACHE_KEY = 'lingxi_netease_playlists_cache_v2';
@@ -2150,11 +2224,24 @@ function buildDiscoverPlaylistShelfHtml() {
   `;
 }
 
+let discoverRenderSignature = '';
+
+function buildDiscoverRenderSignature() {
+  const secSig = (currentDiscoverSections || [])
+    .map(sec => (sec && sec.title ? sec.title : '') + ':' + ((sec && sec.songs && sec.songs.length) || 0))
+    .join('|');
+  const songSig = (currentDiscoverSongs || [])
+    .map(s => String((s && (s.id || s.url_id)) || ''))
+    .join(',');
+  return secSig + '#' + songSig;
+}
+
 function renderDiscoverPane() {
   const container = document.getElementById('discoverSectionsContainer');
   if (!container) return;
 
   if (!currentDiscoverSections || currentDiscoverSections.length === 0 || currentDiscoverSongs.length === 0) {
+    discoverRenderSignature = '';
     container.innerHTML = `
       <div style="padding:60px 20px; text-align:center; color:var(--ink-light); font-size:13px; display:flex; flex-direction:column; align-items:center; gap:12px;">
         <span>暂无推荐歌曲，点击下方刷新探索</span>
@@ -2165,6 +2252,18 @@ function renderDiscoverPane() {
     `;
     return;
   }
+
+  // 数据完全一致时绝不重建整块列表：仅做播放态与封面的增量补丁，
+  // 彻底根除切回首页时封面重新加载导致的闪烁与列表多余位移
+  const nextSignature = buildDiscoverRenderSignature();
+  if (nextSignature === discoverRenderSignature && container.querySelector('.discover-sections-wrap')) {
+    updateDiscoverCardPlayingStates();
+    if (typeof patchDiscoverRenderedCovers === 'function') {
+      patchDiscoverRenderedCovers(currentDiscoverSongs);
+    }
+    return;
+  }
+  discoverRenderSignature = nextSignature;
 
   const curPlayingSong = currentPlaybackQueue[currentIndex];
   const unifiedRecommendHtml = buildDiscoverSectionHtml(
@@ -2178,10 +2277,21 @@ function renderDiscoverPane() {
       ${unifiedRecommendHtml}
       <div class="discover-load-more-footer" id="discoverLoadMoreFooter">
         <span class="discover-load-more-spinner" aria-hidden="true"></span>
-        <span>正在加载更多</span>
+        <span class="discover-load-more-text">上滑加载更多</span>
       </div>
     </div>
   `;
+
+  // 刷新出新歌时给列表一个轻盈的入场，避免内容「啪」地整块替换显得没反应
+  const freshList = container.querySelector('.discover-song-list');
+  if (freshList) {
+    freshList.classList.add('discover-list-enter');
+    freshList.addEventListener('animationend', () => {
+      freshList.classList.remove('discover-list-enter');
+    }, { once: true });
+  }
+  discoverLoadMoreExhaustedAt = 0;
+  setDiscoverLoadMoreFooterState('idle');
 }
 
 function updateDiscoverCardPlayingStates() {
