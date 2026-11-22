@@ -1291,7 +1291,9 @@ body.night .custom-tts-speed-val-plain {
 .drawer-tool-text-btn { font-size: calc(14px * var(--app-font-scale, 1)); }
 .mine-username { font-size: calc(18px * var(--app-font-scale, 1)); }
 .mine-sub-heading { font-size: calc(15.5px * var(--app-font-scale, 1)); }
-.mine-metric-label { font-size: calc(12px * var(--app-font-scale, 1)); }
+.mine-metric-value { font-size: calc(19.5px * var(--app-font-scale, 1)); }
+.mine-metric-unit { font-size: calc(12.5px * var(--app-font-scale, 1)); }
+.mine-metric-label { font-size: calc(13.5px * var(--app-font-scale, 1)); }
 .sidebar-nav-item { font-size: calc(15px * var(--app-font-scale, 1)); }
 .square-nav-option { font-size: calc(15px * var(--app-font-scale, 1)); }
 .item-main-title { font-size: calc(16.6px * var(--app-font-scale, 1)); }

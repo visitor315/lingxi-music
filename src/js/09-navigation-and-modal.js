@@ -849,20 +849,51 @@ function exportCurrentPlaylistJson() {
 
 const shareCurrentPlaylist = exportCurrentPlaylistJson;
 
+function setPlaylistImportActiveField(el) {
+  const modal = document.getElementById('playlistImportModal');
+  if (!modal) return;
+  modal.querySelectorAll('.claude-input-card, .claude-textarea-card').forEach(node => {
+    node.classList.remove('is-active-field');
+  });
+  if (el) el.classList.add('is-active-field');
+}
+
 function openPlaylistImportDialog() {
   const modal = document.getElementById('playlistImportModal');
   if (!modal) return;
+  const card = document.getElementById('playlistImportSheetCard');
+  if (card) card.classList.remove('is-expanded');
   const nameInput = document.getElementById('importPlaylistNameInput');
   const textInput = document.getElementById('importPlaylistTextInput');
   if (nameInput) nameInput.value = '';
   if (textInput) textInput.value = '';
+  setPlaylistImportActiveField(nameInput);
+  updatePlaylistImportBtnState();
   modal.classList.add('active');
+  if (nameInput) {
+    setTimeout(() => nameInput.focus(), 160);
+  }
 }
 
 function closePlaylistImportModal(e) {
-  if (e && e.target !== document.getElementById('playlistImportModal') && !e.target.closest('.modern-pill-cancel')) return;
+  if (e && e.target !== document.getElementById('playlistImportModal') && !e.target.closest('.modern-pill-cancel') && !e.target.closest('.sheet-close-x')) return;
   const modal = document.getElementById('playlistImportModal');
+  const card = document.getElementById('playlistImportSheetCard');
+  if (card) card.classList.remove('is-expanded');
   if (modal) modal.classList.remove('active');
+}
+
+function togglePlaylistImportSheetExpand() {
+  const card = document.getElementById('playlistImportSheetCard');
+  if (card) card.classList.toggle('is-expanded');
+}
+
+function updatePlaylistImportBtnState() {
+  const textInput = document.getElementById('importPlaylistTextInput');
+  const btn = document.getElementById('playlistImportSubmitBtn');
+  if (!btn) return;
+  const hasText = !!(textInput && textInput.value.trim().length > 0);
+  btn.classList.toggle('modified', hasText);
 }
 
 function executeTextPlaylistImport() {

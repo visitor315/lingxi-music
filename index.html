@@ -530,9 +530,9 @@ min-width: 0;
 max-width: 100%;
 border: none;
 background: transparent;
-padding: 5px 10px;
-margin: -5px -10px;
-border-radius: 10px;
+padding: 4px 12px;
+margin: -4px -12px;
+border-radius: 9999px;
 color: var(--ink-black);
 -webkit-tap-highlight-color: transparent;
 }
@@ -578,21 +578,82 @@ padding: 8px 0 14px;
 .library-header-text-actions {
 display: inline-flex;
 align-items: center;
-gap: 16px;
+gap: 4px;
+margin-right: -8px;
 flex-shrink: 0;
 }
 .discover-section-text-action {
+position: relative;
+min-width: 44px;
+height: 24px;
+padding: 0 8px;
+margin: 0 -8px 0 0;
 border: none;
+border-radius: 9999px;
 background: transparent;
-padding: 6px 10px;
-margin: -6px -10px;
-border-radius: 10px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
 font-size: 14px;
 font-weight: 400;
+line-height: 1;
 color: var(--ink-gray);
+white-space: nowrap;
 cursor: pointer;
 flex-shrink: 0;
--webkit-tap-highlight-color: transparent;
+transition: opacity 0.16s ease;
+-webkit-tap-highlight-color: transparent !important;
+}
+.discover-section-text-action.is-loading {
+opacity: 0.72;
+gap: 5px;
+}
+.discover-refresh-spinner {
+display: none;
+width: 11px;
+height: 11px;
+border-radius: 50%;
+border: 1.6px solid rgba(122, 120, 114, 0.28);
+border-top-color: currentColor;
+flex-shrink: 0;
+animation: discoverBatchSpin 0.72s linear infinite;
+}
+.discover-section-text-action.is-loading .discover-refresh-spinner {
+display: inline-block;
+}
+@keyframes discoverBatchSpin {
+100% { transform: rotate(360deg); }
+}
+.discover-song-list {
+transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.discover-song-list.is-refreshing {
+opacity: 0.35;
+transform: translateY(2px);
+}
+.discover-load-more-footer {
+display: none;
+align-items: center;
+justify-content: center;
+gap: 7px;
+padding: 14px 0 8px;
+font-size: 13px;
+color: var(--ink-light, #8B8880);
+letter-spacing: 0.2px;
+}
+.discover-load-more-footer.is-loading {
+display: flex;
+}
+.discover-load-more-spinner {
+width: 12px;
+height: 12px;
+border-radius: 50%;
+border: 1.6px solid rgba(122, 120, 114, 0.26);
+border-top-color: currentColor;
+animation: discoverBatchSpin 0.72s linear infinite;
+}
+.library-header-text-actions .discover-section-text-action {
+margin: 0;
 }
 /* 歌单页右上角筛选按钮：文字与蓝底均正中对齐于水波纹，轻盈交叉淡入淡出 */
 .square-filter-pill-btn {
@@ -887,6 +948,14 @@ display: flex; align-items: center; gap: 12px;
 padding: 7px 0 !important; cursor: pointer;
 border-radius: 8px !important; overflow: hidden !important;
 position: relative; transition: background 0.15s ease;
+}
+/* 每日推荐列表水波纹 1:1 对齐乐库歌曲行（满幅通栏 edge-to-edge 无圆角裁切） */
+.discover-song-list .discover-card-row {
+padding: 7px 16px !important;
+margin: 0 -16px !important;
+width: calc(100% + 32px) !important;
+box-sizing: border-box !important;
+border-radius: 0 !important;
 }
 .discover-card-row:active {
 opacity: 1 !important;
@@ -2252,7 +2321,8 @@ flex-shrink: 0;
 .mine-metric-item {
 display: flex;
 flex-direction: column;
-align-items: flex-start;
+align-items: center;
+text-align: center;
 gap: 3px;
 padding: 6px 8px;
 margin: -6px -8px;
@@ -2264,8 +2334,9 @@ user-select: none;
 .mine-metric-value {
 display: flex;
 align-items: baseline;
+justify-content: center;
 gap: 3px;
-font-size: 17px;
+font-size: 19.5px;
 font-weight: 600;
 color: var(--ink-black);
 line-height: 1.2;
@@ -2275,12 +2346,12 @@ body.night .mine-metric-value {
 color: #FAF9F5;
 }
 .mine-metric-unit {
-font-size: 11.5px;
+font-size: 12.5px;
 font-weight: 400;
 color: var(--ink-gray);
 }
 .mine-metric-label {
-font-size: 12px;
+font-size: 13.5px;
 font-weight: 400;
 color: var(--ink-gray);
 line-height: 1.25;
@@ -2651,7 +2722,7 @@ body.night .sub-group-header,
 body.night .subpage-group-title-standard {
 color: #C8C7C2;
 }
-/* 发现页真实弹性下拉刷新交互指示器 */
+/* 发现页真实弹性下拉刷新交互指示器（宣纸浮层胶囊 + 律动音波） */
 .pull-refresh-indicator {
 height: 0;
 overflow: hidden;
@@ -2659,54 +2730,75 @@ display: flex;
 align-items: center;
 justify-content: center;
 background: transparent;
-transition: height 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+transition: height 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 pointer-events: none;
 flex-shrink: 0;
 }
 .pull-refresh-content {
-display: flex;
+display: inline-flex;
 align-items: center;
 justify-content: center;
-gap: 8px;
-font-size: 12.5px;
+gap: 7px;
+font-size: 13.5px;
 font-weight: 500;
-color: var(--ink-gray);
+line-height: 1;
+letter-spacing: 0.25px;
+color: var(--ink-gray, #7A7872);
+background: transparent;
+box-shadow: none;
 opacity: 0;
-transform: translateY(-8px);
-transition: opacity 0.15s ease, transform 0.15s ease;
-}
-.pull-refresh-indicator.pulling .pull-refresh-content {
-opacity: 1;
 transform: translateY(0);
+transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
+body.night .pull-refresh-content {
+color: #9C9A92;
+}
+.pull-refresh-indicator.pulling .pull-refresh-content,
 .pull-refresh-indicator.refreshing .pull-refresh-content {
 opacity: 1;
-transform: translateY(0);
+transform: translateY(6px);
 }
-.pull-refresh-arrow {
-width: 16px;
-height: 16px;
-stroke: var(--ink-gray);
-transition: transform 0.2s ease;
+.pull-wave-bars {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 2.4px;
+width: 12px;
+height: 12px;
+flex-shrink: 0;
+opacity: 0.78;
 }
-.pull-refresh-indicator.ready .pull-refresh-arrow {
-transform: rotate(180deg);
+.pull-wave-bar {
+width: 1.65px;
+height: 12px;
+border-radius: 1.5px;
+background: currentColor;
+transform-origin: center center;
+transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.pull-refresh-spinner {
-width: 16px;
-height: 16px;
-stroke: var(--ink-gray);
-display: none;
-animation: pullSpinnerRotate 0.8s linear infinite;
+.pull-wave-bar.bar-1 { transform: scaleY(0.42); }
+.pull-wave-bar.bar-2 { transform: scaleY(0.76); }
+.pull-wave-bar.bar-3 { transform: scaleY(0.54); }
+.pull-refresh-indicator.ready .pull-wave-bar.bar-1 { transform: scaleY(0.6); }
+.pull-refresh-indicator.ready .pull-wave-bar.bar-2 { transform: scaleY(0.92); }
+.pull-refresh-indicator.ready .pull-wave-bar.bar-3 { transform: scaleY(0.7); }
+.pull-refresh-indicator.refreshing .pull-wave-bar.bar-1 {
+animation: ptrWaveDance 0.86s ease-in-out 0s infinite alternate;
 }
-.pull-refresh-indicator.refreshing .pull-refresh-arrow {
-display: none;
+.pull-refresh-indicator.refreshing .pull-wave-bar.bar-2 {
+animation: ptrWaveDance 0.74s ease-in-out 0.18s infinite alternate;
 }
-.pull-refresh-indicator.refreshing .pull-refresh-spinner {
-display: block;
+.pull-refresh-indicator.refreshing .pull-wave-bar.bar-3 {
+animation: ptrWaveDance 0.82s ease-in-out 0.34s infinite alternate;
 }
-@keyframes pullSpinnerRotate {
-100% { transform: rotate(360deg); }
+.pull-refresh-text {
+line-height: 1;
+display: inline-block;
+transform: translateY(0.3px);
+}
+@keyframes ptrWaveDance {
+0% { transform: scaleY(0.34); }
+100% { transform: scaleY(0.92); }
 }
 .group-menu-card {
 display: flex !important;
@@ -4873,7 +4965,9 @@ font-size: calc(14px * var(--app-font-scale, 1));
 .drawer-tool-text-btn { font-size: calc(14px * var(--app-font-scale, 1)); }
 .mine-username { font-size: calc(18px * var(--app-font-scale, 1)); }
 .mine-sub-heading { font-size: calc(15.5px * var(--app-font-scale, 1)); }
-.mine-metric-label { font-size: calc(12px * var(--app-font-scale, 1)); }
+.mine-metric-value { font-size: calc(19.5px * var(--app-font-scale, 1)); }
+.mine-metric-unit { font-size: calc(12.5px * var(--app-font-scale, 1)); }
+.mine-metric-label { font-size: calc(13.5px * var(--app-font-scale, 1)); }
 .sidebar-nav-item { font-size: calc(15px * var(--app-font-scale, 1)); }
 .square-nav-option { font-size: calc(15px * var(--app-font-scale, 1)); }
 .item-main-title { font-size: calc(16.6px * var(--app-font-scale, 1)); }
@@ -7012,21 +7106,289 @@ overflow-anchor: none !important;
 flex: 1 1 auto !important;
 min-height: 0 !important;
 }
-/* 歌曲操作菜单抽屉：自适应内容高度，收短整体长度并去除底部多余空白 */
+/* 歌曲操作菜单抽屉：自适应内容高度，底部预留柔和留白 */
 #songMenuOverlay .song-action-sheet-card {
 height: auto !important;
 min-height: 0 !important;
-max-height: 74vh !important;
-padding: 0 0 calc(16px + var(--safe-bottom, 12px)) !important;
+max-height: 76vh !important;
+padding: 0 0 calc(28px + var(--safe-bottom, 16px)) !important;
 }
 #songMenuOverlay .add-sheet-header {
 padding: 16px 20px 6px !important;
 }
 #songMenuOverlay .add-clean-list {
-padding-bottom: 8px !important;
+padding-bottom: 14px !important;
 }
 #songMenuOverlay .add-clean-row {
 padding: 12px 24px !important;
+}
+/* 定时关闭中央弹窗：极简三层结构（标题读数 + 通栏原生分段滑块 + 原生双药丸） */
+.sleep-timer-modal-header {
+display: flex;
+align-items: baseline;
+justify-content: space-between;
+gap: 12px;
+margin-bottom: 14px;
+}
+.sleep-timer-header-val {
+font-size: 14px;
+font-weight: 500;
+color: var(--ink-light, #8B8880);
+font-variant-numeric: tabular-nums;
+letter-spacing: 0.2px;
+}
+.sleep-timer-header-val.active {
+color: var(--ink-black, #141416);
+}
+body.night .sleep-timer-header-val.active {
+color: #FAF9F5;
+}
+.sleep-timer-tts-box {
+padding: 6px 0 4px;
+gap: 0;
+}
+/* 导入外部歌单底部滑出表单抽屉（1:1 直接复用 hhznx #provider-sheet-modal 全套规范） */
+.sheet-modal-overlay {
+position: fixed !important;
+inset: 0 !important;
+background: rgba(20, 20, 19, 0.45);
+backdrop-filter: blur(5px);
+-webkit-backdrop-filter: blur(5px);
+z-index: 2250 !important;
+display: flex;
+flex-direction: column;
+justify-content: flex-end;
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
+}
+.sheet-modal-overlay.active {
+opacity: 1;
+visibility: visible;
+pointer-events: auto;
+}
+.sheet-modal-card {
+width: 100%;
+height: calc(100vh - 50px) !important;
+min-height: calc(100vh - 50px) !important;
+max-height: calc(100vh - 50px) !important;
+height: calc(100dvh - 50px) !important;
+min-height: calc(100dvh - 50px) !important;
+max-height: calc(100dvh - 50px) !important;
+flex-shrink: 0 !important;
+background: var(--settings-bg, #F9F9F7) !important;
+border-radius: 46px 46px 0 0 !important;
+box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.12) !important;
+padding: 2px 20px calc(24px + var(--safe-bottom, 0px)) !important;
+display: flex;
+flex-direction: column;
+box-sizing: border-box;
+transform: translate3d(0, 100%, 0);
+will-change: transform;
+-webkit-backface-visibility: hidden;
+backface-visibility: hidden;
+transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1) !important;
+touch-action: pan-y;
+}
+body.night .sheet-modal-card {
+background: var(--settings-bg, #141413) !important;
+box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.45) !important;
+}
+.sheet-modal-overlay.active .sheet-modal-card {
+transform: translate3d(0, 0, 0) !important;
+transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.sheet-drag-pill {
+width: 36px !important;
+height: 5.2px !important;
+border-radius: 2.6px !important;
+background: #D8D8D4 !important;
+margin: 3.8px auto 12px !important;
+flex-shrink: 0 !important;
+cursor: grab;
+touch-action: none !important;
+}
+body.night .sheet-drag-pill {
+background: #343431 !important;
+}
+.sheet-header-line {
+display: grid !important;
+grid-template-columns: 48px 1fr 48px !important;
+align-items: center !important;
+padding: 2px 0 7px !important;
+min-height: 42px !important;
+flex-shrink: 0 !important;
+box-sizing: border-box !important;
+}
+.sheet-close-x {
+width: 38px !important;
+height: 38px !important;
+margin-left: 3px !important;
+justify-self: start;
+display: flex !important;
+align-items: center !important;
+justify-content: center !important;
+transform: translateY(-1px) !important;
+position: relative !important;
+overflow: hidden !important;
+-webkit-tap-highlight-color: transparent !important;
+background: transparent !important;
+border: none !important;
+color: var(--ink-black) !important;
+cursor: pointer !important;
+border-radius: 50% !important;
+padding: 0 !important;
+}
+.sheet-close-x svg {
+width: 24px !important;
+height: 24px !important;
+stroke-width: 1.38 !important;
+}
+.sheet-header-title {
+text-align: center !important;
+font-size: 17px !important;
+font-weight: 650 !important;
+letter-spacing: -0.15px !important;
+color: var(--ink-black) !important;
+margin: 0 !important;
+grid-column: 2 !important;
+justify-self: center !important;
+}
+body.night .sheet-header-title {
+color: #FAF9F5 !important;
+}
+.config-sheet-modal .sheet-scroll-fields {
+flex: 1 1 auto;
+min-height: 0;
+overflow-y: auto;
+-webkit-overflow-scrolling: touch;
+display: flex;
+flex-direction: column;
+gap: 0 !important;
+padding: 2px 2px 16px !important;
+box-sizing: border-box;
+}
+.config-sheet-modal .sheet-scroll-fields > * {
+flex-shrink: 0;
+}
+.config-sheet-modal .sheet-scroll-fields::-webkit-scrollbar {
+display: none;
+}
+.config-sheet-modal .claude-field-group {
+display: flex;
+flex-direction: column;
+margin-bottom: 14px !important;
+gap: 4px !important;
+-webkit-tap-highlight-color: transparent !important;
+}
+.config-sheet-modal .claude-field-title {
+font-size: 14.2px !important;
+font-weight: 600 !important;
+color: var(--ink-gray, #747779) !important;
+letter-spacing: -0.1px !important;
+}
+body.night .config-sheet-modal .claude-field-title {
+color: #9C9A92 !important;
+}
+.config-sheet-modal .claude-input-card,
+.config-sheet-modal .claude-textarea-card {
+width: 100%;
+box-sizing: border-box;
+background-color: transparent !important;
+background: transparent !important;
+border: 1.2px solid #D5D5D0 !important;
+border-radius: 11.5px !important;
+color: var(--ink-black);
+font-family: inherit;
+caret-color: var(--modal-input-focus, #C6613F) !important;
+-webkit-tap-highlight-color: transparent !important;
+box-shadow: inset 0 0 0 0 transparent !important;
+transition: border-color 0.42s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.42s cubic-bezier(0.16, 1, 0.3, 1) !important;
+outline: none !important;
+}
+body.night .config-sheet-modal .claude-input-card,
+body.night .config-sheet-modal .claude-textarea-card {
+border-color: #444440 !important;
+color: #FAF9F5;
+}
+.config-sheet-modal .claude-input-card {
+min-height: 56px !important;
+padding: 16px 16px !important;
+font-size: 16.5px;
+}
+.config-sheet-modal .claude-textarea-card {
+padding: 13px 16px;
+font-size: 15.5px;
+line-height: 1.6;
+min-height: 120px;
+resize: none;
+}
+.config-sheet-modal .claude-input-card::placeholder,
+.config-sheet-modal .claude-textarea-card::placeholder {
+color: var(--ink-light, #9FA2A5);
+}
+.config-sheet-modal .claude-input-card:focus,
+.config-sheet-modal .claude-textarea-card:focus,
+.config-sheet-modal .claude-input-card.is-active-field,
+.config-sheet-modal .claude-textarea-card.is-active-field {
+border-color: var(--modal-input-focus, #C6613F) !important;
+box-shadow: inset 0 0 0 0.85px var(--modal-input-focus, #C6613F) !important;
+outline: none !important;
+caret-color: var(--modal-input-focus, #C6613F) !important;
+transform: translateZ(0) !important;
+transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.sheet-bottom-btn-box {
+padding-top: 10px;
+margin-top: auto;
+flex-shrink: 0;
+}
+.claude-action-btn-adaptive {
+overflow: hidden;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+transition: background-color 0.2s ease, opacity 0.15s ease;
+width: 100%;
+border: none;
+border-radius: 20px;
+padding: 11.5px 0;
+font-size: 14.5px;
+font-weight: 500;
+font-family: inherit;
+cursor: default;
+flex-shrink: 0;
+margin-top: 6px;
+position: relative;
+}
+.claude-action-btn-adaptive:not(.modified) {
+background: #9E9C95 !important;
+color: #FAF9F5 !important;
+cursor: default;
+pointer-events: auto;
+}
+.claude-action-btn-adaptive:not(.modified):active {
+opacity: 1 !important;
+background-color: #9E9C95 !important;
+}
+body.night .claude-action-btn-adaptive:not(.modified) {
+background: #4D4C48 !important;
+color: #C7C5BB !important;
+}
+body.night .claude-action-btn-adaptive:not(.modified):active {
+background-color: #4D4C48 !important;
+}
+.claude-action-btn-adaptive.modified {
+background: var(--dark-cold-btn, #161718) !important;
+color: #FFFFFF !important;
+cursor: pointer;
+}
+body.night .claude-action-btn-adaptive.modified {
+background: #FAF9F5 !important;
+color: #141413 !important;
+}
+.claude-action-btn-adaptive.modified:active {
+opacity: 0.88;
 }
 /* 播放列表抽屉：顶部预留自然过渡，滚动底部轻量缓冲 */
 .playlist-items, #drawerItemsList {
@@ -9036,30 +9398,16 @@ z-index: 2;
 
           <div id="paneDiscover" class="home-page-pane active">
 
-            <!-- 发现页真实弹性下拉刷新交互指示器 -->
-
+            <!-- 发现页真实弹性下拉刷新交互指示器（极简水墨微音波） -->
             <div class="pull-refresh-indicator" id="discoverPullRefresh">
-
               <div class="pull-refresh-content">
-
-                <svg class="pull-refresh-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-
-                  <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-
-                </svg>
-
-                <svg class="pull-refresh-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-
-                  <line x1="12" y1="5" x2="12" y2="19"></line>
-
-                  <polyline points="19 12 12 19 5 12"></polyline>
-
-                </svg>
-
-                <span class="pull-refresh-text" id="discoverPullRefreshText">下拉刷新推荐</span>
-
+                <span class="pull-wave-bars" aria-hidden="true">
+                  <span class="pull-wave-bar bar-1"></span>
+                  <span class="pull-wave-bar bar-2"></span>
+                  <span class="pull-wave-bar bar-3"></span>
+                </span>
+                <span class="pull-refresh-text" id="discoverPullRefreshText">下拉刷新</span>
               </div>
-
             </div>
 
             <!-- 极简首页主体：单行推荐歌单 + 规整单列推荐曲目 -->
@@ -9879,6 +10227,22 @@ z-index: 2;
             </div>
           </div>
           <div class="blue-toggle-switch active" id="prefAutoOpenPlayerToggle"></div>
+        </div>
+
+        <div class="cap-switch-row ripple-btn" onclick="toggleSleepFinishTrackSetting()">
+          <div class="cap-switch-left">
+            <div class="cap-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <polyline points="12 7 12 12 15.5 14"/>
+              </svg>
+            </div>
+            <div class="cap-switch-texts">
+              <span class="cap-switch-title">定时结束后播完当前歌曲</span>
+              <span class="cap-switch-desc" id="prefSleepFinishTrackDesc">定时关闭倒计时结束时等待当前歌曲播完再暂停，避免中途截断</span>
+            </div>
+          </div>
+          <div class="blue-toggle-switch" id="prefSleepFinishTrackToggle"></div>
         </div>
       </section>
 
@@ -10852,32 +11216,20 @@ z-index: 2;
 
 
 
-  <!-- 8.6.1 自定义私有接口填写弹窗（独立弹窗、纯文字底横线输入） -->
-
-  <div class="modern-dialog-backdrop" id="customApiModal" onclick="closeCustomApiModal(event)">
-
-    <div class="modern-dialog-card" onclick="event.stopPropagation()" style="max-width:320px; padding:22px 20px 20px;">
-
-      <div class="modern-dialog-title" style="margin-bottom:6px; font-size:16px;">自定义私有接口</div>
-
-      <div style="font-size:12.5px; color:var(--ink-gray); line-height:1.5; margin-bottom:16px; text-align:left;">
-
-        请输入第三方或自建的 Meting 兼容接口地址。
-
+  <!-- 8.6.1 自定义私有接口填写弹窗（1:1 对齐 hhznx 新建服务商中央弹窗） -->
+  <div class="voice-central-modal-overlay" id="customApiModal" onclick="closeCustomApiModal(event)">
+    <div class="voice-central-modal-card" onclick="event.stopPropagation()">
+      <div class="voice-modal-title">自定义私有接口</div>
+      <div class="voice-modal-input-wrap">
+        <div class="voice-input-card-box">
+          <input type="text" class="voice-modal-input no-eye" id="apiServerInput" placeholder="输入 Meting 兼容接口地址 (https://...)" autocomplete="off" spellcheck="false" oninput="onCustomApiInputChanged(this)" onkeydown="if(event.key==='Enter')saveCustomApiUrl()" onblur="if(typeof forceResetViewportScroll==='function')forceResetViewportScroll()">
+        </div>
       </div>
-
-      <input type="text" class="config-input-box" id="apiServerInput" placeholder="输入自定义 API (https://...)" autocomplete="off" spellcheck="false" style="margin-bottom:22px;">
-
-      <div class="modern-dialog-actions" style="gap:10px;">
-
-        <button class="modern-pill-btn modern-pill-cancel" onclick="closeCustomApiModal()">取消</button>
-
-        <button class="modern-pill-btn modern-pill-primary" onclick="saveCustomApiUrl()">保存生效</button>
-
+      <div class="voice-modal-actions">
+        <button type="button" class="voice-modal-btn ripple-btn" onclick="closeCustomApiModal()">取消</button>
+        <button type="button" class="voice-modal-btn voice-modal-btn-primary ripple-btn" id="btnConfirmCustomApi" onclick="saveCustomApiUrl()">确定</button>
       </div>
-
     </div>
-
   </div>
 
 
@@ -11151,144 +11503,38 @@ z-index: 2;
 
 
 
-  <!-- 8.9.1 定时关闭选择弹窗 -->
-
-  <div class="modal-overlay" id="sleepTimerModal" onclick="closeSleepTimerModal(event)">
-
-    <div class="color-modal-card" onclick="event.stopPropagation()">
-
-      <div class="color-modal-title">定时关闭</div>
-
-      
-
-      <div class="color-option-row ripple-btn selected" id="sleepTimerOpt_off" onclick="selectSleepTimer('off')">
-
-        <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
-
-          <span>不开启</span>
-
-        </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
+  <!-- 8.9.1 定时关闭选择弹窗（极简三层结构：标题与读数 + 通栏原生分段滑块 + 原生双药丸按钮） -->
+  <div class="voice-central-modal-overlay" id="sleepTimerModal" onclick="closeSleepTimerModal(event)">
+    <div class="voice-central-modal-card" onclick="event.stopPropagation()">
+      <div class="sleep-timer-modal-header">
+        <div class="voice-modal-title" style="margin-bottom:0;">定时关闭</div>
+        <span class="sleep-timer-header-val" id="sleepTimerSliderValue">未开启</span>
       </div>
 
-
-
-      <div class="color-option-row ripple-btn" id="sleepTimerOpt_15" onclick="selectSleepTimer('time', 15)">
-
-        <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-
-          <span>15 分钟后</span>
-
+      <div class="custom-tts-slider-box sleep-timer-tts-box">
+        <div class="custom-tts-track-wrap">
+          <div class="custom-tts-seg-left" id="sleep-timer-seg-left"></div>
+          <div class="custom-tts-seg-right" id="sleep-timer-seg-right"></div>
+          <div class="custom-tts-ticks" id="sleep-timer-ticks">
+            <span class="custom-tts-tick"></span>
+            <span class="custom-tts-tick"></span>
+            <span class="custom-tts-tick"></span>
+            <span class="custom-tts-tick"></span>
+            <span class="custom-tts-tick"></span>
+            <span class="custom-tts-tick"></span>
+            <span class="custom-tts-tick"></span>
+            <span class="custom-tts-tick"></span>
+          </div>
+          <div class="custom-tts-thumb-indicator" id="sleep-timer-thumb"></div>
+          <input type="range" class="custom-tts-real-input" id="sleepTimerRangeSlider" min="0" max="8" step="1" value="0" oninput="handleSleepTimerSliderInput(this.value)">
         </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
       </div>
 
-
-
-      <div class="color-option-row ripple-btn" id="sleepTimerOpt_30" onclick="selectSleepTimer('time', 30)">
-
-        <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-
-          <span>30 分钟后</span>
-
-        </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
+      <div class="voice-modal-actions">
+        <button type="button" class="voice-modal-btn ripple-btn" onclick="closeSleepTimerModal()">取消</button>
+        <button type="button" class="voice-modal-btn voice-modal-btn-primary ripple-btn" id="sleepTimerConfirmBtn" onclick="confirmSleepTimerSlider()">确定</button>
       </div>
-
-
-
-      <div class="color-option-row ripple-btn" id="sleepTimerOpt_45" onclick="selectSleepTimer('time', 45)">
-
-        <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-
-          <span>45 分钟后</span>
-
-        </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
-      </div>
-
-
-
-      <div class="color-option-row ripple-btn" id="sleepTimerOpt_60" onclick="selectSleepTimer('time', 60)">
-
-        <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-
-          <span>60 分钟后</span>
-
-        </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
-      </div>
-
-
-
-      <div class="color-option-row ripple-btn" id="sleepTimerOpt_90" onclick="selectSleepTimer('time', 90)">
-
-        <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-
-          <span>90 分钟后</span>
-
-        </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
-      </div>
-
-
-
-      <div class="color-option-row ripple-btn" id="sleepTimerOpt_track" onclick="selectSleepTimer('track')">
-
-        <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-
-          <span>播完当前歌曲后</span>
-
-        </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
-      </div>
-
-
-
-      <div class="color-option-row ripple-btn" id="sleepTimerOpt_custom" onclick="selectSleepTimerCustom()">
-
-        <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-
-          <span id="sleepTimerCustomLabel">自定义分钟</span>
-
-        </div>
-
-        <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-
-      </div>
-
     </div>
-
   </div>
 
 
@@ -11389,34 +11635,35 @@ z-index: 2;
 
 
 
-  <!-- 8.11 外部歌单导入弹窗（支持酷狗概念版/网易云歌单文本粘贴与 JSON 文件导入） -->
+  <!-- 8.11 外部歌单导入弹窗（1:1 直接复用 hhznx #provider-sheet-modal 规范） -->
+  <div class="sheet-modal-overlay config-sheet-modal" id="playlistImportModal" onclick="closePlaylistImportModal(event)">
+    <div class="sheet-modal-card" id="playlistImportSheetCard" onclick="event.stopPropagation()">
+      <div class="sheet-drag-pill" onclick="togglePlaylistImportSheetExpand()"></div>
 
-  <div class="modern-dialog-backdrop" id="playlistImportModal" onclick="closePlaylistImportModal(event)">
-
-    <div class="modern-dialog-card" onclick="event.stopPropagation()" style="max-width:330px; padding:22px 20px 20px;">
-
-      <div class="modern-dialog-title" style="margin-bottom:6px; font-size:16px;">导入外部歌单</div>
-
-      <div style="font-size:12.5px; color:var(--ink-gray); line-height:1.5; margin-bottom:14px; text-align:left;">
-
-        支持直接粘贴酷狗概念版、网易云等应用的分享文本或卡片，系统将自动过滤多余字符并提取歌曲。
-
+      <div class="sheet-header-line">
+        <button type="button" class="sheet-close-x ripple-btn" onclick="closePlaylistImportModal()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <span class="sheet-header-title">导入外部歌单</span>
+        <div style="width:32px;"></div>
       </div>
 
-      <input type="text" id="importPlaylistNameInput" class="config-input-box" placeholder="歌单名称（如：酷狗导入歌单）" style="margin-bottom:14px;">
+      <div class="sheet-scroll-fields">
+        <div class="claude-field-group">
+          <label class="claude-field-title" for="importPlaylistNameInput">歌单名称</label>
+          <input type="text" id="importPlaylistNameInput" class="claude-input-card is-active-field" placeholder="例如：酷狗导入歌单" autocomplete="off" onfocus="setPlaylistImportActiveField(this)">
+        </div>
 
-      <textarea id="importPlaylistTextInput" class="config-input-box" style="height:100px; resize:none; font-size:13px; line-height:1.5; margin-bottom:18px;" placeholder="直接粘贴分享卡片或歌单文本，例如：&#10;晴天 - 周杰伦&#10;告白气球 - 周杰伦&#10;或包含链接的酷狗概念版分享文本"></textarea>
-
-      <div class="modern-dialog-actions" style="gap:10px;">
-
-        <button class="modern-pill-btn modern-pill-cancel" onclick="closePlaylistImportModal()">取消</button>
-
-        <button class="modern-pill-btn modern-pill-primary" onclick="executeTextPlaylistImport()">一键导入</button>
-
+        <div class="claude-field-group">
+          <label class="claude-field-title" for="importPlaylistTextInput">歌单文本或分享链接</label>
+          <textarea id="importPlaylistTextInput" class="claude-textarea-card" placeholder="粘贴酷狗概念版、网易云等应用的分享文本或卡片，例如：&#10;晴天 - 周杰伦&#10;告白气球 - 周杰伦" onfocus="setPlaylistImportActiveField(this)" oninput="updatePlaylistImportBtnState()"></textarea>
+        </div>
       </div>
 
+      <div class="sheet-bottom-btn-box" style="padding-top: 12px;">
+        <button type="button" id="playlistImportSubmitBtn" class="claude-action-btn-adaptive ripple-btn" onclick="executeTextPlaylistImport()">一键导入</button>
+      </div>
     </div>
-
   </div>
 
 
@@ -16417,9 +16664,23 @@ function isQualityMusic(song, allowEnglish = true) {
   return true;
 }
 
-async function refreshRecommendations(showToast = false) {
-  if (isDiscoverLoading) return;
+let discoverRefreshSeq = 0;
+
+async function refreshRecommendations(showToast = false, triggerBtn = null) {
+  if (!showToast && isDiscoverLoading) return;
+  const mySeq = ++discoverRefreshSeq;
   isDiscoverLoading = true;
+  const startTs = Date.now();
+  const activeBtn = triggerBtn || document.querySelector('#discoverSectionsContainer .discover-refresh-batch-btn');
+  const songListEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
+  if (showToast && activeBtn) {
+    activeBtn.classList.add('is-loading');
+    const lbl = activeBtn.querySelector('.discover-refresh-label');
+    if (lbl) lbl.textContent = '刷新中';
+  }
+  if (showToast && songListEl) {
+    songListEl.classList.add('is-refreshing');
+  }
   const container = document.getElementById('discoverSectionsContainer');
   if (container && (!currentDiscoverSections || currentDiscoverSections.length === 0)) {
     container.innerHTML = `
@@ -16548,10 +16809,14 @@ async function refreshRecommendations(showToast = false) {
 
     currentDiscoverSeeds = selectedSeeds.map(s => s.keyword);
 
-    // 3. 并行拉取线上曲目（随机翻页保证每次刷新换一批，bypassCache 绕过静态缓存）
+    // 3. 并行拉取线上曲目（随机翻页保证每次刷新换一批，单路 4.5s 超时防慢节点拖死整批）
     const randomPage = Math.floor(Math.random() * 3) + 1;
-    const searchPromises = selectedSeeds.map(s => requestOnlineSearch(s.keyword, 20, randomPage, true));
+    const searchPromises = selectedSeeds.map(s => Promise.race([
+      requestOnlineSearch(s.keyword, 20, randomPage, true).catch(() => []),
+      new Promise(resolve => setTimeout(() => resolve([]), 4500))
+    ]));
     const resultsLists = await Promise.all(searchPromises);
+    if (mySeq !== discoverRefreshSeq) return;
 
     // 4. 构建排重与合并歌曲池
     // 本地曲库歌曲核心标题库（绝不向用户推荐本地已有曲目）
@@ -16648,11 +16913,11 @@ async function refreshRecommendations(showToast = false) {
       }
     }
 
-    // 5. 构建多板块双列横滑流分组（每个板块 6 首歌曲，每列 3 首）
-    // 100% 采用线上动态精选歌曲，绝不向板块尾部追加硬编码静态歌曲！
+    // 5. 构建首屏展示流（前 18 首），剩余优质候选直接存入预取缓冲池供下滑 0ms 无缝追加
     const sec1Songs = merged.slice(0, 6);
     const sec2Songs = merged.slice(6, 12);
     const sec3Songs = merged.slice(12, 18);
+    discoverPrefetchPool = merged.slice(18);
 
     const tag2 = extractGenreTagForSection(sec2Songs, []);
     const tag3 = extractGenreTagForSection(sec3Songs, [tag2]);
@@ -16682,8 +16947,14 @@ async function refreshRecommendations(showToast = false) {
       });
     });
 
-    // 立即通过网易云原生批量接口补齐全部曲目的高清专辑封面
-    await batchFillNetEaseCovers(currentDiscoverSongs);
+    // 先极速出列表，高清封面后台异步补齐热更新，不卡首屏渲染
+    batchFillNetEaseCovers(currentDiscoverSongs).then(() => {
+      if (mySeq === discoverRefreshSeq) patchDiscoverRenderedCovers(currentDiscoverSongs);
+    }).catch(() => {});
+    // 同步在后台预热缓冲池，确保下滑一路丝滑
+    if (discoverPrefetchPool.length < 20) {
+      prefetchDiscoverPoolInBackground();
+    }
 
     // 6. 更新顶部黑胶唱片的随机推荐曲目流，并自动滚动回第一张唱片
     const freshTop = [...currentDiscoverSongs].sort(() => 0.5 - Math.random()).slice(0, 10);
@@ -16696,13 +16967,30 @@ async function refreshRecommendations(showToast = false) {
       updateFixedRadioCardUI();
     }
 
+    if (showToast) {
+      const elapsed = Date.now() - startTs;
+      if (elapsed < 320) {
+        await new Promise(resolve => setTimeout(resolve, 320 - elapsed));
+      }
+    }
+
+    if (mySeq !== discoverRefreshSeq) return;
     renderDiscoverPane();
-    if (showToast) toast('已为您换了一批精选好歌');
   } catch (err) {
+    if (mySeq !== discoverRefreshSeq) return;
     console.warn('推荐生成异常:', err);
-    if (showToast) toast('网络连接较慢，推荐获取失败');
   } finally {
-    isDiscoverLoading = false;
+    if (mySeq === discoverRefreshSeq) {
+      isDiscoverLoading = false;
+      document.querySelectorAll('#discoverSectionsContainer .discover-refresh-batch-btn.is-loading').forEach(btn => {
+        btn.classList.remove('is-loading');
+        const lbl = btn.querySelector('.discover-refresh-label');
+        if (lbl) lbl.textContent = '换一批';
+      });
+      document.querySelectorAll('#discoverSectionsContainer .discover-song-list.is-refreshing').forEach(el => {
+        el.classList.remove('is-refreshing');
+      });
+    }
   }
 }
 
@@ -16825,6 +17113,39 @@ function buildDiscoverSpotlightSectionHtml(sec, secIdx, curPlayingSong) {
   `;
 }
 
+function buildDiscoverSongRowHtml(song, curPlayingSong) {
+  const globalIdx = song._globalIdx;
+  const isCurSong = curPlayingSong &&
+    (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist));
+  const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
+  const isFav = isDiscoverSongFavorited(song);
+
+  return `
+    <div class="discover-card-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
+      <div class="discover-card-cover-wrap">
+        ${coverUrl ? `
+          <img src="${coverUrl}" class="discover-card-cover" alt="cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        ` : ''}
+        <div style="display:${coverUrl ? 'none' : 'flex'}; width:100%; height:100%; align-items:center; justify-content:center; color:var(--ink-light); background:var(--claude-pill-bg);">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        ${isCurSong ? `
+          <div class="playing-bars ${!isPlaying ? 'paused' : ''}" style="z-index:4;"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+        ` : ''}
+      </div>
+      <div class="discover-card-info">
+        <div class="discover-card-title">${escapeHtml(formatCleanTitle(song.name || song.title))}</div>
+        <div class="discover-card-meta">
+          <span class="discover-card-artist">${escapeHtml(formatCleanArtist(song.artist))}</span>
+        </div>
+      </div>
+      <div class="discover-card-play-btn discover-card-fav ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleDiscoverSongFav(${globalIdx})" title="${isFav ? '已收藏' : '收藏'}">
+        <svg class="discover-song-heart" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </div>
+    </div>
+  `;
+}
+
 function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
   if (!sec || !sec.songs || sec.songs.length === 0) return '';
   return `
@@ -16834,44 +17155,157 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
           <h1 class="discover-page-title">${escapeHtml(sec.title)}</h1>
           ${buildDiscoverSectionPlayPillHtml(secIdx)}
         </div>
-        <button type="button" class="discover-section-text-action ripple-btn" onclick="refreshRecommendations(true)">换一批</button>
+        <button type="button" class="discover-section-text-action discover-refresh-batch-btn ripple-btn" onclick="refreshRecommendations(true, this)"><span class="discover-refresh-spinner" aria-hidden="true"></span><span class="discover-refresh-label">换一批</span></button>
       </div>
       <div class="discover-song-list">
-        ${sec.songs.map((song) => {
-          const globalIdx = song._globalIdx;
-          const isCurSong = curPlayingSong &&
-            (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist));
-          const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
-          const isFav = isDiscoverSongFavorited(song);
-
-          return `
-            <div class="discover-card-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
-              <div class="discover-card-cover-wrap">
-                ${coverUrl ? `
-                  <img src="${coverUrl}" class="discover-card-cover" alt="cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                ` : ''}
-                <div style="display:${coverUrl ? 'none' : 'flex'}; width:100%; height:100%; align-items:center; justify-content:center; color:var(--ink-light); background:var(--claude-pill-bg);">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                </div>
-                ${isCurSong ? `
-                  <div class="playing-bars ${!isPlaying ? 'paused' : ''}" style="z-index:4;"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
-                ` : ''}
-              </div>
-              <div class="discover-card-info">
-                <div class="discover-card-title">${escapeHtml(formatCleanTitle(song.name || song.title))}</div>
-                <div class="discover-card-meta">
-                  <span class="discover-card-artist">${escapeHtml(formatCleanArtist(song.artist))}</span>
-                </div>
-              </div>
-              <div class="discover-card-play-btn discover-card-fav ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleDiscoverSongFav(${globalIdx})" title="${isFav ? '已收藏' : '收藏'}">
-                <svg class="discover-song-heart" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              </div>
-            </div>
-          `;
-        }).join('')}
+        ${sec.songs.map((song) => buildDiscoverSongRowHtml(song, curPlayingSong)).join('')}
       </div>
     </div>
   `;
+}
+
+let discoverPrefetchPool = [];
+let isDiscoverPrefetching = false;
+let isDiscoverLoadingMore = false;
+const DISCOVER_MORE_KEYWORDS = [
+  '周杰伦', '林俊杰', '陈奕迅', '陶喆', '王菲', '邓紫棋', '薛之谦',
+  '毛不易', '许嵩', '李荣浩', '方大同', '孙燕姿', '梁静茹', '林宥嘉',
+  '郭顶', '朴树', '赵雷', '李健', '许巍', '告五人', '五月天', '蔡健雅'
+];
+
+function patchDiscoverRenderedCovers(songs) {
+  if (!Array.isArray(songs) || songs.length === 0) return;
+  const listEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
+  if (!listEl) return;
+  songs.forEach(song => {
+    const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
+    if (!coverUrl) return;
+    const row = listEl.querySelector(`.discover-card-row[data-song-id="${song.id}"]`);
+    if (!row) return;
+    const wrap = row.querySelector('.discover-card-cover-wrap');
+    if (!wrap) return;
+    let img = wrap.querySelector('img.discover-card-cover');
+    if (img) {
+      if (img.src !== coverUrl) {
+        img.src = coverUrl;
+        img.style.display = '';
+        if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+      }
+    } else {
+      img = document.createElement('img');
+      img.src = coverUrl;
+      img.className = 'discover-card-cover';
+      img.alt = 'cover';
+      img.onerror = function() {
+        this.style.display = 'none';
+        if (this.nextElementSibling) this.nextElementSibling.style.display = 'flex';
+      };
+      wrap.insertBefore(img, wrap.firstChild);
+      if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+    }
+  });
+}
+
+async function prefetchDiscoverPoolInBackground() {
+  if (isDiscoverPrefetching) return;
+  if (discoverPrefetchPool.length >= 36) return;
+  isDiscoverPrefetching = true;
+  try {
+    const userListensEnglish = checkUserListensToEnglish();
+    const shuffled = [...DISCOVER_MORE_KEYWORDS].sort(() => Math.random() - 0.5);
+    const pickSeeds = shuffled.slice(0, 2);
+    const randomPage = Math.floor(Math.random() * 4) + 1;
+
+    const lists = await Promise.all(pickSeeds.map(kw => Promise.race([
+      requestOnlineSearch(kw, 22, randomPage, true).catch(() => []),
+      new Promise(resolve => setTimeout(() => resolve([]), 3200))
+    ])));
+
+    const seenIds = new Set([
+      ...(currentDiscoverSongs || []).map(s => String(s.url_id || s.id || '')),
+      ...discoverPrefetchPool.map(s => String(s.url_id || s.id || ''))
+    ]);
+    const seenBase = new Set([
+      ...(currentDiscoverSongs || []).map(s => extractSongBaseKey(s.name || s.title || '')),
+      ...discoverPrefetchPool.map(s => extractSongBaseKey(s.name || s.title || '')),
+      ...(ALL_LIBRARY_SONGS || []).map(s => extractSongBaseKey(s.title || s.name || ''))
+    ]);
+
+    const added = [];
+    lists.forEach(list => {
+      if (!Array.isArray(list)) return;
+      for (const item of list) {
+        const key = String(item.url_id || item.id || '');
+        const base = extractSongBaseKey(item.name || item.title || '');
+        if (!key || !base || seenIds.has(key) || seenBase.has(base)) continue;
+        if (!isQualityMusic(item, userListensEnglish)) continue;
+        seenIds.add(key);
+        seenBase.add(base);
+        added.push(item);
+      }
+    });
+
+    if (added.length > 0) {
+      discoverPrefetchPool.push(...added);
+      batchFillNetEaseCovers(added).catch(() => {});
+    }
+  } catch (err) {
+    console.warn('发现页后台预取异常:', err);
+  } finally {
+    isDiscoverPrefetching = false;
+  }
+}
+
+function appendDiscoverBatchToDom(batch) {
+  if (!batch || batch.length === 0) return;
+  const listEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
+  if (!listEl) return;
+  const curPlayingSong = currentPlaybackQueue[currentIndex];
+  const appendedHtml = [];
+  batch.forEach(song => {
+    song._globalIdx = currentDiscoverSongs.length;
+    song._secIdx = 0;
+    currentDiscoverSongs.push(song);
+    appendedHtml.push(buildDiscoverSongRowHtml(song, curPlayingSong));
+  });
+  listEl.insertAdjacentHTML('beforeend', appendedHtml.join(''));
+  batchFillNetEaseCovers(batch).then(() => patchDiscoverRenderedCovers(batch)).catch(() => {});
+}
+
+async function loadMoreDiscoverSongs() {
+  if (isDiscoverLoadingMore || isDiscoverLoading) return;
+  if (!currentDiscoverSongs || currentDiscoverSongs.length === 0) return;
+  if (currentDiscoverSongs.length >= 160) return;
+
+  // 优先从内存缓冲池 0ms 秒出，全程无 loading 打断
+  if (discoverPrefetchPool.length > 0) {
+    const batch = discoverPrefetchPool.splice(0, 15);
+    appendDiscoverBatchToDom(batch);
+    if (discoverPrefetchPool.length < 20) {
+      prefetchDiscoverPoolInBackground();
+    }
+    return;
+  }
+
+  // 缓冲池暂时空了才轻展示底部加载，并立刻拉取一批
+  isDiscoverLoadingMore = true;
+  const footer = document.getElementById('discoverLoadMoreFooter');
+  if (footer) footer.classList.add('is-loading');
+
+  try {
+    await prefetchDiscoverPoolInBackground();
+    if (discoverPrefetchPool.length > 0) {
+      const batch = discoverPrefetchPool.splice(0, 15);
+      appendDiscoverBatchToDom(batch);
+      if (discoverPrefetchPool.length < 20) {
+        prefetchDiscoverPoolInBackground();
+      }
+    }
+  } finally {
+    isDiscoverLoadingMore = false;
+    const f = document.getElementById('discoverLoadMoreFooter');
+    if (f) f.classList.remove('is-loading');
+  }
 }
 
 /* ================== 网易云真实推荐歌单体系（对接官方免加密公开接口） ================== */
@@ -17295,6 +17729,10 @@ function renderDiscoverPane() {
   container.innerHTML = `
     <div class="discover-sections-wrap">
       ${unifiedRecommendHtml}
+      <div class="discover-load-more-footer" id="discoverLoadMoreFooter">
+        <span class="discover-load-more-spinner" aria-hidden="true"></span>
+        <span>正在加载更多</span>
+      </div>
     </div>
   `;
 }
@@ -17734,6 +18172,15 @@ function selectApiChannelDirect(key, rowEl) {
   }
 }
 
+let customApiInitialVal = '';
+
+function onCustomApiInputChanged(inputEl) {
+  const btn = document.getElementById('btnConfirmCustomApi');
+  if (!btn) return;
+  const val = inputEl ? inputEl.value.trim() : '';
+  btn.classList.toggle('ready', val.length > 0 && val !== customApiInitialVal);
+}
+
 function openCustomApiModal() {
   const modal = document.getElementById('customApiModal');
   if (!modal) return;
@@ -17744,7 +18191,12 @@ function openCustomApiModal() {
     } else {
       inputEl.value = '';
     }
+    customApiInitialVal = inputEl.value.trim();
+  } else {
+    customApiInitialVal = '';
   }
+  const btn = document.getElementById('btnConfirmCustomApi');
+  if (btn) btn.classList.remove('ready');
   modal.classList.add('active');
   if (inputEl) {
     setTimeout(() => inputEl.focus(), 150);
@@ -17761,8 +18213,7 @@ function closeCustomApiModal(e) {
 function saveCustomApiUrl() {
   const inputEl = document.getElementById('apiServerInput');
   const val = inputEl ? inputEl.value.trim() : '';
-  if (!val) {
-    toast('请输入有效的自定义接口地址');
+  if (!val || val === customApiInitialVal) {
     return;
   }
   selectedApiChannelKey = 'custom';
@@ -20032,6 +20483,7 @@ function openPreferencesSubpage(fromSidebar) {
   const el = document.getElementById('viewPreferencesSettings');
   if (el) el.classList.add('active');
   if (typeof updatePreferenceSettingsUI === 'function') updatePreferenceSettingsUI();
+  if (typeof updateSleepFinishTrackUI === 'function') updateSleepFinishTrackUI();
   updateSettingsSummary();
   if (fromSidebar || document.body.classList.contains('home-sidebar-open')) {
     setTimeout(() => {
@@ -24093,20 +24545,51 @@ function exportCurrentPlaylistJson() {
 
 const shareCurrentPlaylist = exportCurrentPlaylistJson;
 
+function setPlaylistImportActiveField(el) {
+  const modal = document.getElementById('playlistImportModal');
+  if (!modal) return;
+  modal.querySelectorAll('.claude-input-card, .claude-textarea-card').forEach(node => {
+    node.classList.remove('is-active-field');
+  });
+  if (el) el.classList.add('is-active-field');
+}
+
 function openPlaylistImportDialog() {
   const modal = document.getElementById('playlistImportModal');
   if (!modal) return;
+  const card = document.getElementById('playlistImportSheetCard');
+  if (card) card.classList.remove('is-expanded');
   const nameInput = document.getElementById('importPlaylistNameInput');
   const textInput = document.getElementById('importPlaylistTextInput');
   if (nameInput) nameInput.value = '';
   if (textInput) textInput.value = '';
+  setPlaylistImportActiveField(nameInput);
+  updatePlaylistImportBtnState();
   modal.classList.add('active');
+  if (nameInput) {
+    setTimeout(() => nameInput.focus(), 160);
+  }
 }
 
 function closePlaylistImportModal(e) {
-  if (e && e.target !== document.getElementById('playlistImportModal') && !e.target.closest('.modern-pill-cancel')) return;
+  if (e && e.target !== document.getElementById('playlistImportModal') && !e.target.closest('.modern-pill-cancel') && !e.target.closest('.sheet-close-x')) return;
   const modal = document.getElementById('playlistImportModal');
+  const card = document.getElementById('playlistImportSheetCard');
+  if (card) card.classList.remove('is-expanded');
   if (modal) modal.classList.remove('active');
+}
+
+function togglePlaylistImportSheetExpand() {
+  const card = document.getElementById('playlistImportSheetCard');
+  if (card) card.classList.toggle('is-expanded');
+}
+
+function updatePlaylistImportBtnState() {
+  const textInput = document.getElementById('importPlaylistTextInput');
+  const btn = document.getElementById('playlistImportSubmitBtn');
+  if (!btn) return;
+  const hasText = !!(textInput && textInput.value.trim().length > 0);
+  btn.classList.toggle('modified', hasText);
 }
 
 function executeTextPlaylistImport() {
@@ -25810,39 +26293,144 @@ let currentSleepTimerType = 'off'; // 'off' | 'time' | 'track'
 let sleepTimerTargetTime = 0;
 let sleepTimerTotalMinutes = 0;
 let sleepTimerIntervalId = null;
+let isSleepFinishTrackEnabled = localStorage.getItem('lingxi_sleep_finish_track') === 'true';
+
+function updateSleepFinishTrackUI() {
+  const toggle = document.getElementById('prefSleepFinishTrackToggle');
+  const desc = document.getElementById('prefSleepFinishTrackDesc');
+  if (toggle) toggle.classList.toggle('active', isSleepFinishTrackEnabled);
+  if (desc) {
+    desc.textContent = isSleepFinishTrackEnabled
+      ? '定时关闭倒计时结束时等待当前歌曲播完再暂停，避免中途截断'
+      : '关闭后倒计时归零即刻暂停播放，不等待当前歌曲结束';
+  }
+}
+
+function toggleSleepFinishTrackSetting() {
+  isSleepFinishTrackEnabled = !isSleepFinishTrackEnabled;
+  localStorage.setItem('lingxi_sleep_finish_track', isSleepFinishTrackEnabled ? 'true' : 'false');
+  updateSleepFinishTrackUI();
+  toast(isSleepFinishTrackEnabled ? '已开启定时结束后播完当前歌曲' : '已关闭定时结束后播完当前歌曲');
+}
+
+const SLEEP_TIMER_STOPS = [
+  { type: 'off', mins: 0, label: '未开启' },
+  { type: 'time', mins: 10, label: '10 分钟' },
+  { type: 'time', mins: 20, label: '20 分钟' },
+  { type: 'time', mins: 30, label: '30 分钟' },
+  { type: 'time', mins: 45, label: '45 分钟' },
+  { type: 'time', mins: 60, label: '60 分钟' },
+  { type: 'time', mins: 90, label: '90 分钟' },
+  { type: 'time', mins: 120, label: '120 分钟' },
+  { type: 'time', mins: 180, label: '180 分钟' }
+];
+let sleepTimerDraftStep = 0;
+let sleepTimerInitialStep = 0;
 
 function openSleepTimerModal() {
   const modal = document.getElementById('sleepTimerModal');
   if (!modal) return;
-  updateSleepTimerOptionSelection();
+  if (currentSleepTimerType === 'time') {
+    const mins = sleepTimerTargetTime > Date.now()
+      ? Math.max(1, Math.ceil((sleepTimerTargetTime - Date.now()) / 60000))
+      : (sleepTimerTotalMinutes || 30);
+    let bestIdx = 1;
+    let bestDiff = Infinity;
+    for (let i = 1; i < SLEEP_TIMER_STOPS.length; i++) {
+      const diff = Math.abs(SLEEP_TIMER_STOPS[i].mins - mins);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
+      }
+    }
+    sleepTimerDraftStep = bestIdx;
+  } else {
+    sleepTimerDraftStep = 0;
+  }
+  sleepTimerInitialStep = sleepTimerDraftStep;
+  syncSleepTimerSliderUI();
   modal.classList.add('active');
 }
 
 function closeSleepTimerModal(e) {
-  if (!e || e.target === e.currentTarget || (e.target && e.target.classList && e.target.classList.contains('modal-overlay'))) {
+  if (!e || e.target === e.currentTarget || (e.target && e.target.classList && (e.target.classList.contains('voice-central-modal-overlay') || e.target.classList.contains('modern-dialog-backdrop') || e.target.classList.contains('modern-pill-cancel')))) {
     const modal = document.getElementById('sleepTimerModal');
     if (modal) modal.classList.remove('active');
   }
 }
 
-function updateSleepTimerOptionSelection() {
-  document.querySelectorAll('#sleepTimerModal .color-option-row').forEach(r => r.classList.remove('selected'));
-  if (currentSleepTimerType === 'off') {
-    const opt = document.getElementById('sleepTimerOpt_off');
-    if (opt) opt.classList.add('selected');
-  } else if (currentSleepTimerType === 'track') {
-    const opt = document.getElementById('sleepTimerOpt_track');
-    if (opt) opt.classList.add('selected');
-  } else if (currentSleepTimerType === 'time') {
-    const standardMins = [15, 30, 45, 60, 90];
-    if (standardMins.includes(sleepTimerTotalMinutes)) {
-      const opt = document.getElementById(`sleepTimerOpt_${sleepTimerTotalMinutes}`);
-      if (opt) opt.classList.add('selected');
-    } else {
-      const opt = document.getElementById('sleepTimerOpt_custom');
-      if (opt) opt.classList.add('selected');
-    }
+function handleSleepTimerSliderInput(val) {
+  const maxStep = SLEEP_TIMER_STOPS.length - 1;
+  sleepTimerDraftStep = Math.max(0, Math.min(maxStep, parseInt(val, 10) || 0));
+  syncSleepTimerSliderUI();
+}
+
+function syncSleepTimerSliderUI() {
+  const totalSteps = SLEEP_TIMER_STOPS.length - 1;
+  const currStep = sleepTimerDraftStep;
+  const stop = SLEEP_TIMER_STOPS[currStep] || SLEEP_TIMER_STOPS[0];
+
+  const slider = document.getElementById('sleepTimerRangeSlider');
+  const valEl = document.getElementById('sleepTimerSliderValue');
+  const segLeft = document.getElementById('sleep-timer-seg-left');
+  const segRight = document.getElementById('sleep-timer-seg-right');
+  const thumb = document.getElementById('sleep-timer-thumb');
+
+  if (slider) slider.value = String(currStep);
+  if (valEl) {
+    valEl.textContent = stop.label;
+    valEl.classList.toggle('active', currStep > 0);
   }
+
+  if (currStep === 0) {
+    if (segLeft) { segLeft.style.display = 'none'; segLeft.style.width = '0px'; }
+    if (segRight) { segRight.style.display = 'block'; segRight.style.left = '12px'; segRight.style.right = '0px'; }
+    if (thumb) thumb.style.left = '6px';
+  } else if (currStep === totalSteps) {
+    if (segLeft) { segLeft.style.display = 'block'; segLeft.style.width = 'calc(100% - 12px)'; }
+    if (segRight) { segRight.style.display = 'none'; }
+    if (thumb) thumb.style.left = 'calc(100% - 6px)';
+  } else {
+    const ratio = `(${currStep} / ${totalSteps})`;
+    if (segLeft) { segLeft.style.display = 'block'; segLeft.style.width = `calc((100% - 12px) * ${ratio})`; }
+    if (segRight) { segRight.style.display = 'block'; segRight.style.left = `calc((100% - 12px) * ${ratio} + 12px)`; segRight.style.right = '0px'; }
+    if (thumb) thumb.style.left = `calc((100% - 12px) * ${ratio} + 6px)`;
+  }
+
+  const ticks = document.querySelectorAll('#sleep-timer-ticks .custom-tts-tick');
+  ticks.forEach((tick, idx) => {
+    const isLeft = idx < currStep;
+    tick.classList.toggle('filled', isLeft);
+    const posExpr = `calc((100% - 12px) * (${idx + 0.5} / ${totalSteps})${isLeft ? '' : ' + 12px'})`;
+    tick.style.left = posExpr;
+  });
+
+  const confirmBtn = document.getElementById('sleepTimerConfirmBtn');
+  if (confirmBtn) {
+    confirmBtn.classList.toggle('ready', currStep !== sleepTimerInitialStep);
+  }
+}
+
+function confirmSleepTimerSlider() {
+  if (sleepTimerDraftStep === sleepTimerInitialStep) return;
+  const stop = SLEEP_TIMER_STOPS[sleepTimerDraftStep] || SLEEP_TIMER_STOPS[0];
+  if (stop.type === 'track') {
+    selectSleepTimer('track');
+    return;
+  }
+  if (stop.type === 'time' && stop.mins > 0) {
+    startSleepTimerWithMinutes(stop.mins);
+    closeSleepTimerModal();
+    return;
+  }
+  if (currentSleepTimerType !== 'off') {
+    cancelSleepTimer(true);
+  }
+  closeSleepTimerModal();
+}
+
+function updateSleepTimerOptionSelection() {
+  syncSleepTimerSliderUI();
 }
 
 function selectSleepTimer(type, mins) {
@@ -25954,6 +26542,18 @@ function tickSleepTimer() {
 }
 
 function fireSleepTimer() {
+  if (isSleepFinishTrackEnabled && isPlaying) {
+    if (sleepTimerIntervalId) {
+      clearInterval(sleepTimerIntervalId);
+      sleepTimerIntervalId = null;
+    }
+    currentSleepTimerType = 'track';
+    sleepTimerTargetTime = 0;
+    sleepTimerTotalMinutes = 0;
+    updateSleepTimerUI();
+    toast('定时已到，将在播完当前歌曲后停止播放');
+    return;
+  }
   cancelSleepTimer(false);
   if (isNativeAudioSupported && window.AndroidBridge && window.AndroidBridge.pauseNativeAudio) {
     window.AndroidBridge.pauseNativeAudio();
@@ -27314,11 +27914,17 @@ window.addEventListener('load', () => {
 
     scrollEl.addEventListener('scroll', () => {
       const header = document.getElementById('listenHeaderBar');
-      if (!header) return;
-      if (scrollEl.scrollTop > 8) {
-        header.classList.add('header-scrolled');
-      } else {
-        header.classList.remove('header-scrolled');
+      if (header) {
+        if (scrollEl.scrollTop > 8) {
+          header.classList.add('header-scrolled');
+        } else {
+          header.classList.remove('header-scrolled');
+        }
+      }
+      if (currentHomeTab === 'discover' && scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 650) {
+        if (typeof loadMoreDiscoverSongs === 'function') {
+          loadMoreDiscoverSongs();
+        }
       }
     }, { passive: true });
 
@@ -27356,12 +27962,12 @@ window.addEventListener('load', () => {
         indicator.style.height = visualHeight + 'px';
         indicator.classList.add('pulling');
 
-        if (visualHeight >= 46) {
+        if (visualHeight >= 50) {
           indicator.classList.add('ready');
-          textEl.textContent = '释放立即刷新';
+          textEl.textContent = '释放刷新';
         } else {
           indicator.classList.remove('ready');
-          textEl.textContent = '下拉刷新推荐';
+          textEl.textContent = '下拉刷新';
         }
 
         if (deltaY > 6 && e.cancelable) {
@@ -27380,21 +27986,25 @@ window.addEventListener('load', () => {
       const currentHeight = parseFloat(indicator.style.height) || 0;
       indicator.style.transition = 'height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)';
 
-      if (currentHeight >= 46) {
+      if (currentHeight >= 50) {
         isRefreshing = true;
         indicator.classList.remove('ready');
         indicator.classList.add('refreshing');
-        indicator.style.height = '48px';
-        textEl.textContent = '正在刷新曲目...';
+        indicator.style.height = '44px';
+        textEl.textContent = '正在刷新';
 
-        refreshRecommendations(true);
-        setTimeout(() => {
+        const finishAnim = () => {
           indicator.style.height = '0px';
           indicator.classList.remove('pulling', 'refreshing');
-          textEl.textContent = '下拉刷新推荐';
+          textEl.textContent = '下拉刷新';
           isRefreshing = false;
-          toast('已刷新发现推荐');
-        }, 900);
+        };
+        Promise.race([
+          refreshRecommendations(false),
+          new Promise(resolve => setTimeout(resolve, 4500))
+        ]).finally(() => {
+          setTimeout(finishAnim, 260);
+        });
       } else {
         indicator.style.height = '0px';
         indicator.classList.remove('pulling', 'ready');

@@ -204,11 +204,17 @@ window.addEventListener('load', () => {
 
     scrollEl.addEventListener('scroll', () => {
       const header = document.getElementById('listenHeaderBar');
-      if (!header) return;
-      if (scrollEl.scrollTop > 8) {
-        header.classList.add('header-scrolled');
-      } else {
-        header.classList.remove('header-scrolled');
+      if (header) {
+        if (scrollEl.scrollTop > 8) {
+          header.classList.add('header-scrolled');
+        } else {
+          header.classList.remove('header-scrolled');
+        }
+      }
+      if (currentHomeTab === 'discover' && scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 650) {
+        if (typeof loadMoreDiscoverSongs === 'function') {
+          loadMoreDiscoverSongs();
+        }
       }
     }, { passive: true });
 
@@ -246,12 +252,12 @@ window.addEventListener('load', () => {
         indicator.style.height = visualHeight + 'px';
         indicator.classList.add('pulling');
 
-        if (visualHeight >= 46) {
+        if (visualHeight >= 50) {
           indicator.classList.add('ready');
-          textEl.textContent = '释放立即刷新';
+          textEl.textContent = '释放刷新';
         } else {
           indicator.classList.remove('ready');
-          textEl.textContent = '下拉刷新推荐';
+          textEl.textContent = '下拉刷新';
         }
 
         if (deltaY > 6 && e.cancelable) {
@@ -270,21 +276,25 @@ window.addEventListener('load', () => {
       const currentHeight = parseFloat(indicator.style.height) || 0;
       indicator.style.transition = 'height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)';
 
-      if (currentHeight >= 46) {
+      if (currentHeight >= 50) {
         isRefreshing = true;
         indicator.classList.remove('ready');
         indicator.classList.add('refreshing');
-        indicator.style.height = '48px';
-        textEl.textContent = '正在刷新曲目...';
+        indicator.style.height = '44px';
+        textEl.textContent = '正在刷新';
 
-        refreshRecommendations(true);
-        setTimeout(() => {
+        const finishAnim = () => {
           indicator.style.height = '0px';
           indicator.classList.remove('pulling', 'refreshing');
-          textEl.textContent = '下拉刷新推荐';
+          textEl.textContent = '下拉刷新';
           isRefreshing = false;
-          toast('已刷新发现推荐');
-        }, 900);
+        };
+        Promise.race([
+          refreshRecommendations(false),
+          new Promise(resolve => setTimeout(resolve, 4500))
+        ]).finally(() => {
+          setTimeout(finishAnim, 260);
+        });
       } else {
         indicator.style.height = '0px';
         indicator.classList.remove('pulling', 'ready');

@@ -3,39 +3,144 @@ let currentSleepTimerType = 'off'; // 'off' | 'time' | 'track'
 let sleepTimerTargetTime = 0;
 let sleepTimerTotalMinutes = 0;
 let sleepTimerIntervalId = null;
+let isSleepFinishTrackEnabled = localStorage.getItem('lingxi_sleep_finish_track') === 'true';
+
+function updateSleepFinishTrackUI() {
+  const toggle = document.getElementById('prefSleepFinishTrackToggle');
+  const desc = document.getElementById('prefSleepFinishTrackDesc');
+  if (toggle) toggle.classList.toggle('active', isSleepFinishTrackEnabled);
+  if (desc) {
+    desc.textContent = isSleepFinishTrackEnabled
+      ? '定时关闭倒计时结束时等待当前歌曲播完再暂停，避免中途截断'
+      : '关闭后倒计时归零即刻暂停播放，不等待当前歌曲结束';
+  }
+}
+
+function toggleSleepFinishTrackSetting() {
+  isSleepFinishTrackEnabled = !isSleepFinishTrackEnabled;
+  localStorage.setItem('lingxi_sleep_finish_track', isSleepFinishTrackEnabled ? 'true' : 'false');
+  updateSleepFinishTrackUI();
+  toast(isSleepFinishTrackEnabled ? '已开启定时结束后播完当前歌曲' : '已关闭定时结束后播完当前歌曲');
+}
+
+const SLEEP_TIMER_STOPS = [
+  { type: 'off', mins: 0, label: '未开启' },
+  { type: 'time', mins: 10, label: '10 分钟' },
+  { type: 'time', mins: 20, label: '20 分钟' },
+  { type: 'time', mins: 30, label: '30 分钟' },
+  { type: 'time', mins: 45, label: '45 分钟' },
+  { type: 'time', mins: 60, label: '60 分钟' },
+  { type: 'time', mins: 90, label: '90 分钟' },
+  { type: 'time', mins: 120, label: '120 分钟' },
+  { type: 'time', mins: 180, label: '180 分钟' }
+];
+let sleepTimerDraftStep = 0;
+let sleepTimerInitialStep = 0;
 
 function openSleepTimerModal() {
   const modal = document.getElementById('sleepTimerModal');
   if (!modal) return;
-  updateSleepTimerOptionSelection();
+  if (currentSleepTimerType === 'time') {
+    const mins = sleepTimerTargetTime > Date.now()
+      ? Math.max(1, Math.ceil((sleepTimerTargetTime - Date.now()) / 60000))
+      : (sleepTimerTotalMinutes || 30);
+    let bestIdx = 1;
+    let bestDiff = Infinity;
+    for (let i = 1; i < SLEEP_TIMER_STOPS.length; i++) {
+      const diff = Math.abs(SLEEP_TIMER_STOPS[i].mins - mins);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
+      }
+    }
+    sleepTimerDraftStep = bestIdx;
+  } else {
+    sleepTimerDraftStep = 0;
+  }
+  sleepTimerInitialStep = sleepTimerDraftStep;
+  syncSleepTimerSliderUI();
   modal.classList.add('active');
 }
 
 function closeSleepTimerModal(e) {
-  if (!e || e.target === e.currentTarget || (e.target && e.target.classList && e.target.classList.contains('modal-overlay'))) {
+  if (!e || e.target === e.currentTarget || (e.target && e.target.classList && (e.target.classList.contains('voice-central-modal-overlay') || e.target.classList.contains('modern-dialog-backdrop') || e.target.classList.contains('modern-pill-cancel')))) {
     const modal = document.getElementById('sleepTimerModal');
     if (modal) modal.classList.remove('active');
   }
 }
 
-function updateSleepTimerOptionSelection() {
-  document.querySelectorAll('#sleepTimerModal .color-option-row').forEach(r => r.classList.remove('selected'));
-  if (currentSleepTimerType === 'off') {
-    const opt = document.getElementById('sleepTimerOpt_off');
-    if (opt) opt.classList.add('selected');
-  } else if (currentSleepTimerType === 'track') {
-    const opt = document.getElementById('sleepTimerOpt_track');
-    if (opt) opt.classList.add('selected');
-  } else if (currentSleepTimerType === 'time') {
-    const standardMins = [15, 30, 45, 60, 90];
-    if (standardMins.includes(sleepTimerTotalMinutes)) {
-      const opt = document.getElementById(`sleepTimerOpt_${sleepTimerTotalMinutes}`);
-      if (opt) opt.classList.add('selected');
-    } else {
-      const opt = document.getElementById('sleepTimerOpt_custom');
-      if (opt) opt.classList.add('selected');
-    }
+function handleSleepTimerSliderInput(val) {
+  const maxStep = SLEEP_TIMER_STOPS.length - 1;
+  sleepTimerDraftStep = Math.max(0, Math.min(maxStep, parseInt(val, 10) || 0));
+  syncSleepTimerSliderUI();
+}
+
+function syncSleepTimerSliderUI() {
+  const totalSteps = SLEEP_TIMER_STOPS.length - 1;
+  const currStep = sleepTimerDraftStep;
+  const stop = SLEEP_TIMER_STOPS[currStep] || SLEEP_TIMER_STOPS[0];
+
+  const slider = document.getElementById('sleepTimerRangeSlider');
+  const valEl = document.getElementById('sleepTimerSliderValue');
+  const segLeft = document.getElementById('sleep-timer-seg-left');
+  const segRight = document.getElementById('sleep-timer-seg-right');
+  const thumb = document.getElementById('sleep-timer-thumb');
+
+  if (slider) slider.value = String(currStep);
+  if (valEl) {
+    valEl.textContent = stop.label;
+    valEl.classList.toggle('active', currStep > 0);
   }
+
+  if (currStep === 0) {
+    if (segLeft) { segLeft.style.display = 'none'; segLeft.style.width = '0px'; }
+    if (segRight) { segRight.style.display = 'block'; segRight.style.left = '12px'; segRight.style.right = '0px'; }
+    if (thumb) thumb.style.left = '6px';
+  } else if (currStep === totalSteps) {
+    if (segLeft) { segLeft.style.display = 'block'; segLeft.style.width = 'calc(100% - 12px)'; }
+    if (segRight) { segRight.style.display = 'none'; }
+    if (thumb) thumb.style.left = 'calc(100% - 6px)';
+  } else {
+    const ratio = `(${currStep} / ${totalSteps})`;
+    if (segLeft) { segLeft.style.display = 'block'; segLeft.style.width = `calc((100% - 12px) * ${ratio})`; }
+    if (segRight) { segRight.style.display = 'block'; segRight.style.left = `calc((100% - 12px) * ${ratio} + 12px)`; segRight.style.right = '0px'; }
+    if (thumb) thumb.style.left = `calc((100% - 12px) * ${ratio} + 6px)`;
+  }
+
+  const ticks = document.querySelectorAll('#sleep-timer-ticks .custom-tts-tick');
+  ticks.forEach((tick, idx) => {
+    const isLeft = idx < currStep;
+    tick.classList.toggle('filled', isLeft);
+    const posExpr = `calc((100% - 12px) * (${idx + 0.5} / ${totalSteps})${isLeft ? '' : ' + 12px'})`;
+    tick.style.left = posExpr;
+  });
+
+  const confirmBtn = document.getElementById('sleepTimerConfirmBtn');
+  if (confirmBtn) {
+    confirmBtn.classList.toggle('ready', currStep !== sleepTimerInitialStep);
+  }
+}
+
+function confirmSleepTimerSlider() {
+  if (sleepTimerDraftStep === sleepTimerInitialStep) return;
+  const stop = SLEEP_TIMER_STOPS[sleepTimerDraftStep] || SLEEP_TIMER_STOPS[0];
+  if (stop.type === 'track') {
+    selectSleepTimer('track');
+    return;
+  }
+  if (stop.type === 'time' && stop.mins > 0) {
+    startSleepTimerWithMinutes(stop.mins);
+    closeSleepTimerModal();
+    return;
+  }
+  if (currentSleepTimerType !== 'off') {
+    cancelSleepTimer(true);
+  }
+  closeSleepTimerModal();
+}
+
+function updateSleepTimerOptionSelection() {
+  syncSleepTimerSliderUI();
 }
 
 function selectSleepTimer(type, mins) {
@@ -147,6 +252,18 @@ function tickSleepTimer() {
 }
 
 function fireSleepTimer() {
+  if (isSleepFinishTrackEnabled && isPlaying) {
+    if (sleepTimerIntervalId) {
+      clearInterval(sleepTimerIntervalId);
+      sleepTimerIntervalId = null;
+    }
+    currentSleepTimerType = 'track';
+    sleepTimerTargetTime = 0;
+    sleepTimerTotalMinutes = 0;
+    updateSleepTimerUI();
+    toast('定时已到，将在播完当前歌曲后停止播放');
+    return;
+  }
   cancelSleepTimer(false);
   if (isNativeAudioSupported && window.AndroidBridge && window.AndroidBridge.pauseNativeAudio) {
     window.AndroidBridge.pauseNativeAudio();

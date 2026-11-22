@@ -1111,9 +1111,23 @@ function isQualityMusic(song, allowEnglish = true) {
   return true;
 }
 
-async function refreshRecommendations(showToast = false) {
-  if (isDiscoverLoading) return;
+let discoverRefreshSeq = 0;
+
+async function refreshRecommendations(showToast = false, triggerBtn = null) {
+  if (!showToast && isDiscoverLoading) return;
+  const mySeq = ++discoverRefreshSeq;
   isDiscoverLoading = true;
+  const startTs = Date.now();
+  const activeBtn = triggerBtn || document.querySelector('#discoverSectionsContainer .discover-refresh-batch-btn');
+  const songListEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
+  if (showToast && activeBtn) {
+    activeBtn.classList.add('is-loading');
+    const lbl = activeBtn.querySelector('.discover-refresh-label');
+    if (lbl) lbl.textContent = '刷新中';
+  }
+  if (showToast && songListEl) {
+    songListEl.classList.add('is-refreshing');
+  }
   const container = document.getElementById('discoverSectionsContainer');
   if (container && (!currentDiscoverSections || currentDiscoverSections.length === 0)) {
     container.innerHTML = `
@@ -1242,10 +1256,14 @@ async function refreshRecommendations(showToast = false) {
 
     currentDiscoverSeeds = selectedSeeds.map(s => s.keyword);
 
-    // 3. 并行拉取线上曲目（随机翻页保证每次刷新换一批，bypassCache 绕过静态缓存）
+    // 3. 并行拉取线上曲目（随机翻页保证每次刷新换一批，单路 4.5s 超时防慢节点拖死整批）
     const randomPage = Math.floor(Math.random() * 3) + 1;
-    const searchPromises = selectedSeeds.map(s => requestOnlineSearch(s.keyword, 20, randomPage, true));
+    const searchPromises = selectedSeeds.map(s => Promise.race([
+      requestOnlineSearch(s.keyword, 20, randomPage, true).catch(() => []),
+      new Promise(resolve => setTimeout(() => resolve([]), 4500))
+    ]));
     const resultsLists = await Promise.all(searchPromises);
+    if (mySeq !== discoverRefreshSeq) return;
 
     // 4. 构建排重与合并歌曲池
     // 本地曲库歌曲核心标题库（绝不向用户推荐本地已有曲目）
@@ -1342,11 +1360,11 @@ async function refreshRecommendations(showToast = false) {
       }
     }
 
-    // 5. 构建多板块双列横滑流分组（每个板块 6 首歌曲，每列 3 首）
-    // 100% 采用线上动态精选歌曲，绝不向板块尾部追加硬编码静态歌曲！
+    // 5. 构建首屏展示流（前 18 首），剩余优质候选直接存入预取缓冲池供下滑 0ms 无缝追加
     const sec1Songs = merged.slice(0, 6);
     const sec2Songs = merged.slice(6, 12);
     const sec3Songs = merged.slice(12, 18);
+    discoverPrefetchPool = merged.slice(18);
 
     const tag2 = extractGenreTagForSection(sec2Songs, []);
     const tag3 = extractGenreTagForSection(sec3Songs, [tag2]);
@@ -1376,8 +1394,14 @@ async function refreshRecommendations(showToast = false) {
       });
     });
 
-    // 立即通过网易云原生批量接口补齐全部曲目的高清专辑封面
-    await batchFillNetEaseCovers(currentDiscoverSongs);
+    // 先极速出列表，高清封面后台异步补齐热更新，不卡首屏渲染
+    batchFillNetEaseCovers(currentDiscoverSongs).then(() => {
+      if (mySeq === discoverRefreshSeq) patchDiscoverRenderedCovers(currentDiscoverSongs);
+    }).catch(() => {});
+    // 同步在后台预热缓冲池，确保下滑一路丝滑
+    if (discoverPrefetchPool.length < 20) {
+      prefetchDiscoverPoolInBackground();
+    }
 
     // 6. 更新顶部黑胶唱片的随机推荐曲目流，并自动滚动回第一张唱片
     const freshTop = [...currentDiscoverSongs].sort(() => 0.5 - Math.random()).slice(0, 10);
@@ -1390,13 +1414,30 @@ async function refreshRecommendations(showToast = false) {
       updateFixedRadioCardUI();
     }
 
+    if (showToast) {
+      const elapsed = Date.now() - startTs;
+      if (elapsed < 320) {
+        await new Promise(resolve => setTimeout(resolve, 320 - elapsed));
+      }
+    }
+
+    if (mySeq !== discoverRefreshSeq) return;
     renderDiscoverPane();
-    if (showToast) toast('已为您换了一批精选好歌');
   } catch (err) {
+    if (mySeq !== discoverRefreshSeq) return;
     console.warn('推荐生成异常:', err);
-    if (showToast) toast('网络连接较慢，推荐获取失败');
   } finally {
-    isDiscoverLoading = false;
+    if (mySeq === discoverRefreshSeq) {
+      isDiscoverLoading = false;
+      document.querySelectorAll('#discoverSectionsContainer .discover-refresh-batch-btn.is-loading').forEach(btn => {
+        btn.classList.remove('is-loading');
+        const lbl = btn.querySelector('.discover-refresh-label');
+        if (lbl) lbl.textContent = '换一批';
+      });
+      document.querySelectorAll('#discoverSectionsContainer .discover-song-list.is-refreshing').forEach(el => {
+        el.classList.remove('is-refreshing');
+      });
+    }
   }
 }
 
@@ -1519,6 +1560,39 @@ function buildDiscoverSpotlightSectionHtml(sec, secIdx, curPlayingSong) {
   `;
 }
 
+function buildDiscoverSongRowHtml(song, curPlayingSong) {
+  const globalIdx = song._globalIdx;
+  const isCurSong = curPlayingSong &&
+    (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist));
+  const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
+  const isFav = isDiscoverSongFavorited(song);
+
+  return `
+    <div class="discover-card-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
+      <div class="discover-card-cover-wrap">
+        ${coverUrl ? `
+          <img src="${coverUrl}" class="discover-card-cover" alt="cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        ` : ''}
+        <div style="display:${coverUrl ? 'none' : 'flex'}; width:100%; height:100%; align-items:center; justify-content:center; color:var(--ink-light); background:var(--claude-pill-bg);">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        ${isCurSong ? `
+          <div class="playing-bars ${!isPlaying ? 'paused' : ''}" style="z-index:4;"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+        ` : ''}
+      </div>
+      <div class="discover-card-info">
+        <div class="discover-card-title">${escapeHtml(formatCleanTitle(song.name || song.title))}</div>
+        <div class="discover-card-meta">
+          <span class="discover-card-artist">${escapeHtml(formatCleanArtist(song.artist))}</span>
+        </div>
+      </div>
+      <div class="discover-card-play-btn discover-card-fav ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleDiscoverSongFav(${globalIdx})" title="${isFav ? '已收藏' : '收藏'}">
+        <svg class="discover-song-heart" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </div>
+    </div>
+  `;
+}
+
 function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
   if (!sec || !sec.songs || sec.songs.length === 0) return '';
   return `
@@ -1528,44 +1602,157 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
           <h1 class="discover-page-title">${escapeHtml(sec.title)}</h1>
           ${buildDiscoverSectionPlayPillHtml(secIdx)}
         </div>
-        <button type="button" class="discover-section-text-action ripple-btn" onclick="refreshRecommendations(true)">换一批</button>
+        <button type="button" class="discover-section-text-action discover-refresh-batch-btn ripple-btn" onclick="refreshRecommendations(true, this)"><span class="discover-refresh-spinner" aria-hidden="true"></span><span class="discover-refresh-label">换一批</span></button>
       </div>
       <div class="discover-song-list">
-        ${sec.songs.map((song) => {
-          const globalIdx = song._globalIdx;
-          const isCurSong = curPlayingSong &&
-            (curPlayingSong.id === 'online_' + song.id || (curPlayingSong.title === song.name && curPlayingSong.artist === song.artist));
-          const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
-          const isFav = isDiscoverSongFavorited(song);
-
-          return `
-            <div class="discover-card-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''}" data-song-id="${song.id}" onclick="playDiscoverTrack(${globalIdx})">
-              <div class="discover-card-cover-wrap">
-                ${coverUrl ? `
-                  <img src="${coverUrl}" class="discover-card-cover" alt="cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                ` : ''}
-                <div style="display:${coverUrl ? 'none' : 'flex'}; width:100%; height:100%; align-items:center; justify-content:center; color:var(--ink-light); background:var(--claude-pill-bg);">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                </div>
-                ${isCurSong ? `
-                  <div class="playing-bars ${!isPlaying ? 'paused' : ''}" style="z-index:4;"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
-                ` : ''}
-              </div>
-              <div class="discover-card-info">
-                <div class="discover-card-title">${escapeHtml(formatCleanTitle(song.name || song.title))}</div>
-                <div class="discover-card-meta">
-                  <span class="discover-card-artist">${escapeHtml(formatCleanArtist(song.artist))}</span>
-                </div>
-              </div>
-              <div class="discover-card-play-btn discover-card-fav ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleDiscoverSongFav(${globalIdx})" title="${isFav ? '已收藏' : '收藏'}">
-                <svg class="discover-song-heart" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              </div>
-            </div>
-          `;
-        }).join('')}
+        ${sec.songs.map((song) => buildDiscoverSongRowHtml(song, curPlayingSong)).join('')}
       </div>
     </div>
   `;
+}
+
+let discoverPrefetchPool = [];
+let isDiscoverPrefetching = false;
+let isDiscoverLoadingMore = false;
+const DISCOVER_MORE_KEYWORDS = [
+  '周杰伦', '林俊杰', '陈奕迅', '陶喆', '王菲', '邓紫棋', '薛之谦',
+  '毛不易', '许嵩', '李荣浩', '方大同', '孙燕姿', '梁静茹', '林宥嘉',
+  '郭顶', '朴树', '赵雷', '李健', '许巍', '告五人', '五月天', '蔡健雅'
+];
+
+function patchDiscoverRenderedCovers(songs) {
+  if (!Array.isArray(songs) || songs.length === 0) return;
+  const listEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
+  if (!listEl) return;
+  songs.forEach(song => {
+    const coverUrl = normalizeHighResCoverUrl(song.cover || song.pic || '');
+    if (!coverUrl) return;
+    const row = listEl.querySelector(`.discover-card-row[data-song-id="${song.id}"]`);
+    if (!row) return;
+    const wrap = row.querySelector('.discover-card-cover-wrap');
+    if (!wrap) return;
+    let img = wrap.querySelector('img.discover-card-cover');
+    if (img) {
+      if (img.src !== coverUrl) {
+        img.src = coverUrl;
+        img.style.display = '';
+        if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+      }
+    } else {
+      img = document.createElement('img');
+      img.src = coverUrl;
+      img.className = 'discover-card-cover';
+      img.alt = 'cover';
+      img.onerror = function() {
+        this.style.display = 'none';
+        if (this.nextElementSibling) this.nextElementSibling.style.display = 'flex';
+      };
+      wrap.insertBefore(img, wrap.firstChild);
+      if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+    }
+  });
+}
+
+async function prefetchDiscoverPoolInBackground() {
+  if (isDiscoverPrefetching) return;
+  if (discoverPrefetchPool.length >= 36) return;
+  isDiscoverPrefetching = true;
+  try {
+    const userListensEnglish = checkUserListensToEnglish();
+    const shuffled = [...DISCOVER_MORE_KEYWORDS].sort(() => Math.random() - 0.5);
+    const pickSeeds = shuffled.slice(0, 2);
+    const randomPage = Math.floor(Math.random() * 4) + 1;
+
+    const lists = await Promise.all(pickSeeds.map(kw => Promise.race([
+      requestOnlineSearch(kw, 22, randomPage, true).catch(() => []),
+      new Promise(resolve => setTimeout(() => resolve([]), 3200))
+    ])));
+
+    const seenIds = new Set([
+      ...(currentDiscoverSongs || []).map(s => String(s.url_id || s.id || '')),
+      ...discoverPrefetchPool.map(s => String(s.url_id || s.id || ''))
+    ]);
+    const seenBase = new Set([
+      ...(currentDiscoverSongs || []).map(s => extractSongBaseKey(s.name || s.title || '')),
+      ...discoverPrefetchPool.map(s => extractSongBaseKey(s.name || s.title || '')),
+      ...(ALL_LIBRARY_SONGS || []).map(s => extractSongBaseKey(s.title || s.name || ''))
+    ]);
+
+    const added = [];
+    lists.forEach(list => {
+      if (!Array.isArray(list)) return;
+      for (const item of list) {
+        const key = String(item.url_id || item.id || '');
+        const base = extractSongBaseKey(item.name || item.title || '');
+        if (!key || !base || seenIds.has(key) || seenBase.has(base)) continue;
+        if (!isQualityMusic(item, userListensEnglish)) continue;
+        seenIds.add(key);
+        seenBase.add(base);
+        added.push(item);
+      }
+    });
+
+    if (added.length > 0) {
+      discoverPrefetchPool.push(...added);
+      batchFillNetEaseCovers(added).catch(() => {});
+    }
+  } catch (err) {
+    console.warn('发现页后台预取异常:', err);
+  } finally {
+    isDiscoverPrefetching = false;
+  }
+}
+
+function appendDiscoverBatchToDom(batch) {
+  if (!batch || batch.length === 0) return;
+  const listEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
+  if (!listEl) return;
+  const curPlayingSong = currentPlaybackQueue[currentIndex];
+  const appendedHtml = [];
+  batch.forEach(song => {
+    song._globalIdx = currentDiscoverSongs.length;
+    song._secIdx = 0;
+    currentDiscoverSongs.push(song);
+    appendedHtml.push(buildDiscoverSongRowHtml(song, curPlayingSong));
+  });
+  listEl.insertAdjacentHTML('beforeend', appendedHtml.join(''));
+  batchFillNetEaseCovers(batch).then(() => patchDiscoverRenderedCovers(batch)).catch(() => {});
+}
+
+async function loadMoreDiscoverSongs() {
+  if (isDiscoverLoadingMore || isDiscoverLoading) return;
+  if (!currentDiscoverSongs || currentDiscoverSongs.length === 0) return;
+  if (currentDiscoverSongs.length >= 160) return;
+
+  // 优先从内存缓冲池 0ms 秒出，全程无 loading 打断
+  if (discoverPrefetchPool.length > 0) {
+    const batch = discoverPrefetchPool.splice(0, 15);
+    appendDiscoverBatchToDom(batch);
+    if (discoverPrefetchPool.length < 20) {
+      prefetchDiscoverPoolInBackground();
+    }
+    return;
+  }
+
+  // 缓冲池暂时空了才轻展示底部加载，并立刻拉取一批
+  isDiscoverLoadingMore = true;
+  const footer = document.getElementById('discoverLoadMoreFooter');
+  if (footer) footer.classList.add('is-loading');
+
+  try {
+    await prefetchDiscoverPoolInBackground();
+    if (discoverPrefetchPool.length > 0) {
+      const batch = discoverPrefetchPool.splice(0, 15);
+      appendDiscoverBatchToDom(batch);
+      if (discoverPrefetchPool.length < 20) {
+        prefetchDiscoverPoolInBackground();
+      }
+    }
+  } finally {
+    isDiscoverLoadingMore = false;
+    const f = document.getElementById('discoverLoadMoreFooter');
+    if (f) f.classList.remove('is-loading');
+  }
 }
 
 /* ================== 网易云真实推荐歌单体系（对接官方免加密公开接口） ================== */
@@ -1989,6 +2176,10 @@ function renderDiscoverPane() {
   container.innerHTML = `
     <div class="discover-sections-wrap">
       ${unifiedRecommendHtml}
+      <div class="discover-load-more-footer" id="discoverLoadMoreFooter">
+        <span class="discover-load-more-spinner" aria-hidden="true"></span>
+        <span>正在加载更多</span>
+      </div>
     </div>
   `;
 }
@@ -2428,6 +2619,15 @@ function selectApiChannelDirect(key, rowEl) {
   }
 }
 
+let customApiInitialVal = '';
+
+function onCustomApiInputChanged(inputEl) {
+  const btn = document.getElementById('btnConfirmCustomApi');
+  if (!btn) return;
+  const val = inputEl ? inputEl.value.trim() : '';
+  btn.classList.toggle('ready', val.length > 0 && val !== customApiInitialVal);
+}
+
 function openCustomApiModal() {
   const modal = document.getElementById('customApiModal');
   if (!modal) return;
@@ -2438,7 +2638,12 @@ function openCustomApiModal() {
     } else {
       inputEl.value = '';
     }
+    customApiInitialVal = inputEl.value.trim();
+  } else {
+    customApiInitialVal = '';
   }
+  const btn = document.getElementById('btnConfirmCustomApi');
+  if (btn) btn.classList.remove('ready');
   modal.classList.add('active');
   if (inputEl) {
     setTimeout(() => inputEl.focus(), 150);
@@ -2455,8 +2660,7 @@ function closeCustomApiModal(e) {
 function saveCustomApiUrl() {
   const inputEl = document.getElementById('apiServerInput');
   const val = inputEl ? inputEl.value.trim() : '';
-  if (!val) {
-    toast('请输入有效的自定义接口地址');
+  if (!val || val === customApiInitialVal) {
     return;
   }
   selectedApiChannelKey = 'custom';

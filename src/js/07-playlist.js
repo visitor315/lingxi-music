@@ -1277,6 +1277,7 @@ function openPreferencesSubpage(fromSidebar) {
   const el = document.getElementById('viewPreferencesSettings');
   if (el) el.classList.add('active');
   if (typeof updatePreferenceSettingsUI === 'function') updatePreferenceSettingsUI();
+  if (typeof updateSleepFinishTrackUI === 'function') updateSleepFinishTrackUI();
   updateSettingsSummary();
   if (fromSidebar || document.body.classList.contains('home-sidebar-open')) {
     setTimeout(() => {
