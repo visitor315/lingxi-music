@@ -45,7 +45,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .page-title-chevron {
-  color: var(--ink-gray);
+  color: var(--ink-black);
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -1063,6 +1063,7 @@ body.night .lx-empty-caption {
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .square-cover-fallback {
   width: 100%;

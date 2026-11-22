@@ -987,7 +987,7 @@ body.night .blue-toggle-switch.active { background: var(--brand-blue, #C6613F) !
   position: absolute;
   left: 0;
   right: 0;
-  top: 6px;
+  top: 0;
   bottom: 0;
   height: auto;
   z-index: 0;
@@ -995,15 +995,13 @@ body.night .blue-toggle-switch.active { background: var(--brand-blue, #C6613F) !
   background: linear-gradient(
     180deg,
     rgba(var(--bg-page-rgb, 245, 245, 242), 0) 0%,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 0.72) 14px,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 0.96) 24px,
-    var(--bg-page, #F5F5F2) 34px,
-    var(--bg-page, #F5F5F2) 100%
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.52) 48%,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.88) 100%
   );
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18px, #000 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 18px, #000 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 body.night .xianyin-bottom-chrome {
   background: transparent;
@@ -1012,10 +1010,8 @@ body.night .xianyin-bottom-chrome::before {
   background: linear-gradient(
     180deg,
     rgba(var(--bg-page-rgb, 20, 20, 19), 0) 0%,
-    rgba(var(--bg-page-rgb, 20, 20, 19), 0.72) 14px,
-    rgba(var(--bg-page-rgb, 20, 20, 19), 0.96) 24px,
-    var(--bg-page, #141413) 34px,
-    var(--bg-page, #141413) 100%
+    rgba(var(--bg-page-rgb, 20, 20, 19), 0.56) 48%,
+    rgba(var(--bg-page-rgb, 20, 20, 19), 0.90) 100%
   );
 }
 body.in-search-full .xianyin-bottom-chrome {
@@ -1219,46 +1215,202 @@ body.night .mini-progress-track {
   pointer-events: auto;
   position: relative;
   z-index: 2;
-  width: 100%;
-  height: calc(50px + var(--safe-bottom, 0px));
-  padding: 0 2px calc(14px + var(--safe-bottom, 0px));
+  width: calc(100% - 32px);
+  margin: 0 16px calc(10px + var(--safe-bottom, 0px));
+  height: 52px;
+  padding: 5px;
   box-sizing: border-box;
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
   border: none;
-  box-shadow: none;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.055), 0 1px 3px rgba(0, 0, 0, 0.03);
   display: flex;
   align-items: center;
-  justify-content: space-around;
+  justify-content: space-between;
 }
 body.night .xianyin-bottom-nav {
-  background: transparent;
+  background: rgba(35, 35, 32, 0.82);
   border: none;
-  box-shadow: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36), 0 1px 4px rgba(0, 0, 0, 0.22);
+}
+
+/* 悬浮磨砂胶囊坞内嵌平滑滑块（严格贴合 5px 内边距，零描边、零彩色） */
+.bottom-nav-pill {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  height: 42px;
+  border-radius: 21px;
+  background: rgba(20, 20, 19, 0.06);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    background-color 0.24s ease;
+  will-change: transform, width;
+}
+.bottom-nav-pill.ready {
+  opacity: 1;
+}
+.bottom-nav-pill.no-anim {
+  transition: none !important;
+}
+body.night .bottom-nav-pill {
+  background: rgba(255, 255, 255, 0.09);
+}
+body.home-on-fav .bottom-nav-pill {
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .bottom-tab-item {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
+  height: 42px;
+  padding: 0;
+  margin: 0;
   cursor: pointer;
-  color: var(--ink-light);
-  flex: 1;
+  color: #97958D;
+  flex: 1 1 0%;
+  min-width: 0;
+  border-radius: 21px;
   user-select: none;
-  transition: color 0.16s ease;
+  transition: color 0.18s cubic-bezier(0.2, 0, 0, 1);
   -webkit-tap-highlight-color: transparent;
 }
-.bottom-tab-item.active { color: var(--ink-black); }
-.bottom-tab-title {
-  font-size: 15px;
-  line-height: 1;
-  font-weight: 400;
-  letter-spacing: 0.2px;
+body.night .bottom-tab-item {
+  color: #74726B;
 }
-.bottom-tab-item.active .bottom-tab-title {
-  font-weight: 600;
+.bottom-tab-item.active {
+  color: #141413;
+}
+body.night .bottom-tab-item.active {
+  color: #FAF9F5;
+}
+.bottom-tab-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+.bottom-tab-icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.bottom-tab-item .nav-icon-outline {
+  display: block;
+}
+.bottom-tab-item .nav-icon-filled {
+  display: none;
+}
+.bottom-tab-item.active .nav-icon-outline {
+  display: none;
+}
+.bottom-tab-item.active .nav-icon-filled {
+  display: block;
+}
+
+/* 1:1 移植 hhznx 底部导航 4Tab 专属语义分部件填充微动效（300-360ms 强力 ease-out，零抽搐弹跳） */
+@keyframes dockHomeFillSettle {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(0, 1.4px, 0) scale(0.90);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes dockGridPrimaryRise {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(0, 1.2px, 0) scale(0.90);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes dockGridPeerSlide {
+  0% {
+    opacity: 0.56;
+    transform: translate3d(-1.4px, 0.8px, 0) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes dockDiscShutter {
+  0% {
+    opacity: 0.72;
+    transform: rotate(-42deg) scale(0.91);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+@keyframes dockMeBodySettle {
+  0% {
+    opacity: 0.70;
+    transform: translate3d(0, 1.6px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes dockMeHeadGreet {
+  0% {
+    opacity: 0.65;
+    transform: translate3d(0, 1.5px, 0) scale(0.90);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -0.35px, 0) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+#tabBtnDiscover.tab-animating .nav-icon-filled {
+  transform-origin: 50% 60%;
+  animation: dockHomeFillSettle 310ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#tabBtnSquare.tab-animating .nav-icon-filled rect:nth-child(1),
+#tabBtnSquare.tab-animating .nav-icon-filled rect:nth-child(3) {
+  transform-origin: center center;
+  animation: dockGridPrimaryRise 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#tabBtnSquare.tab-animating .nav-icon-filled rect:nth-child(2),
+#tabBtnSquare.tab-animating .nav-icon-filled rect:nth-child(4) {
+  transform-origin: center center;
+  animation: dockGridPeerSlide 320ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+#tabBtnLibrary.tab-animating .nav-icon-filled {
+  transform-origin: 50% 50%;
+  animation: dockDiscShutter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#tabBtnSettings.tab-animating .nav-icon-filled path:nth-child(1) {
+  transform-origin: 12px 19px;
+  animation: dockMeBodySettle 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#tabBtnSettings.tab-animating .nav-icon-filled path:nth-child(2) {
+  transform-origin: 12px 7.5px;
+  animation: dockMeHeadGreet 330ms cubic-bezier(0.22, 1, 0.36, 1) 35ms both;
 }
 
 /* 底部导航跳频音波 */
@@ -1374,8 +1526,8 @@ body.night .sidebar-backdrop {
   visibility: hidden;
   pointer-events: none;
   transition:
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0.28s;
+    transform 0.22s cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s linear 0.22s;
   will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -1393,7 +1545,7 @@ body.night .sidebar-drawer {
   visibility: visible;
   pointer-events: auto;
   transition:
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
     visibility 0s linear 0s;
 }
 
@@ -1544,13 +1696,13 @@ body.night .sidebar-nav-item svg {
 }
 
 .sidebar-thin-divider {
-  height: 0.8px;
-  background: rgba(24, 26, 28, 0.075);
-  margin: 6px 16px 8px;
+  height: 1px;
+  background: rgba(24, 26, 28, 0.09);
+  margin: 8px -8px 10px;
   flex-shrink: 0;
 }
 body.night .sidebar-thin-divider {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.10);
 }
 
 /* 偏好设置危险操作行（对齐项目与 hhznx 原生深红） */

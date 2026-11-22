@@ -445,7 +445,7 @@ function renderDrawerList() {
         <div class="drawer-song-actions-right">
           ${isCurrent ? `
             <div class="drawer-fav-btn fav-btn ${isFav ? 'active' : ''}" data-song-id="${escapeHtml(song.id || '')}" onclick="event.stopPropagation(); toggleQueueSongFav(${idx}, this, event)" title="${isFav ? '已收藏' : '收藏'}">
-              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.8 3.5 C 9.8 3.5 11.2 4.6 12 6.1 C 12.8 4.6 14.2 3.5 16.2 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z"/></svg>
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
             </div>
           ` : ''}
           <div class="drawer-remove-btn" onclick="event.stopPropagation(); removeSongFromQueueByIndex(${idx}, event)" title="移除">

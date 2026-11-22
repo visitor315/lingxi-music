@@ -1906,3 +1906,31 @@ body.night .voice-modal-btn-primary.modified {
   color: var(--brand-on-accent, #141413) !important;
 }
 
+/* 定时关闭底抽 1:1 对齐 hhznx 选择模型弹窗间距规范（仅作用于 #sleepTimerModal，不影响其他弹窗） */
+#sleepTimerModal .sheet-modal-card.sleep-timer-auto-sheet {
+  height: fit-content !important;
+  min-height: auto !important;
+  max-height: 82dvh !important;
+  padding: 20px 12px var(--safe-bottom, 0px) !important;
+  gap: 4px !important;
+}
+#sleepTimerModal .sheet-header-line {
+  padding: 2px 8px 14px !important;
+  min-height: 42px !important;
+  margin: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+#sleepTimerModal .sheet-scroll-fields {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+#sleepTimerModal .group-menu-card {
+  width: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+#sleepTimerModal .radio-main {
+  font-variant-numeric: tabular-nums;
+}
+

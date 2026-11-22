@@ -40,107 +40,66 @@ let sleepTimerInitialStep = 0;
 function openSleepTimerModal() {
   const modal = document.getElementById('sleepTimerModal');
   if (!modal) return;
-  if (currentSleepTimerType === 'time') {
-    const mins = sleepTimerTargetTime > Date.now()
-      ? Math.max(1, Math.ceil((sleepTimerTargetTime - Date.now()) / 60000))
-      : (sleepTimerTotalMinutes || 30);
-    let bestIdx = 1;
-    let bestDiff = Infinity;
-    for (let i = 1; i < SLEEP_TIMER_STOPS.length; i++) {
-      const diff = Math.abs(SLEEP_TIMER_STOPS[i].mins - mins);
-      if (diff < bestDiff) {
-        bestDiff = diff;
-        bestIdx = i;
-      }
-    }
-    sleepTimerDraftStep = bestIdx;
-  } else {
-    sleepTimerDraftStep = 0;
-  }
-  sleepTimerInitialStep = sleepTimerDraftStep;
-  syncSleepTimerSliderUI();
+  updateSleepTimerOptionSelection();
   modal.classList.add('active');
 }
 
 function closeSleepTimerModal(e) {
-  if (!e || e.target === e.currentTarget || (e.target && e.target.classList && (e.target.classList.contains('voice-central-modal-overlay') || e.target.classList.contains('modern-dialog-backdrop') || e.target.classList.contains('modern-pill-cancel')))) {
+  if (!e || e.target === e.currentTarget || (e.target && e.target.classList && (e.target.classList.contains('sheet-modal-overlay') || e.target.classList.contains('voice-central-modal-overlay') || e.target.classList.contains('modern-dialog-backdrop') || e.target.classList.contains('modern-pill-cancel')))) {
     const modal = document.getElementById('sleepTimerModal');
     if (modal) modal.classList.remove('active');
   }
 }
 
-function handleSleepTimerSliderInput(val) {
-  const maxStep = SLEEP_TIMER_STOPS.length - 1;
-  sleepTimerDraftStep = Math.max(0, Math.min(maxStep, parseInt(val, 10) || 0));
-  syncSleepTimerSliderUI();
-}
-
-function syncSleepTimerSliderUI() {
-  const totalSteps = SLEEP_TIMER_STOPS.length - 1;
-  const currStep = sleepTimerDraftStep;
-  const stop = SLEEP_TIMER_STOPS[currStep] || SLEEP_TIMER_STOPS[0];
-
-  const slider = document.getElementById('sleepTimerRangeSlider');
-  const valEl = document.getElementById('sleepTimerSliderValue');
-  const segLeft = document.getElementById('sleep-timer-seg-left');
-  const segRight = document.getElementById('sleep-timer-seg-right');
-  const thumb = document.getElementById('sleep-timer-thumb');
-
-  if (slider) slider.value = String(currStep);
-  if (valEl) {
-    valEl.textContent = stop.label;
-    valEl.classList.toggle('active', currStep > 0);
-  }
-
-  if (currStep === 0) {
-    if (segLeft) { segLeft.style.display = 'none'; segLeft.style.width = '0px'; }
-    if (segRight) { segRight.style.display = 'block'; segRight.style.left = '12px'; segRight.style.right = '0px'; }
-    if (thumb) thumb.style.left = '6px';
-  } else if (currStep === totalSteps) {
-    if (segLeft) { segLeft.style.display = 'block'; segLeft.style.width = 'calc(100% - 12px)'; }
-    if (segRight) { segRight.style.display = 'none'; }
-    if (thumb) thumb.style.left = 'calc(100% - 6px)';
-  } else {
-    const ratio = `(${currStep} / ${totalSteps})`;
-    if (segLeft) { segLeft.style.display = 'block'; segLeft.style.width = `calc((100% - 12px) * ${ratio})`; }
-    if (segRight) { segRight.style.display = 'block'; segRight.style.left = `calc((100% - 12px) * ${ratio} + 12px)`; segRight.style.right = '0px'; }
-    if (thumb) thumb.style.left = `calc((100% - 12px) * ${ratio} + 6px)`;
-  }
-
-  const ticks = document.querySelectorAll('#sleep-timer-ticks .custom-tts-tick');
-  ticks.forEach((tick, idx) => {
-    const isLeft = idx < currStep;
-    tick.classList.toggle('filled', isLeft);
-    const posExpr = `calc((100% - 12px) * (${idx + 0.5} / ${totalSteps})${isLeft ? '' : ' + 12px'})`;
-    tick.style.left = posExpr;
-  });
-
-  const confirmBtn = document.getElementById('sleepTimerConfirmBtn');
-  if (confirmBtn) {
-    confirmBtn.classList.toggle('ready', currStep !== sleepTimerInitialStep);
-  }
-}
-
-function confirmSleepTimerSlider() {
-  if (sleepTimerDraftStep === sleepTimerInitialStep) return;
-  const stop = SLEEP_TIMER_STOPS[sleepTimerDraftStep] || SLEEP_TIMER_STOPS[0];
-  if (stop.type === 'track') {
-    selectSleepTimer('track');
-    return;
-  }
-  if (stop.type === 'time' && stop.mins > 0) {
-    startSleepTimerWithMinutes(stop.mins);
-    closeSleepTimerModal();
-    return;
-  }
-  if (currentSleepTimerType !== 'off') {
-    cancelSleepTimer(true);
-  }
-  closeSleepTimerModal();
+function formatSleepCountdownMMSS(ms) {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
 function updateSleepTimerOptionSelection() {
-  syncSleepTimerSliderUI();
+  const optOff = document.getElementById('sleepOptOff');
+  const opt15 = document.getElementById('sleepOpt15');
+  const opt30 = document.getElementById('sleepOpt30');
+  const opt60 = document.getElementById('sleepOpt60');
+  const optTrack = document.getElementById('sleepOptTrack');
+  const optCustom = document.getElementById('sleepOptCustom');
+  const lbl15 = document.getElementById('sleepOpt15Label');
+  const lbl30 = document.getElementById('sleepOpt30Label');
+  const lbl60 = document.getElementById('sleepOpt60Label');
+  const lblCustom = document.getElementById('sleepTimerCustomLabel');
+
+  if (lbl15) lbl15.textContent = '15:00';
+  if (lbl30) lbl30.textContent = '30:00';
+  if (lbl60) lbl60.textContent = '60:00';
+  if (lblCustom) lblCustom.textContent = '自定义';
+
+  [optOff, opt15, opt30, opt60, optTrack, optCustom].forEach(el => {
+    if (el) el.classList.remove('selected');
+  });
+
+  if (currentSleepTimerType === 'off') {
+    if (optOff) optOff.classList.add('selected');
+  } else if (currentSleepTimerType === 'track') {
+    if (optTrack) optTrack.classList.add('selected');
+  } else if (currentSleepTimerType === 'time') {
+    const remainMs = Math.max(0, sleepTimerTargetTime - Date.now());
+    const remainText = formatSleepCountdownMMSS(remainMs);
+    if (sleepTimerTotalMinutes === 15) {
+      if (opt15) opt15.classList.add('selected');
+      if (lbl15) lbl15.textContent = remainText;
+    } else if (sleepTimerTotalMinutes === 30) {
+      if (opt30) opt30.classList.add('selected');
+      if (lbl30) lbl30.textContent = remainText;
+    } else if (sleepTimerTotalMinutes === 60) {
+      if (opt60) opt60.classList.add('selected');
+      if (lbl60) lbl60.textContent = remainText;
+    } else {
+      if (optCustom) optCustom.classList.add('selected');
+      if (lblCustom) lblCustom.textContent = `自定义 (${remainText})`;
+    }
+  }
 }
 
 function selectSleepTimer(type, mins) {
@@ -307,6 +266,9 @@ function updateSleepTimerUI() {
       badgeEl.style.display = 'block';
     }
     if (btnEl) btnEl.style.color = 'var(--brand-terracotta)';
+  }
+  if (typeof updateSleepTimerOptionSelection === 'function') {
+    updateSleepTimerOptionSelection();
   }
 }
 
@@ -753,7 +715,172 @@ function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
   return dismissedAny;
 }
 
-function syncBottomNavActiveState() {
+let _lastMainTabKey = 'discover';
+let _bottomNavPillInited = false;
+
+function updateBottomNavPill(immediate) {
+  const nav = document.querySelector('.xianyin-bottom-nav');
+  const pill = document.getElementById('bottomNavPill');
+  if (!nav || !pill) return;
+  const items = Array.from(nav.querySelectorAll('.bottom-tab-item'));
+  const activeIdx = items.findIndex(el => el.classList.contains('active'));
+  if (activeIdx === -1) {
+    pill.classList.remove('ready');
+    return;
+  }
+  const navRect = nav.getBoundingClientRect();
+  if (!navRect.width) return;
+
+  // 4 格均分等宽，精确计算柔墨滑块落位
+  const padX = 5;
+  const innerWidth = Math.max(0, navRect.width - padX * 2);
+  const pillWidth = innerWidth / items.length;
+  const leftX = padX + activeIdx * pillWidth;
+
+  if (immediate || !_bottomNavPillInited) {
+    pill.classList.add('no-anim');
+    pill.style.width = `${pillWidth.toFixed(1)}px`;
+    pill.style.transform = `translate3d(${leftX.toFixed(1)}px, 0, 0)`;
+    pill.classList.add('ready');
+    void pill.offsetWidth;
+    pill.classList.remove('no-anim');
+    _bottomNavPillInited = true;
+  } else {
+    pill.style.width = `${pillWidth.toFixed(1)}px`;
+    pill.style.transform = `translate3d(${leftX.toFixed(1)}px, 0, 0)`;
+    pill.classList.add('ready');
+  }
+}
+
+function triggerBottomTabFillAnim(tabBtn) {
+  if (!tabBtn) return;
+  tabBtn.classList.remove('tab-animating');
+  void tabBtn.offsetWidth;
+  tabBtn.classList.add('tab-animating');
+  if (tabBtn._tabFillTimer) clearTimeout(tabBtn._tabFillTimer);
+  tabBtn._tabFillTimer = setTimeout(() => {
+    tabBtn.classList.remove('tab-animating');
+    tabBtn._tabFillTimer = null;
+  }, 400);
+}
+
+function getActiveHeaderLeftTitleContext() {
+  const paneSquare = document.getElementById('panePlaylistSquare');
+  const paneLibrary = document.getElementById('paneLibrary');
+  const paneSettings = document.getElementById('paneSettings');
+  if (paneSquare && paneSquare.classList.contains('active')) {
+    const scroller = paneSquare.querySelector('.square-grid-scroll') || paneSquare;
+    const titleEl = document.getElementById('squareCurrentModeTitle');
+    return { scroller, text: titleEl ? titleEl.textContent.trim() : '歌单广场', isMine: false };
+  }
+  if (paneLibrary && paneLibrary.classList.contains('active')) {
+    const scroller = paneLibrary.querySelector('.song-list-panel') || paneLibrary;
+    const titleEl = document.getElementById('songListPanelTitle');
+    return { scroller, text: titleEl ? titleEl.textContent.trim() : '全部歌曲', isMine: false };
+  }
+  if (paneSettings && paneSettings.classList.contains('active')) {
+    const nameEl = document.getElementById('mineProfileName');
+    const nameText = nameEl && nameEl.textContent.trim() ? nameEl.textContent.trim() : '我的';
+    return { scroller: paneSettings, text: nameText, isMine: true };
+  }
+  const paneDiscover = document.getElementById('paneDiscover');
+  const titleEl = paneDiscover ? paneDiscover.querySelector('.discover-page-title') : null;
+  return { scroller: paneDiscover, text: titleEl ? titleEl.textContent.trim() : '每日推荐', isMine: false };
+}
+
+function syncHeaderLeftAvatarForMine(show) {
+  const avatarWrap = document.getElementById('headerLeftAvatar');
+  const avatarImg = document.getElementById('headerLeftAvatarImg');
+  const avatarFallback = document.getElementById('headerLeftAvatarFallback');
+  if (!avatarWrap) return;
+  if (!show) {
+    avatarWrap.style.display = 'none';
+    return;
+  }
+  avatarWrap.style.display = 'inline-flex';
+  const srcImg = document.getElementById('mineProfileAvatarImg');
+  const srcFallback = document.getElementById('mineProfileAvatarFallback');
+  const hasRealImg = srcImg && srcImg.style.display !== 'none' && srcImg.getAttribute('src');
+  if (hasRealImg && avatarImg) {
+    if (avatarImg.getAttribute('src') !== srcImg.getAttribute('src')) {
+      avatarImg.setAttribute('src', srcImg.getAttribute('src'));
+    }
+    avatarImg.style.display = 'block';
+    if (avatarFallback) avatarFallback.style.display = 'none';
+  } else {
+    if (avatarImg) avatarImg.style.display = 'none';
+    if (avatarFallback) {
+      avatarFallback.style.display = 'flex';
+      if (srcFallback && avatarFallback.innerHTML !== srcFallback.innerHTML) {
+        avatarFallback.innerHTML = srcFallback.innerHTML;
+      }
+    }
+  }
+}
+
+function syncHeaderLeftTitleByScroll() {
+  const header = document.getElementById('listenHeaderBar');
+  const leftTitle = document.getElementById('headerLeftTitle');
+  const leftTitleText = document.getElementById('headerLeftTitleText');
+  if (!header || !leftTitle) return;
+
+  const ctx = getActiveHeaderLeftTitleContext();
+  const scrollTop = ctx.scroller ? ctx.scroller.scrollTop : 0;
+
+  if (scrollTop > 8) {
+    header.classList.add('header-scrolled');
+  } else {
+    header.classList.remove('header-scrolled');
+  }
+
+  const textTarget = leftTitleText || leftTitle;
+  if (textTarget.textContent !== ctx.text) {
+    textTarget.textContent = ctx.text;
+  }
+  syncHeaderLeftAvatarForMine(Boolean(ctx.isMine));
+  leftTitle.classList.toggle('visible', scrollTop > 32);
+}
+
+function scrollActiveMainPaneToTop() {
+  const ctx = getActiveHeaderLeftTitleContext();
+  if (ctx && ctx.scroller && ctx.scroller.scrollTop > 0) {
+    ctx.scroller.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function bindMainPaneScrollHeaders() {
+  if (window._mainPaneHeaderScrollBound) return;
+  window._mainPaneHeaderScrollBound = true;
+  const targets = [
+    document.getElementById('paneDiscover'),
+    document.querySelector('#panePlaylistSquare .square-grid-scroll'),
+    document.querySelector('#paneLibrary .song-list-panel'),
+    document.getElementById('paneSettings')
+  ];
+  targets.forEach(el => {
+    if (!el) return;
+    el.addEventListener('scroll', syncHeaderLeftTitleByScroll, { passive: true });
+  });
+}
+
+if (typeof window !== 'undefined' && !window._bottomNavPillResizeBound) {
+  window._bottomNavPillResizeBound = true;
+  window.addEventListener('resize', () => updateBottomNavPill(true));
+  const initNavPill = () => {
+    bindMainPaneScrollHeaders();
+    requestAnimationFrame(() => {
+      updateBottomNavPill(true);
+      syncHeaderLeftTitleByScroll();
+    });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNavPill);
+  } else {
+    initNavPill();
+  }
+}
+
+function syncBottomNavActiveState(triggerAnim) {
   const paneSettings = document.getElementById('paneSettings');
   const paneLibrary = document.getElementById('paneLibrary');
   const paneSquare = document.getElementById('panePlaylistSquare');
@@ -770,14 +897,35 @@ function syncBottomNavActiveState() {
   const searchEl = document.getElementById('viewSearchFull');
   const inSearch = !inPlayer && Boolean(searchEl && searchEl.classList.contains('active'));
 
-  if (btnDiscover) btnDiscover.classList.toggle('active', !inPlayer && !inSearch && !inSettings && !inLibrary && !inSquare);
-  if (btnSquare) btnSquare.classList.toggle('active', !inPlayer && !inSearch && inSquare);
-  if (btnLibrary) btnLibrary.classList.toggle('active', !inPlayer && !inSearch && inLibrary);
-  if (btnSettings) btnSettings.classList.toggle('active', !inPlayer && !inSearch && inSettings);
+  const isDiscoverActive = !inPlayer && !inSearch && !inSettings && !inLibrary && !inSquare;
+  const isSquareActive = !inPlayer && !inSearch && inSquare;
+  const isLibraryActive = !inPlayer && !inSearch && inLibrary;
+  const isSettingsActive = !inPlayer && !inSearch && inSettings;
+
+  if (btnDiscover) btnDiscover.classList.toggle('active', isDiscoverActive);
+  if (btnSquare) btnSquare.classList.toggle('active', isSquareActive);
+  if (btnLibrary) btnLibrary.classList.toggle('active', isLibraryActive);
+  if (btnSettings) btnSettings.classList.toggle('active', isSettingsActive);
+
+  if (triggerAnim) {
+    const activeBtn = isSquareActive ? btnSquare : (isLibraryActive ? btnLibrary : (isSettingsActive ? btnSettings : (isDiscoverActive ? btnDiscover : null)));
+    triggerBottomTabFillAnim(activeBtn);
+  }
+
+  requestAnimationFrame(() => {
+    updateBottomNavPill(false);
+    syncHeaderLeftTitleByScroll();
+  });
 }
 
 function switchBottomTab(tab, targetHomeTab) {
-  const exitDir = (tab === 'settings') ? 'to-left' : 'to-right';
+  const normalizedTab = (tab === 'square' || tab === 'library' || tab === 'settings')
+    ? tab
+    : (tab === 'mine' ? 'settings' : 'discover');
+  const tabChanged = normalizedTab !== _lastMainTabKey;
+  _lastMainTabKey = normalizedTab;
+
+  const exitDir = (normalizedTab === 'settings') ? 'to-left' : 'to-right';
   /* 歌单页顶栏右侧只保留筛选按钮 */
   if (typeof closeAllPageMenus === 'function') closeAllPageMenus();
   const headerSearchBtn = document.getElementById('headerSearchBtn');
@@ -796,7 +944,7 @@ function switchBottomTab(tab, targetHomeTab) {
 
   if (headerBar) headerBar.style.display = 'flex';
 
-  if (tab === 'square') {
+  if (normalizedTab === 'square') {
     document.body.classList.remove('on-home-view');
     document.body.classList.remove('home-on-fav');
     document.body.classList.remove('on-mine-view');
@@ -814,9 +962,9 @@ function switchBottomTab(tab, targetHomeTab) {
     if (headerActions) headerActions.style.display = 'flex';
 
     if (typeof renderPlaylistSquare === 'function') renderPlaylistSquare();
-    syncBottomNavActiveState();
+    syncBottomNavActiveState(tabChanged);
     if (typeof updateUI === 'function') updateUI();
-  } else if (tab === 'library') {
+  } else if (normalizedTab === 'library') {
     document.body.classList.remove('on-home-view');
     document.body.classList.remove('home-on-fav');
     document.body.classList.remove('on-mine-view');
@@ -835,9 +983,9 @@ function switchBottomTab(tab, targetHomeTab) {
 
     if (typeof renderLibraryAlbumPills === 'function') renderLibraryAlbumPills();
     if (typeof renderSongList === 'function') renderSongList();
-    syncBottomNavActiveState();
+    syncBottomNavActiveState(tabChanged);
     if (typeof updateUI === 'function') updateUI();
-  } else if (tab === 'settings') {
+  } else if (normalizedTab === 'settings') {
     document.body.classList.remove('on-home-view');
     document.body.classList.remove('home-on-fav');
     document.body.classList.add('on-mine-view');
@@ -853,7 +1001,7 @@ function switchBottomTab(tab, targetHomeTab) {
     if (libraryAlbumPills) libraryAlbumPills.style.display = 'none';
     if (headerActions) headerActions.style.display = 'flex';
 
-    syncBottomNavActiveState();
+    syncBottomNavActiveState(tabChanged);
     triggerSettingsGearSpin();
     updateCacheStorageDisplay();
     updateDynamicAppVersion();
@@ -883,7 +1031,7 @@ function switchBottomTab(tab, targetHomeTab) {
     if (typeof switchHomeNavTab === 'function') {
       switchHomeNavTab('discover', true);
     }
-    syncBottomNavActiveState();
+    syncBottomNavActiveState(tabChanged);
     if (typeof updateUI === 'function') updateUI();
   }
 }

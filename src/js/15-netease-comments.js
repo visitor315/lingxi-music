@@ -163,12 +163,25 @@ function toggleCommentLike(commentId, btnEl, event) {
 
   if (isLiked) {
     userLikedCommentIds.delete(cId);
-    if (btnEl) btnEl.classList.remove('is-liked');
+    if (btnEl) {
+      btnEl.classList.remove('is-liked');
+      if (typeof cancelHeartLikeAnim === 'function') cancelHeartLikeAnim(btnEl);
+    }
     if (svgEl) svgEl.setAttribute('fill', 'none');
     curCount = Math.max(0, curCount - 1);
   } else {
     userLikedCommentIds.add(cId);
-    if (btnEl) btnEl.classList.add('is-liked');
+    if (btnEl) {
+      btnEl.classList.add('is-liked');
+      if (typeof triggerHeartLikeAnim === 'function') {
+        triggerHeartLikeAnim(btnEl, {
+          mode: 'clone',
+          small: true,
+          color: '#C6613F',
+          sparks: ['#C6613F', '#E2A472', '#D97757']
+        });
+      }
+    }
     if (svgEl) svgEl.setAttribute('fill', 'currentColor');
     curCount += 1;
   }

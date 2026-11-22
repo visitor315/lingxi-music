@@ -88,6 +88,14 @@
 
       <div class="listen-nav-titles" id="homeNavTitles" style="display:none;"></div>
 
+      <div class="header-left-title" id="headerLeftTitle" onclick="scrollActiveMainPaneToTop()" aria-hidden="true">
+        <span class="header-left-avatar" id="headerLeftAvatar" style="display:none;">
+          <img id="headerLeftAvatarImg" src="" alt="" style="display:none;">
+          <span class="header-left-avatar-fallback" id="headerLeftAvatarFallback"></span>
+        </span>
+        <span class="header-left-title-text" id="headerLeftTitleText"></span>
+      </div>
+
       <div class="listen-header-actions" id="headerRightActions">
 
         <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" id="headerSearchBtn" onclick="openSearchView()" title="全网搜歌">
@@ -382,17 +390,58 @@
     </div>
 
     <nav class="xianyin-bottom-nav">
-      <div class="bottom-tab-item active" id="tabBtnDiscover" onclick="handleDiscoverNavClick();">
-        <span class="bottom-tab-title">首页</span>
+      <span class="bottom-nav-pill" id="bottomNavPill" aria-hidden="true"></span>
+      <div class="bottom-tab-item active" id="tabBtnDiscover" onclick="handleDiscoverNavClick();" title="首页" aria-label="首页">
+        <span class="bottom-tab-icon" aria-hidden="true">
+          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
+            <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          </svg>
+          <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M10.709 2.473a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2h-3.5v-7.2a1.3 1.3 0 0 0-1.3-1.3h-4.4a1.3 1.3 0 0 0-1.3 1.3V21H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 .709-1.528l7-5.999Z"/>
+          </svg>
+        </span>
       </div>
-      <div class="bottom-tab-item" id="tabBtnSquare" onclick="handleSquareNavClick();">
-        <span class="bottom-tab-title">歌单</span>
+      <div class="bottom-tab-item" id="tabBtnSquare" onclick="handleSquareNavClick();" title="歌单" aria-label="歌单">
+        <span class="bottom-tab-icon" aria-hidden="true">
+          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="7" height="7" x="3.5" y="3.5" rx="1.6"/>
+            <rect width="7" height="7" x="13.5" y="3.5" rx="1.6"/>
+            <rect width="7" height="7" x="13.5" y="13.5" rx="1.6"/>
+            <rect width="7" height="7" x="3.5" y="13.5" rx="1.6"/>
+          </svg>
+          <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
+            <rect width="7.6" height="7.6" x="3.2" y="3.2" rx="1.9"/>
+            <rect width="7.6" height="7.6" x="13.2" y="3.2" rx="1.9"/>
+            <rect width="7.6" height="7.6" x="13.2" y="13.2" rx="1.9"/>
+            <rect width="7.6" height="7.6" x="3.2" y="13.2" rx="1.9"/>
+          </svg>
+        </span>
       </div>
-      <div class="bottom-tab-item" id="tabBtnLibrary" onclick="handleLibraryNavClick();">
-        <span class="bottom-tab-title">乐库</span>
+      <div class="bottom-tab-item" id="tabBtnLibrary" onclick="handleLibraryNavClick();" title="乐库" aria-label="乐库">
+        <span class="bottom-tab-icon" aria-hidden="true">
+          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.2"/>
+            <path d="M6.8 12c0-1.4.55-2.75 1.52-3.7"/>
+            <circle cx="12" cy="12" r="2.1"/>
+            <path d="M17.2 12c0 1.4-.55 2.75-1.52 3.7"/>
+          </svg>
+          <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm0 6.7a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Zm-5.1 2.8a.7.7 0 0 1-.7-.7 5.8 5.8 0 0 1 1.7-4.1.7.7 0 1 1 .99.99 4.4 4.4 0 0 0-1.29 3.11.7.7 0 0 1-.7.7Zm10.2 0a.7.7 0 0 1 .7.7 5.8 5.8 0 0 1-1.7 4.1.7.7 0 1 1-.99-.99 4.4 4.4 0 0 0 1.29-3.11.7.7 0 0 1 .7-.7Z"/>
+          </svg>
+        </span>
       </div>
-      <div class="bottom-tab-item" id="tabBtnSettings" onclick="switchBottomTab('settings');">
-        <span class="bottom-tab-title">我的</span>
+      <div class="bottom-tab-item" id="tabBtnSettings" onclick="switchBottomTab('settings');" title="我的" aria-label="我的">
+        <span class="bottom-tab-icon" aria-hidden="true">
+          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 20.5v-1.8a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v1.8"/>
+            <circle cx="12" cy="7.5" r="3.8"/>
+          </svg>
+          <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
+            <path d="M12 13.8c-4.25 0-7.5 2.15-7.5 5.15 0 .85.68 1.55 1.55 1.55h11.9c.87 0 1.55-.7 1.55-1.55 0-3-3.25-5.15-7.5-5.15Z"/>
+            <path d="M12 3.5a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4Z"/>
+          </svg>
+        </span>
       </div>
     </nav>
 
@@ -2272,36 +2321,55 @@
 
 
 
-  <!-- 8.9.1 定时关闭选择弹窗（极简三层结构：标题与读数 + 通栏原生分段滑块 + 原生双药丸按钮） -->
-  <div class="voice-central-modal-overlay" id="sleepTimerModal" onclick="closeSleepTimerModal(event)">
-    <div class="voice-central-modal-card" onclick="event.stopPropagation()">
-      <div class="sleep-timer-modal-header">
-        <div class="voice-modal-title" style="margin-bottom:0;">定时关闭</div>
-        <span class="sleep-timer-header-val" id="sleepTimerSliderValue">未开启</span>
+  <!-- 8.9.1 定时关闭底部滑出抽屉弹窗（1:1 对齐 hhznx 选择模型弹窗间距规范） -->
+  <div class="sheet-modal-overlay config-sheet-modal" id="sleepTimerModal" onclick="closeSleepTimerModal(event)">
+    <div class="sheet-modal-card sleep-timer-auto-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-header-line">
+        <button type="button" class="sheet-close-x ripple-btn" onclick="closeSleepTimerModal()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <div class="sheet-header-title">定时关闭</div>
       </div>
 
-      <div class="custom-tts-slider-box sleep-timer-tts-box">
-        <div class="custom-tts-track-wrap">
-          <div class="custom-tts-seg-left" id="sleep-timer-seg-left"></div>
-          <div class="custom-tts-seg-right" id="sleep-timer-seg-right"></div>
-          <div class="custom-tts-ticks" id="sleep-timer-ticks">
-            <span class="custom-tts-tick"></span>
-            <span class="custom-tts-tick"></span>
-            <span class="custom-tts-tick"></span>
-            <span class="custom-tts-tick"></span>
-            <span class="custom-tts-tick"></span>
-            <span class="custom-tts-tick"></span>
-            <span class="custom-tts-tick"></span>
-            <span class="custom-tts-tick"></span>
+      <div class="sheet-scroll-fields">
+        <section class="group-menu-card">
+          <div class="radio-select-row ripple-btn" id="sleepOptOff" onclick="selectSleepTimer('off')">
+            <div class="radio-text-box">
+              <span class="radio-main">不开启</span>
+            </div>
+            <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
           </div>
-          <div class="custom-tts-thumb-indicator" id="sleep-timer-thumb"></div>
-          <input type="range" class="custom-tts-real-input" id="sleepTimerRangeSlider" min="0" max="8" step="1" value="0" oninput="handleSleepTimerSliderInput(this.value)">
-        </div>
-      </div>
-
-      <div class="voice-modal-actions">
-        <button type="button" class="voice-modal-btn ripple-btn" onclick="closeSleepTimerModal()">取消</button>
-        <button type="button" class="voice-modal-btn voice-modal-btn-primary ripple-btn" id="sleepTimerConfirmBtn" onclick="confirmSleepTimerSlider()">确定</button>
+          <div class="radio-select-row ripple-btn" id="sleepOpt15" onclick="selectSleepTimer('time', 15)">
+            <div class="radio-text-box">
+              <span class="radio-main" id="sleepOpt15Label">15:00</span>
+            </div>
+            <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="radio-select-row ripple-btn" id="sleepOpt30" onclick="selectSleepTimer('time', 30)">
+            <div class="radio-text-box">
+              <span class="radio-main" id="sleepOpt30Label">30:00</span>
+            </div>
+            <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="radio-select-row ripple-btn" id="sleepOpt60" onclick="selectSleepTimer('time', 60)">
+            <div class="radio-text-box">
+              <span class="radio-main" id="sleepOpt60Label">60:00</span>
+            </div>
+            <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="radio-select-row ripple-btn" id="sleepOptTrack" onclick="selectSleepTimer('track')">
+            <div class="radio-text-box">
+              <span class="radio-main">播完当前歌曲</span>
+            </div>
+            <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="radio-select-row ripple-btn" id="sleepOptCustom" onclick="selectSleepTimerCustom()">
+            <div class="radio-text-box">
+              <span class="radio-main" id="sleepTimerCustomLabel">自定义</span>
+            </div>
+            <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+        </section>
       </div>
     </div>
   </div>

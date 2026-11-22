@@ -311,6 +311,95 @@ function executeUniversalConfirm() {
   }
 }
 
+/* ================= 顶层物理隔离动态点赞特效引擎（对齐 hhznx 动态点赞特效，零重绘白闪） ================= */
+function cancelHeartLikeAnim(btn) {
+  if (!btn) return;
+  if (btn._likeVisTimer) { clearTimeout(btn._likeVisTimer); btn._likeVisTimer = null; }
+  if (btn._likeCleanTimer) { clearTimeout(btn._likeCleanTimer); btn._likeCleanTimer = null; }
+  if (btn._likeBurst && btn._likeBurst.parentNode) {
+    btn._likeBurst.remove();
+    btn._likeBurst = null;
+  }
+  const svg = btn.querySelector('svg');
+  if (svg) svg.style.visibility = '';
+}
+
+function triggerHeartLikeAnim(btn, opts) {
+  if (!btn) return;
+  cancelHeartLikeAnim(btn);
+  const options = opts || {};
+  const svg = btn.querySelector('svg');
+  const targetRect = svg ? svg.getBoundingClientRect() : btn.getBoundingClientRect();
+  if (!targetRect || targetRect.width <= 0) return;
+
+  const cx = targetRect.left + targetRect.width / 2;
+  const cy = targetRect.top + targetRect.height / 2;
+
+  const burst = document.createElement('span');
+  burst.className = 'like-spark-burst';
+  burst.style.left = `${cx.toFixed(1)}px`;
+  burst.style.top = `${cy.toFixed(1)}px`;
+
+  const isSmall = Boolean(options.small);
+  const primaryColor = options.color || 'var(--heart-red, #BA3B36)';
+  const palette = options.sparks || ['#BA3B36', '#E2A472', '#D97757'];
+
+  if (!options.sparksOnly) {
+    const heartGhost = document.createElement('span');
+    heartGhost.className = 'like-heart-ghost';
+    heartGhost.style.width = `${targetRect.width.toFixed(1)}px`;
+    heartGhost.style.height = `${targetRect.height.toFixed(1)}px`;
+    heartGhost.style.color = primaryColor;
+    if (options.mode === 'clone' && svg) {
+      const cloned = svg.cloneNode(true);
+      cloned.style.visibility = 'visible';
+      cloned.setAttribute('fill', 'currentColor');
+      heartGhost.appendChild(cloned);
+    } else {
+      heartGhost.innerHTML = `<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+    }
+    burst.appendChild(heartGhost);
+  }
+
+  const baseDist = options.baseDist || (isSmall ? 14 : 18);
+  const sparks = [
+    { angle: -78, dist: 1.05, size: 3.4, color: palette[0], delay: 0 },
+    { angle: -22, dist: 0.92, size: 2.6, color: palette[1], delay: 20 },
+    { angle: 32,  dist: 1.02, size: 3.2, color: palette[2], delay: 10 },
+    { angle: 96,  dist: 0.90, size: 2.5, color: palette[1], delay: 25 },
+    { angle: 152, dist: 1.04, size: 3.2, color: palette[0], delay: 8 },
+    { angle: 214, dist: 0.94, size: 2.6, color: palette[2], delay: 18 }
+  ];
+  sparks.forEach(sp => {
+    const dot = document.createElement('span');
+    dot.className = 'like-spark-dot';
+    const rad = (sp.angle * Math.PI) / 180;
+    const r = baseDist * sp.dist;
+    dot.style.setProperty('--tx', `${(Math.cos(rad) * r).toFixed(1)}px`);
+    dot.style.setProperty('--ty', `${(Math.sin(rad) * r).toFixed(1)}px`);
+    dot.style.setProperty('--spark-size', `${isSmall ? (sp.size * 0.85).toFixed(1) : sp.size}px`);
+    dot.style.setProperty('--spark-color', sp.color);
+    dot.style.setProperty('--spark-delay', `${sp.delay}ms`);
+    burst.appendChild(dot);
+  });
+
+  if (!options.sparksOnly && svg) svg.style.visibility = 'hidden';
+  document.body.appendChild(burst);
+  btn._likeBurst = burst;
+
+  if (!options.sparksOnly) {
+    btn._likeVisTimer = setTimeout(() => {
+      if (svg) svg.style.visibility = '';
+      btn._likeVisTimer = null;
+    }, 430);
+  }
+  btn._likeCleanTimer = setTimeout(() => {
+    if (burst.parentNode) burst.remove();
+    if (btn._likeBurst === burst) btn._likeBurst = null;
+    btn._likeCleanTimer = null;
+  }, 540);
+}
+
 function toggleFavCurrent() {
   const song = currentPlaybackQueue[currentIndex];
   if (!song) return;
@@ -369,6 +458,14 @@ function toggleSongFav(id, triggerBtn, event) {
     }
   });
 
+  if (triggerBtn && triggerBtn.id !== 'bottomHeartBtn' && triggerBtn.id !== 'topHeartBtn') {
+    if (newFav) {
+      triggerHeartLikeAnim(triggerBtn, { small: true });
+    } else {
+      cancelHeartLikeAnim(triggerBtn);
+    }
+  }
+
   // 若当前正在播放这首歌，同步全屏播放页与底栏/锁屏爱心
   const curPlaying = currentPlaybackQueue[currentIndex] || (typeof currentSong !== 'undefined' ? currentSong : null);
   if (curPlaying && curPlaying.id === id) {
@@ -385,10 +482,13 @@ function toggleSongFav(id, triggerBtn, event) {
         heartBtn.dataset.animSongId = String(id);
         void heartBtn.offsetWidth;
         heartBtn.classList.add('fav-animating');
+        triggerHeartLikeAnim(heartBtn, { sparksOnly: true, baseDist: 22, sparks: ['#FF4D58', '#E2A472', '#BA3B36'] });
         heartBtn._favAnimTimer = setTimeout(() => {
           heartBtn.classList.remove('fav-animating');
           heartBtn._favAnimTimer = null;
         }, 1080);
+      } else {
+        cancelHeartLikeAnim(heartBtn);
       }
     }
     if (window.AndroidBridge && window.AndroidBridge.updateMediaCardFull) {

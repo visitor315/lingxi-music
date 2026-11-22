@@ -1622,7 +1622,7 @@ function buildDiscoverSongRowHtml(song, curPlayingSong) {
         </div>
       </div>
       <div class="discover-card-play-btn discover-card-fav ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleDiscoverSongFav(${globalIdx})" title="${isFav ? '已收藏' : '收藏'}">
-        <svg class="discover-song-heart" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <svg class="discover-song-heart" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
       </div>
     </div>
   `;
@@ -2403,7 +2403,7 @@ function updateAllPlayingRowStates() {
             favBtn.setAttribute('data-song-id', song ? (song.id || '') : '');
             favBtn.title = isFav ? '已收藏' : '收藏';
             favBtn.onclick = function(e) { e.stopPropagation(); toggleQueueSongFav(rowIdx, favBtn, e); };
-            favBtn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20"><path d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.8 3.5 C 9.8 3.5 11.2 4.6 12 6.1 C 12.8 4.6 14.2 3.5 16.2 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z"/></svg>`;
+            favBtn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
             const removeBtn = actionsRight.querySelector('.drawer-remove-btn');
             if (removeBtn) actionsRight.insertBefore(favBtn, removeBtn);
             else actionsRight.appendChild(favBtn);
@@ -2576,6 +2576,11 @@ function toggleDiscoverSongFav(idx) {
       favBtn.classList.toggle('active', isNowFav);
       const svg = favBtn.querySelector('svg');
       if (svg) svg.setAttribute('fill', isNowFav ? 'currentColor' : 'none');
+      if (isNowFav && typeof triggerHeartLikeAnim === 'function') {
+        triggerHeartLikeAnim(favBtn, { small: true });
+      } else if (!isNowFav && typeof cancelHeartLikeAnim === 'function') {
+        cancelHeartLikeAnim(favBtn);
+      }
     }
   }
 
