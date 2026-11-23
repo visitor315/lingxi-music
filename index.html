@@ -20116,7 +20116,6 @@ function inferSquareCategory(item) {
 
 function getPlaylistSquareDatasets() {
   const list = [];
-  const topCover = (typeof pickFirstValidCover === 'function') ? pickFirstValidCover(topRecommendedTracks) : '';
 
   // 1. 按听歌画像实时搜来的真实歌单（每次刷新换一批，本地不写死任何内容）
   if (Array.isArray(currentNeteasePlaylists)) {
@@ -20138,37 +20137,8 @@ function getPlaylistSquareDatasets() {
     });
   }
 
-  // 2. 发现推荐流动态板块补充（无虚构播放量）
-  if (Array.isArray(currentDiscoverSections)) {
-    currentDiscoverSections.forEach((sec, sIdx) => {
-      if (!sec || !sec.songs || sec.songs.length === 0) return;
-      const title = sec.title || '';
-      let cat = '华语';
-      if (title.includes('民谣')) cat = '民谣';
-      else if (title.includes('治愈')) cat = '治愈';
-      else if (title.includes('轻音乐') || title.includes('纯音')) cat = '轻音乐';
-      else if (title.includes('摇滚')) cat = '摇滚';
-      else if (title.includes('古风')) cat = '古风';
-      else if (title.includes('流行')) cat = '流行';
-
-      const secCover = (typeof pickFirstValidCover === 'function') ? pickFirstValidCover(sec.songs) : '';
-      list.push({
-        id: `sq_sec_${sIdx}`,
-        title: title || `精选歌单 ${sIdx + 1}`,
-        author: '灵犀推荐',
-        sub: `${cat} - 动态精选`,
-        category: cat,
-        playCount: '',
-        songCount: sec.songs.length,
-        cover: secCover || topCover,
-        action: () => {
-          if (typeof playDiscoverSection === 'function') {
-            playDiscoverSection(sIdx);
-          }
-        }
-      });
-    });
-  }
+  // 2. 发现推荐流的歌曲板块不再冒充歌单：拿不到真实歌单就老实显示空状态，
+  //    绝不把「推荐歌曲」塞进广场当歌单占位
 
   return list;
 }
@@ -20424,9 +20394,12 @@ function renderPlaylistSquareContent() {
     }
     // 纯网页环境没有原生桥，music.163.com 无跨域头必然被拦，这里说清楚而不是让用户对着空白页
     const hasNativeBridge = !!(window.AndroidBridge && (window.AndroidBridge.fetchHttpAsync || window.AndroidBridge.fetchHttpSync));
-    const emptyTip = (!hasNativeBridge && currentNeteasePlaylists.length === 0)
-      ? '网页版受跨域限制，歌单要在 App 里才能加载'
-      : '暂无该分类的歌单';
+    let emptyTip = '暂无该分类的歌单';
+    if (currentNeteasePlaylists.length === 0) {
+      emptyTip = hasNativeBridge
+        ? '歌单没加载出来，下拉再试一次'
+        : '网页版受跨域限制，歌单要在 App 里才能加载';
+    }
     container.innerHTML = (typeof renderEmptyStateHtml === 'function')
       ? renderEmptyStateHtml(emptyTip)
       : `<div class="square-empty-state">${emptyTip}</div>`;
