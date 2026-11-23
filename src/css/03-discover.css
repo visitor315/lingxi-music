@@ -178,7 +178,7 @@
   margin: 0;
 }
 
-/* 歌单页右上角操作组：换一批与筛选并排，右边缘仍与标题栅格对齐 */
+/* 歌单页右上角操作组：右边缘仍与标题栅格对齐 */
 .square-header-actions {
   display: inline-flex;
   align-items: center;
@@ -188,39 +188,6 @@
 }
 .square-header-actions .square-filter-pill-btn {
   margin: 0;
-}
-.square-refresh-text-btn {
-  position: relative;
-  min-width: 44px;
-  height: 24px;
-  padding: 0 8px;
-  margin: 0;
-  border: none;
-  border-radius: 9999px;
-  background: transparent;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1;
-  color: var(--ink-gray);
-  white-space: nowrap;
-  cursor: pointer;
-  flex-shrink: 0;
-  -webkit-tap-highlight-color: transparent;
-  transition: color 160ms ease, opacity 160ms ease;
-}
-.square-refresh-text-btn:active {
-  color: var(--ink-black);
-}
-.square-refresh-text-btn.is-loading {
-  opacity: 0.5;
-  pointer-events: none;
-}
-.square-refresh-label {
-  display: inline-block;
-  line-height: 1;
 }
 
 /* 歌单广场加载态：一句克制的墨色提示，不铺色块 */

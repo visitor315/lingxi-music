@@ -1692,6 +1692,103 @@ function patchDiscoverRenderedCovers(songs) {
   });
 }
 
+/* 追加流种子：优先用真实听歌画像里「还没出现过」的歌手，再补风格词做多样性，
+   绝不固定两三个关键词，否则每批追加都是同一位歌手的歌。 */
+function buildDiscoverAppendSeeds(need) {
+  const userEn = (typeof checkUserListensToEnglish === 'function') ? checkUserListensToEnglish() : false;
+  const picked = [];
+  const used = new Set();
+  const add = (raw) => {
+    const kw = String(raw || '').trim();
+    if (!kw || kw.length > 20) return false;
+    const key = kw.toLowerCase();
+    if (used.has(key)) return false;
+    used.add(key);
+    picked.push(kw);
+    return true;
+  };
+
+  // 已经出现在推荐流（含缓冲池）里的歌手，当作「老面孔」，排序时沉到最后
+  const usedArtists = new Set();
+  const collect = (list) => {
+    (list || []).forEach(s => {
+      discoverArtistKeys(s && s.artist).forEach(k => usedArtists.add(k));
+    });
+  };
+  collect(currentDiscoverSongs);
+  collect(discoverPrefetchPool);
+
+  let taste = [];
+  try {
+    taste = (typeof buildSquareTasteArtists === 'function') ? buildSquareTasteArtists() : [];
+  } catch (e) {
+    taste = [];
+  }
+  const shuffledTaste = taste.slice(0, 24).sort(() => 0.5 - Math.random());
+  const freshTaste = shuffledTaste.filter(a => !usedArtists.has(String(a).toLowerCase()));
+  const staleTaste = shuffledTaste.filter(a => usedArtists.has(String(a).toLowerCase()));
+
+  const artistQuota = Math.max(2, need - 2);
+  for (const artist of freshTaste.concat(staleTaste)) {
+    if (picked.length >= artistQuota) break;
+    add(artist);
+  }
+  if (picked.length < artistQuota) {
+    const coldPool = DISCOVER_MORE_KEYWORDS.slice().sort(() => 0.5 - Math.random());
+    for (const artist of coldPool) {
+      if (picked.length >= artistQuota) break;
+      add(artist);
+    }
+  }
+
+  const moodPool = (userEn
+    ? ['欧美流行', 'R&B', '轻电子', '民谣', '独立摇滚']
+    : ['华语流行', '古风', '民谣', '治愈', '轻音乐', '粤语经典']
+  ).slice().sort(() => 0.5 - Math.random());
+  for (const mood of moodPool) {
+    if (picked.length >= need) break;
+    add(mood);
+  }
+  return picked;
+}
+
+/* 单个歌手在整条推荐流里的上限，以及单批里的上限 */
+const DISCOVER_FLOW_ARTIST_LIMIT = 4;
+const DISCOVER_BATCH_ARTIST_CAP = 2;
+
+function discoverArtistKeys(raw) {
+  return String(raw || '')
+    .split(/[\/,、&]/)
+    // 去掉 ♚ . · 之类装饰字符：「周杰伦♚」和「周杰伦」要算同一个人，否则配额形同虚设
+    .map(a => a.replace(/[^\u4e00-\u9fa5a-z0-9]/gi, '').toLowerCase())
+    .filter(Boolean);
+}
+
+/* 把「每个种子各自挑好的候选」按轮次交错成一条列表：
+   第一轮每个种子各出 1 首，第二轮再各出 1 首……同时限制单批同一歌手的数量，
+   追加出来的顺序就是「甲、乙、丙、丁、甲、乙……」而不是整屏同一个人。 */
+function interleaveDiscoverCandidates(perSeed, batchCap, counter) {
+  const cap = Number(batchCap) || DISCOVER_BATCH_ARTIST_CAP;
+  const maxRounds = (perSeed || []).reduce((m, list) => Math.max(m, Array.isArray(list) ? list.length : 0), 0);
+  const added = [];
+  const batchArtistCount = counter || {};
+  for (let round = 0; round < maxRounds; round++) {
+    for (const list of perSeed) {
+      const song = list && list[round];
+      if (!song) continue;
+      const keys = discoverArtistKeys(song.artist);
+      if (keys.some(k => (batchArtistCount[k] || 0) >= cap)) continue;
+      keys.forEach(k => { batchArtistCount[k] = (batchArtistCount[k] || 0) + 1; });
+      added.push(song);
+    }
+  }
+  return added;
+}
+
+/* 单批目标首数：不够就再补一轮种子，避免每次上滑只蹦出三四首 */
+const DISCOVER_APPEND_BATCH_TARGET = 12;
+const DISCOVER_APPEND_SEED_QUOTA = 3;
+
 async function prefetchDiscoverPoolInBackground() {
   // 已有预取在跑时复用同一个 Promise：上滑加载能真正等到结果落地，
   // 而不是拿到一个立刻 resolve 的空任务、池子还是空、屏幕毫无反应
@@ -1701,14 +1798,7 @@ async function prefetchDiscoverPoolInBackground() {
   isDiscoverPrefetching = true;
   discoverPrefetchPromise = (async () => {
     const userListensEnglish = checkUserListensToEnglish();
-    const shuffled = [...DISCOVER_MORE_KEYWORDS].sort(() => Math.random() - 0.5);
-    const pickSeeds = shuffled.slice(0, 2);
-    const randomPage = Math.floor(Math.random() * 4) + 1;
-
-    const lists = await Promise.all(pickSeeds.map(kw => Promise.race([
-      requestOnlineSearch(kw, 22, randomPage, true).catch(() => []),
-      new Promise(resolve => setTimeout(() => resolve([]), 3200))
-    ])));
+    const artistKeys = discoverArtistKeys;
 
     const seenIds = new Set([
       ...(currentDiscoverSongs || []).map(s => String(s.url_id || s.id || '')),
@@ -1720,19 +1810,51 @@ async function prefetchDiscoverPoolInBackground() {
       ...(ALL_LIBRARY_SONGS || []).map(s => extractSongBaseKey(s.title || s.name || ''))
     ]);
 
+    // 整条流（首屏 + 池子）的歌手出现次数，用于全局配额，避免越刷越是那几个人
+    const artistCount = {};
+    const bumpArtist = (raw) => artistKeys(raw).forEach(k => { artistCount[k] = (artistCount[k] || 0) + 1; });
+    (currentDiscoverSongs || []).forEach(s => bumpArtist(s && s.artist));
+    discoverPrefetchPool.forEach(s => bumpArtist(s && s.artist));
+
     const added = [];
-    lists.forEach(list => {
-      if (!Array.isArray(list)) return;
-      for (const item of list) {
-        const key = String(item.url_id || item.id || '');
-        const base = extractSongBaseKey(item.name || item.title || '');
-        if (!key || !base || seenIds.has(key) || seenBase.has(base)) continue;
-        if (!isQualityMusic(item, userListensEnglish)) continue;
-        seenIds.add(key);
-        seenBase.add(base);
-        added.push(item);
-      }
-    });
+    const batchArtistCount = {};
+    const deadline = Date.now() + 5200;
+
+    // 最多补三轮：第一轮 6 个种子，之后 4 个，凑够一批就收手
+    for (let pass = 0; pass < 3; pass++) {
+      if (added.length >= DISCOVER_APPEND_BATCH_TARGET) break;
+      if (pass > 0 && Date.now() > deadline) break;
+      const seeds = buildDiscoverAppendSeeds(pass === 0 ? 6 : 4);
+      if (seeds.length === 0) break;
+      const randomPage = Math.floor(Math.random() * 4) + 1;
+      const lists = await Promise.all(seeds.map(kw => Promise.race([
+        requestOnlineSearch(kw, 20, randomPage, true).catch(() => []),
+        new Promise(resolve => setTimeout(() => resolve([]), 3400))
+      ])));
+
+      // 每个种子各自先挑几首（同一种子的结果本来就高度集中在同一位歌手）
+      const perSeed = lists.map(list => {
+        const picked = [];
+        if (!Array.isArray(list)) return picked;
+        for (const item of list) {
+          if (picked.length >= DISCOVER_APPEND_SEED_QUOTA) break;
+          const key = String(item.url_id || item.id || '');
+          const base = extractSongBaseKey(item.name || item.title || '');
+          if (!key || !base || seenIds.has(key) || seenBase.has(base)) continue;
+          if (!isQualityMusic(item, userListensEnglish)) continue;
+          const keys = artistKeys(item.artist);
+          if (keys.some(k => (artistCount[k] || 0) >= DISCOVER_FLOW_ARTIST_LIMIT)) continue;
+          seenIds.add(key);
+          seenBase.add(base);
+          bumpArtist(item.artist);
+          picked.push(item);
+        }
+        return picked;
+      });
+
+      // 交错后按同一份歌手计数累加，跨轮也不会出现同一个人扎堆
+      added.push(...interleaveDiscoverCandidates(perSeed, DISCOVER_BATCH_ARTIST_CAP, batchArtistCount));
+    }
 
     if (added.length > 0) {
       discoverPrefetchPool.push(...added);
@@ -1979,17 +2101,27 @@ function pickSquarePlaylistSeeds(artistCount, moodCount) {
   return picked;
 }
 
+/* 歌单搜索：必须走 /api/search/get 或 /api/cloudsearch/pc。
+   带 /web 后缀的旧接口会对无登录态请求直接返回 405「操作频繁」，等于永远搜不到。 */
 async function requestSquarePlaylistsByKeyword(keyword, offset) {
-  const url = `https://music.163.com/api/search/get/web?s=${encodeURIComponent(keyword)}&type=1000&limit=8&offset=${offset}`;
-  try {
-    const res = await universalFetch(url, { timeout: 5200 });
-    if (!res || !res.ok) return [];
-    const data = await res.json();
-    const rawList = (data && data.result && Array.isArray(data.result.playlists)) ? data.result.playlists : [];
-    return rawList.map(p => mapNeteasePlaylistItem(p, keyword)).filter(Boolean);
-  } catch (e) {
-    return [];
+  const encoded = encodeURIComponent(keyword);
+  const endpoints = [
+    `https://music.163.com/api/search/get?s=${encoded}&type=1000&limit=10&offset=${offset}`,
+    `https://music.163.com/api/cloudsearch/pc?s=${encoded}&type=1000&limit=10&offset=${offset}`
+  ];
+  for (const url of endpoints) {
+    try {
+      const res = await universalFetch(url, { timeout: 5200 });
+      if (!res || !res.ok) continue;
+      const data = await res.json();
+      const rawList = (data && data.result && Array.isArray(data.result.playlists)) ? data.result.playlists : [];
+      const mapped = rawList.map(p => mapNeteasePlaylistItem(p, keyword)).filter(Boolean);
+      if (mapped.length > 0) return mapped;
+    } catch (e) {
+      // 换下一个通道
+    }
   }
+  return [];
 }
 
 async function requestSquarePlaylistsByCategory(cat, order, offset) {
@@ -2025,6 +2157,8 @@ function mergeSquarePlaylistResults(resultsLists, useRecentFilter) {
       const idKey = String(item.id);
       const nameKey = String(item.name || '').replace(/\s+/g, '').toLowerCase();
       if (!idKey || !nameKey) continue;
+      // 播放量太低的多数是私人凑单歌单，别摆到广场上
+      if ((Number(item.playCount) || 0) < 3000) continue;
       if (seenId.has(idKey) || seenName.has(nameKey)) continue;
       if (useRecentFilter && recent.has(idKey)) continue;
       seenId.add(idKey);
@@ -2116,31 +2250,7 @@ async function refreshPersonalizedSquarePlaylists(opts) {
   }
 }
 
-/* 顶部「换一批」显式入口 */
-let squareRefreshBtnHoldTimer = null;
-async function refreshPlaylistSquareByUser(event) {
-  if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
-  const btn = document.getElementById('squareRefreshBtn');
-  const label = btn ? btn.querySelector('.square-refresh-label') : null;
-  if (btn && btn.classList.contains('is-loading')) return;
-  if (btn) btn.classList.add('is-loading');
-  if (label) label.textContent = '换批中';
-
-  const startedAt = Date.now();
-  try {
-    await refreshPersonalizedSquarePlaylists({ force: true });
-  } finally {
-    const hold = Math.max(0, 420 - (Date.now() - startedAt));
-    if (squareRefreshBtnHoldTimer) clearTimeout(squareRefreshBtnHoldTimer);
-    squareRefreshBtnHoldTimer = setTimeout(() => {
-      if (btn) btn.classList.remove('is-loading');
-      if (label) label.textContent = '换一批';
-      squareRefreshBtnHoldTimer = null;
-    }, hold);
-  }
-}
-
-/* 下拉刷新入口（由手势层调用） */
+/* 下拉刷新入口（由手势层调用）：歌单广场只保留这一种刷新方式 */
 async function pullRefreshPlaylistSquare() {
   return refreshPersonalizedSquarePlaylists({ force: true });
 }
@@ -3915,9 +4025,14 @@ function renderPlaylistSquareContent() {
       `;
       return;
     }
+    // 纯网页环境没有原生桥，music.163.com 无跨域头必然被拦，这里说清楚而不是让用户对着空白页
+    const hasNativeBridge = !!(window.AndroidBridge && (window.AndroidBridge.fetchHttpAsync || window.AndroidBridge.fetchHttpSync));
+    const emptyTip = (!hasNativeBridge && currentNeteasePlaylists.length === 0)
+      ? '网页版受跨域限制，歌单要在 App 里才能加载'
+      : '暂无该分类的歌单';
     container.innerHTML = (typeof renderEmptyStateHtml === 'function')
-      ? renderEmptyStateHtml('暂无该分类的歌单')
-      : '<div class="square-empty-state">暂无该分类的歌单</div>';
+      ? renderEmptyStateHtml(emptyTip)
+      : `<div class="square-empty-state">${emptyTip}</div>`;
     return;
   }
 
