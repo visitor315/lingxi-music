@@ -480,8 +480,9 @@ body.night .mine-playlist-cover-wrap {
   color: var(--ink-gray);
 }
 .mine-playlist-cover-fallback svg {
-  width: 26px;
-  height: 26px;
+  width: 48px;
+  height: 48px;
+  stroke-width: 1.3;
   display: block;
 }
 .mine-playlist-info {

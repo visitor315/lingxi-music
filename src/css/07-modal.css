@@ -524,13 +524,23 @@ body.night .choose-sheet-confirm-btn {
   max-height: 76vh !important;
   padding: 0 0 calc(28px + var(--safe-bottom, 16px)) !important;
 }
-#songMenuOverlay .add-sheet-header {
+/* 歌单封面底部抽屉：选项较少，预留充足底部留白保持舒展比例 */
+#playlistCoverSheetModal .song-action-sheet-card {
+  height: auto !important;
+  min-height: clamp(280px, 38vh, 360px) !important;
+  max-height: 76vh !important;
+  padding: 0 0 calc(48px + var(--safe-bottom, 16px)) !important;
+}
+#songMenuOverlay .add-sheet-header,
+#playlistCoverSheetModal .add-sheet-header {
   padding: 16px 20px 6px !important;
 }
-#songMenuOverlay .add-clean-list {
+#songMenuOverlay .add-clean-list,
+#playlistCoverSheetModal .add-clean-list {
   padding-bottom: 14px !important;
 }
-#songMenuOverlay .add-clean-row {
+#songMenuOverlay .add-clean-row,
+#playlistCoverSheetModal .add-clean-row {
   padding: 12px 24px !important;
 }
 
@@ -705,7 +715,8 @@ body.night .config-sheet-modal .claude-field-title {
   color: #9C9A92 !important;
 }
 .config-sheet-modal .claude-input-card,
-.config-sheet-modal .claude-textarea-card {
+.config-sheet-modal .claude-textarea-card,
+.config-sheet-modal .claude-select-card {
   width: 100%;
   box-sizing: border-box;
   background-color: transparent !important;
@@ -721,14 +732,38 @@ body.night .config-sheet-modal .claude-field-title {
   outline: none !important;
 }
 body.night .config-sheet-modal .claude-input-card,
-body.night .config-sheet-modal .claude-textarea-card {
+body.night .config-sheet-modal .claude-textarea-card,
+body.night .config-sheet-modal .claude-select-card {
   border-color: #444440 !important;
   color: #FAF9F5;
 }
-.config-sheet-modal .claude-input-card {
+.config-sheet-modal .claude-input-card,
+.config-sheet-modal .claude-select-card {
   min-height: 56px !important;
   padding: 16px 16px !important;
   font-size: 16.5px;
+}
+.config-sheet-modal .claude-select-card {
+  padding-right: 40px !important;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23787670' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 16px center !important;
+}
+body.night .config-sheet-modal .claude-select-card {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23C7C5BB' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 16px center !important;
+}
+.config-sheet-modal .claude-select-card option {
+  background: var(--card-bg, #FFFFFF);
+  color: var(--ink-black, #141416);
+}
+body.night .config-sheet-modal .claude-select-card option {
+  background: var(--card-bg, #20201F);
+  color: #FAF9F5;
 }
 .config-sheet-modal .claude-textarea-card {
   padding: 13px 16px;
@@ -737,14 +772,22 @@ body.night .config-sheet-modal .claude-textarea-card {
   min-height: 120px;
   resize: none;
 }
+.config-sheet-modal .claude-textarea-card.is-compact-textarea {
+  min-height: 80px;
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 1.5;
+}
 .config-sheet-modal .claude-input-card::placeholder,
 .config-sheet-modal .claude-textarea-card::placeholder {
   color: var(--ink-light, #9FA2A5);
 }
 .config-sheet-modal .claude-input-card:focus,
 .config-sheet-modal .claude-textarea-card:focus,
+.config-sheet-modal .claude-select-card:focus,
 .config-sheet-modal .claude-input-card.is-active-field,
-.config-sheet-modal .claude-textarea-card.is-active-field {
+.config-sheet-modal .claude-textarea-card.is-active-field,
+.config-sheet-modal .claude-select-card.is-active-field {
   border-color: var(--modal-input-focus, #C6613F) !important;
   box-shadow: inset 0 0 0 0.85px var(--modal-input-focus, #C6613F) !important;
   outline: none !important;
@@ -1469,7 +1512,7 @@ body.night .choose-capsule-btn {
   user-select: none !important;
   -webkit-user-select: none !important;
   -webkit-tap-highlight-color: transparent !important;
-  transition: opacity 0.15s ease, transform 0.1s ease !important;
+  transition: opacity 0.15s ease, transform 0.1s ease, background-color 0.2s ease !important;
   width: 100% !important;
   height: 39px !important;
   min-height: 39px !important;
@@ -1486,21 +1529,24 @@ body.night .choose-capsule-btn {
   align-items: center !important;
   justify-content: center !important;
   box-sizing: border-box !important;
+}
+.claude-action-btn-black,
+.claude-action-btn-adaptive.modified {
   background: var(--dark-cold-btn, #131313) !important;
   color: #FFFFFF !important;
 }
 .claude-action-btn-black:active,
-.claude-action-btn-adaptive:active {
+.claude-action-btn-adaptive.modified:active {
   opacity: 0.88 !important;
   transform: scale(0.985) !important;
 }
 body.night .claude-action-btn-black,
-body.night .claude-action-btn-adaptive {
+body.night .claude-action-btn-adaptive.modified {
   background: #FAF9F5 !important;
   color: #141413 !important;
 }
 body.night .claude-action-btn-black:active,
-body.night .claude-action-btn-adaptive:active {
+body.night .claude-action-btn-adaptive.modified:active {
   background-color: #FAF9F5 !important;
   opacity: 0.88 !important;
 }

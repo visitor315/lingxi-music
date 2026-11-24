@@ -133,14 +133,9 @@
           <div class="discover-page-title-wrap" onclick="playDiscoverSection(0)">
             <h1 class="discover-page-title" id="discoverPinnedTitle">每日推荐</h1>
             <button type="button" class="discover-section-play-pill ripple-btn" onclick="event.stopPropagation(); playDiscoverSection(0)" title="播放全部">
-              <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
             </button>
           </div>
-          <button type="button" class="icon-btn page-header-icon-btn discover-refresh-batch-btn ripple-btn" id="discoverRefreshBatchBtn" onclick="refreshRecommendations(true, this)" title="换一批" aria-label="换一批">
-            <svg viewBox="0 0 24 24" width="17.5" height="17.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/>
-            </svg>
-          </button>
         </div>
 
         <div class="home-tab-track" id="homeTabTrack">
@@ -172,25 +167,10 @@
 
       </div>
 
-      <!-- 独立歌单页面（纯净歌单广场，顶部标题固定） -->
+      <!-- 独立歌单页面（顶部仅固定大标题；分类切换与排序筛选随网格自然滚动） -->
       <div class="view-square-page" id="panePlaylistSquare">
         <div class="discover-page-header square-page-header main-pinned-header">
           <h1 class="discover-page-title" id="squareCurrentModeTitle">歌单广场</h1>
-
-          <div class="square-header-actions">
-            <!-- 歌单广场态右侧：常态极简筛选图标，选中分类时轻盈淡入分类药丸 -->
-            <button type="button" class="square-filter-pill-btn ripple-btn" id="squareSortFilterTrigger" onclick="toggleSquareFilterMenu(event)" title="排序与分类" aria-label="排序与分类">
-              <span class="square-filter-text-normal">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M10 8h4m-2 13v-9m0-4V3m5 13h4m-2-4V3m0 18v-5M3 14h4m-2-4V3m0 18v-7"/>
-                </svg>
-              </span>
-              <span class="square-filter-pill-active" aria-hidden="true">
-                <span class="square-filter-pill-label" id="squareSortFilterLabel">筛选</span>
-              </span>
-            </button>
-          </div>
-          <div class="square-nav-menu" id="squareFilterMenu" onclick="event.stopPropagation()"></div>
         </div>
 
         <div class="square-grid-scroll">
@@ -203,6 +183,32 @@
               </span>
               <span class="pull-refresh-text" id="squarePullRefreshText">下拉刷新</span>
             </div>
+          </div>
+
+          <div class="square-sub-bar" id="squareSubBar">
+            <button type="button" class="square-mode-capsule-btn ripple-btn" id="squareModeSwitchTrigger" onclick="toggleSquareModeMenu(event)" title="切换歌单分类" aria-haspopup="menu">
+              <span class="library-group-select-label" id="squareModeSwitchLabel">精选歌单</span>
+              <svg class="square-mode-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+
+            <div class="square-header-actions" id="squareHeaderActions">
+              <!-- 歌单广场态右侧：常态极简筛选图标，选中分类时轻盈淡入分类药丸 -->
+              <button type="button" class="square-filter-pill-btn ripple-btn" id="squareSortFilterTrigger" onclick="toggleSquareFilterMenu(event)" title="排序与分类" aria-label="排序与分类">
+                <span class="square-filter-text-normal">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 8h4m-2 13v-9m0-4V3m5 13h4m-2-4V3m0 18v-5M3 14h4m-2-4V3m0 18v-7"/>
+                  </svg>
+                </span>
+                <span class="square-filter-pill-active" aria-hidden="true">
+                  <span class="square-filter-pill-label" id="squareSortFilterLabel">筛选</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="square-nav-menu align-left" id="squareModeMenu" onclick="event.stopPropagation()"></div>
+            <div class="square-nav-menu" id="squareFilterMenu" onclick="event.stopPropagation()"></div>
           </div>
 
           <div class="square-grid-container" id="squareGridContainer"></div>
@@ -220,13 +226,11 @@
         <div class="song-list-panel">
           <div class="library-sub-bar" id="librarySubBar">
             <button type="button" class="library-group-select-btn ripple-btn" id="librarySwitchTrigger" onclick="toggleLibrarySwitchMenu(event)" title="切换曲库分组" aria-haspopup="menu">
-              <svg class="library-group-leading-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 5H3"/>
-                <path d="M11 12H3"/>
-                <path d="M11 19H3"/>
-                <path d="M21 16V5"/>
-                <circle cx="18" cy="16" r="3"/>
-              </svg>
+              <span class="library-play-circle-badge" aria-hidden="true">
+                <svg class="library-group-leading-icon" viewBox="4 4 16 16" width="12" height="12" fill="currentColor" stroke="none">
+                  <path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/>
+                </svg>
+              </span>
               <span class="library-group-select-label" id="songListPanelTitle">全部歌曲</span>
             </button>
             <div class="library-sub-actions">
@@ -288,7 +292,7 @@
               <div class="mine-feature-top">
                 <div class="mine-feature-cover" id="mineFavCardCover">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                   </svg>
                 </div>
                 <span class="mine-feature-badge" id="mineFavCardCount">0首</span>
@@ -570,7 +574,7 @@
       <div class="album-hero-presentation">
         <!-- 简约左图右文横排头图 -->
         <div class="playlist-hero-top-row">
-          <div class="hero-cover-container" onclick="playCuratedPlaylist()" title="播放歌单">
+          <div class="hero-cover-container" onclick="handlePlaylistCoverClick(event)" title="歌单封面">
             <div class="hero-main-cover-frame" id="heroArtBox"></div>
           </div>
 
@@ -588,9 +592,9 @@
 
         <!-- 极简线描转赞评操作行（接入网易云具体数量：收藏 / 评论 / 分享） -->
         <div class="playlist-hero-icon-row">
-          <button type="button" class="playlist-hero-lite-btn ripple-btn" id="heroCollectPlaylistBtn" onclick="toggleCollectCurrentPlaylist()" title="收藏歌单">
+          <button type="button" class="playlist-hero-lite-btn no-ripple" id="heroCollectPlaylistBtn" onclick="toggleCollectCurrentPlaylist()" title="收藏歌单">
             <svg class="hero-collect-heart-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
             </svg>
             <span id="heroLikeCount">0</span>
           </button>
@@ -725,74 +729,43 @@
 
   <input type="file" id="playlistJsonFileInput" accept=".json,application/json" style="display:none;" onchange="handlePlaylistJsonImport(event)">
 
-  <div class="view-edit-playlist" id="viewEditPlaylist">
+  <!-- 编辑歌单信息弹窗（1:1 复刻导入外部歌单弹窗规范：全字段统一小标题与透明描边卡） -->
+  <div class="sheet-modal-overlay config-sheet-modal" id="viewEditPlaylist" onclick="closeEditPlaylistPage(event)">
+    <div class="sheet-modal-card" id="editPlaylistSheetCard" onclick="event.stopPropagation()">
+      <div class="sheet-drag-pill" onclick="toggleEditPlaylistSheetExpand()"></div>
 
-    <div class="edit-page-header">
-
-      <button class="nav-btn fine-back ripple-btn" onclick="closeEditPlaylistPage()" title="返回">
-
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-
-          <line x1="19" y1="12" x2="5" y2="12"/>
-
-          <polyline points="12 19 5 12 12 5"/>
-
-        </svg>
-
-      </button>
-
-      <div class="edit-page-title">编辑歌单</div>
-
-      <button class="edit-save-capsule-btn" onclick="saveEditedPlaylist()">保存</button>
-
-    </div>
-
-
-
-    <div class="edit-page-body">
-
-      <div class="edit-cell-row edit-cover-cell" onclick="triggerCoverImageUpload()">
-
-        <span class="edit-cell-label">封面</span>
-
-        <div class="edit-cover-thumbnail" id="editCoverThumbnail"></div>
-
-        <div class="edit-cell-spacer"></div>
-
-        <span class="edit-arrow-chevron">›</span>
-
+      <div class="sheet-header-line">
+        <button type="button" class="sheet-close-x ripple-btn" onclick="closeEditPlaylistPage()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <span class="sheet-header-title">编辑歌单</span>
+        <div style="width:32px;"></div>
       </div>
 
-
-
-      <div class="edit-cell-row">
-
-        <span class="edit-cell-label">名称</span>
-
-        <div class="edit-cell-right">
-
-          <input type="text" class="edit-cell-input" id="editTitleInput" placeholder="歌单名称">
-
+      <div class="sheet-scroll-fields">
+        <div class="claude-field-group">
+          <label class="claude-field-title" for="editTitleInput">歌单名称</label>
+          <input type="text" id="editTitleInput" class="claude-input-card is-active-field" placeholder="输入歌单名称" maxlength="32" autocomplete="off" onfocus="setEditPlaylistActiveField(this)" oninput="updateEditPlaylistBtnState()">
         </div>
 
-      </div>
-
-
-
-      <div class="edit-cell-row edit-desc-cell">
-
-        <span class="edit-cell-label">简介</span>
-
-        <div class="edit-cell-right">
-
-          <textarea class="edit-cell-textarea" id="editDescInput" placeholder="简单介绍主题，可以让更多人了解你的歌单"></textarea>
-
+        <div class="claude-field-group">
+          <label class="claude-field-title" for="editDescInput">歌单描述</label>
+          <textarea id="editDescInput" class="claude-textarea-card is-compact-textarea" placeholder="简单记录这个歌单的主题或心情（选填）" onfocus="setEditPlaylistActiveField(this)" oninput="updateEditPlaylistBtnState()"></textarea>
         </div>
 
+        <div class="claude-field-group">
+          <label class="claude-field-title" for="editPlaylistVisibilitySelect">可见性</label>
+          <select id="editPlaylistVisibilitySelect" class="claude-select-card" onfocus="setEditPlaylistActiveField(this)" onchange="updateEditPlaylistBtnState()">
+            <option value="public">公开</option>
+            <option value="private">私密</option>
+          </select>
+        </div>
       </div>
 
+      <div class="sheet-bottom-btn-box" style="padding-top: 12px;">
+        <button type="button" id="editPlaylistSubmitBtn" class="claude-action-btn-adaptive ripple-btn" onclick="saveEditedPlaylist()">保存修改</button>
+      </div>
     </div>
-
   </div>
 
 
@@ -1964,7 +1937,7 @@
         </div>
 
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('fav')">
-          <div class="add-clean-icon" id="sheetFavIcon"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+          <div class="add-clean-icon" id="sheetFavIcon"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
           <span class="add-clean-label" id="sheetFavText">收藏歌曲</span>
         </div>
 
@@ -2020,6 +1993,44 @@
 
     </div>
 
+  </div>
+
+
+
+  <!-- 8.1 歌单封面修改底部滑出弹窗（1:1 复用全站歌曲操作轻灵弹窗规范） -->
+  <div class="add-sheet-overlay" id="playlistCoverSheetModal" onclick="closePlaylistCoverSheet(event)">
+    <div class="add-sheet-card song-action-sheet-card" onclick="event.stopPropagation()">
+      <div class="add-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closePlaylistCoverSheet()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <span class="add-sheet-title">歌单封面</span>
+        <div class="add-sheet-header-spacer"></div>
+      </div>
+
+      <div class="add-clean-list">
+        <div class="add-clean-row ripple-btn" onclick="closePlaylistCoverSheet(); triggerCoverImageUpload();">
+          <div class="add-clean-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="3" ry="3"/>
+              <circle cx="15.5" cy="8.5" r="1.5"/>
+              <path d="M3 16l5-5c.928-.893 2.072-.893 3 0l5 5"/>
+              <path d="M14 14l1-1c.928-.893 2.072-.893 3 0l3 3"/>
+            </svg>
+          </div>
+          <span class="add-clean-label" id="playlistCoverUploadLabel">设置封面</span>
+        </div>
+
+        <div class="add-clean-row ripple-btn" onclick="closePlaylistCoverSheet(); resetCurrentPlaylistCover();">
+          <div class="add-clean-icon">
+            <svg viewBox="-3 -3 30 30" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" style="stroke-width: 1.85 !important;">
+              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+            </svg>
+          </div>
+          <span class="add-clean-label">恢复默认封面</span>
+        </div>
+      </div>
+    </div>
   </div>
 
 
@@ -2657,6 +2668,19 @@
         <div class="claude-field-group">
           <label class="claude-field-title" for="importPlaylistNameInput">歌单名称</label>
           <input type="text" id="importPlaylistNameInput" class="claude-input-card is-active-field" placeholder="例如：酷狗导入歌单" autocomplete="off" onfocus="setPlaylistImportActiveField(this)">
+        </div>
+
+        <div class="claude-field-group">
+          <label class="claude-field-title" for="importPlaylistDescInput">歌单描述</label>
+          <textarea id="importPlaylistDescInput" class="claude-textarea-card is-compact-textarea" placeholder="简单记录歌单主题或心情（选填）" onfocus="setPlaylistImportActiveField(this)"></textarea>
+        </div>
+
+        <div class="claude-field-group">
+          <label class="claude-field-title" for="importPlaylistVisibilitySelect">可见性</label>
+          <select id="importPlaylistVisibilitySelect" class="claude-select-card" onfocus="setPlaylistImportActiveField(this)">
+            <option value="public">公开</option>
+            <option value="private">私密</option>
+          </select>
         </div>
 
         <div class="claude-field-group">

@@ -444,28 +444,47 @@ function legacyCopy(text, title) {
   document.body.removeChild(ta);
 }
 
-function deleteSong(songId, albumId = null) {
+function isMatchingSongForDelete(item, songId, songObj) {
+  if (!item) return false;
+  if (songObj && item === songObj) return true;
+  if (songId !== undefined && songId !== null && songId !== '' && item.id === songId) return true;
+  if (songObj && typeof isSameSongIdentifier === 'function' && isSameSongIdentifier(item, songObj)) return true;
+  if (songObj && songObj.title && item.title === songObj.title && (item.artist || '') === (songObj.artist || '')) return true;
+  return false;
+}
+
+function deleteSong(songId, albumId = null, songIdx = -1, songObj = null) {
   if (albumId && albumId !== 'alb_all') {
     // 仅从指定歌单中移出
-    const targetAlb = VINYL_ALBUMS.find(a => a.id === albumId);
-    if (targetAlb) {
-      targetAlb.songs = targetAlb.songs.filter(s => s.id !== songId);
+    const targetAlb = VINYL_ALBUMS.find(a => a && a.id === albumId);
+    if (targetAlb && Array.isArray(targetAlb.songs)) {
+      const beforeLen = targetAlb.songs.length;
+      targetAlb.songs = targetAlb.songs.filter((s, idx) => {
+        if (songIdx >= 0 && idx === songIdx && (!songObj || isMatchingSongForDelete(s, songId, songObj))) return false;
+        return !isMatchingSongForDelete(s, songId, songObj);
+      });
+      if (targetAlb.songs.length === beforeLen && songIdx >= 0 && songIdx < targetAlb.songs.length) {
+        targetAlb.songs.splice(songIdx, 1);
+      }
     }
     if (albumId === 'alb_fav') {
-      const songInLib = ALL_LIBRARY_SONGS.find(s => s.id === songId);
-      if (songInLib) songInLib.isFav = false;
+      ALL_LIBRARY_SONGS.forEach(s => {
+        if (isMatchingSongForDelete(s, songId, songObj)) s.isFav = false;
+      });
     }
   } else {
     // 从主曲库彻底移除
-    ALL_LIBRARY_SONGS = ALL_LIBRARY_SONGS.filter(s => s.id !== songId);
+    ALL_LIBRARY_SONGS = ALL_LIBRARY_SONGS.filter(s => !isMatchingSongForDelete(s, songId, songObj));
     VINYL_ALBUMS.forEach(alb => {
-      alb.songs = alb.songs.filter(s => s.id !== songId);
+      if (alb && Array.isArray(alb.songs)) {
+        alb.songs = alb.songs.filter(s => !isMatchingSongForDelete(s, songId, songObj));
+      }
     });
   }
 
   // 播放队列处理
-  const qIdx = currentPlaybackQueue.findIndex(s => s.id === songId);
-  if (qIdx !== -1) {
+  const qIdx = currentPlaybackQueue.findIndex(s => isMatchingSongForDelete(s, songId, songObj));
+  if (qIdx !== -1 && (!albumId || albumId === 'alb_all')) {
     if (qIdx === currentIndex) {
       if (currentPlaybackQueue.length <= 1) {
         audioPlayer.pause();
@@ -487,7 +506,9 @@ function deleteSong(songId, albumId = null) {
   persistData();
   renderSongList();
   renderDrawerList();
-  if (document.getElementById('viewPlaylistDetail').classList.contains('active')) {
+  if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+  const detailEl = document.getElementById('viewPlaylistDetail');
+  if (detailEl && detailEl.classList.contains('active')) {
     openPlaylistDetail(activeRadioIndex);
   }
   updateUI();

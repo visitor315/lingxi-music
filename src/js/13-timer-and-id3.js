@@ -485,6 +485,7 @@ function handleSystemBack() {
   const backupModal = document.getElementById('libraryBackupModal');
   const chooseModal = document.getElementById('choosePlaylistModal');
   const menu = document.getElementById('songMenuOverlay');
+  const playlistCoverSheet = document.getElementById('playlistCoverSheetModal');
   const playlistMenu = document.getElementById('playlistCornerMenu');
   const drawer = document.getElementById('playlistDrawer');
   const fullP = document.getElementById('viewPlayerFull');
@@ -527,6 +528,7 @@ function handleSystemBack() {
   }
   else if (chooseModal && chooseModal.classList.contains('active')) chooseModal.classList.remove('active');
   else if (menu && menu.classList.contains('active')) closeSongMenu();
+  else if (playlistCoverSheet && playlistCoverSheet.classList.contains('active')) closePlaylistCoverSheet();
   else if (playlistMenu && playlistMenu.classList.contains('active')) closePlaylistMenu();
   else if (drawer && drawer.classList.contains('open')) closePlaylistDrawer();
   else if (fullP && fullP.classList.contains('active')) handleHeaderBackClick();

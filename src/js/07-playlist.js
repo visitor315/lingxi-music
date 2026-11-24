@@ -1,10 +1,15 @@
 /* ================== 光碟与歌单交互 ================== */
 function getAlbumCover(alb) {
   if (!alb) return '';
-  if (alb.customCover) return alb.customCover;
-  if (alb.songs && alb.songs.length > 0) {
-    const songWithCover = alb.songs.find(s => s && s.cover && typeof s.cover === 'string' && s.cover.startsWith('http'));
-    if (songWithCover) return songWithCover.cover;
+  if (alb.customCover && /^(https?:|data:image\/)/i.test(String(alb.customCover))) return String(alb.customCover);
+  if (alb.cover && /^(https?:|data:image\/)/i.test(String(alb.cover))) return String(alb.cover);
+  if (Array.isArray(alb.songs) && alb.songs.length > 0) {
+    for (let i = alb.songs.length - 1; i >= 0; i--) {
+      const s = alb.songs[i];
+      if (s && s.cover && /^(https?:|data:image\/)/i.test(String(s.cover))) {
+        return String(s.cover);
+      }
+    }
   }
   return '';
 }
@@ -160,7 +165,7 @@ function renderVinylDiscs() {
     const pillIcons = {
       daily: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
       radar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
-      heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+      heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
       night: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
     };
 
@@ -769,6 +774,17 @@ function executeBatchRemoveFromPlaylist() {
         toast(`已从曲库删除 ${count} 首歌曲`);
       } else {
         alb.songs = alb.songs.filter((s, idx) => !toRemoveIndices.has(idx));
+        if (alb.id === 'alb_fav') {
+          toRemoveSongs.forEach(rem => {
+            ALL_LIBRARY_SONGS.forEach(ls => {
+              if (!ls || !rem) return;
+              const same = (ls.id && rem.id && ls.id === rem.id)
+                || (typeof isSameSongIdentifier === 'function' && isSameSongIdentifier(ls, rem))
+                || (ls.title === rem.title && (ls.artist || '') === (rem.artist || ''));
+              if (same) ls.isFav = false;
+            });
+          });
+        }
         persistData();
         toast(`已移出 ${count} 首歌曲`);
       }
@@ -776,6 +792,11 @@ function executeBatchRemoveFromPlaylist() {
       exitHomeMultiSelectMode();
       renderSongList();
       renderDrawerList();
+      if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+      const detailEl = document.getElementById('viewPlaylistDetail');
+      if (detailEl && detailEl.classList.contains('active')) {
+        openPlaylistDetail(activeRadioIndex);
+      }
       updateUI();
     }
   });
@@ -796,19 +817,13 @@ function renderPlaylistDetailSongsOnly() {
 
   if (!alb.songs || alb.songs.length === 0) {
     pSongsBox.classList.add('is-empty');
+    const emptyCenterHtml = (typeof renderEmptyStateHtml === 'function')
+      ? renderEmptyStateHtml('暂无内容', { compact: true })
+      : '<div class="playlist-empty-text">暂无内容</div>';
     if (alb.id === 'alb_local') {
       pSongsBox.innerHTML = `
         <div class="playlist-empty-state">
-          <div class="playlist-empty-center">
-            <div class="playlist-empty-icon">
-              <svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18V5l12-2v13"/>
-                <circle cx="6" cy="18" r="3"/>
-                <circle cx="18" cy="16" r="3"/>
-              </svg>
-            </div>
-            <div class="playlist-empty-text">暂无内容</div>
-          </div>
+          <div class="playlist-empty-center">${emptyCenterHtml}</div>
           <div class="playlist-empty-bottom">
             <button type="button" class="playlist-empty-primary-btn ripple-btn" onclick="scanDeviceLocalMusic()">扫描本地音乐</button>
             <button type="button" class="playlist-empty-sub-btn" onclick="triggerFileImport()">手动选择音频文件</button>
@@ -818,16 +833,7 @@ function renderPlaylistDetailSongsOnly() {
     } else {
       pSongsBox.innerHTML = `
         <div class="playlist-empty-state">
-          <div class="playlist-empty-center">
-            <div class="playlist-empty-icon">
-              <svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18V5l12-2v13"/>
-                <circle cx="6" cy="18" r="3"/>
-                <circle cx="18" cy="16" r="3"/>
-              </svg>
-            </div>
-            <div class="playlist-empty-text">暂无内容</div>
-          </div>
+          <div class="playlist-empty-center">${emptyCenterHtml}</div>
           <div class="playlist-empty-bottom">
             <button type="button" class="playlist-empty-primary-btn ripple-btn" onclick="openSearchView()">添加歌曲</button>
           </div>
@@ -937,14 +943,15 @@ function syncPlaylistHeroCounts(alb) {
 function syncPlaylistHeroCollectBtn() {
   const btn = document.getElementById('heroCollectPlaylistBtn');
   if (!btn) return;
+  if (typeof cancelHeartLikeAnim === 'function') cancelHeartLikeAnim(btn);
   const alb = VINYL_ALBUMS[activeRadioIndex];
   const isOnline = !!(alb && alb.isOnlineNetease);
-  btn.style.display = isOnline ? 'inline-flex' : 'none';
-  if (isOnline) {
-    const collected = alb.isCollected === true;
-    btn.classList.toggle('is-collected', collected);
-    btn.title = collected ? '取消收藏歌单' : '收藏歌单';
-  }
+  btn.style.display = 'inline-flex';
+  const collected = isOnline ? (alb.isCollected === true) : !!(alb && alb.isSelfCollected);
+  btn.classList.toggle('is-collected', collected);
+  btn.title = collected ? '取消收藏歌单' : '收藏歌单';
+  const svg = btn.querySelector('svg');
+  if (svg) svg.setAttribute('fill', collected ? 'currentColor' : 'none');
   syncPlaylistHeroCounts(alb);
 }
 
@@ -959,8 +966,21 @@ function handlePlaylistCommentAction() {
 
 function toggleCollectCurrentPlaylist() {
   const alb = VINYL_ALBUMS[activeRadioIndex];
-  if (!alb || !alb.isOnlineNetease) {
-    toast('该歌单已在我的乐库中');
+  if (!alb) return;
+  const btn = document.getElementById('heroCollectPlaylistBtn');
+  if (!alb.isOnlineNetease) {
+    alb.isSelfCollected = !alb.isSelfCollected;
+    alb.subscribedCount = Math.max(0, (Number(alb.subscribedCount) || 0) + (alb.isSelfCollected ? 1 : -1));
+    syncPlaylistHeroCollectBtn();
+    if (btn) {
+      if (alb.isSelfCollected && typeof triggerHeartLikeAnim === 'function') {
+        triggerHeartLikeAnim(btn, { small: true });
+      } else if (!alb.isSelfCollected && typeof cancelHeartLikeAnim === 'function') {
+        cancelHeartLikeAnim(btn);
+      }
+    }
+    persistData();
+    toast(alb.isSelfCollected ? `已收藏歌单「${alb.title}」` : `已取消收藏「${alb.title}」`);
     return;
   }
   alb.isCollected = !(alb.isCollected === true);
@@ -970,8 +990,17 @@ function toggleCollectCurrentPlaylist() {
   }
   persistData();
   syncPlaylistHeroCollectBtn();
+  if (btn) {
+    if (alb.isCollected && typeof triggerHeartLikeAnim === 'function') {
+      triggerHeartLikeAnim(btn, { small: true });
+    } else if (!alb.isCollected && typeof cancelHeartLikeAnim === 'function') {
+      cancelHeartLikeAnim(btn);
+    }
+  }
   if (typeof renderLibraryAlbumPills === 'function') renderLibraryAlbumPills();
   if (typeof renderSongList === 'function') renderSongList();
+  if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+  if (typeof renderMinePage === 'function') renderMinePage();
   toast(alb.isCollected ? `已收藏歌单「${alb.title}」` : `已取消收藏「${alb.title}」`);
 }
 
@@ -1137,7 +1166,7 @@ function openPlaylistDetail(idx) {
     if (isRose) {
       artBox.innerHTML = '<svg class="cover-rose-icon" viewBox="0 0 512 512"><path d="' + ROSE_SVG_PATH + '"/></svg>';
     } else {
-      artBox.innerHTML = '<svg class="cover-note-icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+      artBox.innerHTML = '<svg class="cover-note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>';
     }
   }
 
@@ -2011,6 +2040,94 @@ function clearLocalSongs() {
   });
 }
 
+function openPlaylistCoverSheet() {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  const modal = document.getElementById('playlistCoverSheetModal');
+  if (!modal || !alb) return;
+  const hasCustomCover = !!(
+    (alb.customCover && /^(https?:|data:image\/)/i.test(String(alb.customCover))) ||
+    (alb.cover && /^(https?:|data:image\/)/i.test(String(alb.cover)))
+  );
+  const uploadLabel = document.getElementById('playlistCoverUploadLabel');
+  if (uploadLabel) uploadLabel.textContent = hasCustomCover ? '更换封面' : '设置封面';
+  modal.classList.add('active');
+}
+
+function closePlaylistCoverSheet(e) {
+  const modal = document.getElementById('playlistCoverSheetModal');
+  if (!modal) return;
+  if (e && e.target !== modal && !e.target.closest('.add-sheet-close-btn')) return;
+  modal.classList.remove('active');
+}
+
+function handlePlaylistCoverClick(e) {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  const isSelfCreated = !!(alb && alb.id !== 'alb_fav' && alb.id !== 'alb_local' && alb.id !== 'alb_all' && !alb.isOnlineNetease);
+  if (!isSelfCreated) {
+    playCuratedPlaylist();
+    return;
+  }
+  if (e) e.stopPropagation();
+  closePlaylistMenu();
+  openPlaylistCoverSheet();
+}
+
+function refreshCurrentPlaylistCoverDisplay() {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  if (!alb) return;
+  const artBox = document.getElementById('heroArtBox');
+  const backdropEl = document.getElementById('playlistHeroBgBackdrop');
+  const albumCover = getAlbumCover(alb);
+  if (typeof applyPlaylistCoverTheme === 'function') applyPlaylistCoverTheme(albumCover);
+  if (backdropEl) {
+    if (albumCover) {
+      backdropEl.style.backgroundImage = `url("${albumCover}")`;
+      backdropEl.classList.add('has-cover');
+    } else {
+      backdropEl.style.backgroundImage = '';
+      backdropEl.classList.remove('has-cover');
+    }
+  }
+  if (artBox) {
+    if (albumCover) {
+      artBox.style.backgroundImage = `url("${albumCover}")`;
+      artBox.style.backgroundSize = 'cover';
+      artBox.style.backgroundPosition = 'center';
+      artBox.innerHTML = '';
+    } else {
+      artBox.style.backgroundImage = '';
+      const isRose = alb.hasRose || alb.id === 'alb_fav';
+      if (isRose) {
+        artBox.innerHTML = '<svg class="cover-rose-icon" viewBox="0 0 512 512"><path d="' + ROSE_SVG_PATH + '"/></svg>';
+      } else {
+        artBox.innerHTML = '<svg class="cover-note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>';
+      }
+    }
+  }
+  if (typeof renderVinylDiscs === 'function') renderVinylDiscs();
+  if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+  if (typeof renderMinePage === 'function') renderMinePage();
+}
+
+function resetCurrentPlaylistCover() {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  const isSelfCreated = !!(alb && alb.id !== 'alb_fav' && alb.id !== 'alb_local' && alb.id !== 'alb_all' && !alb.isOnlineNetease);
+  if (!isSelfCreated) return;
+  const hadCustom = !!(
+    (alb.customCover && String(alb.customCover).trim()) ||
+    (alb.cover && String(alb.cover).trim())
+  );
+  if (!hadCustom) {
+    toast('当前已是默认封面');
+    return;
+  }
+  alb.customCover = '';
+  alb.cover = '';
+  persistData();
+  refreshCurrentPlaylistCoverDisplay();
+  toast('已恢复默认封面');
+}
+
 function togglePlaylistMenu(e) {
   if (e) e.stopPropagation();
   renderPlaylistCornerMenu();
@@ -2032,37 +2149,76 @@ function closePlaylistMenu() {
 }
 
 /* 独立歌单编辑逻辑（移植自歌单.html） */
-let tempEditCoverUrl = '';
-
 function handleEditPlaylistMenu() {
   closePlaylistMenu();
   openEditPlaylistPage();
 }
 
-function openEditPlaylistPage() {
-  const alb = VINYL_ALBUMS[activeRadioIndex];
-  document.getElementById('editTitleInput').value = alb.title;
-  document.getElementById('editDescInput').value = alb.desc || '';
-  tempEditCoverUrl = alb.customCover || '';
+let editPlaylistInitialSnap = { title: '', desc: '', visibility: 'public' };
 
-  const thumb = document.getElementById('editCoverThumbnail');
-  if (tempEditCoverUrl) {
-    thumb.style.backgroundImage = `url('${tempEditCoverUrl}')`;
-    thumb.innerHTML = '';
-  } else {
-    thumb.style.backgroundImage = '';
-    if (alb.hasRose) {
-      thumb.innerHTML = `<svg viewBox="0 0 512 512" style="width:20px;height:20px;fill:var(--brand-red);margin:auto;"><path d="${ROSE_SVG_PATH}"/></svg>`;
-    } else {
-      thumb.innerHTML = `<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;margin:auto;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
-    }
-  }
-
-  document.getElementById('viewEditPlaylist').classList.add('active');
+function setEditPlaylistActiveField(el) {
+  const modal = document.getElementById('viewEditPlaylist');
+  if (!modal) return;
+  modal.querySelectorAll('.is-active-field').forEach(node => node.classList.remove('is-active-field'));
+  if (el) el.classList.add('is-active-field');
 }
 
-function closeEditPlaylistPage() {
-  document.getElementById('viewEditPlaylist').classList.remove('active');
+function toggleEditPlaylistSheetExpand() {
+  const card = document.getElementById('editPlaylistSheetCard');
+  if (card) card.classList.toggle('is-expanded');
+}
+
+function updateEditPlaylistBtnState() {
+  const titleEl = document.getElementById('editTitleInput');
+  const descEl = document.getElementById('editDescInput');
+  const visEl = document.getElementById('editPlaylistVisibilitySelect');
+  const btn = document.getElementById('editPlaylistSubmitBtn');
+  if (!btn) return;
+  const curTitle = (titleEl && titleEl.value.trim()) || '';
+  const curDesc = (descEl && descEl.value.trim()) || '';
+  const curVis = (visEl && visEl.value) || 'public';
+  const isChanged = curTitle !== editPlaylistInitialSnap.title
+    || curDesc !== editPlaylistInitialSnap.desc
+    || curVis !== editPlaylistInitialSnap.visibility;
+  btn.classList.toggle('modified', !!(curTitle && isChanged));
+}
+
+function openEditPlaylistPage() {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  if (!alb) return;
+  const card = document.getElementById('editPlaylistSheetCard');
+  if (card) card.classList.remove('is-expanded');
+
+  const titleEl = document.getElementById('editTitleInput');
+  const descEl = document.getElementById('editDescInput');
+  const visEl = document.getElementById('editPlaylistVisibilitySelect');
+  const initTitle = alb.title || '';
+  const initDesc = alb.desc || '';
+  const initVis = alb.isPrivate ? 'private' : 'public';
+
+  editPlaylistInitialSnap = {
+    title: initTitle.trim(),
+    desc: initDesc.trim(),
+    visibility: initVis
+  };
+
+  if (titleEl) titleEl.value = initTitle;
+  if (descEl) descEl.value = initDesc;
+  if (visEl) visEl.value = initVis;
+  setEditPlaylistActiveField(titleEl);
+  updateEditPlaylistBtnState();
+
+  const modal = document.getElementById('viewEditPlaylist');
+  if (modal) modal.classList.add('active');
+}
+
+function closeEditPlaylistPage(e) {
+  const modal = document.getElementById('viewEditPlaylist');
+  if (!modal) return;
+  if (e && e.target !== modal && !e.target.closest('.sheet-close-x')) return;
+  const card = document.getElementById('editPlaylistSheetCard');
+  if (card) card.classList.remove('is-expanded');
+  modal.classList.remove('active');
 }
 
 function compressImageFile(file, maxWidth = 360, maxHeight = 360, quality = 0.82) {
@@ -2113,24 +2269,26 @@ function triggerCoverImageUpload() {
 async function handleCoverImageUpload(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  const isSelfCreated = !!(alb && alb.id !== 'alb_fav' && alb.id !== 'alb_local' && alb.id !== 'alb_all' && !alb.isOnlineNetease);
+  if (!isSelfCreated) return;
   toast('正在压缩处理封面...');
   const compressedUrl = await compressImageFile(file, 360, 360, 0.82);
   if (!compressedUrl) {
     toast('图片读取失败，请重试');
     return;
   }
-  tempEditCoverUrl = compressedUrl;
-  const thumb = document.getElementById('editCoverThumbnail');
-  if (thumb) {
-    thumb.style.backgroundImage = `url('${tempEditCoverUrl}')`;
-    thumb.innerHTML = '';
-  }
-  toast('封面已更新，点击右上角保存生效');
+  alb.customCover = compressedUrl;
+  persistData();
+  refreshCurrentPlaylistCoverDisplay();
+  toast('歌单封面已更新');
 }
 
 function saveEditedPlaylist() {
   const title = document.getElementById('editTitleInput').value.trim();
   const desc = document.getElementById('editDescInput').value.trim();
+  const visSelect = document.getElementById('editPlaylistVisibilitySelect');
+  const isPrivate = !!(visSelect && visSelect.value === 'private');
 
   if (!title) {
     toast('歌单名称不能为空');
@@ -2141,11 +2299,9 @@ function saveEditedPlaylist() {
   if (!alb) return;
   alb.title = title;
   alb.desc = desc;
+  alb.isPrivate = isPrivate;
   // 将简介同步为副标题（在听歌页卡片中替换原本硬编码的“自建私享”）
   alb.sub = desc || (alb.id === 'alb_fav' ? '心选好歌 - 点击进入' : (alb.id === 'alb_local' ? '离线曲库 - 随心畅听' : (alb.id === 'alb_all' ? '包含所有听过的歌' : '自建私享 - 触碰进入')));
-  if (tempEditCoverUrl) {
-    alb.customCover = tempEditCoverUrl;
-  }
 
   document.getElementById('heroTitle').textContent = alb.title;
   const descEl = document.getElementById('heroDesc');
@@ -2168,12 +2324,6 @@ function saveEditedPlaylist() {
     }
   }
 
-  const box = document.getElementById('heroArtBox');
-  if (alb.customCover) {
-    box.style.backgroundImage = `url('${alb.customCover}')`;
-    box.innerHTML = ``;
-  }
-
   // 同步更新听歌主页卡片标题与副标题
   const cardTitle = document.getElementById('dynamicCardTitle');
   const cardSub = document.getElementById('dynamicCardSub');
@@ -2182,6 +2332,8 @@ function saveEditedPlaylist() {
 
   renderLibraryAlbumPills();
   renderVinylDiscs();
+  if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+  if (typeof renderMinePage === 'function') renderMinePage();
   persistData();
   closeEditPlaylistPage();
   toast('保存成功');
@@ -2833,7 +2985,7 @@ function renderMinePlaylists() {
   rows.push(`
     <div class="mine-list-row ripple-btn" onclick="${favIdx !== -1 ? `openPlaylistDetail(${favIdx})` : 'playMineFavoriteSongs()'}">
       <div class="mine-row-thumb mine-row-thumb-fav">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
       </div>
       <div class="mine-row-info">
         <div class="mine-row-title">我喜欢的</div>
@@ -2959,7 +3111,7 @@ function renderMineRecommendations() {
           <div class="mine-row-sub">${escapeHtml(artistText)}</div>
         </div>
         <button type="button" class="mine-row-play-btn ripple-btn" onclick="event.stopPropagation(); playMineSongFromList('recommend', ${idx})" title="立即播放">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
         </button>
       </div>
     `;
@@ -3021,7 +3173,7 @@ function renderMineDownloads() {
           <div class="mine-row-sub">${escapeHtml(s.artist || '未知歌手')} - ${entry.tag}</div>
         </div>
         <button type="button" class="mine-row-play-btn ripple-btn" onclick="event.stopPropagation(); playMineSongFromList('downloads', ${idx})" title="播放">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
         </button>
       </div>
     `;
@@ -3463,7 +3615,7 @@ function renderMineSpaceContent() {
   const favCoverEl = document.getElementById('mineFavCardCover');
   if (favCoverEl) {
     const favCover = getMineFirstCoverUrl(favSongs);
-    const heartSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+    const heartSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
     favCoverEl.innerHTML = favCover
       ? `<img src="${escapeHtml(favCover)}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><span class="mine-feature-cover-fallback" style="display:none;">${heartSvg}</span>`
       : heartSvg;
@@ -3499,7 +3651,7 @@ function renderMineSpaceContent() {
 
   const gridEl = document.getElementById('minePlaylistGrid');
   if (gridEl) {
-    const noteFallbackSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    const noteFallbackSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>';
     if (userPlaylists.length === 0) {
       const plusSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
       gridEl.innerHTML = `
@@ -3516,9 +3668,7 @@ function renderMineSpaceContent() {
     } else {
       gridEl.innerHTML = userPlaylists.map(({ alb, idx }) => {
         const songs = Array.isArray(alb.songs) ? alb.songs : [];
-        const cover = (alb.cover && /^(https?:|data:image\/)/i.test(String(alb.cover)))
-          ? String(alb.cover)
-          : getMineFirstCoverUrl(songs);
+        const cover = getAlbumCover(alb);
         const title = alb.title || '未命名歌单';
         const tagText = alb.isCollected ? `收藏歌单 ${songs.length}首` : `${songs.length}首`;
         return `

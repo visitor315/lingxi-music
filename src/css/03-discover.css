@@ -150,7 +150,7 @@ body.home-multi-select-on .library-sub-bar {
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 7px;
+  gap: 8px;
   max-width: 68%;
   padding: 6px 12px;
   margin: -6px 0 -6px -12px;
@@ -174,11 +174,24 @@ body.home-multi-select-on .library-sub-bar {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.library-group-leading-icon {
-  width: 18px;
-  height: 18px;
+.library-play-circle-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink-black);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  color: var(--ink-dark);
+}
+.library-group-leading-icon {
+  width: 10.5px;
+  height: 10.5px;
+  flex-shrink: 0;
+  color: currentColor;
+  fill: currentColor;
+  stroke: none;
   display: block;
 }
 .library-sub-actions {
@@ -243,8 +256,9 @@ body.night .library-sub-sort-btn.icon-btn,
 body.night .library-sub-more-btn.icon-btn {
   color: var(--ink-black);
 }
-body.night .library-group-leading-icon {
-  color: #E5E4DE;
+body.night .library-play-circle-badge {
+  background: #FAF9F5;
+  color: #171715;
 }
 .library-header-text-actions {
   display: inline-flex;
@@ -339,6 +353,90 @@ body.night .library-group-leading-icon {
 }
 .library-header-text-actions .discover-section-text-action {
   margin: 0;
+}
+
+/* 歌单页滚动区顶部操作栏（锁死 50px 物理高度，切换分类时胶囊 0px 绝对静止） */
+.square-sub-bar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  height: 50px;
+  min-height: 50px;
+  flex-shrink: 0;
+  padding: 2px 16px 12px;
+  box-sizing: border-box;
+}
+.square-mode-capsule-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  max-width: 72%;
+  padding: 5px 10px 5px 13px;
+  margin: 0;
+  border: 1.2px solid rgba(20, 20, 19, 0.14) !important;
+  border-radius: 9999px;
+  background: var(--card-bg, #FFFFFF) !important;
+  color: var(--ink-black);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  user-select: none;
+  min-width: 0;
+  box-shadow: none !important;
+  transition: border-color 0.16s ease;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.square-mode-capsule-btn:active {
+  transform: none !important;
+}
+.square-mode-capsule-btn.open {
+  border-color: rgba(20, 20, 19, 0.34) !important;
+}
+body.night .square-mode-capsule-btn {
+  background: var(--card-bg, #20201F) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: var(--ink-black);
+}
+body.night .square-mode-capsule-btn.open {
+  border-color: rgba(255, 255, 255, 0.36) !important;
+}
+.square-mode-chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--ink-dark);
+  display: block;
+  transform: translateY(0.5px);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+}
+.square-mode-capsule-btn.open .square-mode-chevron {
+  color: var(--ink-black);
+  transform: translateY(0.5px) rotate(180deg);
+}
+body.night .square-mode-chevron {
+  color: #B4B2AA;
+}
+body.night .square-mode-capsule-btn.open .square-mode-chevron {
+  color: #FAF9F5;
+}
+.square-sub-bar #squareModeMenu.square-nav-menu {
+  top: calc(100% - 4px);
+  left: 16px;
+  right: auto;
+  transform-origin: top left;
+}
+.square-sub-bar #squareFilterMenu.square-nav-menu {
+  top: calc(100% - 4px);
+  right: 16px;
+  left: auto;
+  transform-origin: top right;
 }
 
 /* 歌单页右上角操作组：右边缘仍与标题栅格对齐 */
@@ -1275,6 +1373,11 @@ body.night .lx-empty-caption {
   align-items: center;
   justify-content: center;
   color: var(--ink-light);
+}
+.square-cover-fallback svg {
+  width: 40px !important;
+  height: 40px !important;
+  stroke-width: 1.3 !important;
 }
 .square-play-count {
   position: absolute;

@@ -612,25 +612,6 @@ function openPlayingSongMenu(e) {
   openSongMenuForSong(s, e, 'drawer');
 }
 
-function triggerSheetAction(action) {
-  const s = currentActionSong;
-  closeSongMenu();
-  if (!s) return;
-
-  if (action === 'delete') {
-    if (window._isDrawerMenu) {
-      const qIdx = currentPlaybackQueue.findIndex(item => item.id === s.id);
-      if (qIdx !== -1) {
-        currentPlaybackQueue.splice(qIdx, 1);
-        if (currentIndex >= currentPlaybackQueue.length) {
-          currentIndex = Math.max(0, currentPlaybackQueue.length - 1);
-        }
-        renderDrawerList();
-        toast(`已从队列移除《${s.title}》`);
-      }
-      return;
-    }
-
 function removeSongFromQueueByIndex(idx, e) {
   if (e && e.stopPropagation) e.stopPropagation();
   if (idx < 0 || idx >= currentPlaybackQueue.length) return;
@@ -661,6 +642,25 @@ function removeSongFromQueueByIndex(idx, e) {
 }
 window.removeSongFromQueueByIndex = removeSongFromQueueByIndex;
 
+function triggerSheetAction(action) {
+  const s = currentActionSong;
+  closeSongMenu();
+  if (!s) return;
+
+  if (action === 'delete') {
+    if (window._isDrawerMenu) {
+      const qIdx = currentPlaybackQueue.findIndex(item => item.id === s.id);
+      if (qIdx !== -1) {
+        currentPlaybackQueue.splice(qIdx, 1);
+        if (currentIndex >= currentPlaybackQueue.length) {
+          currentIndex = Math.max(0, currentPlaybackQueue.length - 1);
+        }
+        renderDrawerList();
+        toast(`已从队列移除《${s.title}》`);
+      }
+      return;
+    }
+
     if (window._isRecommendExternalMenu) {
       toast('该曲目尚未存入本地曲库，无需删除');
       return;
@@ -673,6 +673,8 @@ window.removeSongFromQueueByIndex = removeSongFromQueueByIndex;
 
     const currentAlb = VINYL_ALBUMS[activeRadioIndex];
     const isSpecificSubAlbum = (activeRadioIndex > 0 && currentAlb && currentAlb.id !== 'alb_all');
+    const capturedAlbumId = isSpecificSubAlbum ? currentAlb.id : null;
+    const capturedMenuIdx = (typeof activeMenuIdx === 'number') ? activeMenuIdx : -1;
 
     const descText = isSpecificSubAlbum
       ? `确定要将《${s.title}》从「${currentAlb.title}」歌单中移出吗？（全部歌曲中仍将保留）`
@@ -684,7 +686,7 @@ window.removeSongFromQueueByIndex = removeSongFromQueueByIndex;
       confirmText: isSpecificSubAlbum ? '移出' : '删除',
       isDanger: true,
       onConfirm: () => {
-        deleteSong(s.id, isSpecificSubAlbum ? currentAlb.id : null);
+        deleteSong(s.id, capturedAlbumId, capturedMenuIdx, s);
       }
     });
     return;
@@ -964,8 +966,12 @@ function openPlaylistImportDialog() {
   const card = document.getElementById('playlistImportSheetCard');
   if (card) card.classList.remove('is-expanded');
   const nameInput = document.getElementById('importPlaylistNameInput');
+  const descInput = document.getElementById('importPlaylistDescInput');
+  const visibilitySelect = document.getElementById('importPlaylistVisibilitySelect');
   const textInput = document.getElementById('importPlaylistTextInput');
   if (nameInput) nameInput.value = '';
+  if (descInput) descInput.value = '';
+  if (visibilitySelect) visibilitySelect.value = 'public';
   if (textInput) textInput.value = '';
   setPlaylistImportActiveField(nameInput);
   updatePlaylistImportBtnState();
@@ -998,8 +1004,12 @@ function updatePlaylistImportBtnState() {
 
 function executeTextPlaylistImport() {
   const nameInput = document.getElementById('importPlaylistNameInput');
+  const descInput = document.getElementById('importPlaylistDescInput');
+  const visibilitySelect = document.getElementById('importPlaylistVisibilitySelect');
   const textInput = document.getElementById('importPlaylistTextInput');
-  const playlistName = (nameInput && nameInput.value.trim()) || `酷狗导入歌单 (${new Date().getMonth() + 1}月${new Date().getDate()}日)`;
+  const playlistName = (nameInput && nameInput.value.trim()) || `外部导入歌单 (${new Date().getMonth() + 1}月${new Date().getDate()}日)`;
+  const playlistDesc = (descInput && descInput.value.trim()) || '';
+  const isPrivate = !!(visibilitySelect && visibilitySelect.value === 'private');
   const rawText = (textInput && textInput.value.trim()) || '';
 
   if (!rawText) {
@@ -1084,8 +1094,10 @@ function executeTextPlaylistImport() {
   const newAlbum = {
     id: 'alb_import_' + Date.now(),
     title: playlistName,
-    author: '酷狗/外部导入',
-    sub: `${songs.length} 首好歌 - 点击进入`,
+    author: '外部导入',
+    desc: playlistDesc,
+    isPrivate: isPrivate,
+    sub: playlistDesc || `${songs.length}首好歌 - 点击进入`,
     hasRose: false,
     songs: songs
   };
@@ -1103,6 +1115,7 @@ function executeTextPlaylistImport() {
   renderVinylDiscs();
   renderSongList();
   renderDrawerList();
+  if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
 
   const newIndex = VINYL_ALBUMS.length - 1;
   scrollVinylToAlbum(newIndex, true);

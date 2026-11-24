@@ -668,20 +668,20 @@ body:not(.home-on-fav):not(.delay-mini-player) .mini-player-float {
   position: relative;
 }
 
-/* 顶部固定标题行：去掉磨砂，采用宣纸底色由实到柔的顺滑渐变 + 下缘 18px 羽化遮罩 */
+/* 顶部固定标题行：去掉磨砂，采用宣纸底色由实到柔的顺滑渐变 + 收敛的下缘 10px 羽化遮罩 */
 .main-pinned-header {
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
   z-index: 36 !important;
-  padding: calc(var(--safe-top, 38px) + 14px) 16px 10px !important;
+  padding: calc(var(--safe-top, 38px) + 14px) 16px 8px !important;
   box-sizing: border-box !important;
   background: linear-gradient(
     to bottom,
     rgba(var(--bg-page-rgb, 245, 245, 242), 1) 0%,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 0.98) 68%,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 0.90) 100%
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.98) 72%,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.88) 100%
   ) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
@@ -693,13 +693,12 @@ body:not(.home-on-fav):not(.delay-mini-player) .mini-player-float {
   left: 0;
   right: 0;
   top: 100%;
-  height: 20px;
+  height: 10px;
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 0.90) 0%,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 0.48) 46%,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 0.14) 76%,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.86) 0%,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.34) 55%,
     rgba(var(--bg-page-rgb, 245, 245, 242), 0) 100%
   );
 }

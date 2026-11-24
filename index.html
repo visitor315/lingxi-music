@@ -644,7 +644,7 @@ position: relative;
 display: inline-flex;
 align-items: center;
 justify-content: flex-start;
-gap: 7px;
+gap: 8px;
 max-width: 68%;
 padding: 6px 12px;
 margin: -6px 0 -6px -12px;
@@ -668,11 +668,24 @@ white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
 }
-.library-group-leading-icon {
-width: 18px;
-height: 18px;
+.library-play-circle-badge {
+width: 22px;
+height: 22px;
+border-radius: 50%;
+background: var(--ink-black);
+color: #FFFFFF;
+display: inline-flex;
+align-items: center;
+justify-content: center;
 flex-shrink: 0;
-color: var(--ink-dark);
+}
+.library-group-leading-icon {
+width: 10.5px;
+height: 10.5px;
+flex-shrink: 0;
+color: currentColor;
+fill: currentColor;
+stroke: none;
 display: block;
 }
 .library-sub-actions {
@@ -737,8 +750,9 @@ body.night .library-sub-sort-btn.icon-btn,
 body.night .library-sub-more-btn.icon-btn {
 color: var(--ink-black);
 }
-body.night .library-group-leading-icon {
-color: #E5E4DE;
+body.night .library-play-circle-badge {
+background: #FAF9F5;
+color: #171715;
 }
 .library-header-text-actions {
 display: inline-flex;
@@ -833,6 +847,89 @@ to { opacity: 1; transform: none; }
 }
 .library-header-text-actions .discover-section-text-action {
 margin: 0;
+}
+/* 歌单页滚动区顶部操作栏（锁死 50px 物理高度，切换分类时胶囊 0px 绝对静止） */
+.square-sub-bar {
+position: relative;
+z-index: 20;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+width: 100%;
+height: 50px;
+min-height: 50px;
+flex-shrink: 0;
+padding: 2px 16px 12px;
+box-sizing: border-box;
+}
+.square-mode-capsule-btn {
+position: relative;
+display: inline-flex;
+align-items: center;
+justify-content: flex-start;
+gap: 4px;
+max-width: 72%;
+padding: 5px 10px 5px 13px;
+margin: 0;
+border: 1.2px solid rgba(20, 20, 19, 0.14) !important;
+border-radius: 9999px;
+background: var(--card-bg, #FFFFFF) !important;
+color: var(--ink-black);
+font-size: 14px;
+font-weight: 500;
+line-height: 1.25;
+cursor: pointer;
+user-select: none;
+min-width: 0;
+box-shadow: none !important;
+transition: border-color 0.16s ease;
+-webkit-tap-highlight-color: transparent !important;
+}
+.square-mode-capsule-btn:active {
+transform: none !important;
+}
+.square-mode-capsule-btn.open {
+border-color: rgba(20, 20, 19, 0.34) !important;
+}
+body.night .square-mode-capsule-btn {
+background: var(--card-bg, #20201F) !important;
+border-color: rgba(255, 255, 255, 0.16) !important;
+color: var(--ink-black);
+}
+body.night .square-mode-capsule-btn.open {
+border-color: rgba(255, 255, 255, 0.36) !important;
+}
+.square-mode-chevron {
+width: 14px;
+height: 14px;
+flex-shrink: 0;
+color: var(--ink-dark);
+display: block;
+transform: translateY(0.5px);
+transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+}
+.square-mode-capsule-btn.open .square-mode-chevron {
+color: var(--ink-black);
+transform: translateY(0.5px) rotate(180deg);
+}
+body.night .square-mode-chevron {
+color: #B4B2AA;
+}
+body.night .square-mode-capsule-btn.open .square-mode-chevron {
+color: #FAF9F5;
+}
+.square-sub-bar #squareModeMenu.square-nav-menu {
+top: calc(100% - 4px);
+left: 16px;
+right: auto;
+transform-origin: top left;
+}
+.square-sub-bar #squareFilterMenu.square-nav-menu {
+top: calc(100% - 4px);
+right: 16px;
+left: auto;
+transform-origin: top right;
 }
 /* 歌单页右上角操作组：右边缘仍与标题栅格对齐 */
 .square-header-actions {
@@ -1731,6 +1828,11 @@ display: flex;
 align-items: center;
 justify-content: center;
 color: var(--ink-light);
+}
+.square-cover-fallback svg {
+width: 40px !important;
+height: 40px !important;
+stroke-width: 1.3 !important;
 }
 .square-play-count {
 position: absolute;
@@ -2744,8 +2846,9 @@ justify-content: center;
 color: var(--ink-gray);
 }
 .mine-playlist-cover-fallback svg {
-width: 26px;
-height: 26px;
+width: 48px;
+height: 48px;
+stroke-width: 1.3;
 display: block;
 }
 .mine-playlist-info {
@@ -4756,19 +4859,16 @@ position: relative;
 background: var(--bg-page);
 }
 .playlist-page-scroll::-webkit-scrollbar { display: none; }
-/* 简约横排头图（92px 封面 + 右侧标题作者简介 + 下方轻盈转赞评） */
+/* 简约横排头图（92px 封面 + 右侧标题作者简介 + 下方轻盈转赞评，零分割线宣纸留白衔接） */
 .album-hero-presentation {
-padding: 6px 16px 14px;
+padding: 6px 16px 12px;
 display: flex;
 flex-direction: column;
-gap: 14px;
+gap: 22px;
 background: var(--bg-page);
-border-bottom: 1px solid var(--divider, rgba(24, 26, 28, 0.065));
+border-bottom: none;
 flex-shrink: 0;
 position: relative;
-}
-body.night .album-hero-presentation {
-border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 .playlist-hero-top-row {
 display: flex;
@@ -4805,10 +4905,10 @@ body.night .hero-main-cover-frame {
 background: rgba(255, 255, 255, 0.07);
 }
 .cover-note-icon {
-width: 34px;
-height: 34px;
+width: 42px;
+height: 42px;
 color: var(--ink-light);
-stroke-width: 1.4;
+stroke-width: 1.3;
 stroke: currentColor;
 fill: none !important;
 }
@@ -6307,11 +6407,16 @@ text-align: center;
 }
 .playlist-empty-center {
 flex: 1;
+width: 100%;
 display: flex;
 flex-direction: column;
 align-items: center;
 justify-content: center;
 padding-bottom: 16px;
+}
+.playlist-empty-center .lx-empty-state.is-compact {
+min-height: 0;
+padding: 0;
 }
 .playlist-empty-icon {
 color: var(--ink-light);
@@ -8125,13 +8230,23 @@ min-height: 0 !important;
 max-height: 76vh !important;
 padding: 0 0 calc(28px + var(--safe-bottom, 16px)) !important;
 }
-#songMenuOverlay .add-sheet-header {
+/* 歌单封面底部抽屉：选项较少，预留充足底部留白保持舒展比例 */
+#playlistCoverSheetModal .song-action-sheet-card {
+height: auto !important;
+min-height: clamp(280px, 38vh, 360px) !important;
+max-height: 76vh !important;
+padding: 0 0 calc(48px + var(--safe-bottom, 16px)) !important;
+}
+#songMenuOverlay .add-sheet-header,
+#playlistCoverSheetModal .add-sheet-header {
 padding: 16px 20px 6px !important;
 }
-#songMenuOverlay .add-clean-list {
+#songMenuOverlay .add-clean-list,
+#playlistCoverSheetModal .add-clean-list {
 padding-bottom: 14px !important;
 }
-#songMenuOverlay .add-clean-row {
+#songMenuOverlay .add-clean-row,
+#playlistCoverSheetModal .add-clean-row {
 padding: 12px 24px !important;
 }
 /* 定时关闭中央弹窗：极简三层结构（标题读数 + 通栏原生分段滑块 + 原生双药丸） */
@@ -8304,7 +8419,8 @@ body.night .config-sheet-modal .claude-field-title {
 color: #9C9A92 !important;
 }
 .config-sheet-modal .claude-input-card,
-.config-sheet-modal .claude-textarea-card {
+.config-sheet-modal .claude-textarea-card,
+.config-sheet-modal .claude-select-card {
 width: 100%;
 box-sizing: border-box;
 background-color: transparent !important;
@@ -8320,14 +8436,38 @@ transition: border-color 0.42s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.42s c
 outline: none !important;
 }
 body.night .config-sheet-modal .claude-input-card,
-body.night .config-sheet-modal .claude-textarea-card {
+body.night .config-sheet-modal .claude-textarea-card,
+body.night .config-sheet-modal .claude-select-card {
 border-color: #444440 !important;
 color: #FAF9F5;
 }
-.config-sheet-modal .claude-input-card {
+.config-sheet-modal .claude-input-card,
+.config-sheet-modal .claude-select-card {
 min-height: 56px !important;
 padding: 16px 16px !important;
 font-size: 16.5px;
+}
+.config-sheet-modal .claude-select-card {
+padding-right: 40px !important;
+cursor: pointer;
+appearance: none;
+-webkit-appearance: none;
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23787670' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+background-repeat: no-repeat !important;
+background-position: right 16px center !important;
+}
+body.night .config-sheet-modal .claude-select-card {
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23C7C5BB' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+background-repeat: no-repeat !important;
+background-position: right 16px center !important;
+}
+.config-sheet-modal .claude-select-card option {
+background: var(--card-bg, #FFFFFF);
+color: var(--ink-black, #141416);
+}
+body.night .config-sheet-modal .claude-select-card option {
+background: var(--card-bg, #20201F);
+color: #FAF9F5;
 }
 .config-sheet-modal .claude-textarea-card {
 padding: 13px 16px;
@@ -8336,14 +8476,22 @@ line-height: 1.6;
 min-height: 120px;
 resize: none;
 }
+.config-sheet-modal .claude-textarea-card.is-compact-textarea {
+min-height: 80px;
+padding: 12px 16px;
+font-size: 15px;
+line-height: 1.5;
+}
 .config-sheet-modal .claude-input-card::placeholder,
 .config-sheet-modal .claude-textarea-card::placeholder {
 color: var(--ink-light, #9FA2A5);
 }
 .config-sheet-modal .claude-input-card:focus,
 .config-sheet-modal .claude-textarea-card:focus,
+.config-sheet-modal .claude-select-card:focus,
 .config-sheet-modal .claude-input-card.is-active-field,
-.config-sheet-modal .claude-textarea-card.is-active-field {
+.config-sheet-modal .claude-textarea-card.is-active-field,
+.config-sheet-modal .claude-select-card.is-active-field {
 border-color: var(--modal-input-focus, #C6613F) !important;
 box-shadow: inset 0 0 0 0.85px var(--modal-input-focus, #C6613F) !important;
 outline: none !important;
@@ -9048,7 +9196,7 @@ overflow: hidden !important;
 user-select: none !important;
 -webkit-user-select: none !important;
 -webkit-tap-highlight-color: transparent !important;
-transition: opacity 0.15s ease, transform 0.1s ease !important;
+transition: opacity 0.15s ease, transform 0.1s ease, background-color 0.2s ease !important;
 width: 100% !important;
 height: 39px !important;
 min-height: 39px !important;
@@ -9065,21 +9213,24 @@ display: flex !important;
 align-items: center !important;
 justify-content: center !important;
 box-sizing: border-box !important;
+}
+.claude-action-btn-black,
+.claude-action-btn-adaptive.modified {
 background: var(--dark-cold-btn, #131313) !important;
 color: #FFFFFF !important;
 }
 .claude-action-btn-black:active,
-.claude-action-btn-adaptive:active {
+.claude-action-btn-adaptive.modified:active {
 opacity: 0.88 !important;
 transform: scale(0.985) !important;
 }
 body.night .claude-action-btn-black,
-body.night .claude-action-btn-adaptive {
+body.night .claude-action-btn-adaptive.modified {
 background: #FAF9F5 !important;
 color: #141413 !important;
 }
 body.night .claude-action-btn-black:active,
-body.night .claude-action-btn-adaptive:active {
+body.night .claude-action-btn-adaptive.modified:active {
 background-color: #FAF9F5 !important;
 opacity: 0.88 !important;
 }
@@ -10418,20 +10569,20 @@ z-index: 2;
 .view-library-page {
 position: relative;
 }
-/* 顶部固定标题行：去掉磨砂，采用宣纸底色由实到柔的顺滑渐变 + 下缘 18px 羽化遮罩 */
+/* 顶部固定标题行：去掉磨砂，采用宣纸底色由实到柔的顺滑渐变 + 收敛的下缘 10px 羽化遮罩 */
 .main-pinned-header {
 position: absolute !important;
 top: 0 !important;
 left: 0 !important;
 right: 0 !important;
 z-index: 36 !important;
-padding: calc(var(--safe-top, 38px) + 14px) 16px 10px !important;
+padding: calc(var(--safe-top, 38px) + 14px) 16px 8px !important;
 box-sizing: border-box !important;
 background: linear-gradient(
 to bottom,
 rgba(var(--bg-page-rgb, 245, 245, 242), 1) 0%,
-rgba(var(--bg-page-rgb, 245, 245, 242), 0.98) 68%,
-rgba(var(--bg-page-rgb, 245, 245, 242), 0.90) 100%
+rgba(var(--bg-page-rgb, 245, 245, 242), 0.98) 72%,
+rgba(var(--bg-page-rgb, 245, 245, 242), 0.88) 100%
 ) !important;
 -webkit-backdrop-filter: none !important;
 backdrop-filter: none !important;
@@ -10443,13 +10594,12 @@ position: absolute;
 left: 0;
 right: 0;
 top: 100%;
-height: 20px;
+height: 10px;
 pointer-events: none;
 background: linear-gradient(
 to bottom,
-rgba(var(--bg-page-rgb, 245, 245, 242), 0.90) 0%,
-rgba(var(--bg-page-rgb, 245, 245, 242), 0.48) 46%,
-rgba(var(--bg-page-rgb, 245, 245, 242), 0.14) 76%,
+rgba(var(--bg-page-rgb, 245, 245, 242), 0.86) 0%,
+rgba(var(--bg-page-rgb, 245, 245, 242), 0.34) 55%,
 rgba(var(--bg-page-rgb, 245, 245, 242), 0) 100%
 );
 }
@@ -10675,14 +10825,9 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
           <div class="discover-page-title-wrap" onclick="playDiscoverSection(0)">
             <h1 class="discover-page-title" id="discoverPinnedTitle">每日推荐</h1>
             <button type="button" class="discover-section-play-pill ripple-btn" onclick="event.stopPropagation(); playDiscoverSection(0)" title="播放全部">
-              <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
             </button>
           </div>
-          <button type="button" class="icon-btn page-header-icon-btn discover-refresh-batch-btn ripple-btn" id="discoverRefreshBatchBtn" onclick="refreshRecommendations(true, this)" title="换一批" aria-label="换一批">
-            <svg viewBox="0 0 24 24" width="17.5" height="17.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/>
-            </svg>
-          </button>
         </div>
 
         <div class="home-tab-track" id="homeTabTrack">
@@ -10714,25 +10859,10 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
       </div>
 
-      <!-- 独立歌单页面（纯净歌单广场，顶部标题固定） -->
+      <!-- 独立歌单页面（顶部仅固定大标题；分类切换与排序筛选随网格自然滚动） -->
       <div class="view-square-page" id="panePlaylistSquare">
         <div class="discover-page-header square-page-header main-pinned-header">
           <h1 class="discover-page-title" id="squareCurrentModeTitle">歌单广场</h1>
-
-          <div class="square-header-actions">
-            <!-- 歌单广场态右侧：常态极简筛选图标，选中分类时轻盈淡入分类药丸 -->
-            <button type="button" class="square-filter-pill-btn ripple-btn" id="squareSortFilterTrigger" onclick="toggleSquareFilterMenu(event)" title="排序与分类" aria-label="排序与分类">
-              <span class="square-filter-text-normal">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M10 8h4m-2 13v-9m0-4V3m5 13h4m-2-4V3m0 18v-5M3 14h4m-2-4V3m0 18v-7"/>
-                </svg>
-              </span>
-              <span class="square-filter-pill-active" aria-hidden="true">
-                <span class="square-filter-pill-label" id="squareSortFilterLabel">筛选</span>
-              </span>
-            </button>
-          </div>
-          <div class="square-nav-menu" id="squareFilterMenu" onclick="event.stopPropagation()"></div>
         </div>
 
         <div class="square-grid-scroll">
@@ -10745,6 +10875,32 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
               </span>
               <span class="pull-refresh-text" id="squarePullRefreshText">下拉刷新</span>
             </div>
+          </div>
+
+          <div class="square-sub-bar" id="squareSubBar">
+            <button type="button" class="square-mode-capsule-btn ripple-btn" id="squareModeSwitchTrigger" onclick="toggleSquareModeMenu(event)" title="切换歌单分类" aria-haspopup="menu">
+              <span class="library-group-select-label" id="squareModeSwitchLabel">精选歌单</span>
+              <svg class="square-mode-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+
+            <div class="square-header-actions" id="squareHeaderActions">
+              <!-- 歌单广场态右侧：常态极简筛选图标，选中分类时轻盈淡入分类药丸 -->
+              <button type="button" class="square-filter-pill-btn ripple-btn" id="squareSortFilterTrigger" onclick="toggleSquareFilterMenu(event)" title="排序与分类" aria-label="排序与分类">
+                <span class="square-filter-text-normal">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 8h4m-2 13v-9m0-4V3m5 13h4m-2-4V3m0 18v-5M3 14h4m-2-4V3m0 18v-7"/>
+                  </svg>
+                </span>
+                <span class="square-filter-pill-active" aria-hidden="true">
+                  <span class="square-filter-pill-label" id="squareSortFilterLabel">筛选</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="square-nav-menu align-left" id="squareModeMenu" onclick="event.stopPropagation()"></div>
+            <div class="square-nav-menu" id="squareFilterMenu" onclick="event.stopPropagation()"></div>
           </div>
 
           <div class="square-grid-container" id="squareGridContainer"></div>
@@ -10762,13 +10918,11 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
         <div class="song-list-panel">
           <div class="library-sub-bar" id="librarySubBar">
             <button type="button" class="library-group-select-btn ripple-btn" id="librarySwitchTrigger" onclick="toggleLibrarySwitchMenu(event)" title="切换曲库分组" aria-haspopup="menu">
-              <svg class="library-group-leading-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 5H3"/>
-                <path d="M11 12H3"/>
-                <path d="M11 19H3"/>
-                <path d="M21 16V5"/>
-                <circle cx="18" cy="16" r="3"/>
-              </svg>
+              <span class="library-play-circle-badge" aria-hidden="true">
+                <svg class="library-group-leading-icon" viewBox="4 4 16 16" width="12" height="12" fill="currentColor" stroke="none">
+                  <path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/>
+                </svg>
+              </span>
               <span class="library-group-select-label" id="songListPanelTitle">全部歌曲</span>
             </button>
             <div class="library-sub-actions">
@@ -10830,7 +10984,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
               <div class="mine-feature-top">
                 <div class="mine-feature-cover" id="mineFavCardCover">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                   </svg>
                 </div>
                 <span class="mine-feature-badge" id="mineFavCardCount">0首</span>
@@ -11112,7 +11266,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
       <div class="album-hero-presentation">
         <!-- 简约左图右文横排头图 -->
         <div class="playlist-hero-top-row">
-          <div class="hero-cover-container" onclick="playCuratedPlaylist()" title="播放歌单">
+          <div class="hero-cover-container" onclick="handlePlaylistCoverClick(event)" title="歌单封面">
             <div class="hero-main-cover-frame" id="heroArtBox"></div>
           </div>
 
@@ -11130,9 +11284,9 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
         <!-- 极简线描转赞评操作行（接入网易云具体数量：收藏 / 评论 / 分享） -->
         <div class="playlist-hero-icon-row">
-          <button type="button" class="playlist-hero-lite-btn ripple-btn" id="heroCollectPlaylistBtn" onclick="toggleCollectCurrentPlaylist()" title="收藏歌单">
+          <button type="button" class="playlist-hero-lite-btn no-ripple" id="heroCollectPlaylistBtn" onclick="toggleCollectCurrentPlaylist()" title="收藏歌单">
             <svg class="hero-collect-heart-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
             </svg>
             <span id="heroLikeCount">0</span>
           </button>
@@ -11267,74 +11421,43 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
   <input type="file" id="playlistJsonFileInput" accept=".json,application/json" style="display:none;" onchange="handlePlaylistJsonImport(event)">
 
-  <div class="view-edit-playlist" id="viewEditPlaylist">
+  <!-- 编辑歌单信息弹窗（1:1 复刻导入外部歌单弹窗规范：全字段统一小标题与透明描边卡） -->
+  <div class="sheet-modal-overlay config-sheet-modal" id="viewEditPlaylist" onclick="closeEditPlaylistPage(event)">
+    <div class="sheet-modal-card" id="editPlaylistSheetCard" onclick="event.stopPropagation()">
+      <div class="sheet-drag-pill" onclick="toggleEditPlaylistSheetExpand()"></div>
 
-    <div class="edit-page-header">
-
-      <button class="nav-btn fine-back ripple-btn" onclick="closeEditPlaylistPage()" title="返回">
-
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-
-          <line x1="19" y1="12" x2="5" y2="12"/>
-
-          <polyline points="12 19 5 12 12 5"/>
-
-        </svg>
-
-      </button>
-
-      <div class="edit-page-title">编辑歌单</div>
-
-      <button class="edit-save-capsule-btn" onclick="saveEditedPlaylist()">保存</button>
-
-    </div>
-
-
-
-    <div class="edit-page-body">
-
-      <div class="edit-cell-row edit-cover-cell" onclick="triggerCoverImageUpload()">
-
-        <span class="edit-cell-label">封面</span>
-
-        <div class="edit-cover-thumbnail" id="editCoverThumbnail"></div>
-
-        <div class="edit-cell-spacer"></div>
-
-        <span class="edit-arrow-chevron">›</span>
-
+      <div class="sheet-header-line">
+        <button type="button" class="sheet-close-x ripple-btn" onclick="closeEditPlaylistPage()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <span class="sheet-header-title">编辑歌单</span>
+        <div style="width:32px;"></div>
       </div>
 
-
-
-      <div class="edit-cell-row">
-
-        <span class="edit-cell-label">名称</span>
-
-        <div class="edit-cell-right">
-
-          <input type="text" class="edit-cell-input" id="editTitleInput" placeholder="歌单名称">
-
+      <div class="sheet-scroll-fields">
+        <div class="claude-field-group">
+          <label class="claude-field-title" for="editTitleInput">歌单名称</label>
+          <input type="text" id="editTitleInput" class="claude-input-card is-active-field" placeholder="输入歌单名称" maxlength="32" autocomplete="off" onfocus="setEditPlaylistActiveField(this)" oninput="updateEditPlaylistBtnState()">
         </div>
 
-      </div>
-
-
-
-      <div class="edit-cell-row edit-desc-cell">
-
-        <span class="edit-cell-label">简介</span>
-
-        <div class="edit-cell-right">
-
-          <textarea class="edit-cell-textarea" id="editDescInput" placeholder="简单介绍主题，可以让更多人了解你的歌单"></textarea>
-
+        <div class="claude-field-group">
+          <label class="claude-field-title" for="editDescInput">歌单描述</label>
+          <textarea id="editDescInput" class="claude-textarea-card is-compact-textarea" placeholder="简单记录这个歌单的主题或心情（选填）" onfocus="setEditPlaylistActiveField(this)" oninput="updateEditPlaylistBtnState()"></textarea>
         </div>
 
+        <div class="claude-field-group">
+          <label class="claude-field-title" for="editPlaylistVisibilitySelect">可见性</label>
+          <select id="editPlaylistVisibilitySelect" class="claude-select-card" onfocus="setEditPlaylistActiveField(this)" onchange="updateEditPlaylistBtnState()">
+            <option value="public">公开</option>
+            <option value="private">私密</option>
+          </select>
+        </div>
       </div>
 
+      <div class="sheet-bottom-btn-box" style="padding-top: 12px;">
+        <button type="button" id="editPlaylistSubmitBtn" class="claude-action-btn-adaptive ripple-btn" onclick="saveEditedPlaylist()">保存修改</button>
+      </div>
     </div>
-
   </div>
 
 
@@ -12506,7 +12629,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
         </div>
 
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('fav')">
-          <div class="add-clean-icon" id="sheetFavIcon"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+          <div class="add-clean-icon" id="sheetFavIcon"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
           <span class="add-clean-label" id="sheetFavText">收藏歌曲</span>
         </div>
 
@@ -12562,6 +12685,44 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
     </div>
 
+  </div>
+
+
+
+  <!-- 8.1 歌单封面修改底部滑出弹窗（1:1 复用全站歌曲操作轻灵弹窗规范） -->
+  <div class="add-sheet-overlay" id="playlistCoverSheetModal" onclick="closePlaylistCoverSheet(event)">
+    <div class="add-sheet-card song-action-sheet-card" onclick="event.stopPropagation()">
+      <div class="add-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closePlaylistCoverSheet()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <span class="add-sheet-title">歌单封面</span>
+        <div class="add-sheet-header-spacer"></div>
+      </div>
+
+      <div class="add-clean-list">
+        <div class="add-clean-row ripple-btn" onclick="closePlaylistCoverSheet(); triggerCoverImageUpload();">
+          <div class="add-clean-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="3" ry="3"/>
+              <circle cx="15.5" cy="8.5" r="1.5"/>
+              <path d="M3 16l5-5c.928-.893 2.072-.893 3 0l5 5"/>
+              <path d="M14 14l1-1c.928-.893 2.072-.893 3 0l3 3"/>
+            </svg>
+          </div>
+          <span class="add-clean-label" id="playlistCoverUploadLabel">设置封面</span>
+        </div>
+
+        <div class="add-clean-row ripple-btn" onclick="closePlaylistCoverSheet(); resetCurrentPlaylistCover();">
+          <div class="add-clean-icon">
+            <svg viewBox="-3 -3 30 30" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" style="stroke-width: 1.85 !important;">
+              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+            </svg>
+          </div>
+          <span class="add-clean-label">恢复默认封面</span>
+        </div>
+      </div>
+    </div>
   </div>
 
 
@@ -13199,6 +13360,19 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
         <div class="claude-field-group">
           <label class="claude-field-title" for="importPlaylistNameInput">歌单名称</label>
           <input type="text" id="importPlaylistNameInput" class="claude-input-card is-active-field" placeholder="例如：酷狗导入歌单" autocomplete="off" onfocus="setPlaylistImportActiveField(this)">
+        </div>
+
+        <div class="claude-field-group">
+          <label class="claude-field-title" for="importPlaylistDescInput">歌单描述</label>
+          <textarea id="importPlaylistDescInput" class="claude-textarea-card is-compact-textarea" placeholder="简单记录歌单主题或心情（选填）" onfocus="setPlaylistImportActiveField(this)"></textarea>
+        </div>
+
+        <div class="claude-field-group">
+          <label class="claude-field-title" for="importPlaylistVisibilitySelect">可见性</label>
+          <select id="importPlaylistVisibilitySelect" class="claude-select-card" onfocus="setPlaylistImportActiveField(this)">
+            <option value="public">公开</option>
+            <option value="private">私密</option>
+          </select>
         </div>
 
         <div class="claude-field-group">
@@ -17518,12 +17692,14 @@ const LIBRARY_SWITCH_ITEMS = [
 ];
 
 function closeAllPageMenus() {
-  ['squareFilterMenu', 'librarySwitchMenu', 'libraryMoreMenu', 'mineSwitchMenu'].forEach(function (id) {
+  ['squareModeMenu', 'squareFilterMenu', 'librarySwitchMenu', 'libraryMoreMenu', 'mineSwitchMenu'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) el.classList.remove('open');
   });
   const switchTrigger = document.getElementById('librarySwitchTrigger');
   if (switchTrigger) switchTrigger.classList.remove('open');
+  const squareTrigger = document.getElementById('squareModeSwitchTrigger');
+  if (squareTrigger) squareTrigger.classList.remove('open');
 }
 
 function renderLibrarySwitchMenu() {
@@ -21386,10 +21562,53 @@ function getSquareAuthorName(item) {
   return '灵犀音乐';
 }
 
+const SQUARE_VIEW_MODES = [
+  { key: 'square', label: '精选歌单' },
+  { key: 'collected', label: '收藏歌单' },
+  { key: 'custom', label: '自建歌单' }
+];
+
 window._squareViewMode = 'square';
 
-function switchSquareViewMode() {
-  window._squareViewMode = 'square';
+function getSquareViewModeLabel(mode) {
+  const def = SQUARE_VIEW_MODES.find(function (m) { return m.key === mode; });
+  return def ? def.label : '精选歌单';
+}
+
+function renderSquareModeMenu() {
+  const menu = document.getElementById('squareModeMenu');
+  if (!menu) return;
+  const cur = window._squareViewMode || 'square';
+  menu.innerHTML = SQUARE_VIEW_MODES.map(function (m) {
+    const on = (cur === m.key);
+    return '<div class="square-nav-option ripple-btn' + (on ? ' active' : '') + '" onclick="switchSquareViewMode(\'' + m.key + '\', event)">' +
+      '<span class="square-nav-option-text">' + escapeHtml(m.label) + '</span>' +
+      '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+      '</div>';
+  }).join('');
+}
+
+function toggleSquareModeMenu(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('squareModeMenu');
+  if (!menu) return;
+  const willOpen = !menu.classList.contains('open');
+  closeAllPageMenus();
+  if (willOpen) {
+    renderSquareModeMenu();
+    menu.classList.add('open');
+    const trigger = document.getElementById('squareModeSwitchTrigger');
+    if (trigger) trigger.classList.add('open');
+  }
+}
+
+function switchSquareViewMode(mode, event) {
+  if (event) event.stopPropagation();
+  const valid = SQUARE_VIEW_MODES.some(function (m) { return m.key === mode; });
+  window._squareViewMode = valid ? mode : 'square';
+  closeAllPageMenus();
+  const scroller = document.querySelector('.square-grid-scroll');
+  if (scroller) scroller.scrollTop = 0;
   renderPlaylistSquareContent();
 }
 
@@ -21400,6 +21619,80 @@ function renderPlaylistSquare() {
 function renderPlaylistSquareContent() {
   const container = document.getElementById('squareGridContainer');
   if (!container) return;
+
+  const viewMode = window._squareViewMode || 'square';
+  const modeLabelEl = document.getElementById('squareModeSwitchLabel');
+  if (modeLabelEl) modeLabelEl.textContent = getSquareViewModeLabel(viewMode);
+  const actionsWrap = document.getElementById('squareHeaderActions');
+  if (actionsWrap) {
+    const showFilter = (viewMode === 'square');
+    actionsWrap.style.display = 'inline-flex';
+    actionsWrap.style.visibility = showFilter ? 'visible' : 'hidden';
+    actionsWrap.style.pointerEvents = showFilter ? 'auto' : 'none';
+  }
+
+  if (viewMode === 'collected' || viewMode === 'custom') {
+    const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
+    const list = [];
+    albums.forEach(function (alb, idx) {
+      if (!alb || alb.id === 'alb_all' || alb.id === 'alb_fav' || alb.id === 'alb_local') return;
+      const isCollected = !!alb.isOnlineNetease && alb.isCollected === true;
+      const isCustom = !alb.isOnlineNetease;
+      if ((viewMode === 'collected' && isCollected) || (viewMode === 'custom' && isCustom)) {
+        const songs = Array.isArray(alb.songs) ? alb.songs : [];
+        let cover = (typeof getAlbumCover === 'function') ? getAlbumCover(alb) : '';
+        if (!cover && alb.cover && /^(https?:|data:image\/)/i.test(String(alb.cover))) {
+          cover = String(alb.cover);
+        }
+        if (!cover) {
+          for (let i = songs.length - 1; i >= 0; i--) {
+            if (songs[i] && songs[i].cover && /^(https?:|data:image\/)/i.test(String(songs[i].cover))) {
+              cover = String(songs[i].cover);
+              break;
+            }
+          }
+        }
+        list.push({
+          title: alb.title || (viewMode === 'collected' ? '收藏歌单' : '未命名歌单'),
+          cover: cover,
+          songCount: songs.length,
+          author: alb.creator || alb.author || (viewMode === 'collected' ? '收藏歌单' : '自建歌单'),
+          action: function () {
+            if (typeof openPlaylistDetail === 'function') openPlaylistDetail(idx);
+          }
+        });
+      }
+    });
+
+    window._squareItemsCache = list;
+
+    if (list.length === 0) {
+      const emptyTip = viewMode === 'collected' ? '暂无收藏歌单' : '暂无自建歌单';
+      container.innerHTML = (typeof renderEmptyStateHtml === 'function')
+        ? renderEmptyStateHtml(emptyTip)
+        : `<div class="square-empty-state">${emptyTip}</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map((item, idx) => {
+      const subLine = `${item.songCount}首`;
+      return `
+        <div class="square-card ripple-btn" onclick="handleSquareCardClick(${idx})">
+          <div class="square-cover-wrap">
+            ${item.cover ? `<img src="${escapeHtml(item.cover)}" class="square-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
+            <div class="square-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>
+            </div>
+          </div>
+          <div class="square-card-info">
+            <div class="square-card-title">${escapeHtml(item.title)}</div>
+            <div class="square-card-author">${escapeHtml(subLine)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
 
   if (window._squareTabIds.indexOf(window._squareActiveTab) === -1) {
     window._squareActiveTab = window._squareTabIds[0] || 'recommend';
@@ -21441,14 +21734,14 @@ function renderPlaylistSquareContent() {
 
   container.innerHTML = visibleItems.map((item, idx) => {
     const author = getSquareAuthorName(item);
-    const subLine = item.songCount ? `${author}  ${item.songCount} 首` : author;
+    const subLine = item.songCount ? `${author}  ${item.songCount}首` : author;
 
     return `
       <div class="square-card ripple-btn" onclick="handleSquareCardClick(${idx})">
         <div class="square-cover-wrap">
           ${item.cover ? `<img src="${item.cover}" class="square-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
           <div class="square-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>
           </div>
         </div>
         <div class="square-card-info">
@@ -21477,10 +21770,15 @@ function handleSquarePlayClick(idx) {
 /* ================== 光碟与歌单交互 ================== */
 function getAlbumCover(alb) {
   if (!alb) return '';
-  if (alb.customCover) return alb.customCover;
-  if (alb.songs && alb.songs.length > 0) {
-    const songWithCover = alb.songs.find(s => s && s.cover && typeof s.cover === 'string' && s.cover.startsWith('http'));
-    if (songWithCover) return songWithCover.cover;
+  if (alb.customCover && /^(https?:|data:image\/)/i.test(String(alb.customCover))) return String(alb.customCover);
+  if (alb.cover && /^(https?:|data:image\/)/i.test(String(alb.cover))) return String(alb.cover);
+  if (Array.isArray(alb.songs) && alb.songs.length > 0) {
+    for (let i = alb.songs.length - 1; i >= 0; i--) {
+      const s = alb.songs[i];
+      if (s && s.cover && /^(https?:|data:image\/)/i.test(String(s.cover))) {
+        return String(s.cover);
+      }
+    }
   }
   return '';
 }
@@ -21636,7 +21934,7 @@ function renderVinylDiscs() {
     const pillIcons = {
       daily: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
       radar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
-      heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+      heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
       night: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
     };
 
@@ -22245,6 +22543,17 @@ function executeBatchRemoveFromPlaylist() {
         toast(`已从曲库删除 ${count} 首歌曲`);
       } else {
         alb.songs = alb.songs.filter((s, idx) => !toRemoveIndices.has(idx));
+        if (alb.id === 'alb_fav') {
+          toRemoveSongs.forEach(rem => {
+            ALL_LIBRARY_SONGS.forEach(ls => {
+              if (!ls || !rem) return;
+              const same = (ls.id && rem.id && ls.id === rem.id)
+                || (typeof isSameSongIdentifier === 'function' && isSameSongIdentifier(ls, rem))
+                || (ls.title === rem.title && (ls.artist || '') === (rem.artist || ''));
+              if (same) ls.isFav = false;
+            });
+          });
+        }
         persistData();
         toast(`已移出 ${count} 首歌曲`);
       }
@@ -22252,6 +22561,11 @@ function executeBatchRemoveFromPlaylist() {
       exitHomeMultiSelectMode();
       renderSongList();
       renderDrawerList();
+      if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+      const detailEl = document.getElementById('viewPlaylistDetail');
+      if (detailEl && detailEl.classList.contains('active')) {
+        openPlaylistDetail(activeRadioIndex);
+      }
       updateUI();
     }
   });
@@ -22272,19 +22586,13 @@ function renderPlaylistDetailSongsOnly() {
 
   if (!alb.songs || alb.songs.length === 0) {
     pSongsBox.classList.add('is-empty');
+    const emptyCenterHtml = (typeof renderEmptyStateHtml === 'function')
+      ? renderEmptyStateHtml('暂无内容', { compact: true })
+      : '<div class="playlist-empty-text">暂无内容</div>';
     if (alb.id === 'alb_local') {
       pSongsBox.innerHTML = `
         <div class="playlist-empty-state">
-          <div class="playlist-empty-center">
-            <div class="playlist-empty-icon">
-              <svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18V5l12-2v13"/>
-                <circle cx="6" cy="18" r="3"/>
-                <circle cx="18" cy="16" r="3"/>
-              </svg>
-            </div>
-            <div class="playlist-empty-text">暂无内容</div>
-          </div>
+          <div class="playlist-empty-center">${emptyCenterHtml}</div>
           <div class="playlist-empty-bottom">
             <button type="button" class="playlist-empty-primary-btn ripple-btn" onclick="scanDeviceLocalMusic()">扫描本地音乐</button>
             <button type="button" class="playlist-empty-sub-btn" onclick="triggerFileImport()">手动选择音频文件</button>
@@ -22294,16 +22602,7 @@ function renderPlaylistDetailSongsOnly() {
     } else {
       pSongsBox.innerHTML = `
         <div class="playlist-empty-state">
-          <div class="playlist-empty-center">
-            <div class="playlist-empty-icon">
-              <svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18V5l12-2v13"/>
-                <circle cx="6" cy="18" r="3"/>
-                <circle cx="18" cy="16" r="3"/>
-              </svg>
-            </div>
-            <div class="playlist-empty-text">暂无内容</div>
-          </div>
+          <div class="playlist-empty-center">${emptyCenterHtml}</div>
           <div class="playlist-empty-bottom">
             <button type="button" class="playlist-empty-primary-btn ripple-btn" onclick="openSearchView()">添加歌曲</button>
           </div>
@@ -22413,14 +22712,15 @@ function syncPlaylistHeroCounts(alb) {
 function syncPlaylistHeroCollectBtn() {
   const btn = document.getElementById('heroCollectPlaylistBtn');
   if (!btn) return;
+  if (typeof cancelHeartLikeAnim === 'function') cancelHeartLikeAnim(btn);
   const alb = VINYL_ALBUMS[activeRadioIndex];
   const isOnline = !!(alb && alb.isOnlineNetease);
-  btn.style.display = isOnline ? 'inline-flex' : 'none';
-  if (isOnline) {
-    const collected = alb.isCollected === true;
-    btn.classList.toggle('is-collected', collected);
-    btn.title = collected ? '取消收藏歌单' : '收藏歌单';
-  }
+  btn.style.display = 'inline-flex';
+  const collected = isOnline ? (alb.isCollected === true) : !!(alb && alb.isSelfCollected);
+  btn.classList.toggle('is-collected', collected);
+  btn.title = collected ? '取消收藏歌单' : '收藏歌单';
+  const svg = btn.querySelector('svg');
+  if (svg) svg.setAttribute('fill', collected ? 'currentColor' : 'none');
   syncPlaylistHeroCounts(alb);
 }
 
@@ -22435,8 +22735,21 @@ function handlePlaylistCommentAction() {
 
 function toggleCollectCurrentPlaylist() {
   const alb = VINYL_ALBUMS[activeRadioIndex];
-  if (!alb || !alb.isOnlineNetease) {
-    toast('该歌单已在我的乐库中');
+  if (!alb) return;
+  const btn = document.getElementById('heroCollectPlaylistBtn');
+  if (!alb.isOnlineNetease) {
+    alb.isSelfCollected = !alb.isSelfCollected;
+    alb.subscribedCount = Math.max(0, (Number(alb.subscribedCount) || 0) + (alb.isSelfCollected ? 1 : -1));
+    syncPlaylistHeroCollectBtn();
+    if (btn) {
+      if (alb.isSelfCollected && typeof triggerHeartLikeAnim === 'function') {
+        triggerHeartLikeAnim(btn, { small: true });
+      } else if (!alb.isSelfCollected && typeof cancelHeartLikeAnim === 'function') {
+        cancelHeartLikeAnim(btn);
+      }
+    }
+    persistData();
+    toast(alb.isSelfCollected ? `已收藏歌单「${alb.title}」` : `已取消收藏「${alb.title}」`);
     return;
   }
   alb.isCollected = !(alb.isCollected === true);
@@ -22446,8 +22759,17 @@ function toggleCollectCurrentPlaylist() {
   }
   persistData();
   syncPlaylistHeroCollectBtn();
+  if (btn) {
+    if (alb.isCollected && typeof triggerHeartLikeAnim === 'function') {
+      triggerHeartLikeAnim(btn, { small: true });
+    } else if (!alb.isCollected && typeof cancelHeartLikeAnim === 'function') {
+      cancelHeartLikeAnim(btn);
+    }
+  }
   if (typeof renderLibraryAlbumPills === 'function') renderLibraryAlbumPills();
   if (typeof renderSongList === 'function') renderSongList();
+  if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+  if (typeof renderMinePage === 'function') renderMinePage();
   toast(alb.isCollected ? `已收藏歌单「${alb.title}」` : `已取消收藏「${alb.title}」`);
 }
 
@@ -22613,7 +22935,7 @@ function openPlaylistDetail(idx) {
     if (isRose) {
       artBox.innerHTML = '<svg class="cover-rose-icon" viewBox="0 0 512 512"><path d="' + ROSE_SVG_PATH + '"/></svg>';
     } else {
-      artBox.innerHTML = '<svg class="cover-note-icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+      artBox.innerHTML = '<svg class="cover-note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>';
     }
   }
 
@@ -23487,6 +23809,94 @@ function clearLocalSongs() {
   });
 }
 
+function openPlaylistCoverSheet() {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  const modal = document.getElementById('playlistCoverSheetModal');
+  if (!modal || !alb) return;
+  const hasCustomCover = !!(
+    (alb.customCover && /^(https?:|data:image\/)/i.test(String(alb.customCover))) ||
+    (alb.cover && /^(https?:|data:image\/)/i.test(String(alb.cover)))
+  );
+  const uploadLabel = document.getElementById('playlistCoverUploadLabel');
+  if (uploadLabel) uploadLabel.textContent = hasCustomCover ? '更换封面' : '设置封面';
+  modal.classList.add('active');
+}
+
+function closePlaylistCoverSheet(e) {
+  const modal = document.getElementById('playlistCoverSheetModal');
+  if (!modal) return;
+  if (e && e.target !== modal && !e.target.closest('.add-sheet-close-btn')) return;
+  modal.classList.remove('active');
+}
+
+function handlePlaylistCoverClick(e) {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  const isSelfCreated = !!(alb && alb.id !== 'alb_fav' && alb.id !== 'alb_local' && alb.id !== 'alb_all' && !alb.isOnlineNetease);
+  if (!isSelfCreated) {
+    playCuratedPlaylist();
+    return;
+  }
+  if (e) e.stopPropagation();
+  closePlaylistMenu();
+  openPlaylistCoverSheet();
+}
+
+function refreshCurrentPlaylistCoverDisplay() {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  if (!alb) return;
+  const artBox = document.getElementById('heroArtBox');
+  const backdropEl = document.getElementById('playlistHeroBgBackdrop');
+  const albumCover = getAlbumCover(alb);
+  if (typeof applyPlaylistCoverTheme === 'function') applyPlaylistCoverTheme(albumCover);
+  if (backdropEl) {
+    if (albumCover) {
+      backdropEl.style.backgroundImage = `url("${albumCover}")`;
+      backdropEl.classList.add('has-cover');
+    } else {
+      backdropEl.style.backgroundImage = '';
+      backdropEl.classList.remove('has-cover');
+    }
+  }
+  if (artBox) {
+    if (albumCover) {
+      artBox.style.backgroundImage = `url("${albumCover}")`;
+      artBox.style.backgroundSize = 'cover';
+      artBox.style.backgroundPosition = 'center';
+      artBox.innerHTML = '';
+    } else {
+      artBox.style.backgroundImage = '';
+      const isRose = alb.hasRose || alb.id === 'alb_fav';
+      if (isRose) {
+        artBox.innerHTML = '<svg class="cover-rose-icon" viewBox="0 0 512 512"><path d="' + ROSE_SVG_PATH + '"/></svg>';
+      } else {
+        artBox.innerHTML = '<svg class="cover-note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>';
+      }
+    }
+  }
+  if (typeof renderVinylDiscs === 'function') renderVinylDiscs();
+  if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+  if (typeof renderMinePage === 'function') renderMinePage();
+}
+
+function resetCurrentPlaylistCover() {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  const isSelfCreated = !!(alb && alb.id !== 'alb_fav' && alb.id !== 'alb_local' && alb.id !== 'alb_all' && !alb.isOnlineNetease);
+  if (!isSelfCreated) return;
+  const hadCustom = !!(
+    (alb.customCover && String(alb.customCover).trim()) ||
+    (alb.cover && String(alb.cover).trim())
+  );
+  if (!hadCustom) {
+    toast('当前已是默认封面');
+    return;
+  }
+  alb.customCover = '';
+  alb.cover = '';
+  persistData();
+  refreshCurrentPlaylistCoverDisplay();
+  toast('已恢复默认封面');
+}
+
 function togglePlaylistMenu(e) {
   if (e) e.stopPropagation();
   renderPlaylistCornerMenu();
@@ -23508,37 +23918,76 @@ function closePlaylistMenu() {
 }
 
 /* 独立歌单编辑逻辑（移植自歌单.html） */
-let tempEditCoverUrl = '';
-
 function handleEditPlaylistMenu() {
   closePlaylistMenu();
   openEditPlaylistPage();
 }
 
-function openEditPlaylistPage() {
-  const alb = VINYL_ALBUMS[activeRadioIndex];
-  document.getElementById('editTitleInput').value = alb.title;
-  document.getElementById('editDescInput').value = alb.desc || '';
-  tempEditCoverUrl = alb.customCover || '';
+let editPlaylistInitialSnap = { title: '', desc: '', visibility: 'public' };
 
-  const thumb = document.getElementById('editCoverThumbnail');
-  if (tempEditCoverUrl) {
-    thumb.style.backgroundImage = `url('${tempEditCoverUrl}')`;
-    thumb.innerHTML = '';
-  } else {
-    thumb.style.backgroundImage = '';
-    if (alb.hasRose) {
-      thumb.innerHTML = `<svg viewBox="0 0 512 512" style="width:20px;height:20px;fill:var(--brand-red);margin:auto;"><path d="${ROSE_SVG_PATH}"/></svg>`;
-    } else {
-      thumb.innerHTML = `<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;margin:auto;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
-    }
-  }
-
-  document.getElementById('viewEditPlaylist').classList.add('active');
+function setEditPlaylistActiveField(el) {
+  const modal = document.getElementById('viewEditPlaylist');
+  if (!modal) return;
+  modal.querySelectorAll('.is-active-field').forEach(node => node.classList.remove('is-active-field'));
+  if (el) el.classList.add('is-active-field');
 }
 
-function closeEditPlaylistPage() {
-  document.getElementById('viewEditPlaylist').classList.remove('active');
+function toggleEditPlaylistSheetExpand() {
+  const card = document.getElementById('editPlaylistSheetCard');
+  if (card) card.classList.toggle('is-expanded');
+}
+
+function updateEditPlaylistBtnState() {
+  const titleEl = document.getElementById('editTitleInput');
+  const descEl = document.getElementById('editDescInput');
+  const visEl = document.getElementById('editPlaylistVisibilitySelect');
+  const btn = document.getElementById('editPlaylistSubmitBtn');
+  if (!btn) return;
+  const curTitle = (titleEl && titleEl.value.trim()) || '';
+  const curDesc = (descEl && descEl.value.trim()) || '';
+  const curVis = (visEl && visEl.value) || 'public';
+  const isChanged = curTitle !== editPlaylistInitialSnap.title
+    || curDesc !== editPlaylistInitialSnap.desc
+    || curVis !== editPlaylistInitialSnap.visibility;
+  btn.classList.toggle('modified', !!(curTitle && isChanged));
+}
+
+function openEditPlaylistPage() {
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  if (!alb) return;
+  const card = document.getElementById('editPlaylistSheetCard');
+  if (card) card.classList.remove('is-expanded');
+
+  const titleEl = document.getElementById('editTitleInput');
+  const descEl = document.getElementById('editDescInput');
+  const visEl = document.getElementById('editPlaylistVisibilitySelect');
+  const initTitle = alb.title || '';
+  const initDesc = alb.desc || '';
+  const initVis = alb.isPrivate ? 'private' : 'public';
+
+  editPlaylistInitialSnap = {
+    title: initTitle.trim(),
+    desc: initDesc.trim(),
+    visibility: initVis
+  };
+
+  if (titleEl) titleEl.value = initTitle;
+  if (descEl) descEl.value = initDesc;
+  if (visEl) visEl.value = initVis;
+  setEditPlaylistActiveField(titleEl);
+  updateEditPlaylistBtnState();
+
+  const modal = document.getElementById('viewEditPlaylist');
+  if (modal) modal.classList.add('active');
+}
+
+function closeEditPlaylistPage(e) {
+  const modal = document.getElementById('viewEditPlaylist');
+  if (!modal) return;
+  if (e && e.target !== modal && !e.target.closest('.sheet-close-x')) return;
+  const card = document.getElementById('editPlaylistSheetCard');
+  if (card) card.classList.remove('is-expanded');
+  modal.classList.remove('active');
 }
 
 function compressImageFile(file, maxWidth = 360, maxHeight = 360, quality = 0.82) {
@@ -23589,24 +24038,26 @@ function triggerCoverImageUpload() {
 async function handleCoverImageUpload(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
+  const alb = VINYL_ALBUMS[activeRadioIndex];
+  const isSelfCreated = !!(alb && alb.id !== 'alb_fav' && alb.id !== 'alb_local' && alb.id !== 'alb_all' && !alb.isOnlineNetease);
+  if (!isSelfCreated) return;
   toast('正在压缩处理封面...');
   const compressedUrl = await compressImageFile(file, 360, 360, 0.82);
   if (!compressedUrl) {
     toast('图片读取失败，请重试');
     return;
   }
-  tempEditCoverUrl = compressedUrl;
-  const thumb = document.getElementById('editCoverThumbnail');
-  if (thumb) {
-    thumb.style.backgroundImage = `url('${tempEditCoverUrl}')`;
-    thumb.innerHTML = '';
-  }
-  toast('封面已更新，点击右上角保存生效');
+  alb.customCover = compressedUrl;
+  persistData();
+  refreshCurrentPlaylistCoverDisplay();
+  toast('歌单封面已更新');
 }
 
 function saveEditedPlaylist() {
   const title = document.getElementById('editTitleInput').value.trim();
   const desc = document.getElementById('editDescInput').value.trim();
+  const visSelect = document.getElementById('editPlaylistVisibilitySelect');
+  const isPrivate = !!(visSelect && visSelect.value === 'private');
 
   if (!title) {
     toast('歌单名称不能为空');
@@ -23617,11 +24068,9 @@ function saveEditedPlaylist() {
   if (!alb) return;
   alb.title = title;
   alb.desc = desc;
+  alb.isPrivate = isPrivate;
   // 将简介同步为副标题（在听歌页卡片中替换原本硬编码的“自建私享”）
   alb.sub = desc || (alb.id === 'alb_fav' ? '心选好歌 - 点击进入' : (alb.id === 'alb_local' ? '离线曲库 - 随心畅听' : (alb.id === 'alb_all' ? '包含所有听过的歌' : '自建私享 - 触碰进入')));
-  if (tempEditCoverUrl) {
-    alb.customCover = tempEditCoverUrl;
-  }
 
   document.getElementById('heroTitle').textContent = alb.title;
   const descEl = document.getElementById('heroDesc');
@@ -23644,12 +24093,6 @@ function saveEditedPlaylist() {
     }
   }
 
-  const box = document.getElementById('heroArtBox');
-  if (alb.customCover) {
-    box.style.backgroundImage = `url('${alb.customCover}')`;
-    box.innerHTML = ``;
-  }
-
   // 同步更新听歌主页卡片标题与副标题
   const cardTitle = document.getElementById('dynamicCardTitle');
   const cardSub = document.getElementById('dynamicCardSub');
@@ -23658,6 +24101,8 @@ function saveEditedPlaylist() {
 
   renderLibraryAlbumPills();
   renderVinylDiscs();
+  if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+  if (typeof renderMinePage === 'function') renderMinePage();
   persistData();
   closeEditPlaylistPage();
   toast('保存成功');
@@ -24309,7 +24754,7 @@ function renderMinePlaylists() {
   rows.push(`
     <div class="mine-list-row ripple-btn" onclick="${favIdx !== -1 ? `openPlaylistDetail(${favIdx})` : 'playMineFavoriteSongs()'}">
       <div class="mine-row-thumb mine-row-thumb-fav">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
       </div>
       <div class="mine-row-info">
         <div class="mine-row-title">我喜欢的</div>
@@ -24435,7 +24880,7 @@ function renderMineRecommendations() {
           <div class="mine-row-sub">${escapeHtml(artistText)}</div>
         </div>
         <button type="button" class="mine-row-play-btn ripple-btn" onclick="event.stopPropagation(); playMineSongFromList('recommend', ${idx})" title="立即播放">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
         </button>
       </div>
     `;
@@ -24497,7 +24942,7 @@ function renderMineDownloads() {
           <div class="mine-row-sub">${escapeHtml(s.artist || '未知歌手')} - ${entry.tag}</div>
         </div>
         <button type="button" class="mine-row-play-btn ripple-btn" onclick="event.stopPropagation(); playMineSongFromList('downloads', ${idx})" title="播放">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
         </button>
       </div>
     `;
@@ -24939,7 +25384,7 @@ function renderMineSpaceContent() {
   const favCoverEl = document.getElementById('mineFavCardCover');
   if (favCoverEl) {
     const favCover = getMineFirstCoverUrl(favSongs);
-    const heartSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+    const heartSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
     favCoverEl.innerHTML = favCover
       ? `<img src="${escapeHtml(favCover)}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><span class="mine-feature-cover-fallback" style="display:none;">${heartSvg}</span>`
       : heartSvg;
@@ -24975,7 +25420,7 @@ function renderMineSpaceContent() {
 
   const gridEl = document.getElementById('minePlaylistGrid');
   if (gridEl) {
-    const noteFallbackSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    const noteFallbackSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>';
     if (userPlaylists.length === 0) {
       const plusSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
       gridEl.innerHTML = `
@@ -24992,9 +25437,7 @@ function renderMineSpaceContent() {
     } else {
       gridEl.innerHTML = userPlaylists.map(({ alb, idx }) => {
         const songs = Array.isArray(alb.songs) ? alb.songs : [];
-        const cover = (alb.cover && /^(https?:|data:image\/)/i.test(String(alb.cover)))
-          ? String(alb.cover)
-          : getMineFirstCoverUrl(songs);
+        const cover = getAlbumCover(alb);
         const title = alb.title || '未命名歌单';
         const tagText = alb.isCollected ? `收藏歌单 ${songs.length}首` : `${songs.length}首`;
         return `
@@ -26993,25 +27436,6 @@ function openPlayingSongMenu(e) {
   openSongMenuForSong(s, e, 'drawer');
 }
 
-function triggerSheetAction(action) {
-  const s = currentActionSong;
-  closeSongMenu();
-  if (!s) return;
-
-  if (action === 'delete') {
-    if (window._isDrawerMenu) {
-      const qIdx = currentPlaybackQueue.findIndex(item => item.id === s.id);
-      if (qIdx !== -1) {
-        currentPlaybackQueue.splice(qIdx, 1);
-        if (currentIndex >= currentPlaybackQueue.length) {
-          currentIndex = Math.max(0, currentPlaybackQueue.length - 1);
-        }
-        renderDrawerList();
-        toast(`已从队列移除《${s.title}》`);
-      }
-      return;
-    }
-
 function removeSongFromQueueByIndex(idx, e) {
   if (e && e.stopPropagation) e.stopPropagation();
   if (idx < 0 || idx >= currentPlaybackQueue.length) return;
@@ -27042,6 +27466,25 @@ function removeSongFromQueueByIndex(idx, e) {
 }
 window.removeSongFromQueueByIndex = removeSongFromQueueByIndex;
 
+function triggerSheetAction(action) {
+  const s = currentActionSong;
+  closeSongMenu();
+  if (!s) return;
+
+  if (action === 'delete') {
+    if (window._isDrawerMenu) {
+      const qIdx = currentPlaybackQueue.findIndex(item => item.id === s.id);
+      if (qIdx !== -1) {
+        currentPlaybackQueue.splice(qIdx, 1);
+        if (currentIndex >= currentPlaybackQueue.length) {
+          currentIndex = Math.max(0, currentPlaybackQueue.length - 1);
+        }
+        renderDrawerList();
+        toast(`已从队列移除《${s.title}》`);
+      }
+      return;
+    }
+
     if (window._isRecommendExternalMenu) {
       toast('该曲目尚未存入本地曲库，无需删除');
       return;
@@ -27054,6 +27497,8 @@ window.removeSongFromQueueByIndex = removeSongFromQueueByIndex;
 
     const currentAlb = VINYL_ALBUMS[activeRadioIndex];
     const isSpecificSubAlbum = (activeRadioIndex > 0 && currentAlb && currentAlb.id !== 'alb_all');
+    const capturedAlbumId = isSpecificSubAlbum ? currentAlb.id : null;
+    const capturedMenuIdx = (typeof activeMenuIdx === 'number') ? activeMenuIdx : -1;
 
     const descText = isSpecificSubAlbum
       ? `确定要将《${s.title}》从「${currentAlb.title}」歌单中移出吗？（全部歌曲中仍将保留）`
@@ -27065,7 +27510,7 @@ window.removeSongFromQueueByIndex = removeSongFromQueueByIndex;
       confirmText: isSpecificSubAlbum ? '移出' : '删除',
       isDanger: true,
       onConfirm: () => {
-        deleteSong(s.id, isSpecificSubAlbum ? currentAlb.id : null);
+        deleteSong(s.id, capturedAlbumId, capturedMenuIdx, s);
       }
     });
     return;
@@ -27345,8 +27790,12 @@ function openPlaylistImportDialog() {
   const card = document.getElementById('playlistImportSheetCard');
   if (card) card.classList.remove('is-expanded');
   const nameInput = document.getElementById('importPlaylistNameInput');
+  const descInput = document.getElementById('importPlaylistDescInput');
+  const visibilitySelect = document.getElementById('importPlaylistVisibilitySelect');
   const textInput = document.getElementById('importPlaylistTextInput');
   if (nameInput) nameInput.value = '';
+  if (descInput) descInput.value = '';
+  if (visibilitySelect) visibilitySelect.value = 'public';
   if (textInput) textInput.value = '';
   setPlaylistImportActiveField(nameInput);
   updatePlaylistImportBtnState();
@@ -27379,8 +27828,12 @@ function updatePlaylistImportBtnState() {
 
 function executeTextPlaylistImport() {
   const nameInput = document.getElementById('importPlaylistNameInput');
+  const descInput = document.getElementById('importPlaylistDescInput');
+  const visibilitySelect = document.getElementById('importPlaylistVisibilitySelect');
   const textInput = document.getElementById('importPlaylistTextInput');
-  const playlistName = (nameInput && nameInput.value.trim()) || `酷狗导入歌单 (${new Date().getMonth() + 1}月${new Date().getDate()}日)`;
+  const playlistName = (nameInput && nameInput.value.trim()) || `外部导入歌单 (${new Date().getMonth() + 1}月${new Date().getDate()}日)`;
+  const playlistDesc = (descInput && descInput.value.trim()) || '';
+  const isPrivate = !!(visibilitySelect && visibilitySelect.value === 'private');
   const rawText = (textInput && textInput.value.trim()) || '';
 
   if (!rawText) {
@@ -27465,8 +27918,10 @@ function executeTextPlaylistImport() {
   const newAlbum = {
     id: 'alb_import_' + Date.now(),
     title: playlistName,
-    author: '酷狗/外部导入',
-    sub: `${songs.length} 首好歌 - 点击进入`,
+    author: '外部导入',
+    desc: playlistDesc,
+    isPrivate: isPrivate,
+    sub: playlistDesc || `${songs.length}首好歌 - 点击进入`,
     hasRose: false,
     songs: songs
   };
@@ -27484,6 +27939,7 @@ function executeTextPlaylistImport() {
   renderVinylDiscs();
   renderSongList();
   renderDrawerList();
+  if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
 
   const newIndex = VINYL_ALBUMS.length - 1;
   scrollVinylToAlbum(newIndex, true);
@@ -28470,28 +28926,47 @@ function legacyCopy(text, title) {
   document.body.removeChild(ta);
 }
 
-function deleteSong(songId, albumId = null) {
+function isMatchingSongForDelete(item, songId, songObj) {
+  if (!item) return false;
+  if (songObj && item === songObj) return true;
+  if (songId !== undefined && songId !== null && songId !== '' && item.id === songId) return true;
+  if (songObj && typeof isSameSongIdentifier === 'function' && isSameSongIdentifier(item, songObj)) return true;
+  if (songObj && songObj.title && item.title === songObj.title && (item.artist || '') === (songObj.artist || '')) return true;
+  return false;
+}
+
+function deleteSong(songId, albumId = null, songIdx = -1, songObj = null) {
   if (albumId && albumId !== 'alb_all') {
     // 仅从指定歌单中移出
-    const targetAlb = VINYL_ALBUMS.find(a => a.id === albumId);
-    if (targetAlb) {
-      targetAlb.songs = targetAlb.songs.filter(s => s.id !== songId);
+    const targetAlb = VINYL_ALBUMS.find(a => a && a.id === albumId);
+    if (targetAlb && Array.isArray(targetAlb.songs)) {
+      const beforeLen = targetAlb.songs.length;
+      targetAlb.songs = targetAlb.songs.filter((s, idx) => {
+        if (songIdx >= 0 && idx === songIdx && (!songObj || isMatchingSongForDelete(s, songId, songObj))) return false;
+        return !isMatchingSongForDelete(s, songId, songObj);
+      });
+      if (targetAlb.songs.length === beforeLen && songIdx >= 0 && songIdx < targetAlb.songs.length) {
+        targetAlb.songs.splice(songIdx, 1);
+      }
     }
     if (albumId === 'alb_fav') {
-      const songInLib = ALL_LIBRARY_SONGS.find(s => s.id === songId);
-      if (songInLib) songInLib.isFav = false;
+      ALL_LIBRARY_SONGS.forEach(s => {
+        if (isMatchingSongForDelete(s, songId, songObj)) s.isFav = false;
+      });
     }
   } else {
     // 从主曲库彻底移除
-    ALL_LIBRARY_SONGS = ALL_LIBRARY_SONGS.filter(s => s.id !== songId);
+    ALL_LIBRARY_SONGS = ALL_LIBRARY_SONGS.filter(s => !isMatchingSongForDelete(s, songId, songObj));
     VINYL_ALBUMS.forEach(alb => {
-      alb.songs = alb.songs.filter(s => s.id !== songId);
+      if (alb && Array.isArray(alb.songs)) {
+        alb.songs = alb.songs.filter(s => !isMatchingSongForDelete(s, songId, songObj));
+      }
     });
   }
 
   // 播放队列处理
-  const qIdx = currentPlaybackQueue.findIndex(s => s.id === songId);
-  if (qIdx !== -1) {
+  const qIdx = currentPlaybackQueue.findIndex(s => isMatchingSongForDelete(s, songId, songObj));
+  if (qIdx !== -1 && (!albumId || albumId === 'alb_all')) {
     if (qIdx === currentIndex) {
       if (currentPlaybackQueue.length <= 1) {
         audioPlayer.pause();
@@ -28513,7 +28988,9 @@ function deleteSong(songId, albumId = null) {
   persistData();
   renderSongList();
   renderDrawerList();
-  if (document.getElementById('viewPlaylistDetail').classList.contains('active')) {
+  if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+  const detailEl = document.getElementById('viewPlaylistDetail');
+  if (detailEl && detailEl.classList.contains('active')) {
     openPlaylistDetail(activeRadioIndex);
   }
   updateUI();
@@ -29560,6 +30037,7 @@ function handleSystemBack() {
   const backupModal = document.getElementById('libraryBackupModal');
   const chooseModal = document.getElementById('choosePlaylistModal');
   const menu = document.getElementById('songMenuOverlay');
+  const playlistCoverSheet = document.getElementById('playlistCoverSheetModal');
   const playlistMenu = document.getElementById('playlistCornerMenu');
   const drawer = document.getElementById('playlistDrawer');
   const fullP = document.getElementById('viewPlayerFull');
@@ -29602,6 +30080,7 @@ function handleSystemBack() {
   }
   else if (chooseModal && chooseModal.classList.contains('active')) chooseModal.classList.remove('active');
   else if (menu && menu.classList.contains('active')) closeSongMenu();
+  else if (playlistCoverSheet && playlistCoverSheet.classList.contains('active')) closePlaylistCoverSheet();
   else if (playlistMenu && playlistMenu.classList.contains('active')) closePlaylistMenu();
   else if (drawer && drawer.classList.contains('open')) closePlaylistDrawer();
   else if (fullP && fullP.classList.contains('active')) handleHeaderBackClick();

@@ -141,12 +141,14 @@ const LIBRARY_SWITCH_ITEMS = [
 ];
 
 function closeAllPageMenus() {
-  ['squareFilterMenu', 'librarySwitchMenu', 'libraryMoreMenu', 'mineSwitchMenu'].forEach(function (id) {
+  ['squareModeMenu', 'squareFilterMenu', 'librarySwitchMenu', 'libraryMoreMenu', 'mineSwitchMenu'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) el.classList.remove('open');
   });
   const switchTrigger = document.getElementById('librarySwitchTrigger');
   if (switchTrigger) switchTrigger.classList.remove('open');
+  const squareTrigger = document.getElementById('squareModeSwitchTrigger');
+  if (squareTrigger) squareTrigger.classList.remove('open');
 }
 
 function renderLibrarySwitchMenu() {
@@ -4009,10 +4011,53 @@ function getSquareAuthorName(item) {
   return '灵犀音乐';
 }
 
+const SQUARE_VIEW_MODES = [
+  { key: 'square', label: '精选歌单' },
+  { key: 'collected', label: '收藏歌单' },
+  { key: 'custom', label: '自建歌单' }
+];
+
 window._squareViewMode = 'square';
 
-function switchSquareViewMode() {
-  window._squareViewMode = 'square';
+function getSquareViewModeLabel(mode) {
+  const def = SQUARE_VIEW_MODES.find(function (m) { return m.key === mode; });
+  return def ? def.label : '精选歌单';
+}
+
+function renderSquareModeMenu() {
+  const menu = document.getElementById('squareModeMenu');
+  if (!menu) return;
+  const cur = window._squareViewMode || 'square';
+  menu.innerHTML = SQUARE_VIEW_MODES.map(function (m) {
+    const on = (cur === m.key);
+    return '<div class="square-nav-option ripple-btn' + (on ? ' active' : '') + '" onclick="switchSquareViewMode(\'' + m.key + '\', event)">' +
+      '<span class="square-nav-option-text">' + escapeHtml(m.label) + '</span>' +
+      '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+      '</div>';
+  }).join('');
+}
+
+function toggleSquareModeMenu(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('squareModeMenu');
+  if (!menu) return;
+  const willOpen = !menu.classList.contains('open');
+  closeAllPageMenus();
+  if (willOpen) {
+    renderSquareModeMenu();
+    menu.classList.add('open');
+    const trigger = document.getElementById('squareModeSwitchTrigger');
+    if (trigger) trigger.classList.add('open');
+  }
+}
+
+function switchSquareViewMode(mode, event) {
+  if (event) event.stopPropagation();
+  const valid = SQUARE_VIEW_MODES.some(function (m) { return m.key === mode; });
+  window._squareViewMode = valid ? mode : 'square';
+  closeAllPageMenus();
+  const scroller = document.querySelector('.square-grid-scroll');
+  if (scroller) scroller.scrollTop = 0;
   renderPlaylistSquareContent();
 }
 
@@ -4023,6 +4068,80 @@ function renderPlaylistSquare() {
 function renderPlaylistSquareContent() {
   const container = document.getElementById('squareGridContainer');
   if (!container) return;
+
+  const viewMode = window._squareViewMode || 'square';
+  const modeLabelEl = document.getElementById('squareModeSwitchLabel');
+  if (modeLabelEl) modeLabelEl.textContent = getSquareViewModeLabel(viewMode);
+  const actionsWrap = document.getElementById('squareHeaderActions');
+  if (actionsWrap) {
+    const showFilter = (viewMode === 'square');
+    actionsWrap.style.display = 'inline-flex';
+    actionsWrap.style.visibility = showFilter ? 'visible' : 'hidden';
+    actionsWrap.style.pointerEvents = showFilter ? 'auto' : 'none';
+  }
+
+  if (viewMode === 'collected' || viewMode === 'custom') {
+    const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
+    const list = [];
+    albums.forEach(function (alb, idx) {
+      if (!alb || alb.id === 'alb_all' || alb.id === 'alb_fav' || alb.id === 'alb_local') return;
+      const isCollected = !!alb.isOnlineNetease && alb.isCollected === true;
+      const isCustom = !alb.isOnlineNetease;
+      if ((viewMode === 'collected' && isCollected) || (viewMode === 'custom' && isCustom)) {
+        const songs = Array.isArray(alb.songs) ? alb.songs : [];
+        let cover = (typeof getAlbumCover === 'function') ? getAlbumCover(alb) : '';
+        if (!cover && alb.cover && /^(https?:|data:image\/)/i.test(String(alb.cover))) {
+          cover = String(alb.cover);
+        }
+        if (!cover) {
+          for (let i = songs.length - 1; i >= 0; i--) {
+            if (songs[i] && songs[i].cover && /^(https?:|data:image\/)/i.test(String(songs[i].cover))) {
+              cover = String(songs[i].cover);
+              break;
+            }
+          }
+        }
+        list.push({
+          title: alb.title || (viewMode === 'collected' ? '收藏歌单' : '未命名歌单'),
+          cover: cover,
+          songCount: songs.length,
+          author: alb.creator || alb.author || (viewMode === 'collected' ? '收藏歌单' : '自建歌单'),
+          action: function () {
+            if (typeof openPlaylistDetail === 'function') openPlaylistDetail(idx);
+          }
+        });
+      }
+    });
+
+    window._squareItemsCache = list;
+
+    if (list.length === 0) {
+      const emptyTip = viewMode === 'collected' ? '暂无收藏歌单' : '暂无自建歌单';
+      container.innerHTML = (typeof renderEmptyStateHtml === 'function')
+        ? renderEmptyStateHtml(emptyTip)
+        : `<div class="square-empty-state">${emptyTip}</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map((item, idx) => {
+      const subLine = `${item.songCount}首`;
+      return `
+        <div class="square-card ripple-btn" onclick="handleSquareCardClick(${idx})">
+          <div class="square-cover-wrap">
+            ${item.cover ? `<img src="${escapeHtml(item.cover)}" class="square-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
+            <div class="square-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>
+            </div>
+          </div>
+          <div class="square-card-info">
+            <div class="square-card-title">${escapeHtml(item.title)}</div>
+            <div class="square-card-author">${escapeHtml(subLine)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
 
   if (window._squareTabIds.indexOf(window._squareActiveTab) === -1) {
     window._squareActiveTab = window._squareTabIds[0] || 'recommend';
@@ -4064,14 +4183,14 @@ function renderPlaylistSquareContent() {
 
   container.innerHTML = visibleItems.map((item, idx) => {
     const author = getSquareAuthorName(item);
-    const subLine = item.songCount ? `${author}  ${item.songCount} 首` : author;
+    const subLine = item.songCount ? `${author}  ${item.songCount}首` : author;
 
     return `
       <div class="square-card ripple-btn" onclick="handleSquareCardClick(${idx})">
         <div class="square-cover-wrap">
           ${item.cover ? `<img src="${item.cover}" class="square-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
           <div class="square-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>
           </div>
         </div>
         <div class="square-card-info">
