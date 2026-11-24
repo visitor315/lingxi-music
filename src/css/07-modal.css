@@ -532,8 +532,21 @@ body.night .choose-sheet-confirm-btn {
   padding: 0 0 calc(48px + var(--safe-bottom, 16px)) !important;
 }
 #songMenuOverlay .add-sheet-header,
-#playlistCoverSheetModal .add-sheet-header {
+#playlistCoverSheetModal .add-sheet-header,
+#mineRecentSheetModal .add-sheet-header {
   padding: 16px 20px 6px !important;
+}
+#mineRecentSheetModal .song-action-sheet-card {
+  height: auto !important;
+  min-height: clamp(320px, 46vh, 420px) !important;
+  max-height: 76vh !important;
+  padding: 0 0 calc(28px + var(--safe-bottom, 16px)) !important;
+}
+#mineRecentSheetModal .add-clean-list {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding-bottom: 14px !important;
 }
 #songMenuOverlay .add-clean-list,
 #playlistCoverSheetModal .add-clean-list {

@@ -486,6 +486,7 @@ function handleSystemBack() {
   const chooseModal = document.getElementById('choosePlaylistModal');
   const menu = document.getElementById('songMenuOverlay');
   const playlistCoverSheet = document.getElementById('playlistCoverSheetModal');
+  const mineRecentSheet = document.getElementById('mineRecentSheetModal');
   const playlistMenu = document.getElementById('playlistCornerMenu');
   const drawer = document.getElementById('playlistDrawer');
   const fullP = document.getElementById('viewPlayerFull');
@@ -529,6 +530,7 @@ function handleSystemBack() {
   else if (chooseModal && chooseModal.classList.contains('active')) chooseModal.classList.remove('active');
   else if (menu && menu.classList.contains('active')) closeSongMenu();
   else if (playlistCoverSheet && playlistCoverSheet.classList.contains('active')) closePlaylistCoverSheet();
+  else if (mineRecentSheet && mineRecentSheet.classList.contains('active')) closeMineRecentSheet();
   else if (playlistMenu && playlistMenu.classList.contains('active')) closePlaylistMenu();
   else if (drawer && drawer.classList.contains('open')) closePlaylistDrawer();
   else if (fullP && fullP.classList.contains('active')) handleHeaderBackClick();
@@ -954,6 +956,9 @@ function switchBottomTab(tab, targetHomeTab) {
     : (tab === 'mine' ? 'settings' : 'discover');
   const tabChanged = normalizedTab !== _lastMainTabKey;
   _lastMainTabKey = normalizedTab;
+  if (normalizedTab === 'settings' && tabChanged && typeof playMineDialIntro === 'function') {
+    setTimeout(playMineDialIntro, 40);
+  }
 
   const exitDir = (normalizedTab === 'settings') ? 'to-left' : 'to-right';
   /* 歌单页顶栏右侧只保留筛选按钮 */

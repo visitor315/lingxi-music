@@ -3220,6 +3220,7 @@ function clearMinePlayHistory() {
   const histStatEl = document.getElementById('mineStatHistoryCount');
   if (histStatEl) histStatEl.textContent = '0';
   renderMineHistory();
+  if (typeof renderMineSpaceContent === 'function') renderMineSpaceContent();
   toast('已清空播放历史');
 }
 
@@ -3591,101 +3592,348 @@ function getMineFirstCoverUrl(songs) {
   return '';
 }
 
-function renderMineSpaceContent() {
-  const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
-  const favAlb = albums.find(a => a && a.id === 'alb_fav');
-  const allAlb = albums.find(a => a && a.id === 'alb_all');
-  const favSongs = (favAlb && Array.isArray(favAlb.songs)) ? favAlb.songs : [];
-  const allSongs = (allAlb && Array.isArray(allAlb.songs)) ? allAlb.songs : (Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS : []);
+let mineDialDaysCache = [];
+let mineDialActiveIdx = 6;
+let mineDialOrbAngle = 0;
+let mineDialSwipeBound = false;
+let mineDialNumRaf = null;
+const MINE_DIAL_C = 140;
+const MINE_DIAL_R = 96;
+const MINE_DIAL_LABEL_R = 128;
+const MINE_DIAL_STEP = 360 / 7;
+const MINE_DIAL_SPAN = MINE_DIAL_STEP - 10;
+
+function getMineDialCenterAngle(i) {
+  return -90 + (i - 6) * MINE_DIAL_STEP;
+}
+
+function mineDialPolar(r, deg) {
+  const rad = (deg * Math.PI) / 180;
+  return [MINE_DIAL_C + Math.cos(rad) * r, MINE_DIAL_C + Math.sin(rad) * r];
+}
+
+function mineDialArcPath(r, startDeg, endDeg) {
+  const [x1, y1] = mineDialPolar(r, startDeg);
+  const [x2, y2] = mineDialPolar(r, endDeg);
+  const large = (endDeg - startDeg) > 180 ? 1 : 0;
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+}
+
+function getMineSevenDayDialData() {
+  const dailyMap = getMineDailyListenMap();
   const hist = getMinePlayHistoryList();
-  const totalSec = getMineListenSeconds();
-  const totalPlays = hist.reduce((sum, item) => sum + (Math.max(1, Number(item && item.playCount) || 1)), 0);
+  const weekChars = ['日', '一', '二', '三', '四', '五', '六'];
+  const fullNames = ['周日聆听', '周一聆听', '周二聆听', '周三聆听', '周四聆听', '周五聆听', '周六聆听'];
+  const peakNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const now = new Date();
+  const days = [];
+  let maxMins = 0;
+  let weekTotalMins = 0;
 
-  // 1. 左卡：我喜欢的
-  const favCountEl = document.getElementById('mineFavCardCount');
-  if (favCountEl) favCountEl.textContent = `${favSongs.length}首`;
-  const favSubEl = document.getElementById('mineFavCardSub');
-  if (favSubEl) {
-    if (favSongs.length > 0 && favSongs[0] && favSongs[0].title) {
-      favSubEl.textContent = favSongs[0].title;
-    } else {
-      favSubEl.textContent = '私藏红心曲目';
-    }
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const dateKey = getLocalDateKey(d);
+    const sec = Math.max(0, Number(dailyMap[dateKey]) || 0);
+    const mins = sec > 0 ? Math.max(1, Math.round(sec / 60)) : 0;
+    weekTotalMins += mins;
+    if (mins > maxMins) maxMins = mins;
+    const dayTracks = hist.filter(item => item && item.lastPlayedAt && getLocalDateKey(new Date(item.lastPlayedAt)) === dateKey);
+    const topSong = dayTracks[0] || (i === 0 && hist[0] ? hist[0] : null);
+    days.push({
+      dateKey,
+      shortLabel: i === 0 ? '今' : weekChars[d.getDay()],
+      fullLabel: i === 0 ? '今日聆听' : fullNames[d.getDay()],
+      peakLabel: i === 0 ? '今天' : peakNames[d.getDay()],
+      mins,
+      topSong,
+      isToday: i === 0
+    });
   }
-  const favCoverEl = document.getElementById('mineFavCardCover');
-  if (favCoverEl) {
-    const favCover = getMineFirstCoverUrl(favSongs);
-    const heartSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
-    favCoverEl.innerHTML = favCover
-      ? `<img src="${escapeHtml(favCover)}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><span class="mine-feature-cover-fallback" style="display:none;">${heartSvg}</span>`
-      : heartSvg;
-  }
-
-  // 2. 右卡：听歌足迹
-  const durEl = document.getElementById('mineFootprintDuration');
-  if (durEl) durEl.textContent = formatMineDurationBrief(totalSec);
-  const footSubEl = document.getElementById('mineFootprintSub');
-  if (footSubEl) {
-    footSubEl.textContent = totalPlays > 0 ? `累计播放${totalPlays}次` : `曲库共${allSongs.length}首`;
-  }
-  const footCoverEl = document.getElementById('mineFootprintCardCover');
-  if (footCoverEl) {
-    const footCover = getMineFirstCoverUrl(hist) || getMineFirstCoverUrl(allSongs);
-    const noteSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
-    footCoverEl.innerHTML = footCover
-      ? `<img src="${escapeHtml(footCover)}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><span class="mine-feature-cover-fallback" style="display:none;">${noteSvg}</span>`
-      : noteSvg;
-  }
-
-  // 3. 我的歌单：2 列宣纸封面陈列（展示自建歌单与收藏歌单）
-  const userPlaylists = [];
-  albums.forEach((alb, idx) => {
-    if (!alb || alb.id === 'alb_all' || alb.id === 'alb_fav' || alb.id === 'alb_local') return;
-    userPlaylists.push({ alb, idx });
+  const cap = Math.max(30, maxMins);
+  days.forEach(item => {
+    item.ratio = item.mins > 0 ? Math.max(0.08, Math.min(1, item.mins / cap)) : 0;
   });
+  let peakIdx = -1;
+  days.forEach((item, idx) => { if (item.mins > 0 && (peakIdx === -1 || item.mins > days[peakIdx].mins)) peakIdx = idx; });
+  return { days, weekTotalMins, peakIdx };
+}
 
-  const totalBadgeEl = document.getElementById('minePlaylistsTotalBadge');
-  if (totalBadgeEl) {
-    totalBadgeEl.textContent = userPlaylists.length > 0 ? `${userPlaylists.length}` : '';
+function animateMineNumber(el, targetVal, duration, fromZero) {
+  if (!el) return;
+  const startVal = fromZero ? 0 : (parseInt(el.textContent, 10) || 0);
+  const endVal = Math.max(0, Math.round(Number(targetVal) || 0));
+  if (el._numRaf) cancelAnimationFrame(el._numRaf);
+  if (startVal === endVal) { el.textContent = String(endVal); return; }
+  const t0 = performance.now();
+  const dur = duration || 460;
+  const tick = (now) => {
+    const p = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = String(Math.round(startVal + (endVal - startVal) * eased));
+    el._numRaf = p < 1 ? requestAnimationFrame(tick) : null;
+  };
+  el._numRaf = requestAnimationFrame(tick);
+}
+
+function buildMineDialSegments() {
+  const g = document.getElementById('mineDialSegments');
+  const ticksG = document.getElementById('mineDialTicks');
+  const layer = document.getElementById('mineDialDaysLayer');
+  if (!g || !layer) return;
+  if (ticksG) {
+    const tickParts = [];
+    for (let t = 0; t < 28; t++) {
+      const deg = -90 + (t * 360) / 28;
+      const isMajor = (t % 4 === 0);
+      const [x1, y1] = mineDialPolar(109, deg);
+      const [x2, y2] = mineDialPolar(isMajor ? 103.5 : 106, deg);
+      tickParts.push(`<line class="mine-dial-tick${isMajor ? ' is-major' : ''}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`);
+    }
+    ticksG.innerHTML = tickParts.join('');
   }
+  const arcLen = (2 * Math.PI * MINE_DIAL_R * MINE_DIAL_SPAN) / 360;
+  g.innerHTML = mineDialDaysCache.map((d, i) => {
+    const c = getMineDialCenterAngle(i);
+    const path = mineDialArcPath(MINE_DIAL_R, c - MINE_DIAL_SPAN / 2, c + MINE_DIAL_SPAN / 2);
+    return `<path class="mine-dial-seg-track" d="${path}"/>` +
+      `<path class="mine-dial-seg-fill${d.mins === 0 ? ' is-zero' : ''}" data-i="${i}" d="${path}" style="stroke-dasharray:${arcLen.toFixed(2)};stroke-dashoffset:${arcLen.toFixed(2)};"/>` +
+      `<path class="mine-dial-seg-hit" d="${path}" onclick="selectMineDialDay(${i})"/>`;
+  }).join('');
+  layer.innerHTML = mineDialDaysCache.map((d, i) => {
+    const [x, y] = mineDialPolar(MINE_DIAL_LABEL_R, getMineDialCenterAngle(i));
+    return `<button type="button" class="mine-dial-day-btn" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--i:${i};" onclick="selectMineDialDay(${i})">${d.shortLabel}</button>`;
+  }).join('');
+}
 
-  const gridEl = document.getElementById('minePlaylistGrid');
-  if (gridEl) {
-    const noteFallbackSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>';
-    if (userPlaylists.length === 0) {
-      const plusSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-      gridEl.innerHTML = `
-        <div class="mine-playlist-card" onclick="openCreatePlaylistPrompt(event)">
-          <div class="mine-playlist-cover-wrap">
-            <div class="mine-playlist-cover-fallback">${plusSvg}</div>
-          </div>
-          <div class="mine-playlist-info">
-            <div class="mine-playlist-name">新建歌单</div>
-            <div class="mine-playlist-meta">珍藏你的专属曲目</div>
-          </div>
-        </div>
-      `;
+function applyMineDialFills(withStagger) {
+  const arcLen = (2 * Math.PI * MINE_DIAL_R * MINE_DIAL_SPAN) / 360;
+  document.querySelectorAll('#mineDialSegments .mine-dial-seg-fill').forEach(el => {
+    const i = Number(el.getAttribute('data-i'));
+    const d = mineDialDaysCache[i];
+    if (!d) return;
+    el.style.transition = withStagger
+      ? `stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1) ${(i * 70 + 80)}ms, stroke 0.35s ease, opacity 0.35s ease`
+      : 'stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease, opacity 0.35s ease';
+    el.style.strokeDashoffset = (arcLen * (1 - d.ratio)).toFixed(2);
+  });
+}
+
+function bindMineDialSwipe() {
+  if (mineDialSwipeBound) return;
+  const wrap = document.getElementById('mineDialWrap');
+  if (!wrap) return;
+  mineDialSwipeBound = true;
+  let startX = null;
+  wrap.addEventListener('pointerdown', (e) => { startX = e.clientX; });
+  wrap.addEventListener('pointerup', (e) => {
+    if (startX === null) return;
+    const dx = e.clientX - startX;
+    startX = null;
+    if (Math.abs(dx) < 30) return;
+    selectMineDialDay(dx < 0 ? Math.min(6, mineDialActiveIdx + 1) : Math.max(0, mineDialActiveIdx - 1));
+  });
+}
+
+function updateMineDialCenter(item, animateText) {
+  const center = document.getElementById('mineDialCenter');
+  const dayLbl = document.getElementById('mineDialDayLabel');
+  const songEl = document.getElementById('mineDialTopSong');
+  if (dayLbl) dayLbl.textContent = item.fullLabel;
+  if (songEl) {
+    if (item.topSong && item.topSong.title) {
+      const artist = String(item.topSong.artist || '').replace(/\s*[\/·]\s*/g, ' ').trim();
+      songEl.textContent = artist ? `${item.topSong.title} - ${artist}` : item.topSong.title;
+      songEl.classList.remove('is-empty');
     } else {
-      gridEl.innerHTML = userPlaylists.map(({ alb, idx }) => {
-        const songs = Array.isArray(alb.songs) ? alb.songs : [];
-        const cover = getAlbumCover(alb);
-        const title = alb.title || '未命名歌单';
-        const tagText = alb.isCollected ? `收藏歌单 ${songs.length}首` : `${songs.length}首`;
-        return `
-          <div class="mine-playlist-card" onclick="openPlaylistDetail(${idx})">
-            <div class="mine-playlist-cover-wrap">
-              ${cover ? `<img class="mine-playlist-cover-img" src="${escapeHtml(cover)}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
-              <div class="mine-playlist-cover-fallback" style="display:${cover ? 'none' : 'flex'};">${noteFallbackSvg}</div>
-            </div>
-            <div class="mine-playlist-info">
-              <div class="mine-playlist-name">${escapeHtml(title)}</div>
-              <div class="mine-playlist-meta">${escapeHtml(tagText)}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      songEl.textContent = item.mins > 0 ? '静享纯音时光' : '这天没有听歌';
+      songEl.classList.add('is-empty');
     }
   }
+  if (center && animateText) {
+    center.classList.remove('is-swapping');
+    void center.offsetWidth;
+    center.classList.add('is-swapping');
+  }
+}
+
+function selectMineDialDay(idx, opts) {
+  if (!Array.isArray(mineDialDaysCache) || mineDialDaysCache.length !== 7) return;
+  const options = opts || {};
+  const safeIdx = Math.max(0, Math.min(6, idx));
+  const changed = safeIdx !== mineDialActiveIdx;
+  mineDialActiveIdx = safeIdx;
+  const item = mineDialDaysCache[safeIdx];
+
+  const target = (safeIdx - 6) * MINE_DIAL_STEP;
+  let delta = target - mineDialOrbAngle;
+  while (delta > 180) delta -= 360;
+  while (delta < -180) delta += 360;
+  mineDialOrbAngle += delta;
+  const orb = document.getElementById('mineDialOrb');
+  if (orb) orb.style.transform = `rotate(${mineDialOrbAngle.toFixed(2)}deg)`;
+
+  document.querySelectorAll('#mineDialSegments .mine-dial-seg-fill').forEach(el => {
+    el.classList.toggle('is-active', Number(el.getAttribute('data-i')) === safeIdx);
+  });
+  document.querySelectorAll('#mineDialDaysLayer .mine-dial-day-btn').forEach((b, i) => b.classList.toggle('active', i === safeIdx));
+
+  updateMineDialCenter(item, changed && !options.silent);
+  animateMineNumber(document.getElementById('mineDialMinsVal'), item.mins, options.fromZero ? 900 : 420, !!options.fromZero);
+}
+
+function playMineDialIntro() {
+  const pane = document.getElementById('paneSettings');
+  if (!pane || !mineDialDaysCache.length) return;
+  const arcLen = (2 * Math.PI * MINE_DIAL_R * MINE_DIAL_SPAN) / 360;
+  document.querySelectorAll('#mineDialSegments .mine-dial-seg-fill').forEach(el => {
+    el.style.transition = 'none';
+    el.style.strokeDashoffset = arcLen.toFixed(2);
+  });
+  const orb = document.getElementById('mineDialOrb');
+  if (orb) {
+    orb.style.transition = 'none';
+    orb.style.transform = `rotate(${(mineDialOrbAngle - 70).toFixed(2)}deg)`;
+  }
+  pane.classList.remove('mine-dial-intro');
+  void pane.offsetWidth;
+  pane.classList.add('mine-dial-intro');
+  requestAnimationFrame(() => {
+    applyMineDialFills(true);
+    if (orb) {
+      orb.style.transition = '';
+      orb.style.transform = `rotate(${mineDialOrbAngle.toFixed(2)}deg)`;
+    }
+    const item = mineDialDaysCache[mineDialActiveIdx];
+    animateMineNumber(document.getElementById('mineDialMinsVal'), item ? item.mins : 0, 900, true);
+    const weekTotalEl = document.getElementById('mineWeekTotalVal');
+    const weekAvgEl = document.getElementById('mineWeekAvgVal');
+    if (weekTotalEl) animateMineNumber(weekTotalEl, weekTotalEl.dataset.target, 900, true);
+    if (weekAvgEl) animateMineNumber(weekAvgEl, weekAvgEl.dataset.target, 900, true);
+  });
+  clearTimeout(pane._mineIntroTimer);
+  pane._mineIntroTimer = setTimeout(() => pane.classList.remove('mine-dial-intro'), 1400);
+}
+
+function playMineDialFocusedSong() {
+  const item = mineDialDaysCache[mineDialActiveIdx];
+  if (item && item.topSong) {
+    const hist = getMinePlayHistoryList();
+    window._mineHistorySongs = hist;
+    const hIdx = hist.findIndex(s => s && ((s.id && s.id === item.topSong.id) || (s.title === item.topSong.title && s.artist === item.topSong.artist)));
+    if (hIdx !== -1 && typeof playMineSongFromList === 'function') {
+      playMineSongFromList('history', hIdx);
+      return;
+    }
+  }
+  openMineRecentSheet();
+}
+
+function renderMineSpaceContent() {
+  const minePane = document.getElementById('paneSettings');
+  if (minePane) {
+    minePane.classList.toggle('is-playing', !!(typeof isPlaying !== 'undefined' && isPlaying));
+  }
+
+  const { days, weekTotalMins, peakIdx } = getMineSevenDayDialData();
+  const prevSignature = mineDialDaysCache.map(d => d.dateKey + ':' + d.mins).join('|');
+  mineDialDaysCache = days;
+  const nextSignature = days.map(d => d.dateKey + ':' + d.mins).join('|');
+  const needRebuild = !document.querySelector('#mineDialSegments .mine-dial-seg-fill') || prevSignature.split('|')[0] !== nextSignature.split('|')[0];
+  if (needRebuild) buildMineDialSegments();
+  bindMineDialSwipe();
+  applyMineDialFills(false);
+  selectMineDialDay(mineDialActiveIdx, { silent: true });
+
+  const weekTotalEl = document.getElementById('mineWeekTotalVal');
+  const weekAvgEl = document.getElementById('mineWeekAvgVal');
+  const peakEl = document.getElementById('mineWeekPeakVal');
+  const avg = Math.round(weekTotalMins / 7);
+  if (weekTotalEl) { weekTotalEl.dataset.target = String(weekTotalMins); weekTotalEl.textContent = String(weekTotalMins); }
+  if (weekAvgEl) { weekAvgEl.dataset.target = String(avg); weekAvgEl.textContent = String(avg); }
+  if (peakEl) peakEl.textContent = peakIdx === -1 ? '暂无' : days[peakIdx].peakLabel;
+
+  const timerItem = document.getElementById('mineQuickTimer');
+  const timerLbl = document.getElementById('mineSleepTimerSub');
+  let timerOn = false;
+  let timerText = '定时关闭';
+  if (typeof currentSleepTimerType !== 'undefined') {
+    if (currentSleepTimerType === 'track') {
+      timerOn = true;
+      timerText = '播完停止';
+    } else if (currentSleepTimerType === 'time' && typeof sleepTimerTargetTime === 'number' && sleepTimerTargetTime > Date.now()) {
+      timerOn = true;
+      timerText = typeof formatSleepCountdownMMSS === 'function'
+        ? formatSleepCountdownMMSS(sleepTimerTargetTime - Date.now())
+        : `${Math.ceil((sleepTimerTargetTime - Date.now()) / 60000)}分钟`;
+    }
+  }
+  if (timerItem) timerItem.classList.toggle('is-on', timerOn);
+  if (timerLbl) timerLbl.textContent = timerText;
+
+  const recentModal = document.getElementById('mineRecentSheetModal');
+  if (recentModal && recentModal.classList.contains('active')) {
+    renderMineRecentSheetList();
+  }
+}
+
+function renderMineRecentSheetList() {
+  const listEl = document.getElementById('mineRecentSheetList');
+  const clearBtn = document.getElementById('mineRecentSheetClearBtn');
+  if (!listEl) return;
+  const hist = getMinePlayHistoryList();
+  if (clearBtn) clearBtn.style.visibility = hist.length > 0 ? 'visible' : 'hidden';
+  if (hist.length === 0) {
+    listEl.innerHTML = (typeof renderEmptyStateHtml === 'function')
+      ? renderEmptyStateHtml('还没有播放记录', { compact: true })
+      : '<div class="mine-empty-hint">还没有播放记录</div>';
+    return;
+  }
+  window._mineHistorySongs = hist;
+  const vinylSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>';
+  listEl.innerHTML = hist.map((s, idx) => {
+    const cover = s && s.cover ? normalizeHighResCoverUrl(s.cover) : '';
+    const title = (s && s.title) ? String(s.title) : '未知曲目';
+    const artist = String((s && s.artist) || '未知歌手').replace(/\s*[\/·]\s*/g, ' ');
+    const plays = Math.max(1, Number(s && s.playCount) || 1);
+    const sub = plays > 1 ? `${artist} - 听过${plays}次` : artist;
+    return `
+      <div class="mine-recent-sheet-row ripple-btn" onclick="closeMineRecentSheet(); playMineSongFromList('history', ${idx});">
+        <div class="mine-recent-sheet-cover">
+          ${cover ? `<img src="${escapeHtml(cover)}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">${vinylSvg}</span>` : vinylSvg}
+        </div>
+        <div class="mine-recent-sheet-meta">
+          <div class="mine-recent-sheet-title">${escapeHtml(title)}</div>
+          <div class="mine-recent-sheet-sub">${escapeHtml(sub)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openMineRecentSheet() {
+  const modal = document.getElementById('mineRecentSheetModal');
+  if (!modal) return;
+  renderMineRecentSheetList();
+  modal.classList.add('active');
+}
+
+function closeMineRecentSheet(e) {
+  const modal = document.getElementById('mineRecentSheetModal');
+  if (!modal) return;
+  if (e && e.target !== modal && !e.target.closest('.add-sheet-close-btn')) return;
+  modal.classList.remove('active');
+}
+
+function openMineLocalPlaylist() {
+  const localIdx = (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).findIndex(a => a && a.id === 'alb_local');
+  if (localIdx !== -1 && typeof openPlaylistDetail === 'function') {
+    openPlaylistDetail(localIdx);
+  }
+}
+
+function openMineCustomPlaylists() {
+  if (typeof switchBottomTab === 'function') switchBottomTab('square');
+  if (typeof switchSquareViewMode === 'function') switchSquareViewMode('custom');
 }
 
 function applyMineHeroBackgroundFromAvatar(imgSrc) {

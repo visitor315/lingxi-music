@@ -256,29 +256,29 @@
 
 
 
-      <!-- 我的页面：个人音乐空间（开放名片 + 轻盈双卡 + 我的歌单封面陈列，设置入口回归右上角齿轮） -->
+      <!-- 我的页面：水墨听歌年轮仪（全页通透宣纸直铺，头像不进卡片、零阴影、标题右侧留白） -->
       <div class="view-settings-page view-mine-ink" id="paneSettings">
         <div class="discover-page-header mine-page-header main-pinned-header">
           <h1 class="discover-page-title">我的</h1>
-          <button type="button" class="icon-btn page-header-icon-btn mine-settings-btn ripple-btn" id="mineSettingsEntryBtn" onclick="openSettingsHubSubpage()" title="设置" aria-label="设置">
-            <svg class="nav-settings-svg" id="navSettingsSvg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-            </svg>
-          </button>
         </div>
 
         <div class="mine-space-body">
-          <!-- 1. 开放式个人名片：宣纸直铺，陶土头像 + 昵称签名 + 纯透明文字登录 -->
+          <!-- 1. 开放式个人资料：直接通透铺在宣纸底色上，严禁放进任何卡片容器 -->
           <div class="mine-airy-profile" onclick="openMineProfileEditModal()">
-            <div class="mine-avatar-wrap" id="mineAvatarWrap" title="点击修改头像与资料">
-              <img class="mine-avatar-img" id="mineProfileAvatarImg" src="" alt="" style="display:none;">
-              <div class="mine-avatar-fallback" id="mineProfileAvatarFallback"></div>
+            <div class="mine-avatar-shell">
+              <div class="mine-avatar-breath-ring" aria-hidden="true"></div>
+              <div class="mine-avatar-wrap" id="mineAvatarWrap" title="点击修改头像与资料">
+                <img class="mine-avatar-img" id="mineProfileAvatarImg" src="" alt="" style="display:none;">
+                <div class="mine-avatar-fallback" id="mineProfileAvatarFallback"></div>
+              </div>
             </div>
 
             <div class="mine-profile-meta">
               <span class="mine-username" id="mineProfileName">灵犀听友</span>
-              <span class="mine-user-bio" id="mineProfileBio">净享纯音</span>
+              <div class="mine-bio-line">
+                <span class="mine-user-bio" id="mineProfileBio">净享纯音</span>
+                <span class="mine-live-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+              </div>
             </div>
 
             <button type="button" class="discover-section-text-action mine-login-text-btn ripple-btn" onclick="event.stopPropagation(); handleMineNeteaseEntry();" title="网易云账号">
@@ -286,52 +286,76 @@
             </button>
           </div>
 
-          <!-- 2. 轻盈双卡：我喜欢的 + 听歌足迹（仅一行两张温润轻卡，带真实封面色彩） -->
-          <div class="mine-duo-cards">
-            <div class="mine-feature-card ripple-btn" id="mineFavCard" onclick="openDiscoverFavoritePlaylist()">
-              <div class="mine-feature-top">
-                <div class="mine-feature-cover" id="mineFavCardCover">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                  </svg>
+          <!-- 2. 七日听歌年轮：七段分格落墨环，今日居正上方，内圈墨点随选中日期弹性环行 -->
+          <section class="mine-dial-section">
+            <div class="mine-dial-wrap" id="mineDialWrap">
+              <div class="mine-dial-ripple r1" aria-hidden="true"></div>
+              <div class="mine-dial-ripple r2" aria-hidden="true"></div>
+              <svg class="mine-dial-svg" viewBox="0 0 280 280" aria-hidden="true">
+                <circle class="mine-dial-outer-frame" cx="140" cy="140" r="109"/>
+                <g class="mine-dial-ticks" id="mineDialTicks"></g>
+                <g id="mineDialSegments"></g>
+                <circle class="mine-dial-orbit" cx="140" cy="140" r="82"/>
+                <g class="mine-dial-orb" id="mineDialOrb">
+                  <line x1="140" y1="53" x2="140" y2="63" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                  <circle cx="140" cy="58" r="2.6" fill="currentColor"/>
+                </g>
+              </svg>
+              <div class="mine-dial-days-layer" id="mineDialDaysLayer"></div>
+              <div class="mine-dial-center" id="mineDialCenter" onclick="playMineDialFocusedSong()">
+                <span class="mine-dial-day-label" id="mineDialDayLabel">今日聆听</span>
+                <div class="mine-dial-mins-row">
+                  <span class="mine-dial-mins" id="mineDialMinsVal">0</span>
+                  <span class="mine-dial-unit">分钟</span>
                 </div>
-                <span class="mine-feature-badge" id="mineFavCardCount">0首</span>
-              </div>
-              <div class="mine-feature-text">
-                <div class="mine-feature-title">我喜欢的</div>
-                <div class="mine-feature-sub" id="mineFavCardSub">私藏红心曲目</div>
+                <span class="mine-dial-top-song is-empty" id="mineDialTopSong">暂无听歌记录</span>
               </div>
             </div>
 
-            <div class="mine-feature-card ripple-btn" id="mineFootprintCard" onclick="openMineLibraryTab()">
-              <div class="mine-feature-top">
-                <div class="mine-feature-cover" id="mineFootprintCardCover">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 18V5l12-2v13"/>
-                    <circle cx="6" cy="18" r="3"/>
-                    <circle cx="18" cy="16" r="3"/>
-                  </svg>
-                </div>
-                <span class="mine-feature-badge" id="mineFootprintDuration">0分钟</span>
+            <div class="mine-week-stats">
+              <div class="mine-week-stat">
+                <span class="mine-week-val"><span id="mineWeekTotalVal">0</span><em>分钟</em></span>
+                <span class="mine-week-lbl">本周聆听</span>
               </div>
-              <div class="mine-feature-text">
-                <div class="mine-feature-title">听歌足迹</div>
-                <div class="mine-feature-sub" id="mineFootprintSub">累计播放0次</div>
+              <div class="mine-week-stat">
+                <span class="mine-week-val"><span id="mineWeekAvgVal">0</span><em>分钟</em></span>
+                <span class="mine-week-lbl">日均聆听</span>
+              </div>
+              <div class="mine-week-stat">
+                <span class="mine-week-val" id="mineWeekPeakVal">暂无</span>
+                <span class="mine-week-lbl">听得最久</span>
               </div>
             </div>
-          </div>
-
-          <!-- 3. 我的歌单：与歌单广场同源的双列宣纸封面陈列 -->
-          <section class="mine-playlists-section">
-            <div class="mine-section-head">
-              <div class="mine-section-title-group">
-                <h2 class="mine-section-title">我的歌单</h2>
-                <span class="mine-section-count" id="minePlaylistsTotalBadge"></span>
-              </div>
-              <button type="button" class="discover-section-text-action mine-create-playlist-btn ripple-btn" onclick="openCreatePlaylistPrompt(event)">新建歌单</button>
-            </div>
-            <div class="mine-playlist-grid" id="minePlaylistGrid"></div>
           </section>
+
+          <!-- 3. 四个等宽圆形入口（中性浅墨底，零描边零阴影） -->
+          <div class="mine-quick-grid">
+            <button type="button" class="mine-quick-item" onclick="openMineRecentSheet()">
+              <span class="mine-quick-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>
+              </span>
+              <span class="mine-quick-label">最近播放</span>
+            </button>
+            <button type="button" class="mine-quick-item" onclick="handleAudioRecognizeClick()">
+              <span class="mine-quick-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </span>
+              <span class="mine-quick-label">听歌识曲</span>
+            </button>
+            <button type="button" class="mine-quick-item" id="mineQuickTimer" onclick="openSleepTimerModal()">
+              <span class="mine-quick-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                <span class="mine-quick-dot" aria-hidden="true"></span>
+              </span>
+              <span class="mine-quick-label" id="mineSleepTimerSub">定时关闭</span>
+            </button>
+            <button type="button" class="mine-quick-item" onclick="openSettingsHubSubpage()">
+              <span class="mine-quick-icon">
+                <svg class="nav-settings-svg" id="navSettingsSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </span>
+              <span class="mine-quick-label">设置</span>
+            </button>
+          </div>
         </div>
 
         <!-- 隐藏兼容节点，防止外部旧逻辑空指针 -->
@@ -345,7 +369,6 @@
         <span id="mineStatFollowing" style="display:none;">0</span>
         <span id="mineStatFollowers" style="display:none;">0</span>
         <div id="mineFavSubText" style="display:none;"></div>
-        <div id="mineSleepTimerSub" style="display:none;"></div>
         <div id="mineAppVerSub" style="display:none;"></div>
       </div>
 
@@ -2030,6 +2053,22 @@
           <span class="add-clean-label">恢复默认封面</span>
         </div>
       </div>
+    </div>
+  </div>
+
+
+
+  <!-- 8.2 最近播放底部滑出抽屉（1:1 复用全站 .add-sheet-overlay 规范） -->
+  <div class="add-sheet-overlay" id="mineRecentSheetModal" onclick="closeMineRecentSheet(event)">
+    <div class="add-sheet-card song-action-sheet-card" onclick="event.stopPropagation()">
+      <div class="add-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeMineRecentSheet()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <span class="add-sheet-title">最近播放</span>
+        <button type="button" class="mine-recent-sheet-clear ripple-btn" id="mineRecentSheetClearBtn" onclick="clearMinePlayHistory()">清空</button>
+      </div>
+      <div class="add-clean-list" id="mineRecentSheetList"></div>
     </div>
   </div>
 

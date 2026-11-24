@@ -3723,6 +3723,10 @@ function updateUI() {
   if (waveBars) {
     waveBars.classList.toggle('playing', isPlaying);
   }
+  const minePane = document.getElementById('paneSettings');
+  if (minePane) {
+    minePane.classList.toggle('is-playing', !!isPlaying);
+  }
 
   syncProgress();
   const songsCont = document.getElementById('songsContainer');
