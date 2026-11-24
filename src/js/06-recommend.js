@@ -145,6 +145,8 @@ function closeAllPageMenus() {
     const el = document.getElementById(id);
     if (el) el.classList.remove('open');
   });
+  const switchTrigger = document.getElementById('librarySwitchTrigger');
+  if (switchTrigger) switchTrigger.classList.remove('open');
 }
 
 function renderLibrarySwitchMenu() {
@@ -267,6 +269,8 @@ function toggleLibrarySwitchMenu(event) {
   if (willOpen) {
     renderLibrarySwitchMenu();
     menu.classList.add('open');
+    const trigger = document.getElementById('librarySwitchTrigger');
+    if (trigger) trigger.classList.add('open');
   }
 }
 
@@ -290,6 +294,7 @@ function selectLibraryTab(type, event) {
 
 function renderLibraryAlbumPills() {
   const panelTitle = document.getElementById('songListPanelTitle');
+  const countLabel = document.getElementById('libraryTotalCountLabel');
   const manageBtn = document.getElementById('libraryPlaylistManageBtn');
   if (!Array.isArray(VINYL_ALBUMS) || !VINYL_ALBUMS[libraryTabIndex]) {
     libraryTabIndex = 0;
@@ -299,6 +304,10 @@ function renderLibraryAlbumPills() {
   if (panelTitle) {
     const albTitle = (activeAlb && activeAlb.title) || '';
     panelTitle.textContent = (def ? def.label : albTitle) || '全部歌曲';
+  }
+  if (countLabel) {
+    const songsLen = (activeAlb && Array.isArray(activeAlb.songs)) ? activeAlb.songs.length : 0;
+    countLabel.textContent = String(songsLen);
   }
   if (manageBtn) {
     const isCustom = !!(activeAlb && activeAlb.id !== 'alb_all' && activeAlb.id !== 'alb_fav' && activeAlb.id !== 'alb_local' && !activeAlb.isOnlineNetease);
@@ -315,6 +324,34 @@ function selectLibraryAlbum(idx, event) {
   activeRadioIndex = idx;
   renderLibraryAlbumPills();
   renderSongList();
+}
+
+let currentLibrarySortMode = 0;
+
+function toggleLibrarySortOrder() {
+  if (!Array.isArray(VINYL_ALBUMS) || !VINYL_ALBUMS[libraryTabIndex]) return;
+  const alb = VINYL_ALBUMS[libraryTabIndex];
+  if (!alb || !Array.isArray(alb.songs) || alb.songs.length <= 1) {
+    toast('歌曲数量较少，无需排序');
+    return;
+  }
+  currentLibrarySortMode = (currentLibrarySortMode + 1) % 3;
+  if (currentLibrarySortMode === 1) {
+    alb.songs.sort(function (a, b) {
+      return (a.title || '').localeCompare(b.title || '', 'zh-CN');
+    });
+    toast('已按歌名排序');
+  } else if (currentLibrarySortMode === 2) {
+    alb.songs.sort(function (a, b) {
+      return (a.artist || '').localeCompare(b.artist || '', 'zh-CN');
+    });
+    toast('已按歌手排序');
+  } else {
+    alb.songs.reverse();
+    toast('已倒序排列');
+  }
+  if (typeof persistData === 'function') persistData();
+  if (typeof renderSongList === 'function') renderSongList();
 }
 
 function openCurrentLibraryPlaylistMenu(event) {
@@ -1126,7 +1163,7 @@ async function refreshRecommendations(showToast = false, triggerBtn = null, opts
     if (mySeq === discoverRefreshSeq) isDiscoverLoading = false;
   }, 9000);
   const startTs = Date.now();
-  const activeBtn = triggerBtn || document.querySelector('#discoverSectionsContainer .discover-refresh-batch-btn');
+  const activeBtn = triggerBtn || document.querySelector('#discoverRefreshBatchBtn, #discoverSectionsContainer .discover-refresh-batch-btn');
   const songListEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
   if (showToast && activeBtn) {
     activeBtn.classList.add('is-loading');
@@ -1460,7 +1497,7 @@ async function refreshRecommendations(showToast = false, triggerBtn = null, opts
     clearTimeout(loadingWatchdog);
     if (mySeq === discoverRefreshSeq) {
       isDiscoverLoading = false;
-      document.querySelectorAll('#discoverSectionsContainer .discover-refresh-batch-btn.is-loading').forEach(btn => {
+      document.querySelectorAll('#discoverRefreshBatchBtn.is-loading, #discoverSectionsContainer .discover-refresh-batch-btn.is-loading').forEach(btn => {
         btn.classList.remove('is-loading');
         const lbl = btn.querySelector('.discover-refresh-label');
         if (lbl) lbl.textContent = '换一批';
@@ -1630,6 +1667,19 @@ function buildDiscoverSongRowHtml(song, curPlayingSong) {
 
 function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
   if (!sec || !sec.songs || sec.songs.length === 0) return '';
+  if (secIdx === 0) {
+    const pinnedTitle = document.getElementById('discoverPinnedTitle');
+    if (pinnedTitle && sec.title) {
+      pinnedTitle.textContent = sec.title;
+    }
+    return `
+      <div class="discover-section-block">
+        <div class="discover-song-list">
+          ${sec.songs.map((song) => buildDiscoverSongRowHtml(song, curPlayingSong)).join('')}
+        </div>
+      </div>
+    `;
+  }
   return `
     <div class="discover-section-block">
       <div class="discover-page-header">

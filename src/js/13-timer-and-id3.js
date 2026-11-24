@@ -407,14 +407,18 @@ function bindHomeSideDrawerSwipeClose() {
   }, { passive: true });
 }
 
+function openSettingsHubSubpage() {
+  const el = document.getElementById('viewSettingsHub');
+  if (el) el.classList.add('active');
+}
+
+function closeSettingsHubSubpage() {
+  const el = document.getElementById('viewSettingsHub');
+  if (el) el.classList.remove('active');
+}
+
 function openHomeSideDrawer() {
-  bindHomeSideDrawerSwipeClose();
-  syncHomeSideDrawerState();
-  const drawer = document.getElementById('homeSideDrawer');
-  const backdrop = document.getElementById('homeSideDrawerBackdrop');
-  if (drawer) drawer.classList.add('open');
-  if (backdrop) backdrop.classList.add('open');
-  document.body.classList.add('home-sidebar-open');
+  openSettingsHubSubpage();
 }
 
 function closeHomeSideDrawer() {
@@ -486,6 +490,7 @@ function handleSystemBack() {
   const fullP = document.getElementById('viewPlayerFull');
   const themeP = document.getElementById('viewThemeSettings');
   const prefP = document.getElementById('viewPreferencesSettings');
+  const settingsHubP = document.getElementById('viewSettingsHub');
   const searchP = document.getElementById('viewSearchFull');
   const editP = document.getElementById('viewEditPlaylist');
   const detailP = document.getElementById('viewPlaylistDetail');
@@ -527,6 +532,7 @@ function handleSystemBack() {
   else if (fullP && fullP.classList.contains('active')) handleHeaderBackClick();
   else if (prefP && prefP.classList.contains('active')) closePreferencesSubpage();
   else if (themeP && themeP.classList.contains('active')) closeThemeSettingsSubpage();
+  else if (settingsHubP && settingsHubP.classList.contains('active')) closeSettingsHubSubpage();
   else if (searchP && searchP.classList.contains('active')) closeSearchView();
   else if (editP && editP.classList.contains('active')) closeEditPlaylistPage();
   else if (detailP && detailP.classList.contains('active')) closePlaylistDetail();
@@ -728,6 +734,11 @@ function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
   if (prefView && prefView.classList.contains('active')) {
     dismissedAny = true;
     if (typeof closePreferencesSubpage === 'function') closePreferencesSubpage();
+  }
+  const settingsHubView = document.getElementById('viewSettingsHub');
+  if (settingsHubView && settingsHubView.classList.contains('active')) {
+    dismissedAny = true;
+    closeSettingsHubSubpage();
   }
   return dismissedAny;
 }
@@ -958,8 +969,6 @@ function switchBottomTab(tab, targetHomeTab) {
   const settingsNavTitles = document.getElementById('settingsNavTitles');
   const headerActions = document.getElementById('headerRightActions') || document.querySelector('.listen-header-actions');
   const homeTabSlider = document.getElementById('homeTabSlider');
-
-  if (headerBar) headerBar.style.display = 'flex';
 
   if (normalizedTab === 'square') {
     document.body.classList.remove('on-home-view');

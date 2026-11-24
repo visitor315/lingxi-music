@@ -958,6 +958,10 @@ body.night .multi-dock-action-btn.danger svg {
 body.night .view-theme-subpage {
   background: var(--settings-bg, #141413) !important;
 }
+#viewThemeSettings,
+#viewPreferencesSettings {
+  z-index: 610;
+}
 
 .view-theme-subpage .nav-header {
   padding: 0;

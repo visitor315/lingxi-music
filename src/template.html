@@ -72,47 +72,7 @@
 
     <header class="listen-header-bar" id="listenHeaderBar">
 
-      <button class="icon-btn header-menu-btn" id="headerMenuBtn" onclick="openHomeSideDrawer()" title="菜单">
-
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
-
-          <line x1="4" y1="6" x2="20" y2="6"/>
-
-          <line x1="4" y1="12" x2="20" y2="12"/>
-
-          <line x1="4" y1="18" x2="12" y2="18"/>
-
-        </svg>
-
-      </button>
-
-      <div class="listen-nav-titles" id="homeNavTitles" style="display:none;"></div>
-
-      <div class="header-left-title" id="headerLeftTitle" onclick="scrollActiveMainPaneToTop()" aria-hidden="true">
-        <span class="header-left-avatar" id="headerLeftAvatar" style="display:none;">
-          <img id="headerLeftAvatarImg" src="" alt="" style="display:none;">
-          <span class="header-left-avatar-fallback" id="headerLeftAvatarFallback"></span>
-        </span>
-        <span class="header-left-title-text" id="headerLeftTitleText"></span>
-      </div>
-
-      <div class="listen-header-actions" id="headerRightActions">
-
-        <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" id="headerSearchBtn" onclick="openSearchView()" title="全网搜歌">
-
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-
-            <circle cx="10.2" cy="10.2" r="6.7"/>
-
-            <line x1="21.2" y1="21.2" x2="15.0" y2="15.0"/>
-
-          </svg>
-
-        </button>
-
-      </div>
-
-      <!-- 多选态顶部操作栏：整行替换顶部 tab 行（返回箭头 + 已选数量 + 批量操作图标） -->
+      <!-- 多选态顶部操作栏：仅在乐库批量多选时出现（返回箭头 + 已选数量 + 批量操作图标） -->
       <div id="homeMultiHeader" class="header-multi-bar">
         <div class="header-multi-left">
           <button class="nav-btn fine-back ripple-btn" onclick="exitHomeMultiSelectMode()" title="返回">
@@ -169,6 +129,20 @@
 
       <div class="home-tab-slider" id="homeTabSlider">
 
+        <div class="discover-page-header main-pinned-header discover-pinned-header" id="discoverPinnedHeader">
+          <div class="discover-page-title-wrap" onclick="playDiscoverSection(0)">
+            <h1 class="discover-page-title" id="discoverPinnedTitle">每日推荐</h1>
+            <button type="button" class="discover-section-play-pill ripple-btn" onclick="event.stopPropagation(); playDiscoverSection(0)" title="播放全部">
+              <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+            </button>
+          </div>
+          <button type="button" class="icon-btn page-header-icon-btn discover-refresh-batch-btn ripple-btn" id="discoverRefreshBatchBtn" onclick="refreshRecommendations(true, this)" title="换一批" aria-label="换一批">
+            <svg viewBox="0 0 24 24" width="17.5" height="17.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/>
+            </svg>
+          </button>
+        </div>
+
         <div class="home-tab-track" id="homeTabTrack">
 
           <!-- 首页：极简推荐视图 -->
@@ -198,32 +172,37 @@
 
       </div>
 
-      <!-- 独立歌单页面（纯净歌单广场，无多余下拉切换） -->
+      <!-- 独立歌单页面（纯净歌单广场，顶部标题固定） -->
       <div class="view-square-page" id="panePlaylistSquare">
-        <div class="pull-refresh-indicator" id="squarePullRefresh">
-          <div class="pull-refresh-content">
-            <span class="pull-wave-bars" aria-hidden="true">
-              <span class="pull-wave-bar bar-1"></span>
-              <span class="pull-wave-bar bar-2"></span>
-              <span class="pull-wave-bar bar-3"></span>
-            </span>
-            <span class="pull-refresh-text" id="squarePullRefreshText">下拉刷新</span>
-          </div>
-        </div>
-        <div class="square-grid-scroll">
-          <div class="discover-page-header square-page-header">
-            <h1 class="discover-page-title" id="squareCurrentModeTitle">歌单广场</h1>
+        <div class="discover-page-header square-page-header main-pinned-header">
+          <h1 class="discover-page-title" id="squareCurrentModeTitle">歌单广场</h1>
 
-            <div class="square-header-actions">
-              <!-- 歌单广场态右侧：双层原位轻盈淡入淡出（默认「筛选」居中于水波纹，激活切蓝底小圆角按钮） -->
-              <button type="button" class="square-filter-pill-btn ripple-btn" id="squareSortFilterTrigger" onclick="toggleSquareFilterMenu(event)" title="排序与分类">
-                <span class="square-filter-text-normal">筛选</span>
-                <span class="square-filter-pill-active" aria-hidden="true">
-                  <span class="square-filter-pill-label" id="squareSortFilterLabel">筛选</span>
-                </span>
-              </button>
+          <div class="square-header-actions">
+            <!-- 歌单广场态右侧：常态极简筛选图标，选中分类时轻盈淡入分类药丸 -->
+            <button type="button" class="square-filter-pill-btn ripple-btn" id="squareSortFilterTrigger" onclick="toggleSquareFilterMenu(event)" title="排序与分类" aria-label="排序与分类">
+              <span class="square-filter-text-normal">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 8h4m-2 13v-9m0-4V3m5 13h4m-2-4V3m0 18v-5M3 14h4m-2-4V3m0 18v-7"/>
+                </svg>
+              </span>
+              <span class="square-filter-pill-active" aria-hidden="true">
+                <span class="square-filter-pill-label" id="squareSortFilterLabel">筛选</span>
+              </span>
+            </button>
+          </div>
+          <div class="square-nav-menu" id="squareFilterMenu" onclick="event.stopPropagation()"></div>
+        </div>
+
+        <div class="square-grid-scroll">
+          <div class="pull-refresh-indicator" id="squarePullRefresh">
+            <div class="pull-refresh-content">
+              <span class="pull-wave-bars" aria-hidden="true">
+                <span class="pull-wave-bar bar-1"></span>
+                <span class="pull-wave-bar bar-2"></span>
+                <span class="pull-wave-bar bar-3"></span>
+              </span>
+              <span class="pull-refresh-text" id="squarePullRefreshText">下拉刷新</span>
             </div>
-            <div class="square-nav-menu" id="squareFilterMenu" onclick="event.stopPropagation()"></div>
           </div>
 
           <div class="square-grid-container" id="squareGridContainer"></div>
@@ -232,18 +211,32 @@
 
 
 
-      <!-- 独立乐库页面（大标题下拉切换全部歌曲、我喜欢的、本地歌曲与自建歌单） -->
+      <!-- 独立乐库页面（顶部仅固定大标题；分组切换、排序与三点随列表自然滚动） -->
       <div class="view-library-page" id="paneLibrary">
-        <div class="song-list-panel">
+        <div class="discover-page-header library-page-header main-pinned-header" id="homeNormalHeader">
+          <h1 class="discover-page-title">乐库</h1>
+        </div>
 
-          <div class="discover-page-header library-page-header" id="homeNormalHeader">
-            <button type="button" class="page-title-dropdown-wrap ripple-btn" id="libraryTitleSwitchBtn" onclick="toggleLibrarySwitchMenu(event)">
-              <h1 class="discover-page-title" id="songListPanelTitle">全部歌曲</h1>
-              <svg class="page-title-chevron" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        <div class="song-list-panel">
+          <div class="library-sub-bar" id="librarySubBar">
+            <button type="button" class="library-group-select-btn ripple-btn" id="librarySwitchTrigger" onclick="toggleLibrarySwitchMenu(event)" title="切换曲库分组" aria-haspopup="menu">
+              <svg class="library-group-leading-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 5H3"/>
+                <path d="M11 12H3"/>
+                <path d="M11 19H3"/>
+                <path d="M21 16V5"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+              <span class="library-group-select-label" id="songListPanelTitle">全部歌曲</span>
             </button>
-            <div class="library-header-text-actions">
-              <button type="button" class="discover-section-text-action ripple-btn" onclick="togglePlayCurrentLibraryAlbum()">播放</button>
-              <button type="button" class="discover-section-text-action ripple-btn" id="libraryMoreActionBtn" onclick="toggleLibraryMoreMenu(event)">更多</button>
+            <div class="library-sub-actions">
+              <button type="button" class="icon-btn library-sub-more-btn ripple-btn" id="libraryMoreActionBtn" onclick="toggleLibraryMoreMenu(event)" title="更多选项" aria-label="更多选项">
+                <svg class="playlist-more-dots-svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">
+                  <circle cx="12" cy="5" r="1.75"/>
+                  <circle cx="12" cy="12" r="1.75"/>
+                  <circle cx="12" cy="19" r="1.75"/>
+                </svg>
+              </button>
             </div>
             <div class="square-nav-menu align-left" id="librarySwitchMenu" onclick="event.stopPropagation()"></div>
             <div class="square-nav-menu" id="libraryMoreMenu" onclick="event.stopPropagation()"></div>
@@ -259,74 +252,97 @@
 
 
 
-      <!-- 我的页面：纯粹个人信息、听歌时长与常听记录 -->
+      <!-- 我的页面：个人音乐空间（开放名片 + 轻盈双卡 + 我的歌单封面陈列，设置入口回归右上角齿轮） -->
       <div class="view-settings-page view-mine-ink" id="paneSettings">
-        <!-- 1. 个人信息行：经典陶土色头像 + 昵称 + 登录网易云 -->
-        <div class="mine-profile-row">
-          <div class="mine-avatar-wrap ripple-btn" id="mineAvatarWrap" onclick="openMineProfileEditModal()" title="点击修改头像与资料">
-            <img class="mine-avatar-img" id="mineProfileAvatarImg" src="" alt="" style="display:none;">
-            <div class="mine-avatar-fallback" id="mineProfileAvatarFallback"></div>
-          </div>
-
-          <div class="mine-profile-meta" onclick="openMineProfileEditModal()">
-            <span class="mine-username" id="mineProfileName">灵犀听友</span>
-          </div>
-
-          <button type="button" class="mine-login-pill ripple-btn" id="mineLoginPill" onclick="event.stopPropagation(); handleMineNeteaseEntry();">登录网易云</button>
+        <div class="discover-page-header mine-page-header main-pinned-header">
+          <h1 class="discover-page-title">我的</h1>
+          <button type="button" class="icon-btn page-header-icon-btn mine-settings-btn ripple-btn" id="mineSettingsEntryBtn" onclick="openSettingsHubSubpage()" title="设置" aria-label="设置">
+            <svg class="nav-settings-svg" id="navSettingsSvg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
         </div>
 
-        <!-- 2. 极简宣纸平铺听歌概览（无边框、无灰块） -->
-        <div class="mine-metrics-row">
-          <div class="mine-metric-item ripple-btn" onclick="showMineListenDetail()" title="查看听歌时长">
-            <div class="mine-metric-value"><span id="mineListenMinutes">0</span><span class="mine-metric-unit">分钟</span></div>
-            <div class="mine-metric-label">听歌时长</div>
+        <div class="mine-space-body">
+          <!-- 1. 开放式个人名片：宣纸直铺，陶土头像 + 昵称签名 + 纯透明文字登录 -->
+          <div class="mine-airy-profile" onclick="openMineProfileEditModal()">
+            <div class="mine-avatar-wrap" id="mineAvatarWrap" title="点击修改头像与资料">
+              <img class="mine-avatar-img" id="mineProfileAvatarImg" src="" alt="" style="display:none;">
+              <div class="mine-avatar-fallback" id="mineProfileAvatarFallback"></div>
+            </div>
+
+            <div class="mine-profile-meta">
+              <span class="mine-username" id="mineProfileName">灵犀听友</span>
+              <span class="mine-user-bio" id="mineProfileBio">净享纯音</span>
+            </div>
+
+            <button type="button" class="discover-section-text-action mine-login-text-btn ripple-btn" onclick="event.stopPropagation(); handleMineNeteaseEntry();" title="网易云账号">
+              <span id="mineLoginPill">登录网易云</span>
+            </button>
           </div>
-          <div class="mine-metric-item ripple-btn" onclick="switchMineTab('history')" title="查看最近播放">
-            <div class="mine-metric-value"><span id="mineStatHistoryCount">0</span><span class="mine-metric-unit">首</span></div>
-            <div class="mine-metric-label">听过足迹</div>
+
+          <!-- 2. 轻盈双卡：我喜欢的 + 听歌足迹（仅一行两张温润轻卡，带真实封面色彩） -->
+          <div class="mine-duo-cards">
+            <div class="mine-feature-card ripple-btn" id="mineFavCard" onclick="openDiscoverFavoritePlaylist()">
+              <div class="mine-feature-top">
+                <div class="mine-feature-cover" id="mineFavCardCover">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                  </svg>
+                </div>
+                <span class="mine-feature-badge" id="mineFavCardCount">0首</span>
+              </div>
+              <div class="mine-feature-text">
+                <div class="mine-feature-title">我喜欢的</div>
+                <div class="mine-feature-sub" id="mineFavCardSub">私藏红心曲目</div>
+              </div>
+            </div>
+
+            <div class="mine-feature-card ripple-btn" id="mineFootprintCard" onclick="openMineLibraryTab()">
+              <div class="mine-feature-top">
+                <div class="mine-feature-cover" id="mineFootprintCardCover">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18V5l12-2v13"/>
+                    <circle cx="6" cy="18" r="3"/>
+                    <circle cx="18" cy="16" r="3"/>
+                  </svg>
+                </div>
+                <span class="mine-feature-badge" id="mineFootprintDuration">0分钟</span>
+              </div>
+              <div class="mine-feature-text">
+                <div class="mine-feature-title">听歌足迹</div>
+                <div class="mine-feature-sub" id="mineFootprintSub">累计播放0次</div>
+              </div>
+            </div>
           </div>
-          <div class="mine-metric-item ripple-btn" onclick="playMineFavoriteSongs()" title="播放红心收藏">
-            <div class="mine-metric-value"><span id="mineStatFavCount">0</span><span class="mine-metric-unit">首</span></div>
-            <div class="mine-metric-label">红心收藏</div>
-          </div>
+
+          <!-- 3. 我的歌单：与歌单广场同源的双列宣纸封面陈列 -->
+          <section class="mine-playlists-section">
+            <div class="mine-section-head">
+              <div class="mine-section-title-group">
+                <h2 class="mine-section-title">我的歌单</h2>
+                <span class="mine-section-count" id="minePlaylistsTotalBadge"></span>
+              </div>
+              <button type="button" class="discover-section-text-action mine-create-playlist-btn ripple-btn" onclick="openCreatePlaylistPrompt(event)">新建歌单</button>
+            </div>
+            <div class="mine-playlist-grid" id="minePlaylistGrid"></div>
+          </section>
         </div>
 
         <!-- 隐藏兼容节点，防止外部旧逻辑空指针 -->
+        <span id="mineListenMinutes" style="display:none;">0</span>
+        <span id="mineTotalPlaysCount" style="display:none;">0</span>
+        <span id="mineStatFavCount" style="display:none;">0</span>
+        <span id="mineStatHistoryCount" style="display:none;">0</span>
+        <span id="mineStatAllCount" style="display:none;">0</span>
         <span id="mineStatPlaylistCount" style="display:none;">0</span>
-        <span id="mineProfileBio" style="display:none;">净享纯音</span>
         <span id="mineAccountBadge" style="display:none;"></span>
         <span id="mineStatFollowing" style="display:none;">0</span>
         <span id="mineStatFollowers" style="display:none;">0</span>
-        <span id="mineStatAllCount" style="display:none;">0</span>
         <div id="mineFavSubText" style="display:none;"></div>
         <div id="mineSleepTimerSub" style="display:none;"></div>
         <div id="mineAppVerSub" style="display:none;"></div>
-
-        <!-- 3. 个人常听与最近播放二级分区行 -->
-        <div class="mine-tabs-bar" id="mineTabsBar">
-          <button type="button" class="page-title-dropdown-wrap mine-sub-switch-btn ripple-btn" id="mineSectionSwitchBtn" onclick="toggleMineSwitchMenu(event)">
-            <span class="mine-sub-heading" id="mineCurrentSectionTitle">常听歌曲</span>
-            <svg class="page-title-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="square-nav-menu align-left" id="mineSwitchMenu" onclick="event.stopPropagation()"></div>
-          <div class="library-header-text-actions" id="mineTabsActionsFrequent">
-            <button type="button" class="mine-sub-action-btn ripple-btn" onclick="playMineFrequentList()">播放</button>
-          </div>
-          <div class="library-header-text-actions" id="mineTabsActionsHistory" style="display:none;">
-            <button type="button" class="mine-sub-action-btn ripple-btn" onclick="clearMinePlayHistory()">清空</button>
-          </div>
-        </div>
-
-        <!-- 4. 常听与最近播放列表容器 -->
-        <div class="mine-tab-panels">
-          <div class="mine-tab-panel active" id="minePanelFrequent">
-            <div class="mine-list-stack" id="mineFrequentContainer"></div>
-          </div>
-
-          <div class="mine-tab-panel" id="minePanelHistory">
-            <div class="mine-list-stack" id="mineHistoryContainer"></div>
-          </div>
-        </div>
       </div>
 
     </div>
@@ -401,61 +417,70 @@
 
     </div>
 
-    <nav class="xianyin-bottom-nav">
-      <span class="bottom-nav-pill" id="bottomNavPill" aria-hidden="true"></span>
-      <div class="bottom-tab-item active" id="tabBtnDiscover" onclick="handleDiscoverNavClick();" title="首页" aria-label="首页">
-        <span class="bottom-tab-icon" aria-hidden="true">
-          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
-            <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-          </svg>
-          <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M10.709 2.473a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2h-3.5v-7.2a1.3 1.3 0 0 0-1.3-1.3h-4.4a1.3 1.3 0 0 0-1.3 1.3V21H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 .709-1.528l7-5.999Z"/>
-          </svg>
-        </span>
-      </div>
-      <div class="bottom-tab-item" id="tabBtnSquare" onclick="handleSquareNavClick();" title="歌单" aria-label="歌单">
-        <span class="bottom-tab-icon" aria-hidden="true">
-          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <rect width="7" height="7" x="3.5" y="3.5" rx="1.6"/>
-            <rect width="7" height="7" x="13.5" y="3.5" rx="1.6"/>
-            <rect width="7" height="7" x="13.5" y="13.5" rx="1.6"/>
-            <rect width="7" height="7" x="3.5" y="13.5" rx="1.6"/>
-          </svg>
-          <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
-            <rect width="7.6" height="7.6" x="3.2" y="3.2" rx="1.9"/>
-            <rect width="7.6" height="7.6" x="13.2" y="3.2" rx="1.9"/>
-            <rect width="7.6" height="7.6" x="13.2" y="13.2" rx="1.9"/>
-            <rect width="7.6" height="7.6" x="3.2" y="13.2" rx="1.9"/>
-          </svg>
-        </span>
-      </div>
-      <div class="bottom-tab-item" id="tabBtnLibrary" onclick="handleLibraryNavClick();" title="乐库" aria-label="乐库">
-        <span class="bottom-tab-icon" aria-hidden="true">
-          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9.2"/>
-            <path d="M6.8 12c0-1.4.55-2.75 1.52-3.7"/>
-            <circle cx="12" cy="12" r="2.1"/>
-            <path d="M17.2 12c0 1.4-.55 2.75-1.52 3.7"/>
-          </svg>
-          <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm0 6.7a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Zm-5.1 2.8a.7.7 0 0 1-.7-.7 5.8 5.8 0 0 1 1.7-4.1.7.7 0 1 1 .99.99 4.4 4.4 0 0 0-1.29 3.11.7.7 0 0 1-.7.7Zm10.2 0a.7.7 0 0 1 .7.7 5.8 5.8 0 0 1-1.7 4.1.7.7 0 1 1-.99-.99 4.4 4.4 0 0 0 1.29-3.11.7.7 0 0 1 .7-.7Z"/>
-          </svg>
-        </span>
-      </div>
-      <div class="bottom-tab-item" id="tabBtnSettings" onclick="switchBottomTab('settings');" title="我的" aria-label="我的">
-        <span class="bottom-tab-icon" aria-hidden="true">
-          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 20.5v-1.8a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v1.8"/>
-            <circle cx="12" cy="7.5" r="3.8"/>
-          </svg>
-          <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
-            <path d="M12 13.8c-4.25 0-7.5 2.15-7.5 5.15 0 .85.68 1.55 1.55 1.55h11.9c.87 0 1.55-.7 1.55-1.55 0-3-3.25-5.15-7.5-5.15Z"/>
-            <path d="M12 3.5a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4Z"/>
-          </svg>
-        </span>
-      </div>
-    </nav>
+    <div class="xianyin-bottom-dock-row" id="xianyinBottomDockRow">
+      <nav class="xianyin-bottom-nav">
+        <span class="bottom-nav-pill" id="bottomNavPill" aria-hidden="true"></span>
+        <div class="bottom-tab-item active" id="tabBtnDiscover" onclick="handleDiscoverNavClick();" title="首页" aria-label="首页">
+          <span class="bottom-tab-icon" aria-hidden="true">
+            <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
+              <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            </svg>
+            <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M10.709 2.473a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2h-3.5v-7.2a1.3 1.3 0 0 0-1.3-1.3h-4.4a1.3 1.3 0 0 0-1.3 1.3V21H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 .709-1.528l7-5.999Z"/>
+            </svg>
+          </span>
+        </div>
+        <div class="bottom-tab-item" id="tabBtnSquare" onclick="handleSquareNavClick();" title="歌单" aria-label="歌单">
+          <span class="bottom-tab-icon" aria-hidden="true">
+            <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="7" height="7" x="3.5" y="3.5" rx="1.6"/>
+              <rect width="7" height="7" x="13.5" y="3.5" rx="1.6"/>
+              <rect width="7" height="7" x="13.5" y="13.5" rx="1.6"/>
+              <rect width="7" height="7" x="3.5" y="13.5" rx="1.6"/>
+            </svg>
+            <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
+              <rect width="7.6" height="7.6" x="3.2" y="3.2" rx="1.9"/>
+              <rect width="7.6" height="7.6" x="13.2" y="3.2" rx="1.9"/>
+              <rect width="7.6" height="7.6" x="13.2" y="13.2" rx="1.9"/>
+              <rect width="7.6" height="7.6" x="3.2" y="13.2" rx="1.9"/>
+            </svg>
+          </span>
+        </div>
+        <div class="bottom-tab-item" id="tabBtnLibrary" onclick="handleLibraryNavClick();" title="乐库" aria-label="乐库">
+          <span class="bottom-tab-icon" aria-hidden="true">
+            <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.2"/>
+              <path d="M6.8 12c0-1.4.55-2.75 1.52-3.7"/>
+              <circle cx="12" cy="12" r="2.1"/>
+              <path d="M17.2 12c0 1.4-.55 2.75-1.52 3.7"/>
+            </svg>
+            <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm0 6.7a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Zm-5.1 2.8a.7.7 0 0 1-.7-.7 5.8 5.8 0 0 1 1.7-4.1.7.7 0 1 1 .99.99 4.4 4.4 0 0 0-1.29 3.11.7.7 0 0 1-.7.7Zm10.2 0a.7.7 0 0 1 .7.7 5.8 5.8 0 0 1-1.7 4.1.7.7 0 1 1-.99-.99 4.4 4.4 0 0 0 1.29-3.11.7.7 0 0 1 .7-.7Z"/>
+            </svg>
+          </span>
+        </div>
+        <div class="bottom-tab-item" id="tabBtnSettings" onclick="switchBottomTab('settings');" title="我的" aria-label="我的">
+          <span class="bottom-tab-icon" aria-hidden="true">
+            <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 20.5v-1.8a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v1.8"/>
+              <circle cx="12" cy="7.5" r="3.8"/>
+            </svg>
+            <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
+              <path d="M12 13.8c-4.25 0-7.5 2.15-7.5 5.15 0 .85.68 1.55 1.55 1.55h11.9c.87 0 1.55-.7 1.55-1.55 0-3-3.25-5.15-7.5-5.15Z"/>
+              <path d="M12 3.5a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4Z"/>
+            </svg>
+          </span>
+        </div>
+      </nav>
+
+      <button type="button" class="bottom-search-fab ripple-btn" id="bottomSearchBtn" onclick="openSearchView()" title="全网搜歌" aria-label="搜索">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10.2" cy="10.2" r="6.7"/>
+          <line x1="21.2" y1="21.2" x2="15.0" y2="15.0"/>
+        </svg>
+      </button>
+    </div>
 
   </div>
 
@@ -777,6 +802,153 @@
 
 
 
+
+  <!-- 4.5 设置中心子页（承接原侧边栏全部工具与设置，100% 复用全站原生分组卡片规范） -->
+  <div class="view-theme-subpage" id="viewSettingsHub">
+    <header class="nav-header">
+      <button class="nav-btn fine-back ripple-btn" onclick="closeSettingsHubSubpage()" title="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="12" x2="5" y2="12"/>
+          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
+        </svg>
+      </button>
+      <div class="nav-title">设置</div>
+      <div style="width:48px;"></div>
+    </header>
+
+    <div class="settings-subview-scroll">
+      <section class="group-menu-card">
+        <div class="group-menu-item ripple-btn" onclick="handleAudioRecognizeClick()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">听歌识曲</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openQualityModal()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">播放音质</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openSleepTimerModal()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <polyline points="12 7 12 12 15.5 14"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">定时关闭</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <span class="sub-group-header">应用设置</span>
+      <section class="group-menu-card">
+        <div class="group-menu-item ripple-btn" onclick="openThemeSettingsSubpage(false)">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.5a9.5 9.5 0 0 0 0 19 1.6 1.6 0 0 0 1.6-1.6c0-.4-.15-.78-.41-1.07a1.55 1.55 0 0 1 1.15-2.6h1.96A5.2 5.2 0 0 0 21.5 11c0-4.7-4.25-8.5-9.5-8.5z"/>
+                <circle cx="7.5" cy="11.5" r="0.85" fill="currentColor" stroke="none"/>
+                <circle cx="10.2" cy="7.8" r="0.85" fill="currentColor" stroke="none"/>
+                <circle cx="14.8" cy="7.8" r="0.85" fill="currentColor" stroke="none"/>
+                <circle cx="17.2" cy="11.3" r="0.85" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">外观设置</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openPreferencesSubpage(false)">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 8h4m-2 13v-9m0-4V3m5 13h4m-2-4V3m0 18v-5M3 14h4m-2-4V3m0 18v-7"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">偏好设置</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openApiConfigModal()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+                <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+                <circle cx="12" cy="12" r="2"/>
+                <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+                <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">音源接口</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <span class="sub-group-header">曲库导入</span>
+      <section class="group-menu-card">
+        <div class="group-menu-item ripple-btn" onclick="triggerFileImport()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <circle cx="12" cy="12" r="2.5"/>
+                <path d="M6 12c0-1.7.7-3.2 1.8-4.2"/>
+                <path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">导入本地音频</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openPlaylistImportDialog()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">导入歌单文本</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
 
   <!-- 4.6 外观设置子页（背景与卡片 1:1 对齐 hhznx） -->
   <div class="view-theme-subpage" id="viewThemeSettings">

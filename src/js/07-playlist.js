@@ -2515,6 +2515,65 @@ function getMineListenSeconds() {
   return Number.isFinite(raw) && raw > 0 ? raw : 0;
 }
 
+function getLocalDateKey(dateObj) {
+  const d = dateObj || new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getTimePeriodKey(dateObj) {
+  const h = (dateObj || new Date()).getHours();
+  if (h >= 6 && h < 12) return 'morning';
+  if (h >= 12 && h < 18) return 'afternoon';
+  if (h >= 18 && h < 23) return 'evening';
+  return 'night';
+}
+
+function getMineDailyListenMap() {
+  try {
+    const obj = JSON.parse(localStorage.getItem('lingxi_daily_listen_log') || '{}');
+    return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function getMinePeriodListenMap() {
+  try {
+    const obj = JSON.parse(localStorage.getItem('lingxi_period_listen_log') || '{}');
+    return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function addMineListenDelta(deltaSec) {
+  const inc = Number(deltaSec) || 0;
+  if (inc <= 0) return;
+  const now = new Date();
+  const dateKey = getLocalDateKey(now);
+  const dailyMap = getMineDailyListenMap();
+  dailyMap[dateKey] = (Number(dailyMap[dateKey]) || 0) + inc;
+  // 仅保留最近 30 天，防止本地存储无限增长
+  const keys = Object.keys(dailyMap).sort();
+  while (keys.length > 30) {
+    const oldKey = keys.shift();
+    delete dailyMap[oldKey];
+  }
+  try {
+    localStorage.setItem('lingxi_daily_listen_log', JSON.stringify(dailyMap));
+  } catch (e) {}
+
+  const periodKey = getTimePeriodKey(now);
+  const periodMap = getMinePeriodListenMap();
+  periodMap[periodKey] = (Number(periodMap[periodKey]) || 0) + inc;
+  try {
+    localStorage.setItem('lingxi_period_listen_log', JSON.stringify(periodMap));
+  } catch (e) {}
+}
+
 function getMinePlayHistoryList() {
   try {
     const arr = JSON.parse(localStorage.getItem('lingxi_play_history') || '[]');
@@ -2548,12 +2607,9 @@ function recordMinePlayHistory(song) {
   try {
     localStorage.setItem('lingxi_play_history', JSON.stringify(filtered.slice(0, 100)));
   } catch (e) {}
-  const histStatEl = document.getElementById('mineStatHistoryCount');
-  if (histStatEl) histStatEl.textContent = String(Math.min(filtered.length, 100));
   const page = document.getElementById('paneSettings');
   if (page && page.classList.contains('active')) {
-    if (currentMineTab === 'history') renderMineHistory();
-    else renderMineFrequent();
+    renderMineStatsDashboard();
   }
 }
 
@@ -2600,9 +2656,13 @@ if (!window._lingxiListenTimerStarted) {
       try {
         localStorage.setItem('lingxi_listen_seconds', String(next));
       } catch (e) {}
-      const minEl = document.getElementById('mineListenMinutes');
-      if (minEl) {
-        minEl.textContent = String(Math.floor(next / 60));
+      addMineListenDelta(5);
+      const page = document.getElementById('paneSettings');
+      if (page && page.classList.contains('active')) {
+        renderMineStatsDashboard();
+      } else {
+        const minEl = document.getElementById('mineListenMinutes');
+        if (minEl) minEl.textContent = String(Math.floor(next / 60));
       }
     }
   }, 5000);
@@ -3073,6 +3133,241 @@ function playMineSongFromList(listType, idx) {
   }
 }
 
+function formatMineDurationBrief(sec) {
+  const mins = Math.floor((Number(sec) || 0) / 60);
+  if (mins >= 60) {
+    const h = Math.floor(mins / 60);
+    const rem = mins % 60;
+    return rem > 0 ? `${h}小时${rem}分钟` : `${h}小时`;
+  }
+  return `${mins}分钟`;
+}
+
+function renderMineStatsDashboard() {
+  const totalSec = getMineListenSeconds();
+  const totalMins = Math.floor(totalSec / 60);
+  const heroLine = document.getElementById('mineHeroDurationLine');
+  if (heroLine) {
+    if (totalMins >= 60) {
+      const hoursVal = (totalMins / 60).toFixed(1).replace(/\.0$/, '');
+      heroLine.innerHTML =
+        `<span class="mine-summary-num" id="mineListenMinutes">${hoursVal}</span>` +
+        `<span class="mine-summary-unit">小时</span>`;
+    } else {
+      heroLine.innerHTML =
+        `<span class="mine-summary-num" id="mineListenMinutes">${totalMins}</span>` +
+        `<span class="mine-summary-unit">分钟</span>`;
+    }
+  }
+
+  // 1. 近七日趋势柱状图
+  const dailyMap = getMineDailyListenMap();
+  const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+  const now = new Date();
+  const sevenDays = [];
+  let weekTotalSec = 0;
+  let maxDaySec = 0;
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const key = getLocalDateKey(d);
+    const sec = Math.max(0, Number(dailyMap[key]) || 0);
+    weekTotalSec += sec;
+    if (sec > maxDaySec) maxDaySec = sec;
+    sevenDays.push({
+      key,
+      label: i === 0 ? '今' : weekDays[d.getDay()],
+      sec,
+      isToday: i === 0
+    });
+  }
+  const todaySec = sevenDays.length ? sevenDays[sevenDays.length - 1].sec : 0;
+  const weekSummaryEl = document.getElementById('mineWeekSummaryText');
+  if (weekSummaryEl) {
+    weekSummaryEl.textContent = weekTotalSec > 0
+      ? `今日${formatMineDurationBrief(todaySec)}  本周${formatMineDurationBrief(weekTotalSec)}`
+      : `今日${formatMineDurationBrief(todaySec)}`;
+  }
+
+  const weekChart = document.getElementById('mineWeekChart');
+  if (weekChart) {
+    weekChart.innerHTML = sevenDays.map(day => {
+      const ratio = maxDaySec > 0 ? Math.max(0.12, day.sec / maxDaySec) : 0;
+      const pct = day.sec > 0 ? Math.round(ratio * 100) : 9;
+      const cls = [
+        'mine-week-col',
+        day.isToday ? 'is-today' : '',
+        day.sec === 0 ? 'is-empty' : '',
+        (maxDaySec > 0 && day.sec === maxDaySec) ? 'is-peak' : ''
+      ].filter(Boolean).join(' ');
+      return `
+        <div class="${cls}">
+          <div class="mine-week-bar-track">
+            <div class="mine-week-bar-fill" style="height:${pct}%"></div>
+          </div>
+          <span class="mine-week-day">${day.label}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 2. 四项核心指标卡片
+  const hist = getMinePlayHistoryList();
+  const dlList = getMineDownloadHistoryList();
+  const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
+  const favAlb = albums.find(a => a && a.id === 'alb_fav');
+  const allAlb = albums.find(a => a && a.id === 'alb_all');
+  const favCount = (favAlb && Array.isArray(favAlb.songs)) ? favAlb.songs.length : 0;
+  const allSongs = (allAlb && Array.isArray(allAlb.songs)) ? allAlb.songs : (Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS : []);
+  const allCount = allSongs.length;
+  const customAlbumCount = albums.filter(a => a && a.id !== 'alb_all' && a.id !== 'alb_fav' && a.id !== 'alb_local').length;
+  const totalPlays = hist.reduce((sum, item) => sum + (Math.max(1, Number(item && item.playCount) || 1)), 0);
+  const localSongsCount = allSongs.filter(s => s && s.isLocal).length;
+  const offlineCount = localSongsCount + dlList.length;
+
+  const totalPlaysEl = document.getElementById('mineTotalPlaysCount');
+  if (totalPlaysEl) totalPlaysEl.textContent = String(totalPlays);
+  const histCountEl = document.getElementById('mineStatHistoryCount');
+  if (histCountEl) histCountEl.textContent = String(hist.length);
+  const favCountEl = document.getElementById('mineStatFavCount');
+  if (favCountEl) favCountEl.textContent = String(favCount);
+  const favRatioEl = document.getElementById('mineFavRatioText');
+  if (favRatioEl) {
+    if (favCount > 0 && allCount > 0) {
+      const ratio = Math.min(100, Math.round((favCount / allCount) * 100));
+      favRatioEl.textContent = `占曲库 ${ratio}% 轻点畅听`;
+    } else {
+      favRatioEl.textContent = '轻点畅听红心';
+    }
+  }
+  const allCountEl = document.getElementById('mineStatAllCount');
+  if (allCountEl) allCountEl.textContent = String(allCount);
+  const albumSubEl = document.getElementById('mineAlbumCountSub');
+  if (albumSubEl) {
+    albumSubEl.textContent = customAlbumCount > 0 ? `含 ${customAlbumCount} 个自建歌单` : '点击进入曲库';
+  }
+  const offlineEl = document.getElementById('mineOfflineCount');
+  if (offlineEl) offlineEl.textContent = String(offlineCount);
+  const offlineSubEl = document.getElementById('mineOfflineSubText');
+  if (offlineSubEl) {
+    if (localSongsCount > 0 && dlList.length > 0) {
+      offlineSubEl.textContent = `本地 ${localSongsCount} 首 下载 ${dlList.length} 首`;
+    } else if (localSongsCount > 0) {
+      offlineSubEl.textContent = `本地导入 ${localSongsCount} 首`;
+    } else if (dlList.length > 0) {
+      offlineSubEl.textContent = `已缓存下载 ${dlList.length} 首`;
+    } else {
+      offlineSubEl.textContent = '随身离线保存';
+    }
+  }
+
+  // 3. 偏爱歌手 TOP 3 墨条分布（优先取真实播放记录，无历史时回退至曲库构成）
+  const artistMap = new Map();
+  const useHistorySource = hist.length > 0;
+  const sourceSongs = useHistorySource ? hist : allSongs;
+  sourceSongs.forEach(item => {
+    if (!item) return;
+    const rawArtist = String(item.artist || '').trim();
+    if (!rawArtist || rawArtist === '未知歌手' || rawArtist === '未知艺术家') return;
+    const primary = rawArtist.split(/\s*[\/·,，、&]\s*/)[0].trim();
+    if (!primary) return;
+    const weight = useHistorySource ? Math.max(1, Number(item.playCount) || 1) : 1;
+    artistMap.set(primary, (artistMap.get(primary) || 0) + weight);
+  });
+  const topArtists = Array.from(artistMap.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3);
+
+  const artistMetaEl = document.getElementById('mineArtistMetaText');
+  if (artistMetaEl) {
+    artistMetaEl.textContent = useHistorySource ? '按播放频次统计' : '按私藏曲库统计';
+  }
+  const artistListEl = document.getElementById('mineArtistRankList');
+  if (artistListEl) {
+    if (topArtists.length === 0) {
+      artistListEl.innerHTML = '<div class="mine-insight-empty">多听几首歌，这里会记下你偏爱的声音</div>';
+    } else {
+      const topVal = topArtists[0][1] || 1;
+      const unitLabel = useHistorySource ? '次' : '首';
+      artistListEl.innerHTML = topArtists.map((entry, idx) => {
+        const pct = Math.max(14, Math.round((entry[1] / topVal) * 100));
+        return `
+          <div class="mine-artist-item">
+            <div class="mine-artist-top">
+              <div class="mine-artist-left">
+                <span class="mine-artist-rank">0${idx + 1}</span>
+                <span class="mine-artist-name">${escapeHtml(entry[0])}</span>
+              </div>
+              <span class="mine-artist-stat">${entry[1]}${unitLabel}</span>
+            </div>
+            <div class="mine-artist-bar-track">
+              <div class="mine-artist-bar-fill" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // 4. 听歌节律四时段分布（优先实时计时分布，不足时用历史播放时间戳补充）
+  const periodDefs = [
+    { key: 'morning', label: '晨间', title: '偏爱晨间聆听' },
+    { key: 'afternoon', label: '午后', title: '偏爱午后聆听' },
+    { key: 'evening', label: '傍晚', title: '偏爱傍晚聆听' },
+    { key: 'night', label: '深夜', title: '偏爱深夜聆听' }
+  ];
+  const storedPeriodMap = getMinePeriodListenMap();
+  const periodWeights = { morning: 0, afternoon: 0, evening: 0, night: 0 };
+  let totalPeriodWeight = 0;
+  periodDefs.forEach(p => {
+    const val = Math.max(0, Number(storedPeriodMap[p.key]) || 0);
+    periodWeights[p.key] = val;
+    totalPeriodWeight += val;
+  });
+  if (totalPeriodWeight === 0 && hist.length > 0) {
+    hist.forEach(item => {
+      if (!item || !item.playedAt) return;
+      const pk = getTimePeriodKey(new Date(Number(item.playedAt)));
+      const w = Math.max(1, Number(item.playCount) || 1);
+      periodWeights[pk] += w;
+      totalPeriodWeight += w;
+    });
+  }
+
+  let dominantKey = '';
+  let maxPeriodVal = 0;
+  periodDefs.forEach(p => {
+    if (periodWeights[p.key] > maxPeriodVal) {
+      maxPeriodVal = periodWeights[p.key];
+      dominantKey = p.key;
+    }
+  });
+
+  const rhythmSummaryEl = document.getElementById('mineRhythmSummaryText');
+  if (rhythmSummaryEl) {
+    const domDef = periodDefs.find(p => p.key === dominantKey);
+    rhythmSummaryEl.textContent = (totalPeriodWeight > 0 && domDef) ? domDef.title : '静候开播';
+  }
+  const rhythmGridEl = document.getElementById('mineRhythmGrid');
+  if (rhythmGridEl) {
+    rhythmGridEl.innerHTML = periodDefs.map(p => {
+      const val = periodWeights[p.key];
+      const pct = totalPeriodWeight > 0 ? Math.round((val / totalPeriodWeight) * 100) : 0;
+      const isDom = totalPeriodWeight > 0 && p.key === dominantKey;
+      const isMuted = totalPeriodWeight === 0 || val === 0;
+      const fillWidth = totalPeriodWeight > 0 ? (val > 0 ? Math.max(12, pct) : 0) : 0;
+      return `
+        <div class="mine-rhythm-cell${isDom ? ' is-dominant' : ''}${isMuted ? ' is-muted' : ''}">
+          <span class="mine-rhythm-pct">${totalPeriodWeight > 0 ? `${pct}%` : '0%'}</span>
+          <div class="mine-rhythm-track">
+            <div class="mine-rhythm-fill" style="width:${fillWidth}%"></div>
+          </div>
+          <span class="mine-rhythm-label">${p.label}</span>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
 function renderMinePage() {
   const page = document.getElementById('paneSettings');
   if (!page) return;
@@ -3104,29 +3399,11 @@ function renderMinePage() {
   const bioEl = document.getElementById('mineProfileBio');
   if (bioEl) bioEl.textContent = displayBio;
 
-  const minEl = document.getElementById('mineListenMinutes');
-  if (minEl) {
-    minEl.textContent = String(Math.floor(getMineListenSeconds() / 60));
-  }
-
   const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
-  const favAlb = albums.find(a => a && a.id === 'alb_fav');
   const allAlb = albums.find(a => a && a.id === 'alb_all');
-  const favCount = (favAlb && Array.isArray(favAlb.songs)) ? favAlb.songs.length : 0;
   const allCount = (allAlb && Array.isArray(allAlb.songs)) ? allAlb.songs.length : 0;
-  const histCount = getMinePlayHistoryList().length;
-
   const playlistCountEl = document.getElementById('mineStatPlaylistCount');
   if (playlistCountEl) playlistCountEl.textContent = String(allCount);
-
-  const favCountEl = document.getElementById('mineStatFavCount');
-  if (favCountEl) favCountEl.textContent = String(favCount);
-
-  const histCountEl = document.getElementById('mineStatHistoryCount');
-  if (histCountEl) histCountEl.textContent = String(histCount);
-
-  const allCountEl = document.getElementById('mineStatAllCount');
-  if (allCountEl) allCountEl.textContent = String(allCount);
 
   const hasValidAvatar = !!(displayAvatar && /^(https?:|data:image\/)/i.test(displayAvatar));
   const avatarImg = document.getElementById('mineProfileAvatarImg');
@@ -3147,7 +3424,118 @@ function renderMinePage() {
     }
   }
 
-  switchMineTab(currentMineTab);
+  renderMineStatsDashboard();
+  renderMineSpaceContent();
+}
+
+function getMineFirstCoverUrl(songs) {
+  if (!Array.isArray(songs)) return '';
+  for (let i = 0; i < songs.length; i++) {
+    const s = songs[i];
+    if (s && s.cover && /^(https?:|data:image\/)/i.test(String(s.cover))) {
+      return String(s.cover);
+    }
+  }
+  return '';
+}
+
+function renderMineSpaceContent() {
+  const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
+  const favAlb = albums.find(a => a && a.id === 'alb_fav');
+  const allAlb = albums.find(a => a && a.id === 'alb_all');
+  const favSongs = (favAlb && Array.isArray(favAlb.songs)) ? favAlb.songs : [];
+  const allSongs = (allAlb && Array.isArray(allAlb.songs)) ? allAlb.songs : (Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS : []);
+  const hist = getMinePlayHistoryList();
+  const totalSec = getMineListenSeconds();
+  const totalPlays = hist.reduce((sum, item) => sum + (Math.max(1, Number(item && item.playCount) || 1)), 0);
+
+  // 1. 左卡：我喜欢的
+  const favCountEl = document.getElementById('mineFavCardCount');
+  if (favCountEl) favCountEl.textContent = `${favSongs.length}首`;
+  const favSubEl = document.getElementById('mineFavCardSub');
+  if (favSubEl) {
+    if (favSongs.length > 0 && favSongs[0] && favSongs[0].title) {
+      favSubEl.textContent = favSongs[0].title;
+    } else {
+      favSubEl.textContent = '私藏红心曲目';
+    }
+  }
+  const favCoverEl = document.getElementById('mineFavCardCover');
+  if (favCoverEl) {
+    const favCover = getMineFirstCoverUrl(favSongs);
+    const heartSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+    favCoverEl.innerHTML = favCover
+      ? `<img src="${escapeHtml(favCover)}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><span class="mine-feature-cover-fallback" style="display:none;">${heartSvg}</span>`
+      : heartSvg;
+  }
+
+  // 2. 右卡：听歌足迹
+  const durEl = document.getElementById('mineFootprintDuration');
+  if (durEl) durEl.textContent = formatMineDurationBrief(totalSec);
+  const footSubEl = document.getElementById('mineFootprintSub');
+  if (footSubEl) {
+    footSubEl.textContent = totalPlays > 0 ? `累计播放${totalPlays}次` : `曲库共${allSongs.length}首`;
+  }
+  const footCoverEl = document.getElementById('mineFootprintCardCover');
+  if (footCoverEl) {
+    const footCover = getMineFirstCoverUrl(hist) || getMineFirstCoverUrl(allSongs);
+    const noteSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    footCoverEl.innerHTML = footCover
+      ? `<img src="${escapeHtml(footCover)}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><span class="mine-feature-cover-fallback" style="display:none;">${noteSvg}</span>`
+      : noteSvg;
+  }
+
+  // 3. 我的歌单：2 列宣纸封面陈列（展示自建歌单与收藏歌单）
+  const userPlaylists = [];
+  albums.forEach((alb, idx) => {
+    if (!alb || alb.id === 'alb_all' || alb.id === 'alb_fav' || alb.id === 'alb_local') return;
+    userPlaylists.push({ alb, idx });
+  });
+
+  const totalBadgeEl = document.getElementById('minePlaylistsTotalBadge');
+  if (totalBadgeEl) {
+    totalBadgeEl.textContent = userPlaylists.length > 0 ? `${userPlaylists.length}` : '';
+  }
+
+  const gridEl = document.getElementById('minePlaylistGrid');
+  if (gridEl) {
+    const noteFallbackSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    if (userPlaylists.length === 0) {
+      const plusSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+      gridEl.innerHTML = `
+        <div class="mine-playlist-card" onclick="openCreatePlaylistPrompt(event)">
+          <div class="mine-playlist-cover-wrap">
+            <div class="mine-playlist-cover-fallback">${plusSvg}</div>
+          </div>
+          <div class="mine-playlist-info">
+            <div class="mine-playlist-name">新建歌单</div>
+            <div class="mine-playlist-meta">珍藏你的专属曲目</div>
+          </div>
+        </div>
+      `;
+    } else {
+      gridEl.innerHTML = userPlaylists.map(({ alb, idx }) => {
+        const songs = Array.isArray(alb.songs) ? alb.songs : [];
+        const cover = (alb.cover && /^(https?:|data:image\/)/i.test(String(alb.cover)))
+          ? String(alb.cover)
+          : getMineFirstCoverUrl(songs);
+        const title = alb.title || '未命名歌单';
+        const tagText = alb.isCollected ? `收藏歌单 ${songs.length}首` : `${songs.length}首`;
+        return `
+          <div class="mine-playlist-card" onclick="openPlaylistDetail(${idx})">
+            <div class="mine-playlist-cover-wrap">
+              ${cover ? `<img class="mine-playlist-cover-img" src="${escapeHtml(cover)}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
+              <div class="mine-playlist-cover-fallback" style="display:${cover ? 'none' : 'flex'};">${noteFallbackSvg}</div>
+            </div>
+            <div class="mine-playlist-info">
+              <div class="mine-playlist-name">${escapeHtml(title)}</div>
+              <div class="mine-playlist-meta">${escapeHtml(tagText)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
 }
 
 function applyMineHeroBackgroundFromAvatar(imgSrc) {

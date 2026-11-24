@@ -50,11 +50,15 @@ body.apk-mode .xianyin-bottom-chrome {
   bottom: 0 !important;
 }
 
+body.apk-mode .xianyin-bottom-dock-row {
+  margin: 0 16px calc(10px + var(--safe-bottom, 0px)) !important;
+}
+
 body.apk-mode .xianyin-bottom-nav {
   position: relative !important;
   height: 52px !important;
   padding: 5px !important;
-  margin: 0 16px calc(10px + var(--safe-bottom, 0px)) !important;
+  margin: 0 !important;
   border: none !important;
   box-sizing: border-box !important;
 }
@@ -112,11 +116,15 @@ body.apk-mode .xianyin-content-scroll {
     bottom: 0 !important;
   }
 
+  .xianyin-bottom-dock-row {
+    margin: 0 16px calc(10px + var(--safe-bottom, 0px)) !important;
+  }
+
   .xianyin-bottom-nav {
     position: relative !important;
     height: 52px !important;
     padding: 5px !important;
-    margin: 0 16px calc(10px + var(--safe-bottom, 0px)) !important;
+    margin: 0 !important;
     border: none !important;
     box-sizing: border-box !important;
   }
@@ -169,6 +177,7 @@ body.apk-mode .xianyin-content-scroll {
 body.in-pip-mode .listen-header-bar,
 body.in-pip-mode .xianyin-content-scroll,
 body.in-pip-mode .xianyin-bottom-chrome,
+body.in-pip-mode .xianyin-bottom-dock-row,
 body.in-pip-mode .xianyin-bottom-nav,
 body.in-pip-mode .status-bar,
 body.in-pip-mode .nav-bar,
@@ -445,13 +454,13 @@ body.apk-mode.on-mine-view .xianyin-content-scroll {
 
 body.on-mine-view .view-settings-page,
 body.apk-mode.on-mine-view .view-settings-page {
-  padding-top: calc(var(--safe-top, 38px) + 52px) !important;
+  padding-top: 0 !important;
 }
 
-/* 发现页面自身通顶浅色宣纸背景，自带顶部与底部内边距，滚动顺畅 */
+/* 发现页面自身通顶浅色宣纸背景，顶部留出固定大标题行高度，列表从磨砂标题下穿过 */
 #paneDiscover.home-page-pane {
   background: var(--bg-page) !important;
-  padding-top: calc(var(--safe-top, 38px) + 52px) !important;
+  padding-top: calc(var(--safe-top, 38px) + 54px) !important;
   padding-bottom: calc(122px + var(--safe-bottom, 0px)) !important;
 }
 
@@ -538,19 +547,28 @@ body.delay-mini-player .mini-player-float {
 }
 
 .xianyin-bottom-nav,
-body.apk-mode .xianyin-bottom-nav {
+body.apk-mode .xianyin-bottom-nav,
+.bottom-search-fab,
+body.apk-mode .bottom-search-fab {
   background: rgba(255, 255, 255, 0.78) !important;
   -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
   backdrop-filter: blur(22px) saturate(180%) !important;
 }
 body.night .xianyin-bottom-nav,
-body.night.apk-mode .xianyin-bottom-nav {
+body.night.apk-mode .xianyin-bottom-nav,
+body.night .bottom-search-fab,
+body.night.apk-mode .bottom-search-fab {
   background: rgba(35, 35, 32, 0.82) !important;
 }
 body.home-on-fav .xianyin-bottom-nav,
-body.home-on-fav.apk-mode .xianyin-bottom-nav {
+body.home-on-fav.apk-mode .xianyin-bottom-nav,
+body.home-on-fav .bottom-search-fab,
+body.home-on-fav.apk-mode .bottom-search-fab {
   background: rgba(255, 255, 255, 0.12) !important;
   box-shadow: none !important;
+}
+body.home-on-fav .bottom-search-fab {
+  color: rgba(255, 255, 255, 0.88) !important;
 }
 
 body.home-on-fav .xianyin-bottom-nav .bottom-tab-item {
@@ -643,8 +661,59 @@ body:not(.home-on-fav):not(.delay-mini-player) .mini-player-float {
   z-index: 2;
 }
 
-/* ================= 全站顶部栏统一磨砂玻璃（首页/歌单/乐库/我的完全同一套） ================= */
-/* 顶栏统一悬浮于内容之上：列表上滑从磨砂层下穿过，绝不再各自为政 */
+/* ================= 四主页统一顶部固定渐变遮罩大标题行（1:1 对齐 hhznx 渐变羽化，无磨砂） ================= */
+.home-tab-slider,
+.view-square-page,
+.view-library-page {
+  position: relative;
+}
+
+/* 顶部固定标题行：去掉磨砂，采用宣纸底色由实到柔的顺滑渐变 + 下缘 18px 羽化遮罩 */
+.main-pinned-header {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 36 !important;
+  padding: calc(var(--safe-top, 38px) + 14px) 16px 10px !important;
+  box-sizing: border-box !important;
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 1) 0%,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.98) 68%,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.90) 100%
+  ) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: opacity 0.2s ease;
+}
+.main-pinned-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 20px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.90) 0%,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.48) 46%,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.14) 76%,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0) 100%
+  );
+}
+/* 我的页面本身即滚动容器，使用 sticky 紧贴顶部，坐标与其余三页像素级一致 */
+.mine-page-header.main-pinned-header {
+  position: sticky !important;
+  width: 100%;
+}
+body.home-multi-select-on #homeNormalHeader.main-pinned-header {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 常态下彻底隐藏顶部栏，仅在乐库进入批量多选态时显现并覆盖同一顶部区域（同款渐变遮罩） */
 body .listen-header-bar,
 body.apk-mode .listen-header-bar {
   position: absolute !important;
@@ -653,39 +722,37 @@ body.apk-mode .listen-header-bar {
   right: 0 !important;
   z-index: 50 !important;
   box-sizing: border-box !important;
-}
-
-/* 磨砂底色只声明一次，滚动时仅切换透明度变量：
-   避免两条高优先级规则互相压制，导致滚动后磨砂被实底盖死 */
-body .listen-header-bar {
-  background: rgba(var(--bg-page-rgb, 245, 245, 242), var(--header-glass-alpha, 0.72)) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  transition: background-color 0.22s ease !important;
-}
-
-/* 内容上滑时磨砂略微加深一点点，保证图标与标题依旧清晰可读，但绝不失去通透感 */
-body .listen-header-bar.header-scrolled {
-  --header-glass-alpha: 0.76;
-}
-
-/* 心选（深色沉浸）页顶栏保持完全通透，图标反白，不做磨砂 */
-body.home-on-fav .listen-header-bar,
-body.apk-mode.home-on-fav .listen-header-bar,
-body.on-home-view.home-on-fav .listen-header-bar {
-  background: transparent !important;
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 1) 0%,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.96) 80%,
+    rgba(var(--bg-page-rgb, 245, 245, 242), 0.88) 100%
+  ) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 0.22s ease, visibility 0s linear 0.22s !important;
+}
+body.home-multi-select-on .listen-header-bar,
+body.apk-mode.home-multi-select-on .listen-header-bar {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transition: opacity 0.22s ease, visibility 0s linear 0s !important;
 }
 
-/* 歌单广场与乐库同样改为顶栏悬浮：列表从顶栏下方穿过并被磨砂虚化 */
+/* 歌单广场与乐库顶部留出固定标题行高度，列表从渐变羽化下方顺滑穿过 */
 #panePlaylistSquare .square-grid-scroll,
 body.on-mine-view #panePlaylistSquare .square-grid-scroll {
-  padding-top: calc(var(--safe-top, 38px) + 52px) !important;
+  padding-top: calc(var(--safe-top, 38px) + 56px) !important;
 }
 
-#paneLibrary .song-list-panel {
-  padding-top: calc(var(--safe-top, 38px) + 52px) !important;
+/* 乐库顶部与歌单广场同为单行固定大标题，下方分组操作行随歌曲列表自然滚动 */
+#paneLibrary .song-list-panel,
+body.home-multi-select-on #paneLibrary .song-list-panel {
+  padding-top: calc(var(--safe-top, 38px) + 56px) !important;
 }
 
 /* ================= 顶层物理隔离动态点赞特效（对齐 hhznx 动态点赞引擎，零重绘白闪） ================= */

@@ -109,6 +109,7 @@ window.addEventListener('load', () => {
       const searchP = document.getElementById('viewSearchFull');
       const themeP = document.getElementById('viewThemeSettings');
       const prefP = document.getElementById('viewPreferencesSettings');
+      const settingsHubP = document.getElementById('viewSettingsHub');
       const detailP = document.getElementById('viewPlaylistDetail');
       const editP = document.getElementById('viewEditPlaylist');
       if (
@@ -119,6 +120,7 @@ window.addEventListener('load', () => {
         (searchP && searchP.classList.contains('active')) ||
         (themeP && themeP.classList.contains('active')) ||
         (prefP && prefP.classList.contains('active')) ||
+        (settingsHubP && settingsHubP.classList.contains('active')) ||
         (detailP && detailP.classList.contains('active')) ||
         (editP && editP.classList.contains('active'))
       ) {

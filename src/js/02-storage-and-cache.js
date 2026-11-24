@@ -337,7 +337,12 @@ function renderSongList() {
 
   const titleEl = document.getElementById('songListPanelTitle');
   if (titleEl && activeAlb) {
-    titleEl.textContent = activeAlb.title || '全部歌曲';
+    const defLabel = activeAlb.id === 'alb_all' ? '全部歌曲' : (activeAlb.id === 'alb_fav' ? '我喜欢的' : (activeAlb.id === 'alb_local' ? '本地歌曲' : activeAlb.title));
+    titleEl.textContent = defLabel || '全部歌曲';
+  }
+  const countEl = document.getElementById('libraryTotalCountLabel');
+  if (countEl) {
+    countEl.textContent = String(songs.length);
   }
   const manageBtn = document.getElementById('libraryPlaylistManageBtn');
   if (manageBtn) {

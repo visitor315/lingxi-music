@@ -558,7 +558,8 @@ text-overflow: ellipsis;
 white-space: nowrap;
 }
 .discover-page-header .discover-section-play-pill {
-margin-left: 2px;
+margin-left: -4px;
+width: 22px;
 }
 .page-switch-trigger {
 display: inline-flex;
@@ -576,8 +577,168 @@ cursor: pointer;
 flex-shrink: 0;
 -webkit-tap-highlight-color: transparent;
 }
+/* 四主页顶栏右侧统一极简单色 SVG 按钮（零描边、零缩放弹跳） */
+.page-header-icon-btn.icon-btn {
+width: 36px;
+height: 36px;
+margin: -4px -8px -4px 0;
+padding: 0;
+border: none;
+border-radius: 50%;
+background: transparent;
+color: var(--ink-black);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+cursor: pointer;
+-webkit-tap-highlight-color: transparent !important;
+}
+.page-header-icon-btn.icon-btn:active {
+transform: none !important;
+}
+.page-header-icon-btn.icon-btn svg {
+width: 18px;
+height: 18px;
+stroke-width: 1.6;
+}
+.page-header-icon-btn.icon-btn .playlist-more-dots-svg,
+.page-header-icon-btn.icon-btn .playlist-play-all-tri {
+fill: currentColor !important;
+stroke: none !important;
+}
+.page-header-icon-btn.icon-btn .playlist-play-all-tri {
+width: 15px !important;
+height: 15px !important;
+}
+.page-header-icon-btn.icon-btn .playlist-more-dots-svg {
+width: 18px !important;
+height: 18px !important;
+}
+.discover-refresh-batch-btn.is-loading svg {
+animation: discoverBatchSpin 0.72s linear infinite;
+}
 .library-page-header {
-padding: 8px 0 14px;
+flex-direction: row;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+}
+/* 乐库滚动区顶部操作栏（不固定于顶栏，随歌曲列表滚动）：左侧带图标分组切换 + 右侧排序与三点 */
+.library-sub-bar {
+position: relative;
+z-index: 20;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+width: 100%;
+min-height: 32px;
+padding: 2px 0 10px;
+}
+body.home-multi-select-on .library-sub-bar {
+display: none !important;
+}
+.library-group-select-btn {
+position: relative;
+display: inline-flex;
+align-items: center;
+justify-content: flex-start;
+gap: 7px;
+max-width: 68%;
+padding: 6px 12px;
+margin: -6px 0 -6px -12px;
+border: none !important;
+border-radius: 9999px;
+background: transparent !important;
+color: var(--ink-black);
+font-size: 16.5px;
+font-weight: 600;
+line-height: 1.25;
+cursor: pointer;
+user-select: none;
+min-width: 0;
+-webkit-tap-highlight-color: transparent !important;
+}
+.library-group-select-btn:active {
+transform: none !important;
+}
+.library-group-select-label {
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.library-group-leading-icon {
+width: 18px;
+height: 18px;
+flex-shrink: 0;
+color: var(--ink-dark);
+display: block;
+}
+.library-sub-actions {
+display: inline-flex;
+align-items: center;
+gap: 2px;
+flex-shrink: 0;
+}
+.library-sub-sort-btn.icon-btn {
+width: 36px;
+height: 36px;
+margin: -4px 0;
+border: none;
+border-radius: 50%;
+background: transparent;
+color: var(--ink-black);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+cursor: pointer;
+-webkit-tap-highlight-color: transparent !important;
+}
+.library-sub-sort-btn.icon-btn:active {
+transform: none !important;
+}
+.library-sub-sort-btn.icon-btn svg {
+width: 18px !important;
+height: 18px !important;
+stroke: currentColor !important;
+fill: none !important;
+}
+.library-sub-more-btn.icon-btn {
+width: 36px;
+height: 36px;
+margin: -4px -10px -4px 0;
+border: none;
+border-radius: 50%;
+background: transparent;
+color: var(--ink-black);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+cursor: pointer;
+-webkit-tap-highlight-color: transparent !important;
+}
+#paneLibrary .song-row .more-dots-btn {
+margin-right: -10px;
+}
+.library-sub-more-btn.icon-btn:active {
+transform: none !important;
+}
+.library-sub-more-btn.icon-btn .playlist-more-dots-svg {
+width: 18px !important;
+height: 18px !important;
+fill: currentColor !important;
+stroke: none !important;
+}
+body.night .library-group-select-btn,
+body.night .library-sub-sort-btn.icon-btn,
+body.night .library-sub-more-btn.icon-btn {
+color: var(--ink-black);
+}
+body.night .library-group-leading-icon {
+color: #E5E4DE;
 }
 .library-header-text-actions {
 display: inline-flex;
@@ -706,13 +867,13 @@ animation: squareLoadingSpin 0.8s linear infinite;
 @keyframes squareLoadingSpin {
 to { transform: rotate(360deg); }
 }
-/* 歌单页右上角筛选按钮：文字与蓝底均正中对齐于水波纹，轻盈交叉淡入淡出 */
+/* 歌单页右上角筛选按钮：常态为单色图标，激活时轻盈淡入分类药丸 */
 .square-filter-pill-btn {
 position: relative;
-min-width: 44px;
-height: 24px;
+min-width: 36px;
+height: 36px;
 padding: 0;
-margin: 0 -8px 0 0;
+margin: -4px -8px -4px 0;
 border: none;
 border-radius: 9999px;
 background: transparent;
@@ -730,11 +891,7 @@ inset: 0;
 display: inline-flex;
 align-items: center;
 justify-content: center;
-font-size: 14px;
-font-weight: 400;
-line-height: 1;
-color: var(--ink-gray);
-white-space: nowrap;
+color: var(--ink-black);
 pointer-events: none;
 opacity: 1;
 transition: opacity 140ms ease 40ms;
@@ -1342,7 +1499,16 @@ transform-origin: top left;
 left: 16px;
 }
 #libraryMoreMenu.square-nav-menu {
+top: calc(100% - 4px);
 right: 0;
+left: auto;
+transform-origin: top right;
+}
+#librarySwitchMenu.square-nav-menu {
+top: calc(100% - 4px);
+left: 0;
+right: auto;
+transform-origin: top left;
 }
 .square-nav-menu.open {
 opacity: 1;
@@ -1758,49 +1924,6 @@ padding: 4px 16px 8px;
 scrollbar-width: none;
 }
 .library-album-tabs-bar::-webkit-scrollbar { display: none; }
-.library-tab-item {
-position: relative;
-display: inline-flex;
-align-items: center;
-font-size: 16.5px;
-font-weight: 500;
-line-height: 1.25;
-color: var(--ink-gray);
-cursor: pointer;
-padding: 4px 0 6px;
-white-space: nowrap;
-flex-shrink: 0;
-transition: color 0.18s ease, font-weight 0.18s ease;
-user-select: none;
--webkit-tap-highlight-color: transparent;
-background: none;
-border: none;
-}
-.library-tab-item:active { opacity: 0.72; }
-.library-tab-item.active {
-font-size: 17px;
-font-weight: 700;
-color: var(--ink-black);
-}
-.library-tab-item::after {
-content: '';
-position: absolute;
-left: 0;
-right: 0;
-bottom: 0;
-width: 100%;
-height: 2px;
-border-radius: 1px;
-background: var(--ink-black);
-transform: scaleX(0);
-transform-origin: center;
-opacity: 0;
-transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
-}
-.library-tab-item.active::after {
-transform: scaleX(1);
-opacity: 1;
-}
 .library-tab-add-btn {
 display: inline-flex;
 align-items: center;
@@ -2164,7 +2287,7 @@ flex-direction: column;
 position: relative;
 height: 100% !important;
 box-sizing: border-box !important;
-padding: calc(var(--safe-top, 38px) + 54px) 0 0 !important;
+padding: 0 !important;
 gap: 0;
 overflow-y: auto !important;
 overflow-x: hidden !important;
@@ -2312,7 +2435,10 @@ stroke: #FFFFFF !important;
 flex: 1;
 min-width: 0;
 display: flex;
-align-items: center;
+flex-direction: column;
+align-items: flex-start;
+justify-content: center;
+gap: 3px;
 cursor: pointer;
 }
 .mine-username {
@@ -2323,27 +2449,27 @@ line-height: 1.25;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
+max-width: 100%;
 }
 body.night .mine-username {
 color: var(--ink-black);
 }
-/* 与乐库「更多」、我的「播放」共用同一套文字按钮规格：水波纹为同款 44×24 胶囊 */
+/* 昵称下方的轻量账号入口：克制灰字，无边框、无灰底 */
 .mine-login-pill {
 flex-shrink: 0;
-min-width: 44px;
-height: 24px;
+height: 22px;
 padding: 0 8px;
-margin: 0 -8px 0 0;
+margin: 0 0 0 -8px;
 border-radius: 9999px !important;
 border: none !important;
 background: transparent !important;
 color: var(--ink-gray) !important;
-font-size: 14px;
+font-size: 12.5px;
 font-weight: 400;
 line-height: 1;
 display: inline-flex;
 align-items: center;
-justify-content: center;
+justify-content: flex-start;
 white-space: nowrap;
 cursor: pointer;
 position: relative;
@@ -2352,6 +2478,571 @@ position: relative;
 body.night .mine-login-pill {
 background: transparent !important;
 color: rgba(255, 255, 255, 0.52) !important;
+}
+.mine-settings-btn.icon-btn {
+width: 38px;
+height: 38px;
+margin-right: -8px;
+border-radius: 50%;
+border: none;
+background: transparent;
+color: var(--ink-black);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+}
+.mine-settings-btn.icon-btn:active {
+transform: none !important;
+}
+body.night .mine-settings-btn.icon-btn {
+color: var(--ink-black);
+}
+/* 3.5 我的页面：个人音乐空间（开放名片 + 轻盈双卡 + 宣纸歌单封面陈列，零分割线、零硬描边） */
+.mine-page-header {
+flex-shrink: 0;
+}
+.mine-space-body {
+position: relative;
+z-index: 2;
+display: flex;
+flex-direction: column;
+gap: 22px;
+padding: 6px 16px 28px;
+flex-shrink: 0;
+}
+.mine-airy-profile {
+display: flex;
+align-items: center;
+gap: 14px;
+padding: 2px 0 4px;
+cursor: pointer;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+.mine-airy-profile .mine-avatar-wrap {
+width: 52px;
+height: 52px;
+}
+.mine-airy-profile .mine-avatar-fallback svg {
+width: 27px !important;
+height: 27px !important;
+}
+.mine-airy-profile .mine-username {
+font-size: 18px;
+font-weight: 600;
+line-height: 1.25;
+}
+.mine-user-bio {
+font-size: 12.5px;
+font-weight: 400;
+color: var(--ink-gray);
+line-height: 1.25;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+max-width: 100%;
+}
+.mine-login-text-btn {
+background: transparent !important;
+border: none !important;
+color: var(--ink-gray) !important;
+font-size: 13px;
+font-weight: 400;
+}
+body.night .mine-login-text-btn {
+background: transparent !important;
+color: rgba(255, 255, 255, 0.52) !important;
+}
+/* 轻盈双卡：我喜欢的 + 听歌足迹（仅一行两张温润轻卡，带封面呼吸感） */
+.mine-duo-cards {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 12px;
+}
+.mine-feature-card {
+position: relative;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+gap: 14px;
+padding: 14px;
+border-radius: 18px;
+border: none !important;
+background: var(--card-bg);
+box-shadow: 0 2px 10px rgba(20, 20, 19, 0.032);
+cursor: pointer;
+user-select: none;
+overflow: hidden;
+-webkit-tap-highlight-color: transparent;
+}
+body.night .mine-feature-card {
+background: var(--card-bg);
+box-shadow: none;
+}
+.mine-feature-card:active {
+transform: none !important;
+}
+.mine-feature-top {
+display: flex;
+align-items: flex-start;
+justify-content: space-between;
+gap: 10px;
+}
+.mine-feature-cover {
+width: 42px;
+height: 42px;
+border-radius: 10px;
+background: var(--claude-pill-bg);
+color: var(--ink-dark);
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
+flex-shrink: 0;
+position: relative;
+}
+body.night .mine-feature-cover {
+background: #282826;
+color: #E5E4DE;
+}
+.mine-feature-cover img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+}
+.mine-feature-cover svg {
+width: 20px;
+height: 20px;
+display: block;
+}
+.mine-feature-badge {
+font-size: 12.5px;
+font-weight: 500;
+color: var(--ink-gray);
+line-height: 1.2;
+padding-top: 2px;
+white-space: nowrap;
+font-variant-numeric: tabular-nums;
+}
+body.night .mine-feature-badge {
+color: #9C9A92;
+}
+.mine-feature-text {
+display: flex;
+flex-direction: column;
+gap: 3px;
+min-width: 0;
+}
+.mine-feature-title {
+font-size: 15px;
+font-weight: 600;
+color: var(--ink-black);
+line-height: 1.25;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.mine-feature-sub {
+font-size: 12px;
+font-weight: 400;
+color: var(--ink-light);
+line-height: 1.25;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+body.night .mine-feature-sub {
+color: #8A8880;
+}
+/* 我的歌单：与歌单广场同源的 2 列宣纸封面陈列 */
+.mine-playlists-section {
+display: flex;
+flex-direction: column;
+gap: 14px;
+}
+.mine-section-head {
+display: flex;
+align-items: baseline;
+justify-content: space-between;
+gap: 12px;
+}
+.mine-section-title-group {
+display: inline-flex;
+align-items: baseline;
+gap: 6px;
+min-width: 0;
+}
+.mine-section-title {
+margin: 0;
+font-size: 16px;
+font-weight: 600;
+color: var(--ink-black);
+line-height: 1.25;
+letter-spacing: -0.15px;
+}
+.mine-section-count {
+font-size: 13px;
+font-weight: 400;
+color: var(--ink-light);
+font-variant-numeric: tabular-nums;
+}
+.mine-create-playlist-btn {
+font-size: 13.5px;
+color: var(--ink-gray) !important;
+}
+.mine-playlist-grid {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 18px 14px;
+}
+.mine-playlist-card {
+display: flex;
+flex-direction: column;
+gap: 8px;
+cursor: pointer;
+user-select: none;
+min-width: 0;
+-webkit-tap-highlight-color: transparent;
+}
+.mine-playlist-card:active {
+transform: none !important;
+}
+.mine-playlist-cover-wrap {
+position: relative;
+width: 100%;
+aspect-ratio: 1 / 1;
+border-radius: 14px;
+background: var(--claude-pill-bg);
+overflow: hidden;
+display: flex;
+align-items: center;
+justify-content: center;
+color: var(--ink-gray);
+}
+body.night .mine-playlist-cover-wrap {
+background: #242422;
+color: #9C9A92;
+}
+.mine-playlist-cover-img {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+}
+.mine-playlist-cover-fallback {
+width: 100%;
+height: 100%;
+display: flex;
+align-items: center;
+justify-content: center;
+color: var(--ink-gray);
+}
+.mine-playlist-cover-fallback svg {
+width: 26px;
+height: 26px;
+display: block;
+}
+.mine-playlist-info {
+display: flex;
+flex-direction: column;
+gap: 2px;
+padding: 0 2px;
+min-width: 0;
+}
+.mine-playlist-name {
+font-size: 14px;
+font-weight: 500;
+color: var(--ink-black);
+line-height: 1.3;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.mine-playlist-meta {
+font-size: 12px;
+font-weight: 400;
+color: var(--ink-light);
+line-height: 1.25;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+font-variant-numeric: tabular-nums;
+}
+body.night .mine-playlist-meta {
+color: #8A8880;
+}
+.mine-flat-metric {
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+gap: 4px;
+padding: 4px 6px;
+margin: -4px -6px;
+border-radius: 10px;
+cursor: pointer;
+user-select: none;
+min-width: 0;
+-webkit-tap-highlight-color: transparent;
+}
+.mine-flat-metric-val {
+display: flex;
+align-items: baseline;
+gap: 2px;
+min-width: 0;
+}
+.mine-flat-metric-num {
+font-size: 20px;
+font-weight: 600;
+color: var(--ink-black);
+line-height: 1.1;
+letter-spacing: -0.3px;
+font-variant-numeric: tabular-nums;
+}
+.mine-flat-metric-unit {
+font-size: 11.5px;
+font-weight: 400;
+color: var(--ink-gray);
+flex-shrink: 0;
+}
+.mine-flat-metric-label {
+font-size: 12px;
+font-weight: 400;
+color: var(--ink-light);
+line-height: 1.2;
+}
+/* 平铺统计分区：纯留白呼吸，零分割线 */
+.mine-flat-section {
+display: flex;
+flex-direction: column;
+gap: 14px;
+padding: 16px 0 18px;
+border: none;
+}
+.mine-flat-section:last-child {
+padding-bottom: 10px;
+}
+.mine-flat-section-head {
+display: flex;
+align-items: baseline;
+justify-content: space-between;
+gap: 12px;
+}
+.mine-flat-section-title {
+font-size: 14.5px;
+font-weight: 500;
+color: var(--ink-black);
+line-height: 1.25;
+}
+.mine-flat-section-meta {
+font-size: 12px;
+font-weight: 400;
+color: var(--ink-light);
+line-height: 1.25;
+font-variant-numeric: tabular-nums;
+}
+/* 近七日极简水墨竖柱趋势图（直接落墨宣纸） */
+.mine-week-chart {
+display: grid;
+grid-template-columns: repeat(7, minmax(0, 1fr));
+gap: 8px;
+align-items: end;
+padding-top: 4px;
+}
+.mine-week-col {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 8px;
+}
+.mine-week-bar-track {
+width: 6px;
+height: 56px;
+border-radius: 999px;
+background: rgba(20, 20, 19, 0.06);
+display: flex;
+align-items: flex-end;
+justify-content: center;
+overflow: hidden;
+}
+body.night .mine-week-bar-track {
+background: rgba(255, 255, 255, 0.075);
+}
+.mine-week-bar-fill {
+width: 100%;
+min-height: 5px;
+border-radius: 999px;
+background: rgba(20, 20, 19, 0.28);
+transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mine-week-col.is-empty .mine-week-bar-fill {
+background: rgba(20, 20, 19, 0.12);
+}
+.mine-week-col.is-today .mine-week-bar-fill,
+.mine-week-col.is-peak .mine-week-bar-fill {
+background: var(--ink-black);
+}
+.mine-week-col.is-today.is-empty .mine-week-bar-fill {
+background: rgba(20, 20, 19, 0.26);
+}
+body.night .mine-week-bar-fill {
+background: rgba(250, 249, 245, 0.34);
+}
+body.night .mine-week-col.is-empty .mine-week-bar-fill {
+background: rgba(250, 249, 245, 0.14);
+}
+body.night .mine-week-col.is-today .mine-week-bar-fill,
+body.night .mine-week-col.is-peak .mine-week-bar-fill {
+background: #FAF9F5;
+}
+body.night .mine-week-col.is-today.is-empty .mine-week-bar-fill {
+background: rgba(250, 249, 245, 0.32);
+}
+.mine-week-day {
+font-size: 11.5px;
+font-weight: 400;
+color: var(--ink-light);
+line-height: 1;
+}
+.mine-week-col.is-today .mine-week-day {
+color: var(--ink-black);
+font-weight: 500;
+}
+/* 偏爱歌手墨条分布 */
+.mine-artist-list {
+display: flex;
+flex-direction: column;
+gap: 14px;
+}
+.mine-artist-item {
+display: flex;
+flex-direction: column;
+gap: 7px;
+}
+.mine-artist-top {
+display: flex;
+align-items: baseline;
+justify-content: space-between;
+gap: 10px;
+}
+.mine-artist-left {
+display: flex;
+align-items: baseline;
+gap: 8px;
+min-width: 0;
+}
+.mine-artist-rank {
+font-size: 11.5px;
+font-weight: 500;
+color: var(--ink-light);
+font-variant-numeric: tabular-nums;
+flex-shrink: 0;
+}
+.mine-artist-name {
+font-size: 14.5px;
+font-weight: 500;
+color: var(--ink-black);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.mine-artist-stat {
+font-size: 12px;
+font-weight: 400;
+color: var(--ink-gray);
+flex-shrink: 0;
+font-variant-numeric: tabular-nums;
+}
+.mine-artist-bar-track {
+width: 100%;
+height: 3px;
+border-radius: 999px;
+background: rgba(20, 20, 19, 0.065);
+overflow: hidden;
+}
+body.night .mine-artist-bar-track {
+background: rgba(255, 255, 255, 0.085);
+}
+.mine-artist-bar-fill {
+height: 100%;
+border-radius: 999px;
+background: var(--ink-black);
+opacity: 0.82;
+transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mine-artist-item:nth-child(2) .mine-artist-bar-fill {
+opacity: 0.46;
+}
+.mine-artist-item:nth-child(3) .mine-artist-bar-fill {
+opacity: 0.26;
+}
+.mine-insight-empty {
+font-size: 13px;
+color: var(--ink-light);
+line-height: 1.5;
+padding: 2px 0;
+}
+/* 听歌节律四时段分布 */
+.mine-rhythm-grid {
+display: grid;
+grid-template-columns: repeat(4, minmax(0, 1fr));
+gap: 12px;
+}
+.mine-rhythm-cell {
+display: flex;
+flex-direction: column;
+gap: 7px;
+}
+.mine-rhythm-pct {
+font-size: 15.5px;
+font-weight: 600;
+color: var(--ink-black);
+line-height: 1.1;
+font-variant-numeric: tabular-nums;
+}
+.mine-rhythm-cell.is-muted .mine-rhythm-pct {
+color: var(--ink-light);
+font-weight: 500;
+}
+.mine-rhythm-track {
+width: 100%;
+height: 3px;
+border-radius: 999px;
+background: rgba(20, 20, 19, 0.065);
+overflow: hidden;
+}
+body.night .mine-rhythm-track {
+background: rgba(255, 255, 255, 0.085);
+}
+.mine-rhythm-fill {
+height: 100%;
+border-radius: 999px;
+background: rgba(20, 20, 19, 0.28);
+transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mine-rhythm-cell.is-dominant .mine-rhythm-fill {
+background: var(--ink-black);
+}
+body.night .mine-rhythm-fill {
+background: rgba(250, 249, 245, 0.34);
+}
+body.night .mine-rhythm-cell.is-dominant .mine-rhythm-fill {
+background: #FAF9F5;
+}
+.mine-rhythm-label {
+font-size: 12px;
+font-weight: 400;
+color: var(--ink-gray);
+line-height: 1.2;
+}
+.mine-rhythm-cell.is-dominant .mine-rhythm-label {
+color: var(--ink-black);
+font-weight: 500;
 }
 /* 3.5 极简宣纸平铺听歌概览（无边框、无灰底块） */
 .mine-metrics-row {
@@ -3142,6 +3833,7 @@ body.in-search-full .xianyin-bottom-chrome {
 z-index: 95;
 padding-bottom: calc(20px + var(--safe-bottom, 14px)) !important;
 }
+body.in-search-full .xianyin-bottom-dock-row,
 body.in-search-full .xianyin-bottom-nav {
 display: none !important;
 }
@@ -3331,12 +4023,22 @@ justify-content: center;
 color: var(--ink-dark);
 cursor: pointer;
 }
+.xianyin-bottom-dock-row {
+position: relative;
+z-index: 2;
+display: flex;
+align-items: center;
+gap: 10px;
+margin: 0 16px calc(10px + var(--safe-bottom, 0px));
+pointer-events: none;
+}
 .xianyin-bottom-nav {
 pointer-events: auto;
 position: relative;
 z-index: 2;
-width: calc(100% - 32px);
-margin: 0 16px calc(10px + var(--safe-bottom, 0px));
+flex: 1 1 auto;
+min-width: 0;
+margin: 0;
 height: 52px;
 padding: 5px;
 box-sizing: border-box;
@@ -3354,6 +4056,37 @@ body.night .xianyin-bottom-nav {
 background: rgba(35, 35, 32, 0.82);
 border: none;
 box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36), 0 1px 4px rgba(0, 0, 0, 0.22);
+}
+/* 独立圆形磨砂搜索钮：与左侧四标签底栏胶囊等高同质，单手随时直达全网搜歌 */
+.bottom-search-fab {
+pointer-events: auto;
+position: relative;
+z-index: 2;
+width: 52px;
+height: 52px;
+flex-shrink: 0;
+padding: 0;
+border: none;
+border-radius: 50% !important;
+background: rgba(255, 255, 255, 0.78);
+backdrop-filter: blur(22px) saturate(180%);
+-webkit-backdrop-filter: blur(22px) saturate(180%);
+box-shadow: 0 3px 14px rgba(0, 0, 0, 0.055), 0 1px 3px rgba(0, 0, 0, 0.03);
+color: #141413;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+.bottom-search-fab:active {
+transform: none !important;
+}
+body.night .bottom-search-fab {
+background: rgba(35, 35, 32, 0.82);
+box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36), 0 1px 4px rgba(0, 0, 0, 0.22);
+color: #FAF9F5;
 }
 /* 悬浮磨砂胶囊坞内嵌平滑滑块（严格贴合 5px 内边距，零描边、零彩色） */
 .bottom-nav-pill {
@@ -4841,6 +5574,10 @@ visibility 0s linear 0s;
 }
 body.night .view-theme-subpage {
 background: var(--settings-bg, #141413) !important;
+}
+#viewThemeSettings,
+#viewPreferencesSettings {
+z-index: 610;
 }
 .view-theme-subpage .nav-header {
 padding: 0;
@@ -9129,11 +9866,14 @@ left: 0 !important;
 right: 0 !important;
 bottom: 0 !important;
 }
+body.apk-mode .xianyin-bottom-dock-row {
+margin: 0 16px calc(10px + var(--safe-bottom, 0px)) !important;
+}
 body.apk-mode .xianyin-bottom-nav {
 position: relative !important;
 height: 52px !important;
 padding: 5px !important;
-margin: 0 16px calc(10px + var(--safe-bottom, 0px)) !important;
+margin: 0 !important;
 border: none !important;
 box-sizing: border-box !important;
 }
@@ -9184,11 +9924,14 @@ left: 0 !important;
 right: 0 !important;
 bottom: 0 !important;
 }
+.xianyin-bottom-dock-row {
+margin: 0 16px calc(10px + var(--safe-bottom, 0px)) !important;
+}
 .xianyin-bottom-nav {
 position: relative !important;
 height: 52px !important;
 padding: 5px !important;
-margin: 0 16px calc(10px + var(--safe-bottom, 0px)) !important;
+margin: 0 !important;
 border: none !important;
 box-sizing: border-box !important;
 }
@@ -9238,6 +9981,7 @@ z-index: 160 !important;
 body.in-pip-mode .listen-header-bar,
 body.in-pip-mode .xianyin-content-scroll,
 body.in-pip-mode .xianyin-bottom-chrome,
+body.in-pip-mode .xianyin-bottom-dock-row,
 body.in-pip-mode .xianyin-bottom-nav,
 body.in-pip-mode .status-bar,
 body.in-pip-mode .nav-bar,
@@ -9484,12 +10228,12 @@ height: 100% !important;
 }
 body.on-mine-view .view-settings-page,
 body.apk-mode.on-mine-view .view-settings-page {
-padding-top: calc(var(--safe-top, 38px) + 52px) !important;
+padding-top: 0 !important;
 }
-/* 发现页面自身通顶浅色宣纸背景，自带顶部与底部内边距，滚动顺畅 */
+/* 发现页面自身通顶浅色宣纸背景，顶部留出固定大标题行高度，列表从磨砂标题下穿过 */
 #paneDiscover.home-page-pane {
 background: var(--bg-page) !important;
-padding-top: calc(var(--safe-top, 38px) + 52px) !important;
+padding-top: calc(var(--safe-top, 38px) + 54px) !important;
 padding-bottom: calc(122px + var(--safe-bottom, 0px)) !important;
 }
 /* 首页/我的/乐库/歌单广场的顶栏底色统一由文末磨砂玻璃层接管（心选除外，见下） */
@@ -9559,19 +10303,28 @@ pointer-events: none !important;
 transition: none !important;
 }
 .xianyin-bottom-nav,
-body.apk-mode .xianyin-bottom-nav {
+body.apk-mode .xianyin-bottom-nav,
+.bottom-search-fab,
+body.apk-mode .bottom-search-fab {
 background: rgba(255, 255, 255, 0.78) !important;
 -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
 backdrop-filter: blur(22px) saturate(180%) !important;
 }
 body.night .xianyin-bottom-nav,
-body.night.apk-mode .xianyin-bottom-nav {
+body.night.apk-mode .xianyin-bottom-nav,
+body.night .bottom-search-fab,
+body.night.apk-mode .bottom-search-fab {
 background: rgba(35, 35, 32, 0.82) !important;
 }
 body.home-on-fav .xianyin-bottom-nav,
-body.home-on-fav.apk-mode .xianyin-bottom-nav {
+body.home-on-fav.apk-mode .xianyin-bottom-nav,
+body.home-on-fav .bottom-search-fab,
+body.home-on-fav.apk-mode .bottom-search-fab {
 background: rgba(255, 255, 255, 0.12) !important;
 box-shadow: none !important;
+}
+body.home-on-fav .bottom-search-fab {
+color: rgba(255, 255, 255, 0.88) !important;
 }
 body.home-on-fav .xianyin-bottom-nav .bottom-tab-item {
 color: rgba(255, 255, 255, 0.56) !important;
@@ -9659,8 +10412,57 @@ body:not(.home-on-fav):not(.delay-mini-player) .mini-player-float {
 position: relative;
 z-index: 2;
 }
-/* ================= 全站顶部栏统一磨砂玻璃（首页/歌单/乐库/我的完全同一套） ================= */
-/* 顶栏统一悬浮于内容之上：列表上滑从磨砂层下穿过，绝不再各自为政 */
+/* ================= 四主页统一顶部固定渐变遮罩大标题行（1:1 对齐 hhznx 渐变羽化，无磨砂） ================= */
+.home-tab-slider,
+.view-square-page,
+.view-library-page {
+position: relative;
+}
+/* 顶部固定标题行：去掉磨砂，采用宣纸底色由实到柔的顺滑渐变 + 下缘 18px 羽化遮罩 */
+.main-pinned-header {
+position: absolute !important;
+top: 0 !important;
+left: 0 !important;
+right: 0 !important;
+z-index: 36 !important;
+padding: calc(var(--safe-top, 38px) + 14px) 16px 10px !important;
+box-sizing: border-box !important;
+background: linear-gradient(
+to bottom,
+rgba(var(--bg-page-rgb, 245, 245, 242), 1) 0%,
+rgba(var(--bg-page-rgb, 245, 245, 242), 0.98) 68%,
+rgba(var(--bg-page-rgb, 245, 245, 242), 0.90) 100%
+) !important;
+-webkit-backdrop-filter: none !important;
+backdrop-filter: none !important;
+transition: opacity 0.2s ease;
+}
+.main-pinned-header::after {
+content: "";
+position: absolute;
+left: 0;
+right: 0;
+top: 100%;
+height: 20px;
+pointer-events: none;
+background: linear-gradient(
+to bottom,
+rgba(var(--bg-page-rgb, 245, 245, 242), 0.90) 0%,
+rgba(var(--bg-page-rgb, 245, 245, 242), 0.48) 46%,
+rgba(var(--bg-page-rgb, 245, 245, 242), 0.14) 76%,
+rgba(var(--bg-page-rgb, 245, 245, 242), 0) 100%
+);
+}
+/* 我的页面本身即滚动容器，使用 sticky 紧贴顶部，坐标与其余三页像素级一致 */
+.mine-page-header.main-pinned-header {
+position: sticky !important;
+width: 100%;
+}
+body.home-multi-select-on #homeNormalHeader.main-pinned-header {
+opacity: 0 !important;
+pointer-events: none !important;
+}
+/* 常态下彻底隐藏顶部栏，仅在乐库进入批量多选态时显现并覆盖同一顶部区域（同款渐变遮罩） */
 body .listen-header-bar,
 body.apk-mode .listen-header-bar {
 position: absolute !important;
@@ -9669,34 +10471,35 @@ left: 0 !important;
 right: 0 !important;
 z-index: 50 !important;
 box-sizing: border-box !important;
-}
-/* 磨砂底色只声明一次，滚动时仅切换透明度变量：
-避免两条高优先级规则互相压制，导致滚动后磨砂被实底盖死 */
-body .listen-header-bar {
-background: rgba(var(--bg-page-rgb, 245, 245, 242), var(--header-glass-alpha, 0.72)) !important;
--webkit-backdrop-filter: blur(20px) saturate(180%);
-backdrop-filter: blur(20px) saturate(180%);
-transition: background-color 0.22s ease !important;
-}
-/* 内容上滑时磨砂略微加深一点点，保证图标与标题依旧清晰可读，但绝不失去通透感 */
-body .listen-header-bar.header-scrolled {
---header-glass-alpha: 0.76;
-}
-/* 心选（深色沉浸）页顶栏保持完全通透，图标反白，不做磨砂 */
-body.home-on-fav .listen-header-bar,
-body.apk-mode.home-on-fav .listen-header-bar,
-body.on-home-view.home-on-fav .listen-header-bar {
-background: transparent !important;
+background: linear-gradient(
+to bottom,
+rgba(var(--bg-page-rgb, 245, 245, 242), 1) 0%,
+rgba(var(--bg-page-rgb, 245, 245, 242), 0.96) 80%,
+rgba(var(--bg-page-rgb, 245, 245, 242), 0.88) 100%
+) !important;
 -webkit-backdrop-filter: none !important;
 backdrop-filter: none !important;
+opacity: 0 !important;
+visibility: hidden !important;
+pointer-events: none !important;
+transition: opacity 0.22s ease, visibility 0s linear 0.22s !important;
 }
-/* 歌单广场与乐库同样改为顶栏悬浮：列表从顶栏下方穿过并被磨砂虚化 */
+body.home-multi-select-on .listen-header-bar,
+body.apk-mode.home-multi-select-on .listen-header-bar {
+opacity: 1 !important;
+visibility: visible !important;
+pointer-events: auto !important;
+transition: opacity 0.22s ease, visibility 0s linear 0s !important;
+}
+/* 歌单广场与乐库顶部留出固定标题行高度，列表从渐变羽化下方顺滑穿过 */
 #panePlaylistSquare .square-grid-scroll,
 body.on-mine-view #panePlaylistSquare .square-grid-scroll {
-padding-top: calc(var(--safe-top, 38px) + 52px) !important;
+padding-top: calc(var(--safe-top, 38px) + 56px) !important;
 }
-#paneLibrary .song-list-panel {
-padding-top: calc(var(--safe-top, 38px) + 52px) !important;
+/* 乐库顶部与歌单广场同为单行固定大标题，下方分组操作行随歌曲列表自然滚动 */
+#paneLibrary .song-list-panel,
+body.home-multi-select-on #paneLibrary .song-list-panel {
+padding-top: calc(var(--safe-top, 38px) + 56px) !important;
 }
 /* ================= 顶层物理隔离动态点赞特效（对齐 hhznx 动态点赞引擎，零重绘白闪） ================= */
 @keyframes lingxiHeartPulse {
@@ -9811,47 +10614,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
     <header class="listen-header-bar" id="listenHeaderBar">
 
-      <button class="icon-btn header-menu-btn" id="headerMenuBtn" onclick="openHomeSideDrawer()" title="菜单">
-
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
-
-          <line x1="4" y1="6" x2="20" y2="6"/>
-
-          <line x1="4" y1="12" x2="20" y2="12"/>
-
-          <line x1="4" y1="18" x2="12" y2="18"/>
-
-        </svg>
-
-      </button>
-
-      <div class="listen-nav-titles" id="homeNavTitles" style="display:none;"></div>
-
-      <div class="header-left-title" id="headerLeftTitle" onclick="scrollActiveMainPaneToTop()" aria-hidden="true">
-        <span class="header-left-avatar" id="headerLeftAvatar" style="display:none;">
-          <img id="headerLeftAvatarImg" src="" alt="" style="display:none;">
-          <span class="header-left-avatar-fallback" id="headerLeftAvatarFallback"></span>
-        </span>
-        <span class="header-left-title-text" id="headerLeftTitleText"></span>
-      </div>
-
-      <div class="listen-header-actions" id="headerRightActions">
-
-        <button type="button" class="icon-btn header-search-btn header-top-search-btn ripple-btn" id="headerSearchBtn" onclick="openSearchView()" title="全网搜歌">
-
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-
-            <circle cx="10.2" cy="10.2" r="6.7"/>
-
-            <line x1="21.2" y1="21.2" x2="15.0" y2="15.0"/>
-
-          </svg>
-
-        </button>
-
-      </div>
-
-      <!-- 多选态顶部操作栏：整行替换顶部 tab 行（返回箭头 + 已选数量 + 批量操作图标） -->
+      <!-- 多选态顶部操作栏：仅在乐库批量多选时出现（返回箭头 + 已选数量 + 批量操作图标） -->
       <div id="homeMultiHeader" class="header-multi-bar">
         <div class="header-multi-left">
           <button class="nav-btn fine-back ripple-btn" onclick="exitHomeMultiSelectMode()" title="返回">
@@ -9908,6 +10671,20 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
       <div class="home-tab-slider" id="homeTabSlider">
 
+        <div class="discover-page-header main-pinned-header discover-pinned-header" id="discoverPinnedHeader">
+          <div class="discover-page-title-wrap" onclick="playDiscoverSection(0)">
+            <h1 class="discover-page-title" id="discoverPinnedTitle">每日推荐</h1>
+            <button type="button" class="discover-section-play-pill ripple-btn" onclick="event.stopPropagation(); playDiscoverSection(0)" title="播放全部">
+              <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+            </button>
+          </div>
+          <button type="button" class="icon-btn page-header-icon-btn discover-refresh-batch-btn ripple-btn" id="discoverRefreshBatchBtn" onclick="refreshRecommendations(true, this)" title="换一批" aria-label="换一批">
+            <svg viewBox="0 0 24 24" width="17.5" height="17.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/>
+            </svg>
+          </button>
+        </div>
+
         <div class="home-tab-track" id="homeTabTrack">
 
           <!-- 首页：极简推荐视图 -->
@@ -9937,32 +10714,37 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
       </div>
 
-      <!-- 独立歌单页面（纯净歌单广场，无多余下拉切换） -->
+      <!-- 独立歌单页面（纯净歌单广场，顶部标题固定） -->
       <div class="view-square-page" id="panePlaylistSquare">
-        <div class="pull-refresh-indicator" id="squarePullRefresh">
-          <div class="pull-refresh-content">
-            <span class="pull-wave-bars" aria-hidden="true">
-              <span class="pull-wave-bar bar-1"></span>
-              <span class="pull-wave-bar bar-2"></span>
-              <span class="pull-wave-bar bar-3"></span>
-            </span>
-            <span class="pull-refresh-text" id="squarePullRefreshText">下拉刷新</span>
-          </div>
-        </div>
-        <div class="square-grid-scroll">
-          <div class="discover-page-header square-page-header">
-            <h1 class="discover-page-title" id="squareCurrentModeTitle">歌单广场</h1>
+        <div class="discover-page-header square-page-header main-pinned-header">
+          <h1 class="discover-page-title" id="squareCurrentModeTitle">歌单广场</h1>
 
-            <div class="square-header-actions">
-              <!-- 歌单广场态右侧：双层原位轻盈淡入淡出（默认「筛选」居中于水波纹，激活切蓝底小圆角按钮） -->
-              <button type="button" class="square-filter-pill-btn ripple-btn" id="squareSortFilterTrigger" onclick="toggleSquareFilterMenu(event)" title="排序与分类">
-                <span class="square-filter-text-normal">筛选</span>
-                <span class="square-filter-pill-active" aria-hidden="true">
-                  <span class="square-filter-pill-label" id="squareSortFilterLabel">筛选</span>
-                </span>
-              </button>
+          <div class="square-header-actions">
+            <!-- 歌单广场态右侧：常态极简筛选图标，选中分类时轻盈淡入分类药丸 -->
+            <button type="button" class="square-filter-pill-btn ripple-btn" id="squareSortFilterTrigger" onclick="toggleSquareFilterMenu(event)" title="排序与分类" aria-label="排序与分类">
+              <span class="square-filter-text-normal">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 8h4m-2 13v-9m0-4V3m5 13h4m-2-4V3m0 18v-5M3 14h4m-2-4V3m0 18v-7"/>
+                </svg>
+              </span>
+              <span class="square-filter-pill-active" aria-hidden="true">
+                <span class="square-filter-pill-label" id="squareSortFilterLabel">筛选</span>
+              </span>
+            </button>
+          </div>
+          <div class="square-nav-menu" id="squareFilterMenu" onclick="event.stopPropagation()"></div>
+        </div>
+
+        <div class="square-grid-scroll">
+          <div class="pull-refresh-indicator" id="squarePullRefresh">
+            <div class="pull-refresh-content">
+              <span class="pull-wave-bars" aria-hidden="true">
+                <span class="pull-wave-bar bar-1"></span>
+                <span class="pull-wave-bar bar-2"></span>
+                <span class="pull-wave-bar bar-3"></span>
+              </span>
+              <span class="pull-refresh-text" id="squarePullRefreshText">下拉刷新</span>
             </div>
-            <div class="square-nav-menu" id="squareFilterMenu" onclick="event.stopPropagation()"></div>
           </div>
 
           <div class="square-grid-container" id="squareGridContainer"></div>
@@ -9971,18 +10753,32 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
 
 
-      <!-- 独立乐库页面（大标题下拉切换全部歌曲、我喜欢的、本地歌曲与自建歌单） -->
+      <!-- 独立乐库页面（顶部仅固定大标题；分组切换、排序与三点随列表自然滚动） -->
       <div class="view-library-page" id="paneLibrary">
-        <div class="song-list-panel">
+        <div class="discover-page-header library-page-header main-pinned-header" id="homeNormalHeader">
+          <h1 class="discover-page-title">乐库</h1>
+        </div>
 
-          <div class="discover-page-header library-page-header" id="homeNormalHeader">
-            <button type="button" class="page-title-dropdown-wrap ripple-btn" id="libraryTitleSwitchBtn" onclick="toggleLibrarySwitchMenu(event)">
-              <h1 class="discover-page-title" id="songListPanelTitle">全部歌曲</h1>
-              <svg class="page-title-chevron" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        <div class="song-list-panel">
+          <div class="library-sub-bar" id="librarySubBar">
+            <button type="button" class="library-group-select-btn ripple-btn" id="librarySwitchTrigger" onclick="toggleLibrarySwitchMenu(event)" title="切换曲库分组" aria-haspopup="menu">
+              <svg class="library-group-leading-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 5H3"/>
+                <path d="M11 12H3"/>
+                <path d="M11 19H3"/>
+                <path d="M21 16V5"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+              <span class="library-group-select-label" id="songListPanelTitle">全部歌曲</span>
             </button>
-            <div class="library-header-text-actions">
-              <button type="button" class="discover-section-text-action ripple-btn" onclick="togglePlayCurrentLibraryAlbum()">播放</button>
-              <button type="button" class="discover-section-text-action ripple-btn" id="libraryMoreActionBtn" onclick="toggleLibraryMoreMenu(event)">更多</button>
+            <div class="library-sub-actions">
+              <button type="button" class="icon-btn library-sub-more-btn ripple-btn" id="libraryMoreActionBtn" onclick="toggleLibraryMoreMenu(event)" title="更多选项" aria-label="更多选项">
+                <svg class="playlist-more-dots-svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">
+                  <circle cx="12" cy="5" r="1.75"/>
+                  <circle cx="12" cy="12" r="1.75"/>
+                  <circle cx="12" cy="19" r="1.75"/>
+                </svg>
+              </button>
             </div>
             <div class="square-nav-menu align-left" id="librarySwitchMenu" onclick="event.stopPropagation()"></div>
             <div class="square-nav-menu" id="libraryMoreMenu" onclick="event.stopPropagation()"></div>
@@ -9998,74 +10794,97 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
 
 
-      <!-- 我的页面：纯粹个人信息、听歌时长与常听记录 -->
+      <!-- 我的页面：个人音乐空间（开放名片 + 轻盈双卡 + 我的歌单封面陈列，设置入口回归右上角齿轮） -->
       <div class="view-settings-page view-mine-ink" id="paneSettings">
-        <!-- 1. 个人信息行：经典陶土色头像 + 昵称 + 登录网易云 -->
-        <div class="mine-profile-row">
-          <div class="mine-avatar-wrap ripple-btn" id="mineAvatarWrap" onclick="openMineProfileEditModal()" title="点击修改头像与资料">
-            <img class="mine-avatar-img" id="mineProfileAvatarImg" src="" alt="" style="display:none;">
-            <div class="mine-avatar-fallback" id="mineProfileAvatarFallback"></div>
-          </div>
-
-          <div class="mine-profile-meta" onclick="openMineProfileEditModal()">
-            <span class="mine-username" id="mineProfileName">灵犀听友</span>
-          </div>
-
-          <button type="button" class="mine-login-pill ripple-btn" id="mineLoginPill" onclick="event.stopPropagation(); handleMineNeteaseEntry();">登录网易云</button>
+        <div class="discover-page-header mine-page-header main-pinned-header">
+          <h1 class="discover-page-title">我的</h1>
+          <button type="button" class="icon-btn page-header-icon-btn mine-settings-btn ripple-btn" id="mineSettingsEntryBtn" onclick="openSettingsHubSubpage()" title="设置" aria-label="设置">
+            <svg class="nav-settings-svg" id="navSettingsSvg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
         </div>
 
-        <!-- 2. 极简宣纸平铺听歌概览（无边框、无灰块） -->
-        <div class="mine-metrics-row">
-          <div class="mine-metric-item ripple-btn" onclick="showMineListenDetail()" title="查看听歌时长">
-            <div class="mine-metric-value"><span id="mineListenMinutes">0</span><span class="mine-metric-unit">分钟</span></div>
-            <div class="mine-metric-label">听歌时长</div>
+        <div class="mine-space-body">
+          <!-- 1. 开放式个人名片：宣纸直铺，陶土头像 + 昵称签名 + 纯透明文字登录 -->
+          <div class="mine-airy-profile" onclick="openMineProfileEditModal()">
+            <div class="mine-avatar-wrap" id="mineAvatarWrap" title="点击修改头像与资料">
+              <img class="mine-avatar-img" id="mineProfileAvatarImg" src="" alt="" style="display:none;">
+              <div class="mine-avatar-fallback" id="mineProfileAvatarFallback"></div>
+            </div>
+
+            <div class="mine-profile-meta">
+              <span class="mine-username" id="mineProfileName">灵犀听友</span>
+              <span class="mine-user-bio" id="mineProfileBio">净享纯音</span>
+            </div>
+
+            <button type="button" class="discover-section-text-action mine-login-text-btn ripple-btn" onclick="event.stopPropagation(); handleMineNeteaseEntry();" title="网易云账号">
+              <span id="mineLoginPill">登录网易云</span>
+            </button>
           </div>
-          <div class="mine-metric-item ripple-btn" onclick="switchMineTab('history')" title="查看最近播放">
-            <div class="mine-metric-value"><span id="mineStatHistoryCount">0</span><span class="mine-metric-unit">首</span></div>
-            <div class="mine-metric-label">听过足迹</div>
+
+          <!-- 2. 轻盈双卡：我喜欢的 + 听歌足迹（仅一行两张温润轻卡，带真实封面色彩） -->
+          <div class="mine-duo-cards">
+            <div class="mine-feature-card ripple-btn" id="mineFavCard" onclick="openDiscoverFavoritePlaylist()">
+              <div class="mine-feature-top">
+                <div class="mine-feature-cover" id="mineFavCardCover">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                  </svg>
+                </div>
+                <span class="mine-feature-badge" id="mineFavCardCount">0首</span>
+              </div>
+              <div class="mine-feature-text">
+                <div class="mine-feature-title">我喜欢的</div>
+                <div class="mine-feature-sub" id="mineFavCardSub">私藏红心曲目</div>
+              </div>
+            </div>
+
+            <div class="mine-feature-card ripple-btn" id="mineFootprintCard" onclick="openMineLibraryTab()">
+              <div class="mine-feature-top">
+                <div class="mine-feature-cover" id="mineFootprintCardCover">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18V5l12-2v13"/>
+                    <circle cx="6" cy="18" r="3"/>
+                    <circle cx="18" cy="16" r="3"/>
+                  </svg>
+                </div>
+                <span class="mine-feature-badge" id="mineFootprintDuration">0分钟</span>
+              </div>
+              <div class="mine-feature-text">
+                <div class="mine-feature-title">听歌足迹</div>
+                <div class="mine-feature-sub" id="mineFootprintSub">累计播放0次</div>
+              </div>
+            </div>
           </div>
-          <div class="mine-metric-item ripple-btn" onclick="playMineFavoriteSongs()" title="播放红心收藏">
-            <div class="mine-metric-value"><span id="mineStatFavCount">0</span><span class="mine-metric-unit">首</span></div>
-            <div class="mine-metric-label">红心收藏</div>
-          </div>
+
+          <!-- 3. 我的歌单：与歌单广场同源的双列宣纸封面陈列 -->
+          <section class="mine-playlists-section">
+            <div class="mine-section-head">
+              <div class="mine-section-title-group">
+                <h2 class="mine-section-title">我的歌单</h2>
+                <span class="mine-section-count" id="minePlaylistsTotalBadge"></span>
+              </div>
+              <button type="button" class="discover-section-text-action mine-create-playlist-btn ripple-btn" onclick="openCreatePlaylistPrompt(event)">新建歌单</button>
+            </div>
+            <div class="mine-playlist-grid" id="minePlaylistGrid"></div>
+          </section>
         </div>
 
         <!-- 隐藏兼容节点，防止外部旧逻辑空指针 -->
+        <span id="mineListenMinutes" style="display:none;">0</span>
+        <span id="mineTotalPlaysCount" style="display:none;">0</span>
+        <span id="mineStatFavCount" style="display:none;">0</span>
+        <span id="mineStatHistoryCount" style="display:none;">0</span>
+        <span id="mineStatAllCount" style="display:none;">0</span>
         <span id="mineStatPlaylistCount" style="display:none;">0</span>
-        <span id="mineProfileBio" style="display:none;">净享纯音</span>
         <span id="mineAccountBadge" style="display:none;"></span>
         <span id="mineStatFollowing" style="display:none;">0</span>
         <span id="mineStatFollowers" style="display:none;">0</span>
-        <span id="mineStatAllCount" style="display:none;">0</span>
         <div id="mineFavSubText" style="display:none;"></div>
         <div id="mineSleepTimerSub" style="display:none;"></div>
         <div id="mineAppVerSub" style="display:none;"></div>
-
-        <!-- 3. 个人常听与最近播放二级分区行 -->
-        <div class="mine-tabs-bar" id="mineTabsBar">
-          <button type="button" class="page-title-dropdown-wrap mine-sub-switch-btn ripple-btn" id="mineSectionSwitchBtn" onclick="toggleMineSwitchMenu(event)">
-            <span class="mine-sub-heading" id="mineCurrentSectionTitle">常听歌曲</span>
-            <svg class="page-title-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="square-nav-menu align-left" id="mineSwitchMenu" onclick="event.stopPropagation()"></div>
-          <div class="library-header-text-actions" id="mineTabsActionsFrequent">
-            <button type="button" class="mine-sub-action-btn ripple-btn" onclick="playMineFrequentList()">播放</button>
-          </div>
-          <div class="library-header-text-actions" id="mineTabsActionsHistory" style="display:none;">
-            <button type="button" class="mine-sub-action-btn ripple-btn" onclick="clearMinePlayHistory()">清空</button>
-          </div>
-        </div>
-
-        <!-- 4. 常听与最近播放列表容器 -->
-        <div class="mine-tab-panels">
-          <div class="mine-tab-panel active" id="minePanelFrequent">
-            <div class="mine-list-stack" id="mineFrequentContainer"></div>
-          </div>
-
-          <div class="mine-tab-panel" id="minePanelHistory">
-            <div class="mine-list-stack" id="mineHistoryContainer"></div>
-          </div>
-        </div>
       </div>
 
     </div>
@@ -10140,61 +10959,70 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
     </div>
 
-    <nav class="xianyin-bottom-nav">
-      <span class="bottom-nav-pill" id="bottomNavPill" aria-hidden="true"></span>
-      <div class="bottom-tab-item active" id="tabBtnDiscover" onclick="handleDiscoverNavClick();" title="首页" aria-label="首页">
-        <span class="bottom-tab-icon" aria-hidden="true">
-          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
-            <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-          </svg>
-          <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M10.709 2.473a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2h-3.5v-7.2a1.3 1.3 0 0 0-1.3-1.3h-4.4a1.3 1.3 0 0 0-1.3 1.3V21H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 .709-1.528l7-5.999Z"/>
-          </svg>
-        </span>
-      </div>
-      <div class="bottom-tab-item" id="tabBtnSquare" onclick="handleSquareNavClick();" title="歌单" aria-label="歌单">
-        <span class="bottom-tab-icon" aria-hidden="true">
-          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <rect width="7" height="7" x="3.5" y="3.5" rx="1.6"/>
-            <rect width="7" height="7" x="13.5" y="3.5" rx="1.6"/>
-            <rect width="7" height="7" x="13.5" y="13.5" rx="1.6"/>
-            <rect width="7" height="7" x="3.5" y="13.5" rx="1.6"/>
-          </svg>
-          <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
-            <rect width="7.6" height="7.6" x="3.2" y="3.2" rx="1.9"/>
-            <rect width="7.6" height="7.6" x="13.2" y="3.2" rx="1.9"/>
-            <rect width="7.6" height="7.6" x="13.2" y="13.2" rx="1.9"/>
-            <rect width="7.6" height="7.6" x="3.2" y="13.2" rx="1.9"/>
-          </svg>
-        </span>
-      </div>
-      <div class="bottom-tab-item" id="tabBtnLibrary" onclick="handleLibraryNavClick();" title="乐库" aria-label="乐库">
-        <span class="bottom-tab-icon" aria-hidden="true">
-          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9.2"/>
-            <path d="M6.8 12c0-1.4.55-2.75 1.52-3.7"/>
-            <circle cx="12" cy="12" r="2.1"/>
-            <path d="M17.2 12c0 1.4-.55 2.75-1.52 3.7"/>
-          </svg>
-          <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm0 6.7a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Zm-5.1 2.8a.7.7 0 0 1-.7-.7 5.8 5.8 0 0 1 1.7-4.1.7.7 0 1 1 .99.99 4.4 4.4 0 0 0-1.29 3.11.7.7 0 0 1-.7.7Zm10.2 0a.7.7 0 0 1 .7.7 5.8 5.8 0 0 1-1.7 4.1.7.7 0 1 1-.99-.99 4.4 4.4 0 0 0 1.29-3.11.7.7 0 0 1 .7-.7Z"/>
-          </svg>
-        </span>
-      </div>
-      <div class="bottom-tab-item" id="tabBtnSettings" onclick="switchBottomTab('settings');" title="我的" aria-label="我的">
-        <span class="bottom-tab-icon" aria-hidden="true">
-          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 20.5v-1.8a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v1.8"/>
-            <circle cx="12" cy="7.5" r="3.8"/>
-          </svg>
-          <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
-            <path d="M12 13.8c-4.25 0-7.5 2.15-7.5 5.15 0 .85.68 1.55 1.55 1.55h11.9c.87 0 1.55-.7 1.55-1.55 0-3-3.25-5.15-7.5-5.15Z"/>
-            <path d="M12 3.5a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4Z"/>
-          </svg>
-        </span>
-      </div>
-    </nav>
+    <div class="xianyin-bottom-dock-row" id="xianyinBottomDockRow">
+      <nav class="xianyin-bottom-nav">
+        <span class="bottom-nav-pill" id="bottomNavPill" aria-hidden="true"></span>
+        <div class="bottom-tab-item active" id="tabBtnDiscover" onclick="handleDiscoverNavClick();" title="首页" aria-label="首页">
+          <span class="bottom-tab-icon" aria-hidden="true">
+            <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
+              <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            </svg>
+            <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M10.709 2.473a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2h-3.5v-7.2a1.3 1.3 0 0 0-1.3-1.3h-4.4a1.3 1.3 0 0 0-1.3 1.3V21H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 .709-1.528l7-5.999Z"/>
+            </svg>
+          </span>
+        </div>
+        <div class="bottom-tab-item" id="tabBtnSquare" onclick="handleSquareNavClick();" title="歌单" aria-label="歌单">
+          <span class="bottom-tab-icon" aria-hidden="true">
+            <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="7" height="7" x="3.5" y="3.5" rx="1.6"/>
+              <rect width="7" height="7" x="13.5" y="3.5" rx="1.6"/>
+              <rect width="7" height="7" x="13.5" y="13.5" rx="1.6"/>
+              <rect width="7" height="7" x="3.5" y="13.5" rx="1.6"/>
+            </svg>
+            <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
+              <rect width="7.6" height="7.6" x="3.2" y="3.2" rx="1.9"/>
+              <rect width="7.6" height="7.6" x="13.2" y="3.2" rx="1.9"/>
+              <rect width="7.6" height="7.6" x="13.2" y="13.2" rx="1.9"/>
+              <rect width="7.6" height="7.6" x="3.2" y="13.2" rx="1.9"/>
+            </svg>
+          </span>
+        </div>
+        <div class="bottom-tab-item" id="tabBtnLibrary" onclick="handleLibraryNavClick();" title="乐库" aria-label="乐库">
+          <span class="bottom-tab-icon" aria-hidden="true">
+            <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.2"/>
+              <path d="M6.8 12c0-1.4.55-2.75 1.52-3.7"/>
+              <circle cx="12" cy="12" r="2.1"/>
+              <path d="M17.2 12c0 1.4-.55 2.75-1.52 3.7"/>
+            </svg>
+            <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm0 6.7a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Zm-5.1 2.8a.7.7 0 0 1-.7-.7 5.8 5.8 0 0 1 1.7-4.1.7.7 0 1 1 .99.99 4.4 4.4 0 0 0-1.29 3.11.7.7 0 0 1-.7.7Zm10.2 0a.7.7 0 0 1 .7.7 5.8 5.8 0 0 1-1.7 4.1.7.7 0 1 1-.99-.99 4.4 4.4 0 0 0 1.29-3.11.7.7 0 0 1 .7-.7Z"/>
+            </svg>
+          </span>
+        </div>
+        <div class="bottom-tab-item" id="tabBtnSettings" onclick="switchBottomTab('settings');" title="我的" aria-label="我的">
+          <span class="bottom-tab-icon" aria-hidden="true">
+            <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 20.5v-1.8a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v1.8"/>
+              <circle cx="12" cy="7.5" r="3.8"/>
+            </svg>
+            <svg class="nav-icon-filled" viewBox="0.8 0.8 22.4 22.4" fill="currentColor" stroke="none">
+              <path d="M12 13.8c-4.25 0-7.5 2.15-7.5 5.15 0 .85.68 1.55 1.55 1.55h11.9c.87 0 1.55-.7 1.55-1.55 0-3-3.25-5.15-7.5-5.15Z"/>
+              <path d="M12 3.5a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4Z"/>
+            </svg>
+          </span>
+        </div>
+      </nav>
+
+      <button type="button" class="bottom-search-fab ripple-btn" id="bottomSearchBtn" onclick="openSearchView()" title="全网搜歌" aria-label="搜索">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10.2" cy="10.2" r="6.7"/>
+          <line x1="21.2" y1="21.2" x2="15.0" y2="15.0"/>
+        </svg>
+      </button>
+    </div>
 
   </div>
 
@@ -10516,6 +11344,153 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
 
 
+
+  <!-- 4.5 设置中心子页（承接原侧边栏全部工具与设置，100% 复用全站原生分组卡片规范） -->
+  <div class="view-theme-subpage" id="viewSettingsHub">
+    <header class="nav-header">
+      <button class="nav-btn fine-back ripple-btn" onclick="closeSettingsHubSubpage()" title="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="12" x2="5" y2="12"/>
+          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
+        </svg>
+      </button>
+      <div class="nav-title">设置</div>
+      <div style="width:48px;"></div>
+    </header>
+
+    <div class="settings-subview-scroll">
+      <section class="group-menu-card">
+        <div class="group-menu-item ripple-btn" onclick="handleAudioRecognizeClick()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">听歌识曲</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openQualityModal()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">播放音质</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openSleepTimerModal()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <polyline points="12 7 12 12 15.5 14"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">定时关闭</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <span class="sub-group-header">应用设置</span>
+      <section class="group-menu-card">
+        <div class="group-menu-item ripple-btn" onclick="openThemeSettingsSubpage(false)">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.5a9.5 9.5 0 0 0 0 19 1.6 1.6 0 0 0 1.6-1.6c0-.4-.15-.78-.41-1.07a1.55 1.55 0 0 1 1.15-2.6h1.96A5.2 5.2 0 0 0 21.5 11c0-4.7-4.25-8.5-9.5-8.5z"/>
+                <circle cx="7.5" cy="11.5" r="0.85" fill="currentColor" stroke="none"/>
+                <circle cx="10.2" cy="7.8" r="0.85" fill="currentColor" stroke="none"/>
+                <circle cx="14.8" cy="7.8" r="0.85" fill="currentColor" stroke="none"/>
+                <circle cx="17.2" cy="11.3" r="0.85" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">外观设置</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openPreferencesSubpage(false)">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 8h4m-2 13v-9m0-4V3m5 13h4m-2-4V3m0 18v-5M3 14h4m-2-4V3m0 18v-7"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">偏好设置</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openApiConfigModal()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+                <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+                <circle cx="12" cy="12" r="2"/>
+                <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+                <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">音源接口</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <span class="sub-group-header">曲库导入</span>
+      <section class="group-menu-card">
+        <div class="group-menu-item ripple-btn" onclick="triggerFileImport()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <circle cx="12" cy="12" r="2.5"/>
+                <path d="M6 12c0-1.7.7-3.2 1.8-4.2"/>
+                <path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">导入本地音频</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openPlaylistImportDialog()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">导入歌单文本</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
 
   <!-- 4.6 外观设置子页（背景与卡片 1:1 对齐 hhznx） -->
   <div class="view-theme-subpage" id="viewThemeSettings">
@@ -12465,7 +13440,7 @@ const OTHER_AVATAR_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="
 const APP_CONFIG = {
   name: '灵犀音乐',
   version: '2.6.8',
-  build: '2026.11.23',
+  build: '2026.11.24',
   codename: 'Pure Sound'
 };
 
@@ -13180,7 +14155,12 @@ function renderSongList() {
 
   const titleEl = document.getElementById('songListPanelTitle');
   if (titleEl && activeAlb) {
-    titleEl.textContent = activeAlb.title || '全部歌曲';
+    const defLabel = activeAlb.id === 'alb_all' ? '全部歌曲' : (activeAlb.id === 'alb_fav' ? '我喜欢的' : (activeAlb.id === 'alb_local' ? '本地歌曲' : activeAlb.title));
+    titleEl.textContent = defLabel || '全部歌曲';
+  }
+  const countEl = document.getElementById('libraryTotalCountLabel');
+  if (countEl) {
+    countEl.textContent = String(songs.length);
   }
   const manageBtn = document.getElementById('libraryPlaylistManageBtn');
   if (manageBtn) {
@@ -16542,6 +17522,8 @@ function closeAllPageMenus() {
     const el = document.getElementById(id);
     if (el) el.classList.remove('open');
   });
+  const switchTrigger = document.getElementById('librarySwitchTrigger');
+  if (switchTrigger) switchTrigger.classList.remove('open');
 }
 
 function renderLibrarySwitchMenu() {
@@ -16664,6 +17646,8 @@ function toggleLibrarySwitchMenu(event) {
   if (willOpen) {
     renderLibrarySwitchMenu();
     menu.classList.add('open');
+    const trigger = document.getElementById('librarySwitchTrigger');
+    if (trigger) trigger.classList.add('open');
   }
 }
 
@@ -16687,6 +17671,7 @@ function selectLibraryTab(type, event) {
 
 function renderLibraryAlbumPills() {
   const panelTitle = document.getElementById('songListPanelTitle');
+  const countLabel = document.getElementById('libraryTotalCountLabel');
   const manageBtn = document.getElementById('libraryPlaylistManageBtn');
   if (!Array.isArray(VINYL_ALBUMS) || !VINYL_ALBUMS[libraryTabIndex]) {
     libraryTabIndex = 0;
@@ -16696,6 +17681,10 @@ function renderLibraryAlbumPills() {
   if (panelTitle) {
     const albTitle = (activeAlb && activeAlb.title) || '';
     panelTitle.textContent = (def ? def.label : albTitle) || '全部歌曲';
+  }
+  if (countLabel) {
+    const songsLen = (activeAlb && Array.isArray(activeAlb.songs)) ? activeAlb.songs.length : 0;
+    countLabel.textContent = String(songsLen);
   }
   if (manageBtn) {
     const isCustom = !!(activeAlb && activeAlb.id !== 'alb_all' && activeAlb.id !== 'alb_fav' && activeAlb.id !== 'alb_local' && !activeAlb.isOnlineNetease);
@@ -16712,6 +17701,34 @@ function selectLibraryAlbum(idx, event) {
   activeRadioIndex = idx;
   renderLibraryAlbumPills();
   renderSongList();
+}
+
+let currentLibrarySortMode = 0;
+
+function toggleLibrarySortOrder() {
+  if (!Array.isArray(VINYL_ALBUMS) || !VINYL_ALBUMS[libraryTabIndex]) return;
+  const alb = VINYL_ALBUMS[libraryTabIndex];
+  if (!alb || !Array.isArray(alb.songs) || alb.songs.length <= 1) {
+    toast('歌曲数量较少，无需排序');
+    return;
+  }
+  currentLibrarySortMode = (currentLibrarySortMode + 1) % 3;
+  if (currentLibrarySortMode === 1) {
+    alb.songs.sort(function (a, b) {
+      return (a.title || '').localeCompare(b.title || '', 'zh-CN');
+    });
+    toast('已按歌名排序');
+  } else if (currentLibrarySortMode === 2) {
+    alb.songs.sort(function (a, b) {
+      return (a.artist || '').localeCompare(b.artist || '', 'zh-CN');
+    });
+    toast('已按歌手排序');
+  } else {
+    alb.songs.reverse();
+    toast('已倒序排列');
+  }
+  if (typeof persistData === 'function') persistData();
+  if (typeof renderSongList === 'function') renderSongList();
 }
 
 function openCurrentLibraryPlaylistMenu(event) {
@@ -17523,7 +18540,7 @@ async function refreshRecommendations(showToast = false, triggerBtn = null, opts
     if (mySeq === discoverRefreshSeq) isDiscoverLoading = false;
   }, 9000);
   const startTs = Date.now();
-  const activeBtn = triggerBtn || document.querySelector('#discoverSectionsContainer .discover-refresh-batch-btn');
+  const activeBtn = triggerBtn || document.querySelector('#discoverRefreshBatchBtn, #discoverSectionsContainer .discover-refresh-batch-btn');
   const songListEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
   if (showToast && activeBtn) {
     activeBtn.classList.add('is-loading');
@@ -17857,7 +18874,7 @@ async function refreshRecommendations(showToast = false, triggerBtn = null, opts
     clearTimeout(loadingWatchdog);
     if (mySeq === discoverRefreshSeq) {
       isDiscoverLoading = false;
-      document.querySelectorAll('#discoverSectionsContainer .discover-refresh-batch-btn.is-loading').forEach(btn => {
+      document.querySelectorAll('#discoverRefreshBatchBtn.is-loading, #discoverSectionsContainer .discover-refresh-batch-btn.is-loading').forEach(btn => {
         btn.classList.remove('is-loading');
         const lbl = btn.querySelector('.discover-refresh-label');
         if (lbl) lbl.textContent = '换一批';
@@ -18027,6 +19044,19 @@ function buildDiscoverSongRowHtml(song, curPlayingSong) {
 
 function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
   if (!sec || !sec.songs || sec.songs.length === 0) return '';
+  if (secIdx === 0) {
+    const pinnedTitle = document.getElementById('discoverPinnedTitle');
+    if (pinnedTitle && sec.title) {
+      pinnedTitle.textContent = sec.title;
+    }
+    return `
+      <div class="discover-section-block">
+        <div class="discover-song-list">
+          ${sec.songs.map((song) => buildDiscoverSongRowHtml(song, curPlayingSong)).join('')}
+        </div>
+      </div>
+    `;
+  }
   return `
     <div class="discover-section-block">
       <div class="discover-page-header">
@@ -22961,6 +23991,65 @@ function getMineListenSeconds() {
   return Number.isFinite(raw) && raw > 0 ? raw : 0;
 }
 
+function getLocalDateKey(dateObj) {
+  const d = dateObj || new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getTimePeriodKey(dateObj) {
+  const h = (dateObj || new Date()).getHours();
+  if (h >= 6 && h < 12) return 'morning';
+  if (h >= 12 && h < 18) return 'afternoon';
+  if (h >= 18 && h < 23) return 'evening';
+  return 'night';
+}
+
+function getMineDailyListenMap() {
+  try {
+    const obj = JSON.parse(localStorage.getItem('lingxi_daily_listen_log') || '{}');
+    return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function getMinePeriodListenMap() {
+  try {
+    const obj = JSON.parse(localStorage.getItem('lingxi_period_listen_log') || '{}');
+    return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function addMineListenDelta(deltaSec) {
+  const inc = Number(deltaSec) || 0;
+  if (inc <= 0) return;
+  const now = new Date();
+  const dateKey = getLocalDateKey(now);
+  const dailyMap = getMineDailyListenMap();
+  dailyMap[dateKey] = (Number(dailyMap[dateKey]) || 0) + inc;
+  // 仅保留最近 30 天，防止本地存储无限增长
+  const keys = Object.keys(dailyMap).sort();
+  while (keys.length > 30) {
+    const oldKey = keys.shift();
+    delete dailyMap[oldKey];
+  }
+  try {
+    localStorage.setItem('lingxi_daily_listen_log', JSON.stringify(dailyMap));
+  } catch (e) {}
+
+  const periodKey = getTimePeriodKey(now);
+  const periodMap = getMinePeriodListenMap();
+  periodMap[periodKey] = (Number(periodMap[periodKey]) || 0) + inc;
+  try {
+    localStorage.setItem('lingxi_period_listen_log', JSON.stringify(periodMap));
+  } catch (e) {}
+}
+
 function getMinePlayHistoryList() {
   try {
     const arr = JSON.parse(localStorage.getItem('lingxi_play_history') || '[]');
@@ -22994,12 +24083,9 @@ function recordMinePlayHistory(song) {
   try {
     localStorage.setItem('lingxi_play_history', JSON.stringify(filtered.slice(0, 100)));
   } catch (e) {}
-  const histStatEl = document.getElementById('mineStatHistoryCount');
-  if (histStatEl) histStatEl.textContent = String(Math.min(filtered.length, 100));
   const page = document.getElementById('paneSettings');
   if (page && page.classList.contains('active')) {
-    if (currentMineTab === 'history') renderMineHistory();
-    else renderMineFrequent();
+    renderMineStatsDashboard();
   }
 }
 
@@ -23046,9 +24132,13 @@ if (!window._lingxiListenTimerStarted) {
       try {
         localStorage.setItem('lingxi_listen_seconds', String(next));
       } catch (e) {}
-      const minEl = document.getElementById('mineListenMinutes');
-      if (minEl) {
-        minEl.textContent = String(Math.floor(next / 60));
+      addMineListenDelta(5);
+      const page = document.getElementById('paneSettings');
+      if (page && page.classList.contains('active')) {
+        renderMineStatsDashboard();
+      } else {
+        const minEl = document.getElementById('mineListenMinutes');
+        if (minEl) minEl.textContent = String(Math.floor(next / 60));
       }
     }
   }, 5000);
@@ -23519,6 +24609,241 @@ function playMineSongFromList(listType, idx) {
   }
 }
 
+function formatMineDurationBrief(sec) {
+  const mins = Math.floor((Number(sec) || 0) / 60);
+  if (mins >= 60) {
+    const h = Math.floor(mins / 60);
+    const rem = mins % 60;
+    return rem > 0 ? `${h}小时${rem}分钟` : `${h}小时`;
+  }
+  return `${mins}分钟`;
+}
+
+function renderMineStatsDashboard() {
+  const totalSec = getMineListenSeconds();
+  const totalMins = Math.floor(totalSec / 60);
+  const heroLine = document.getElementById('mineHeroDurationLine');
+  if (heroLine) {
+    if (totalMins >= 60) {
+      const hoursVal = (totalMins / 60).toFixed(1).replace(/\.0$/, '');
+      heroLine.innerHTML =
+        `<span class="mine-summary-num" id="mineListenMinutes">${hoursVal}</span>` +
+        `<span class="mine-summary-unit">小时</span>`;
+    } else {
+      heroLine.innerHTML =
+        `<span class="mine-summary-num" id="mineListenMinutes">${totalMins}</span>` +
+        `<span class="mine-summary-unit">分钟</span>`;
+    }
+  }
+
+  // 1. 近七日趋势柱状图
+  const dailyMap = getMineDailyListenMap();
+  const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+  const now = new Date();
+  const sevenDays = [];
+  let weekTotalSec = 0;
+  let maxDaySec = 0;
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const key = getLocalDateKey(d);
+    const sec = Math.max(0, Number(dailyMap[key]) || 0);
+    weekTotalSec += sec;
+    if (sec > maxDaySec) maxDaySec = sec;
+    sevenDays.push({
+      key,
+      label: i === 0 ? '今' : weekDays[d.getDay()],
+      sec,
+      isToday: i === 0
+    });
+  }
+  const todaySec = sevenDays.length ? sevenDays[sevenDays.length - 1].sec : 0;
+  const weekSummaryEl = document.getElementById('mineWeekSummaryText');
+  if (weekSummaryEl) {
+    weekSummaryEl.textContent = weekTotalSec > 0
+      ? `今日${formatMineDurationBrief(todaySec)}  本周${formatMineDurationBrief(weekTotalSec)}`
+      : `今日${formatMineDurationBrief(todaySec)}`;
+  }
+
+  const weekChart = document.getElementById('mineWeekChart');
+  if (weekChart) {
+    weekChart.innerHTML = sevenDays.map(day => {
+      const ratio = maxDaySec > 0 ? Math.max(0.12, day.sec / maxDaySec) : 0;
+      const pct = day.sec > 0 ? Math.round(ratio * 100) : 9;
+      const cls = [
+        'mine-week-col',
+        day.isToday ? 'is-today' : '',
+        day.sec === 0 ? 'is-empty' : '',
+        (maxDaySec > 0 && day.sec === maxDaySec) ? 'is-peak' : ''
+      ].filter(Boolean).join(' ');
+      return `
+        <div class="${cls}">
+          <div class="mine-week-bar-track">
+            <div class="mine-week-bar-fill" style="height:${pct}%"></div>
+          </div>
+          <span class="mine-week-day">${day.label}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 2. 四项核心指标卡片
+  const hist = getMinePlayHistoryList();
+  const dlList = getMineDownloadHistoryList();
+  const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
+  const favAlb = albums.find(a => a && a.id === 'alb_fav');
+  const allAlb = albums.find(a => a && a.id === 'alb_all');
+  const favCount = (favAlb && Array.isArray(favAlb.songs)) ? favAlb.songs.length : 0;
+  const allSongs = (allAlb && Array.isArray(allAlb.songs)) ? allAlb.songs : (Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS : []);
+  const allCount = allSongs.length;
+  const customAlbumCount = albums.filter(a => a && a.id !== 'alb_all' && a.id !== 'alb_fav' && a.id !== 'alb_local').length;
+  const totalPlays = hist.reduce((sum, item) => sum + (Math.max(1, Number(item && item.playCount) || 1)), 0);
+  const localSongsCount = allSongs.filter(s => s && s.isLocal).length;
+  const offlineCount = localSongsCount + dlList.length;
+
+  const totalPlaysEl = document.getElementById('mineTotalPlaysCount');
+  if (totalPlaysEl) totalPlaysEl.textContent = String(totalPlays);
+  const histCountEl = document.getElementById('mineStatHistoryCount');
+  if (histCountEl) histCountEl.textContent = String(hist.length);
+  const favCountEl = document.getElementById('mineStatFavCount');
+  if (favCountEl) favCountEl.textContent = String(favCount);
+  const favRatioEl = document.getElementById('mineFavRatioText');
+  if (favRatioEl) {
+    if (favCount > 0 && allCount > 0) {
+      const ratio = Math.min(100, Math.round((favCount / allCount) * 100));
+      favRatioEl.textContent = `占曲库 ${ratio}% 轻点畅听`;
+    } else {
+      favRatioEl.textContent = '轻点畅听红心';
+    }
+  }
+  const allCountEl = document.getElementById('mineStatAllCount');
+  if (allCountEl) allCountEl.textContent = String(allCount);
+  const albumSubEl = document.getElementById('mineAlbumCountSub');
+  if (albumSubEl) {
+    albumSubEl.textContent = customAlbumCount > 0 ? `含 ${customAlbumCount} 个自建歌单` : '点击进入曲库';
+  }
+  const offlineEl = document.getElementById('mineOfflineCount');
+  if (offlineEl) offlineEl.textContent = String(offlineCount);
+  const offlineSubEl = document.getElementById('mineOfflineSubText');
+  if (offlineSubEl) {
+    if (localSongsCount > 0 && dlList.length > 0) {
+      offlineSubEl.textContent = `本地 ${localSongsCount} 首 下载 ${dlList.length} 首`;
+    } else if (localSongsCount > 0) {
+      offlineSubEl.textContent = `本地导入 ${localSongsCount} 首`;
+    } else if (dlList.length > 0) {
+      offlineSubEl.textContent = `已缓存下载 ${dlList.length} 首`;
+    } else {
+      offlineSubEl.textContent = '随身离线保存';
+    }
+  }
+
+  // 3. 偏爱歌手 TOP 3 墨条分布（优先取真实播放记录，无历史时回退至曲库构成）
+  const artistMap = new Map();
+  const useHistorySource = hist.length > 0;
+  const sourceSongs = useHistorySource ? hist : allSongs;
+  sourceSongs.forEach(item => {
+    if (!item) return;
+    const rawArtist = String(item.artist || '').trim();
+    if (!rawArtist || rawArtist === '未知歌手' || rawArtist === '未知艺术家') return;
+    const primary = rawArtist.split(/\s*[\/·,，、&]\s*/)[0].trim();
+    if (!primary) return;
+    const weight = useHistorySource ? Math.max(1, Number(item.playCount) || 1) : 1;
+    artistMap.set(primary, (artistMap.get(primary) || 0) + weight);
+  });
+  const topArtists = Array.from(artistMap.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3);
+
+  const artistMetaEl = document.getElementById('mineArtistMetaText');
+  if (artistMetaEl) {
+    artistMetaEl.textContent = useHistorySource ? '按播放频次统计' : '按私藏曲库统计';
+  }
+  const artistListEl = document.getElementById('mineArtistRankList');
+  if (artistListEl) {
+    if (topArtists.length === 0) {
+      artistListEl.innerHTML = '<div class="mine-insight-empty">多听几首歌，这里会记下你偏爱的声音</div>';
+    } else {
+      const topVal = topArtists[0][1] || 1;
+      const unitLabel = useHistorySource ? '次' : '首';
+      artistListEl.innerHTML = topArtists.map((entry, idx) => {
+        const pct = Math.max(14, Math.round((entry[1] / topVal) * 100));
+        return `
+          <div class="mine-artist-item">
+            <div class="mine-artist-top">
+              <div class="mine-artist-left">
+                <span class="mine-artist-rank">0${idx + 1}</span>
+                <span class="mine-artist-name">${escapeHtml(entry[0])}</span>
+              </div>
+              <span class="mine-artist-stat">${entry[1]}${unitLabel}</span>
+            </div>
+            <div class="mine-artist-bar-track">
+              <div class="mine-artist-bar-fill" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // 4. 听歌节律四时段分布（优先实时计时分布，不足时用历史播放时间戳补充）
+  const periodDefs = [
+    { key: 'morning', label: '晨间', title: '偏爱晨间聆听' },
+    { key: 'afternoon', label: '午后', title: '偏爱午后聆听' },
+    { key: 'evening', label: '傍晚', title: '偏爱傍晚聆听' },
+    { key: 'night', label: '深夜', title: '偏爱深夜聆听' }
+  ];
+  const storedPeriodMap = getMinePeriodListenMap();
+  const periodWeights = { morning: 0, afternoon: 0, evening: 0, night: 0 };
+  let totalPeriodWeight = 0;
+  periodDefs.forEach(p => {
+    const val = Math.max(0, Number(storedPeriodMap[p.key]) || 0);
+    periodWeights[p.key] = val;
+    totalPeriodWeight += val;
+  });
+  if (totalPeriodWeight === 0 && hist.length > 0) {
+    hist.forEach(item => {
+      if (!item || !item.playedAt) return;
+      const pk = getTimePeriodKey(new Date(Number(item.playedAt)));
+      const w = Math.max(1, Number(item.playCount) || 1);
+      periodWeights[pk] += w;
+      totalPeriodWeight += w;
+    });
+  }
+
+  let dominantKey = '';
+  let maxPeriodVal = 0;
+  periodDefs.forEach(p => {
+    if (periodWeights[p.key] > maxPeriodVal) {
+      maxPeriodVal = periodWeights[p.key];
+      dominantKey = p.key;
+    }
+  });
+
+  const rhythmSummaryEl = document.getElementById('mineRhythmSummaryText');
+  if (rhythmSummaryEl) {
+    const domDef = periodDefs.find(p => p.key === dominantKey);
+    rhythmSummaryEl.textContent = (totalPeriodWeight > 0 && domDef) ? domDef.title : '静候开播';
+  }
+  const rhythmGridEl = document.getElementById('mineRhythmGrid');
+  if (rhythmGridEl) {
+    rhythmGridEl.innerHTML = periodDefs.map(p => {
+      const val = periodWeights[p.key];
+      const pct = totalPeriodWeight > 0 ? Math.round((val / totalPeriodWeight) * 100) : 0;
+      const isDom = totalPeriodWeight > 0 && p.key === dominantKey;
+      const isMuted = totalPeriodWeight === 0 || val === 0;
+      const fillWidth = totalPeriodWeight > 0 ? (val > 0 ? Math.max(12, pct) : 0) : 0;
+      return `
+        <div class="mine-rhythm-cell${isDom ? ' is-dominant' : ''}${isMuted ? ' is-muted' : ''}">
+          <span class="mine-rhythm-pct">${totalPeriodWeight > 0 ? `${pct}%` : '0%'}</span>
+          <div class="mine-rhythm-track">
+            <div class="mine-rhythm-fill" style="width:${fillWidth}%"></div>
+          </div>
+          <span class="mine-rhythm-label">${p.label}</span>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
 function renderMinePage() {
   const page = document.getElementById('paneSettings');
   if (!page) return;
@@ -23550,29 +24875,11 @@ function renderMinePage() {
   const bioEl = document.getElementById('mineProfileBio');
   if (bioEl) bioEl.textContent = displayBio;
 
-  const minEl = document.getElementById('mineListenMinutes');
-  if (minEl) {
-    minEl.textContent = String(Math.floor(getMineListenSeconds() / 60));
-  }
-
   const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
-  const favAlb = albums.find(a => a && a.id === 'alb_fav');
   const allAlb = albums.find(a => a && a.id === 'alb_all');
-  const favCount = (favAlb && Array.isArray(favAlb.songs)) ? favAlb.songs.length : 0;
   const allCount = (allAlb && Array.isArray(allAlb.songs)) ? allAlb.songs.length : 0;
-  const histCount = getMinePlayHistoryList().length;
-
   const playlistCountEl = document.getElementById('mineStatPlaylistCount');
   if (playlistCountEl) playlistCountEl.textContent = String(allCount);
-
-  const favCountEl = document.getElementById('mineStatFavCount');
-  if (favCountEl) favCountEl.textContent = String(favCount);
-
-  const histCountEl = document.getElementById('mineStatHistoryCount');
-  if (histCountEl) histCountEl.textContent = String(histCount);
-
-  const allCountEl = document.getElementById('mineStatAllCount');
-  if (allCountEl) allCountEl.textContent = String(allCount);
 
   const hasValidAvatar = !!(displayAvatar && /^(https?:|data:image\/)/i.test(displayAvatar));
   const avatarImg = document.getElementById('mineProfileAvatarImg');
@@ -23593,7 +24900,118 @@ function renderMinePage() {
     }
   }
 
-  switchMineTab(currentMineTab);
+  renderMineStatsDashboard();
+  renderMineSpaceContent();
+}
+
+function getMineFirstCoverUrl(songs) {
+  if (!Array.isArray(songs)) return '';
+  for (let i = 0; i < songs.length; i++) {
+    const s = songs[i];
+    if (s && s.cover && /^(https?:|data:image\/)/i.test(String(s.cover))) {
+      return String(s.cover);
+    }
+  }
+  return '';
+}
+
+function renderMineSpaceContent() {
+  const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
+  const favAlb = albums.find(a => a && a.id === 'alb_fav');
+  const allAlb = albums.find(a => a && a.id === 'alb_all');
+  const favSongs = (favAlb && Array.isArray(favAlb.songs)) ? favAlb.songs : [];
+  const allSongs = (allAlb && Array.isArray(allAlb.songs)) ? allAlb.songs : (Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS : []);
+  const hist = getMinePlayHistoryList();
+  const totalSec = getMineListenSeconds();
+  const totalPlays = hist.reduce((sum, item) => sum + (Math.max(1, Number(item && item.playCount) || 1)), 0);
+
+  // 1. 左卡：我喜欢的
+  const favCountEl = document.getElementById('mineFavCardCount');
+  if (favCountEl) favCountEl.textContent = `${favSongs.length}首`;
+  const favSubEl = document.getElementById('mineFavCardSub');
+  if (favSubEl) {
+    if (favSongs.length > 0 && favSongs[0] && favSongs[0].title) {
+      favSubEl.textContent = favSongs[0].title;
+    } else {
+      favSubEl.textContent = '私藏红心曲目';
+    }
+  }
+  const favCoverEl = document.getElementById('mineFavCardCover');
+  if (favCoverEl) {
+    const favCover = getMineFirstCoverUrl(favSongs);
+    const heartSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+    favCoverEl.innerHTML = favCover
+      ? `<img src="${escapeHtml(favCover)}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><span class="mine-feature-cover-fallback" style="display:none;">${heartSvg}</span>`
+      : heartSvg;
+  }
+
+  // 2. 右卡：听歌足迹
+  const durEl = document.getElementById('mineFootprintDuration');
+  if (durEl) durEl.textContent = formatMineDurationBrief(totalSec);
+  const footSubEl = document.getElementById('mineFootprintSub');
+  if (footSubEl) {
+    footSubEl.textContent = totalPlays > 0 ? `累计播放${totalPlays}次` : `曲库共${allSongs.length}首`;
+  }
+  const footCoverEl = document.getElementById('mineFootprintCardCover');
+  if (footCoverEl) {
+    const footCover = getMineFirstCoverUrl(hist) || getMineFirstCoverUrl(allSongs);
+    const noteSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    footCoverEl.innerHTML = footCover
+      ? `<img src="${escapeHtml(footCover)}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><span class="mine-feature-cover-fallback" style="display:none;">${noteSvg}</span>`
+      : noteSvg;
+  }
+
+  // 3. 我的歌单：2 列宣纸封面陈列（展示自建歌单与收藏歌单）
+  const userPlaylists = [];
+  albums.forEach((alb, idx) => {
+    if (!alb || alb.id === 'alb_all' || alb.id === 'alb_fav' || alb.id === 'alb_local') return;
+    userPlaylists.push({ alb, idx });
+  });
+
+  const totalBadgeEl = document.getElementById('minePlaylistsTotalBadge');
+  if (totalBadgeEl) {
+    totalBadgeEl.textContent = userPlaylists.length > 0 ? `${userPlaylists.length}` : '';
+  }
+
+  const gridEl = document.getElementById('minePlaylistGrid');
+  if (gridEl) {
+    const noteFallbackSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    if (userPlaylists.length === 0) {
+      const plusSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+      gridEl.innerHTML = `
+        <div class="mine-playlist-card" onclick="openCreatePlaylistPrompt(event)">
+          <div class="mine-playlist-cover-wrap">
+            <div class="mine-playlist-cover-fallback">${plusSvg}</div>
+          </div>
+          <div class="mine-playlist-info">
+            <div class="mine-playlist-name">新建歌单</div>
+            <div class="mine-playlist-meta">珍藏你的专属曲目</div>
+          </div>
+        </div>
+      `;
+    } else {
+      gridEl.innerHTML = userPlaylists.map(({ alb, idx }) => {
+        const songs = Array.isArray(alb.songs) ? alb.songs : [];
+        const cover = (alb.cover && /^(https?:|data:image\/)/i.test(String(alb.cover)))
+          ? String(alb.cover)
+          : getMineFirstCoverUrl(songs);
+        const title = alb.title || '未命名歌单';
+        const tagText = alb.isCollected ? `收藏歌单 ${songs.length}首` : `${songs.length}首`;
+        return `
+          <div class="mine-playlist-card" onclick="openPlaylistDetail(${idx})">
+            <div class="mine-playlist-cover-wrap">
+              ${cover ? `<img class="mine-playlist-cover-img" src="${escapeHtml(cover)}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
+              <div class="mine-playlist-cover-fallback" style="display:${cover ? 'none' : 'flex'};">${noteFallbackSvg}</div>
+            </div>
+            <div class="mine-playlist-info">
+              <div class="mine-playlist-name">${escapeHtml(title)}</div>
+              <div class="mine-playlist-meta">${escapeHtml(tagText)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
 }
 
 function applyMineHeroBackgroundFromAvatar(imgSrc) {
@@ -28064,14 +29482,18 @@ function bindHomeSideDrawerSwipeClose() {
   }, { passive: true });
 }
 
+function openSettingsHubSubpage() {
+  const el = document.getElementById('viewSettingsHub');
+  if (el) el.classList.add('active');
+}
+
+function closeSettingsHubSubpage() {
+  const el = document.getElementById('viewSettingsHub');
+  if (el) el.classList.remove('active');
+}
+
 function openHomeSideDrawer() {
-  bindHomeSideDrawerSwipeClose();
-  syncHomeSideDrawerState();
-  const drawer = document.getElementById('homeSideDrawer');
-  const backdrop = document.getElementById('homeSideDrawerBackdrop');
-  if (drawer) drawer.classList.add('open');
-  if (backdrop) backdrop.classList.add('open');
-  document.body.classList.add('home-sidebar-open');
+  openSettingsHubSubpage();
 }
 
 function closeHomeSideDrawer() {
@@ -28143,6 +29565,7 @@ function handleSystemBack() {
   const fullP = document.getElementById('viewPlayerFull');
   const themeP = document.getElementById('viewThemeSettings');
   const prefP = document.getElementById('viewPreferencesSettings');
+  const settingsHubP = document.getElementById('viewSettingsHub');
   const searchP = document.getElementById('viewSearchFull');
   const editP = document.getElementById('viewEditPlaylist');
   const detailP = document.getElementById('viewPlaylistDetail');
@@ -28184,6 +29607,7 @@ function handleSystemBack() {
   else if (fullP && fullP.classList.contains('active')) handleHeaderBackClick();
   else if (prefP && prefP.classList.contains('active')) closePreferencesSubpage();
   else if (themeP && themeP.classList.contains('active')) closeThemeSettingsSubpage();
+  else if (settingsHubP && settingsHubP.classList.contains('active')) closeSettingsHubSubpage();
   else if (searchP && searchP.classList.contains('active')) closeSearchView();
   else if (editP && editP.classList.contains('active')) closeEditPlaylistPage();
   else if (detailP && detailP.classList.contains('active')) closePlaylistDetail();
@@ -28385,6 +29809,11 @@ function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
   if (prefView && prefView.classList.contains('active')) {
     dismissedAny = true;
     if (typeof closePreferencesSubpage === 'function') closePreferencesSubpage();
+  }
+  const settingsHubView = document.getElementById('viewSettingsHub');
+  if (settingsHubView && settingsHubView.classList.contains('active')) {
+    dismissedAny = true;
+    closeSettingsHubSubpage();
   }
   return dismissedAny;
 }
@@ -28615,8 +30044,6 @@ function switchBottomTab(tab, targetHomeTab) {
   const settingsNavTitles = document.getElementById('settingsNavTitles');
   const headerActions = document.getElementById('headerRightActions') || document.querySelector('.listen-header-actions');
   const homeTabSlider = document.getElementById('homeTabSlider');
-
-  if (headerBar) headerBar.style.display = 'flex';
 
   if (normalizedTab === 'square') {
     document.body.classList.remove('on-home-view');
@@ -29351,6 +30778,7 @@ window.addEventListener('load', () => {
       const searchP = document.getElementById('viewSearchFull');
       const themeP = document.getElementById('viewThemeSettings');
       const prefP = document.getElementById('viewPreferencesSettings');
+      const settingsHubP = document.getElementById('viewSettingsHub');
       const detailP = document.getElementById('viewPlaylistDetail');
       const editP = document.getElementById('viewEditPlaylist');
       if (
@@ -29361,6 +30789,7 @@ window.addEventListener('load', () => {
         (searchP && searchP.classList.contains('active')) ||
         (themeP && themeP.classList.contains('active')) ||
         (prefP && prefP.classList.contains('active')) ||
+        (settingsHubP && settingsHubP.classList.contains('active')) ||
         (detailP && detailP.classList.contains('active')) ||
         (editP && editP.classList.contains('active'))
       ) {
