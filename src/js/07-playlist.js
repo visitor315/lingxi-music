@@ -2209,13 +2209,36 @@ function openEditPlaylistPage() {
   updateEditPlaylistBtnState();
 
   const modal = document.getElementById('viewEditPlaylist');
-  if (modal) modal.classList.add('active');
+  if (modal) {
+    modal.classList.add('active');
+    void modal.offsetWidth;
+  }
+  if (titleEl) {
+    const focusTitleForEntry = () => {
+      try {
+        titleEl.focus({ preventScroll: true });
+        const endPos = titleEl.value.length;
+        if (typeof titleEl.setSelectionRange === 'function') {
+          titleEl.setSelectionRange(endPos, endPos);
+        }
+      } catch (e) {}
+    };
+    focusTitleForEntry();
+    setTimeout(() => {
+      if (modal && modal.classList.contains('active') && document.activeElement !== titleEl) {
+        focusTitleForEntry();
+      }
+    }, 60);
+  }
 }
 
 function closeEditPlaylistPage(e) {
   const modal = document.getElementById('viewEditPlaylist');
   if (!modal) return;
   if (e && e.target !== modal && !e.target.closest('.sheet-close-x')) return;
+  if (document.activeElement && modal.contains(document.activeElement)) {
+    try { document.activeElement.blur(); } catch (err) {}
+  }
   const card = document.getElementById('editPlaylistSheetCard');
   if (card) card.classList.remove('is-expanded');
   modal.classList.remove('active');
@@ -2260,6 +2283,14 @@ function compressImageFile(file, maxWidth = 360, maxHeight = 360, quality = 0.82
 
 function triggerCoverImageUpload() {
   const input = document.getElementById('coverImageFileInput');
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
+function triggerCoverCameraCapture() {
+  const input = document.getElementById('coverCameraFileInput');
   if (input) {
     input.value = '';
     input.click();
@@ -2483,7 +2514,8 @@ const LINGXI_NETEASE_ACCOUNT_KEY = 'lingxi_netease_account_v1';
 const DEFAULT_LINGXI_PROFILE = {
   nickname: '灵犀听友',
   bio: '净享纯音',
-  avatarUrl: ''
+  avatarUrl: '',
+  gender: 'female'
 };
 
 function getDefaultNeteaseAccountState() {
@@ -2507,7 +2539,8 @@ function getLocalUserProfile() {
         return {
           nickname: (parsed.nickname && String(parsed.nickname).trim()) || DEFAULT_LINGXI_PROFILE.nickname,
           bio: (parsed.bio && String(parsed.bio).trim()) || DEFAULT_LINGXI_PROFILE.bio,
-          avatarUrl: (parsed.avatarUrl && String(parsed.avatarUrl).trim()) || ''
+          avatarUrl: (parsed.avatarUrl && String(parsed.avatarUrl).trim()) || '',
+          gender: parsed.gender === 'male' ? 'male' : 'female'
         };
       }
     }
@@ -2516,11 +2549,13 @@ function getLocalUserProfile() {
 }
 
 function saveLocalUserProfile(profile) {
+  const current = getLocalUserProfile();
   try {
     localStorage.setItem(LINGXI_PROFILE_STORAGE_KEY, JSON.stringify({
       nickname: (profile && profile.nickname) || DEFAULT_LINGXI_PROFILE.nickname,
       bio: (profile && profile.bio) || DEFAULT_LINGXI_PROFILE.bio,
-      avatarUrl: (profile && profile.avatarUrl) || ''
+      avatarUrl: (profile && typeof profile.avatarUrl === 'string') ? profile.avatarUrl : current.avatarUrl,
+      gender: (profile && profile.gender) ? (profile.gender === 'male' ? 'male' : 'female') : current.gender
     }));
   } catch (e) {}
 }
@@ -3592,71 +3627,18 @@ function getMineFirstCoverUrl(songs) {
   return '';
 }
 
-let mineDialDaysCache = [];
-let mineDialActiveIdx = 6;
-let mineDialOrbAngle = 0;
-let mineDialSwipeBound = false;
-let mineDialNumRaf = null;
-const MINE_DIAL_C = 140;
-const MINE_DIAL_R = 96;
-const MINE_DIAL_LABEL_R = 128;
-const MINE_DIAL_STEP = 360 / 7;
-const MINE_DIAL_SPAN = MINE_DIAL_STEP - 10;
-
-function getMineDialCenterAngle(i) {
-  return -90 + (i - 6) * MINE_DIAL_STEP;
-}
-
-function mineDialPolar(r, deg) {
-  const rad = (deg * Math.PI) / 180;
-  return [MINE_DIAL_C + Math.cos(rad) * r, MINE_DIAL_C + Math.sin(rad) * r];
-}
-
-function mineDialArcPath(r, startDeg, endDeg) {
-  const [x1, y1] = mineDialPolar(r, startDeg);
-  const [x2, y2] = mineDialPolar(r, endDeg);
-  const large = (endDeg - startDeg) > 180 ? 1 : 0;
-  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
-}
-
-function getMineSevenDayDialData() {
-  const dailyMap = getMineDailyListenMap();
-  const hist = getMinePlayHistoryList();
-  const weekChars = ['日', '一', '二', '三', '四', '五', '六'];
-  const fullNames = ['周日聆听', '周一聆听', '周二聆听', '周三聆听', '周四聆听', '周五聆听', '周六聆听'];
-  const peakNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-  const now = new Date();
-  const days = [];
-  let maxMins = 0;
-  let weekTotalMins = 0;
-
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-    const dateKey = getLocalDateKey(d);
-    const sec = Math.max(0, Number(dailyMap[dateKey]) || 0);
-    const mins = sec > 0 ? Math.max(1, Math.round(sec / 60)) : 0;
-    weekTotalMins += mins;
-    if (mins > maxMins) maxMins = mins;
-    const dayTracks = hist.filter(item => item && item.lastPlayedAt && getLocalDateKey(new Date(item.lastPlayedAt)) === dateKey);
-    const topSong = dayTracks[0] || (i === 0 && hist[0] ? hist[0] : null);
-    days.push({
-      dateKey,
-      shortLabel: i === 0 ? '今' : weekChars[d.getDay()],
-      fullLabel: i === 0 ? '今日聆听' : fullNames[d.getDay()],
-      peakLabel: i === 0 ? '今天' : peakNames[d.getDay()],
-      mins,
-      topSong,
-      isToday: i === 0
-    });
-  }
-  const cap = Math.max(30, maxMins);
-  days.forEach(item => {
-    item.ratio = item.mins > 0 ? Math.max(0.08, Math.min(1, item.mins / cap)) : 0;
-  });
-  let peakIdx = -1;
-  days.forEach((item, idx) => { if (item.mins > 0 && (peakIdx === -1 || item.mins > days[peakIdx].mins)) peakIdx = idx; });
-  return { days, weekTotalMins, peakIdx };
-}
+const MINE_VINYL_PALETTES = [
+  { bg: 'linear-gradient(145deg, #4A5D6E, #24303B)', disc: '#C6613F' },
+  { bg: 'linear-gradient(145deg, #6E6287, #39324A)', disc: '#B48870' },
+  { bg: 'linear-gradient(145deg, #4E6B56, #283A2D)', disc: '#D4A574' },
+  { bg: 'linear-gradient(145deg, #7C5C4E, #3E2D26)', disc: '#BA3B36' },
+  { bg: 'linear-gradient(145deg, #565B5E, #2A2D2F)', disc: '#C6613F' },
+  { bg: 'linear-gradient(145deg, #5B6B65, #2E3834)', disc: '#B48870' }
+];
+let mineVinylTracksCache = [];
+let mineVinylActiveIdx = 0;
+let mineVinylSwipeBound = false;
+let mineVinylMetaTimer = null;
 
 function animateMineNumber(el, targetVal, duration, fromZero) {
   if (!el) return;
@@ -3675,157 +3657,277 @@ function animateMineNumber(el, targetVal, duration, fromZero) {
   el._numRaf = requestAnimationFrame(tick);
 }
 
-function buildMineDialSegments() {
-  const g = document.getElementById('mineDialSegments');
-  const ticksG = document.getElementById('mineDialTicks');
-  const layer = document.getElementById('mineDialDaysLayer');
-  if (!g || !layer) return;
-  if (ticksG) {
-    const tickParts = [];
-    for (let t = 0; t < 28; t++) {
-      const deg = -90 + (t * 360) / 28;
-      const isMajor = (t % 4 === 0);
-      const [x1, y1] = mineDialPolar(109, deg);
-      const [x2, y2] = mineDialPolar(isMajor ? 103.5 : 106, deg);
-      tickParts.push(`<line class="mine-dial-tick${isMajor ? ' is-major' : ''}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`);
-    }
-    ticksG.innerHTML = tickParts.join('');
+function getMineVinylShelfTracks() {
+  const result = [];
+  const seen = new Set();
+  const pushTrack = (s, sourceTag) => {
+    if (!s || !(s.title || s.name) || result.length >= 6) return;
+    const titleStr = String(s.title || s.name || '未知曲目').trim();
+    const artistStr = String(s.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' ').trim() || '未知歌手';
+    const key = `${titleStr.toLowerCase()}__${artistStr.toLowerCase()}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const coverRaw = s.cover || s.pic || '';
+    const onlineId = s.onlineId || s.url_id || '';
+    const rawObj = Object.assign({}, s, {
+      id: s.id || (onlineId ? `online_${onlineId}` : `vinyl_${result.length}`),
+      title: titleStr,
+      artist: artistStr,
+      cover: coverRaw,
+      onlineId: onlineId,
+      source: s.source || 'netease',
+      fileUrl: s.fileUrl || (onlineId ? `https://api.injahow.cn/meting/?server=netease&type=url&id=${onlineId}` : '')
+    });
+    result.push({
+      id: rawObj.id,
+      title: titleStr,
+      artist: artistStr,
+      cover: (coverRaw && /^(https?:|data:image\/)/i.test(String(coverRaw))) ? normalizeHighResCoverUrl(String(coverRaw)) : '',
+      playCount: Math.max(0, Number(s.playCount) || 0),
+      sourceTag: sourceTag || '',
+      raw: rawObj
+    });
+  };
+  const hist = getMinePlayHistoryList();
+  hist.forEach(s => pushTrack(s, '常听'));
+  const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
+  const favAlb = albums.find(a => a && a.id === 'alb_fav');
+  if (favAlb && Array.isArray(favAlb.songs)) {
+    favAlb.songs.forEach(s => pushTrack(s, '私藏'));
   }
-  const arcLen = (2 * Math.PI * MINE_DIAL_R * MINE_DIAL_SPAN) / 360;
-  g.innerHTML = mineDialDaysCache.map((d, i) => {
-    const c = getMineDialCenterAngle(i);
-    const path = mineDialArcPath(MINE_DIAL_R, c - MINE_DIAL_SPAN / 2, c + MINE_DIAL_SPAN / 2);
-    return `<path class="mine-dial-seg-track" d="${path}"/>` +
-      `<path class="mine-dial-seg-fill${d.mins === 0 ? ' is-zero' : ''}" data-i="${i}" d="${path}" style="stroke-dasharray:${arcLen.toFixed(2)};stroke-dashoffset:${arcLen.toFixed(2)};"/>` +
-      `<path class="mine-dial-seg-hit" d="${path}" onclick="selectMineDialDay(${i})"/>`;
-  }).join('');
-  layer.innerHTML = mineDialDaysCache.map((d, i) => {
-    const [x, y] = mineDialPolar(MINE_DIAL_LABEL_R, getMineDialCenterAngle(i));
-    return `<button type="button" class="mine-dial-day-btn" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--i:${i};" onclick="selectMineDialDay(${i})">${d.shortLabel}</button>`;
-  }).join('');
+  if (Array.isArray(ALL_LIBRARY_SONGS)) {
+    ALL_LIBRARY_SONGS.forEach(s => pushTrack(s, '曲库'));
+  }
+  if (result.length < 3 && typeof DIVERSE_INITIAL_SONG_POOL !== 'undefined' && Array.isArray(DIVERSE_INITIAL_SONG_POOL)) {
+    for (let i = 0; i < DIVERSE_INITIAL_SONG_POOL.length && result.length < 3; i++) {
+      pushTrack(DIVERSE_INITIAL_SONG_POOL[i], '精选');
+    }
+  }
+  return result;
 }
 
-function applyMineDialFills(withStagger) {
-  const arcLen = (2 * Math.PI * MINE_DIAL_R * MINE_DIAL_SPAN) / 360;
-  document.querySelectorAll('#mineDialSegments .mine-dial-seg-fill').forEach(el => {
-    const i = Number(el.getAttribute('data-i'));
-    const d = mineDialDaysCache[i];
-    if (!d) return;
-    el.style.transition = withStagger
-      ? `stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1) ${(i * 70 + 80)}ms, stroke 0.35s ease, opacity 0.35s ease`
-      : 'stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease, opacity 0.35s ease';
-    el.style.strokeDashoffset = (arcLen * (1 - d.ratio)).toFixed(2);
-  });
+function getMineVinylCircularDiff(i, activeIdx, n, preferDir) {
+  if (n <= 1) return 0;
+  let diff = i - activeIdx;
+  if (diff > n / 2) diff -= n;
+  if (diff < -n / 2) diff += n;
+  if (n % 2 === 0 && Math.abs(diff) === n / 2) {
+    diff = preferDir >= 0 ? (n / 2) : -(n / 2);
+  }
+  return diff;
 }
 
-function bindMineDialSwipe() {
-  if (mineDialSwipeBound) return;
-  const wrap = document.getElementById('mineDialWrap');
-  if (!wrap) return;
-  mineDialSwipeBound = true;
+function getMineVinylSlotX(diff) {
+  if (diff === 0) return 0;
+  if (diff < 0) return diff * 168;
+  return diff * 178;
+}
+
+function bindMineVinylSwipe() {
+  if (mineVinylSwipeBound) return;
+  const stage = document.getElementById('mineVinylStage');
+  if (!stage) return;
+  mineVinylSwipeBound = true;
   let startX = null;
-  wrap.addEventListener('pointerdown', (e) => { startX = e.clientX; });
-  wrap.addEventListener('pointerup', (e) => {
-    if (startX === null) return;
-    const dx = e.clientX - startX;
-    startX = null;
-    if (Math.abs(dx) < 30) return;
-    selectMineDialDay(dx < 0 ? Math.min(6, mineDialActiveIdx + 1) : Math.max(0, mineDialActiveIdx - 1));
+  let deltaX = 0;
+
+  stage.addEventListener('pointerdown', (e) => {
+    startX = e.clientX;
+    deltaX = 0;
   });
+  stage.addEventListener('pointermove', (e) => {
+    if (startX === null) return;
+    deltaX = e.clientX - startX;
+    if (Math.abs(deltaX) < 6) return;
+    const items = stage.querySelectorAll('.mine-vinyl-item');
+    const n = items.length;
+    items.forEach((el, i) => {
+      const diff = getMineVinylCircularDiff(i, mineVinylActiveIdx, n, deltaX < 0 ? 1 : -1);
+      if (Math.abs(diff) > 1) return;
+      el.classList.add('is-dragging');
+      const tx = getMineVinylSlotX(diff) + deltaX * 0.65;
+      const scale = diff === 0 ? Math.max(0.84, 1 - Math.abs(deltaX) * 0.00085) : 0.78;
+      const rot = diff * 5 + deltaX * 0.025;
+      el.style.transform = `translate3d(${tx.toFixed(1)}px, ${Math.abs(diff) * 6}px, 0) scale(${scale.toFixed(3)}) rotate(${rot.toFixed(2)}deg)`;
+    });
+  });
+  const finishDrag = () => {
+    if (startX === null) return;
+    const dx = deltaX;
+    startX = null;
+    deltaX = 0;
+    stage.querySelectorAll('.mine-vinyl-item').forEach(el => el.classList.remove('is-dragging'));
+    const n = mineVinylTracksCache.length;
+    if (n <= 1) {
+      updateMineVinylPositions(true);
+      return;
+    }
+    if (dx < -34) {
+      selectMineVinylIndex((mineVinylActiveIdx + 1) % n, false, 1);
+    } else if (dx > 34) {
+      selectMineVinylIndex((mineVinylActiveIdx - 1 + n) % n, false, -1);
+    } else {
+      updateMineVinylPositions(true);
+    }
+  };
+  stage.addEventListener('pointerup', finishDrag);
+  stage.addEventListener('pointercancel', finishDrag);
 }
 
-function updateMineDialCenter(item, animateText) {
-  const center = document.getElementById('mineDialCenter');
-  const dayLbl = document.getElementById('mineDialDayLabel');
-  const songEl = document.getElementById('mineDialTopSong');
-  if (dayLbl) dayLbl.textContent = item.fullLabel;
-  if (songEl) {
-    if (item.topSong && item.topSong.title) {
-      const artist = String(item.topSong.artist || '').replace(/\s*[\/·]\s*/g, ' ').trim();
-      songEl.textContent = artist ? `${item.topSong.title} - ${artist}` : item.topSong.title;
-      songEl.classList.remove('is-empty');
-    } else {
-      songEl.textContent = item.mins > 0 ? '静享纯音时光' : '这天没有听歌';
-      songEl.classList.add('is-empty');
+function buildMineVinylShelfDom() {
+  const stage = document.getElementById('mineVinylStage');
+  const dots = document.getElementById('mineVinylDots');
+  if (!stage || !dots) return;
+  if (!mineVinylTracksCache.length) {
+    stage.innerHTML = '';
+    dots.innerHTML = '';
+    return;
+  }
+  stage.innerHTML = mineVinylTracksCache.map((t, i) => {
+    const pal = MINE_VINYL_PALETTES[i % MINE_VINYL_PALETTES.length];
+    const coverHtml = t.cover
+      ? `<img class="mine-vinyl-sleeve-img" src="${escapeHtml(t.cover)}" alt="" onerror="this.style.display='none';">`
+      : `<div class="mine-vinyl-sleeve-tag">${escapeHtml(t.sourceTag || '灵犀留声')}</div>
+         <div class="mine-vinyl-sleeve-bottom">
+           <div class="mine-vinyl-sleeve-title">${escapeHtml(t.title)}</div>
+           <div class="mine-vinyl-sleeve-artist">${escapeHtml(t.artist)}</div>
+         </div>`;
+    return `
+      <div class="mine-vinyl-item" data-idx="${i}" onclick="handleMineVinylCardTap(${i})">
+        <div class="mine-vinyl-disc" style="--disc-label:${pal.disc};"><div class="mine-vinyl-disc-spin"></div></div>
+        <div class="mine-vinyl-sleeve" style="background:${pal.bg};">${coverHtml}</div>
+      </div>
+    `;
+  }).join('');
+  dots.innerHTML = mineVinylTracksCache.map((_, i) => `<span class="mine-vinyl-dot" data-idx="${i}" onclick="selectMineVinylIndex(${i})"></span>`).join('');
+}
+
+function handleMineVinylCardTap(idx) {
+  if (idx === mineVinylActiveIdx) {
+    playMineVinylFocusedTrack();
+  } else {
+    const n = mineVinylTracksCache.length;
+    const diff = getMineVinylCircularDiff(idx, mineVinylActiveIdx, n, 1);
+    selectMineVinylIndex(idx, false, diff >= 0 ? 1 : -1);
+  }
+}
+
+function selectMineVinylIndex(idx, silent, moveDir) {
+  const n = mineVinylTracksCache.length;
+  if (!n) return;
+  const safeIdx = ((idx % n) + n) % n;
+  const changed = safeIdx !== mineVinylActiveIdx;
+  const prevIdx = mineVinylActiveIdx;
+  const dir = typeof moveDir === 'number'
+    ? moveDir
+    : (getMineVinylCircularDiff(safeIdx, prevIdx, n, 1) >= 0 ? 1 : -1);
+  mineVinylActiveIdx = safeIdx;
+  updateMineVinylPositions(!changed || !!silent, dir);
+}
+
+function updateMineVinylPositions(skipRollAnim, moveDir) {
+  const items = document.querySelectorAll('#mineVinylStage .mine-vinyl-item');
+  const n = items.length;
+  const dir = typeof moveDir === 'number' ? moveDir : 1;
+  items.forEach((el, i) => {
+    const prevDiff = el.dataset.vinylDiff !== undefined ? Number(el.dataset.vinylDiff) : null;
+    const diff = getMineVinylCircularDiff(i, mineVinylActiveIdx, n, dir);
+    const isWrappingAcross = !skipRollAnim && prevDiff !== null && Math.abs(diff - prevDiff) > 1;
+
+    if (isWrappingAcross && Math.abs(diff) === 1) {
+      const entryX = diff > 0 ? 310 : -310;
+      el.classList.add('is-dragging');
+      el.classList.remove('is-center');
+      el.style.transform = `translate3d(${entryX}px, 10px, 0) scale(0.72) rotate(${diff * 7}deg)`;
+      el.style.opacity = '0';
+      el.style.zIndex = '5';
+      void el.offsetWidth;
+      el.classList.remove('is-dragging');
+    }
+
+    el.dataset.vinylDiff = String(diff);
+    el.classList.toggle('is-center', diff === 0);
+    const tx = getMineVinylSlotX(diff);
+    const scale = diff === 0 ? 1 : 0.78;
+    const rot = diff * 5;
+    el.style.transform = `translate3d(${tx}px, ${Math.abs(diff) * 6}px, 0) scale(${scale}) rotate(${rot}deg)`;
+    el.style.opacity = Math.abs(diff) > 1 ? '0' : (diff === 0 ? '1' : '0.52');
+    el.style.zIndex = String(10 - Math.abs(diff));
+    el.style.pointerEvents = Math.abs(diff) > 1 ? 'none' : 'auto';
+  });
+  document.querySelectorAll('#mineVinylDots .mine-vinyl-dot').forEach((d, i) => d.classList.toggle('active', i === mineVinylActiveIdx));
+
+  const labelEl = document.getElementById('mineVinylShelfLabel');
+  if (labelEl) {
+    const hasHistory = getMinePlayHistoryList().length > 0;
+    labelEl.textContent = hasHistory ? '最近常听' : '常听唱片';
+  }
+
+  const t = mineVinylTracksCache[mineVinylActiveIdx];
+  const inner = document.getElementById('mineVinylMetaInner');
+  const titleEl = document.getElementById('mineVinylSongName');
+  const subEl = document.getElementById('mineVinylSongSub');
+  if (!t || !titleEl || !subEl) return;
+
+  const nextSub = t.playCount > 0 ? `${t.artist} - 听过${t.playCount}次` : `${t.artist} - 点击封套播放`;
+  if (skipRollAnim || !inner) {
+    titleEl.textContent = t.title;
+    subEl.textContent = nextSub;
+    if (inner) inner.classList.remove('is-out');
+    return;
+  }
+  clearTimeout(mineVinylMetaTimer);
+  inner.classList.add('is-out');
+  mineVinylMetaTimer = setTimeout(() => {
+    titleEl.textContent = t.title;
+    subEl.textContent = nextSub;
+    inner.classList.remove('is-out');
+  }, 110);
+}
+
+function playMineVinylFocusedTrack() {
+  const t = mineVinylTracksCache[mineVinylActiveIdx];
+  if (!t || !t.raw) return;
+  const hist = getMinePlayHistoryList();
+  window._mineHistorySongs = hist;
+  const hIdx = hist.findIndex(s => s && ((s.id && s.id === t.id) || (s.title === t.title && s.artist === t.raw.artist)));
+  if (hIdx !== -1 && typeof playMineSongFromList === 'function') {
+    playMineSongFromList('history', hIdx);
+    return;
+  }
+  if (Array.isArray(ALL_LIBRARY_SONGS)) {
+    const libIdx = ALL_LIBRARY_SONGS.findIndex(s => s && ((s.id && s.id === t.id) || (s.title === t.title)));
+    if (libIdx !== -1 && typeof playLibrarySongByIndex === 'function') {
+      playLibrarySongByIndex(libIdx);
+      return;
     }
   }
-  if (center && animateText) {
-    center.classList.remove('is-swapping');
-    void center.offsetWidth;
-    center.classList.add('is-swapping');
+  isDiscoverRecommendationQueue = false;
+  currentPlaybackQueue = mineVinylTracksCache.map(item => Object.assign({}, item.raw));
+  if (typeof playSongAtQueue === 'function') {
+    playSongAtQueue(mineVinylActiveIdx);
+    if (typeof maybeAutoOpenPlayerOnSongTap === 'function') {
+      maybeAutoOpenPlayerOnSongTap();
+    } else if (typeof openPlayerFull === 'function') {
+      openPlayerFull();
+    }
   }
-}
-
-function selectMineDialDay(idx, opts) {
-  if (!Array.isArray(mineDialDaysCache) || mineDialDaysCache.length !== 7) return;
-  const options = opts || {};
-  const safeIdx = Math.max(0, Math.min(6, idx));
-  const changed = safeIdx !== mineDialActiveIdx;
-  mineDialActiveIdx = safeIdx;
-  const item = mineDialDaysCache[safeIdx];
-
-  const target = (safeIdx - 6) * MINE_DIAL_STEP;
-  let delta = target - mineDialOrbAngle;
-  while (delta > 180) delta -= 360;
-  while (delta < -180) delta += 360;
-  mineDialOrbAngle += delta;
-  const orb = document.getElementById('mineDialOrb');
-  if (orb) orb.style.transform = `rotate(${mineDialOrbAngle.toFixed(2)}deg)`;
-
-  document.querySelectorAll('#mineDialSegments .mine-dial-seg-fill').forEach(el => {
-    el.classList.toggle('is-active', Number(el.getAttribute('data-i')) === safeIdx);
-  });
-  document.querySelectorAll('#mineDialDaysLayer .mine-dial-day-btn').forEach((b, i) => b.classList.toggle('active', i === safeIdx));
-
-  updateMineDialCenter(item, changed && !options.silent);
-  animateMineNumber(document.getElementById('mineDialMinsVal'), item.mins, options.fromZero ? 900 : 420, !!options.fromZero);
 }
 
 function playMineDialIntro() {
   const pane = document.getElementById('paneSettings');
-  if (!pane || !mineDialDaysCache.length) return;
-  const arcLen = (2 * Math.PI * MINE_DIAL_R * MINE_DIAL_SPAN) / 360;
-  document.querySelectorAll('#mineDialSegments .mine-dial-seg-fill').forEach(el => {
-    el.style.transition = 'none';
-    el.style.strokeDashoffset = arcLen.toFixed(2);
-  });
-  const orb = document.getElementById('mineDialOrb');
-  if (orb) {
-    orb.style.transition = 'none';
-    orb.style.transform = `rotate(${(mineDialOrbAngle - 70).toFixed(2)}deg)`;
-  }
-  pane.classList.remove('mine-dial-intro');
+  if (!pane) return;
+  if (window._mineVinylIntroRaf1) cancelAnimationFrame(window._mineVinylIntroRaf1);
+  if (window._mineVinylIntroRaf2) cancelAnimationFrame(window._mineVinylIntroRaf2);
+  pane.classList.add('mine-vinyl-tucked');
   void pane.offsetWidth;
-  pane.classList.add('mine-dial-intro');
-  requestAnimationFrame(() => {
-    applyMineDialFills(true);
-    if (orb) {
-      orb.style.transition = '';
-      orb.style.transform = `rotate(${mineDialOrbAngle.toFixed(2)}deg)`;
-    }
-    const item = mineDialDaysCache[mineDialActiveIdx];
-    animateMineNumber(document.getElementById('mineDialMinsVal'), item ? item.mins : 0, 900, true);
-    const weekTotalEl = document.getElementById('mineWeekTotalVal');
-    const weekAvgEl = document.getElementById('mineWeekAvgVal');
-    if (weekTotalEl) animateMineNumber(weekTotalEl, weekTotalEl.dataset.target, 900, true);
-    if (weekAvgEl) animateMineNumber(weekAvgEl, weekAvgEl.dataset.target, 900, true);
+  window._mineVinylIntroRaf1 = requestAnimationFrame(() => {
+    window._mineVinylIntroRaf1 = null;
+    window._mineVinylIntroRaf2 = requestAnimationFrame(() => {
+      window._mineVinylIntroRaf2 = null;
+      pane.classList.remove('mine-vinyl-tucked');
+    });
   });
-  clearTimeout(pane._mineIntroTimer);
-  pane._mineIntroTimer = setTimeout(() => pane.classList.remove('mine-dial-intro'), 1400);
-}
-
-function playMineDialFocusedSong() {
-  const item = mineDialDaysCache[mineDialActiveIdx];
-  if (item && item.topSong) {
-    const hist = getMinePlayHistoryList();
-    window._mineHistorySongs = hist;
-    const hIdx = hist.findIndex(s => s && ((s.id && s.id === item.topSong.id) || (s.title === item.topSong.title && s.artist === item.topSong.artist)));
-    if (hIdx !== -1 && typeof playMineSongFromList === 'function') {
-      playMineSongFromList('history', hIdx);
-      return;
-    }
-  }
-  openMineRecentSheet();
 }
 
 function renderMineSpaceContent() {
@@ -3834,41 +3936,41 @@ function renderMineSpaceContent() {
     minePane.classList.toggle('is-playing', !!(typeof isPlaying !== 'undefined' && isPlaying));
   }
 
-  const { days, weekTotalMins, peakIdx } = getMineSevenDayDialData();
-  const prevSignature = mineDialDaysCache.map(d => d.dateKey + ':' + d.mins).join('|');
-  mineDialDaysCache = days;
-  const nextSignature = days.map(d => d.dateKey + ':' + d.mins).join('|');
-  const needRebuild = !document.querySelector('#mineDialSegments .mine-dial-seg-fill') || prevSignature.split('|')[0] !== nextSignature.split('|')[0];
-  if (needRebuild) buildMineDialSegments();
-  bindMineDialSwipe();
-  applyMineDialFills(false);
-  selectMineDialDay(mineDialActiveIdx, { silent: true });
+  const nextTracks = getMineVinylShelfTracks();
+  const prevSig = mineVinylTracksCache.map(t => t.id + ':' + t.title + ':' + t.cover).join('|');
+  const nextSig = nextTracks.map(t => t.id + ':' + t.title + ':' + t.cover).join('|');
+  mineVinylTracksCache = nextTracks;
+  if (mineVinylActiveIdx >= mineVinylTracksCache.length) mineVinylActiveIdx = 0;
 
-  const weekTotalEl = document.getElementById('mineWeekTotalVal');
-  const weekAvgEl = document.getElementById('mineWeekAvgVal');
-  const peakEl = document.getElementById('mineWeekPeakVal');
-  const avg = Math.round(weekTotalMins / 7);
-  if (weekTotalEl) { weekTotalEl.dataset.target = String(weekTotalMins); weekTotalEl.textContent = String(weekTotalMins); }
-  if (weekAvgEl) { weekAvgEl.dataset.target = String(avg); weekAvgEl.textContent = String(avg); }
-  if (peakEl) peakEl.textContent = peakIdx === -1 ? '暂无' : days[peakIdx].peakLabel;
-
-  const timerItem = document.getElementById('mineQuickTimer');
-  const timerLbl = document.getElementById('mineSleepTimerSub');
-  let timerOn = false;
-  let timerText = '定时关闭';
-  if (typeof currentSleepTimerType !== 'undefined') {
-    if (currentSleepTimerType === 'track') {
-      timerOn = true;
-      timerText = '播完停止';
-    } else if (currentSleepTimerType === 'time' && typeof sleepTimerTargetTime === 'number' && sleepTimerTargetTime > Date.now()) {
-      timerOn = true;
-      timerText = typeof formatSleepCountdownMMSS === 'function'
-        ? formatSleepCountdownMMSS(sleepTimerTargetTime - Date.now())
-        : `${Math.ceil((sleepTimerTargetTime - Date.now()) / 60000)}分钟`;
-    }
+  if (!document.querySelector('#mineVinylStage .mine-vinyl-item') || prevSig !== nextSig) {
+    buildMineVinylShelfDom();
   }
-  if (timerItem) timerItem.classList.toggle('is-on', timerOn);
-  if (timerLbl) timerLbl.textContent = timerText;
+  bindMineVinylSwipe();
+  updateMineVinylPositions(true);
+
+  // 最近播放摘要
+  const hist = getMinePlayHistoryList();
+  const recentSummaryEl = document.getElementById('mineRecentSummaryText');
+  if (recentSummaryEl) {
+    recentSummaryEl.textContent = hist.length > 0 ? `${hist.length}首` : '暂无记录';
+  }
+
+  // 定时关闭实时状态
+  const timerLbl = document.getElementById('mineSleepTimerSub');
+  if (timerLbl) {
+    let timerText = '未开启';
+    if (typeof currentSleepTimerType !== 'undefined') {
+      if (currentSleepTimerType === 'track') {
+        timerText = '播完当前歌曲';
+      } else if (currentSleepTimerType === 'time' && typeof sleepTimerTargetTime === 'number' && sleepTimerTargetTime > Date.now()) {
+        const remainText = typeof formatSleepCountdownMMSS === 'function'
+          ? formatSleepCountdownMMSS(sleepTimerTargetTime - Date.now())
+          : `${Math.ceil((sleepTimerTargetTime - Date.now()) / 60000)}分钟`;
+        timerText = `剩余${remainText}`;
+      }
+    }
+    timerLbl.textContent = timerText;
+  }
 
   const recentModal = document.getElementById('mineRecentSheetModal');
   if (recentModal && recentModal.classList.contains('active')) {
@@ -3956,24 +4058,225 @@ function openMineAllSongsPlaylist() {
   }
 }
 
-function openMineProfileEditModal() {
-  const modal = document.getElementById('mineProfileEditModal');
-  if (!modal) return;
+function getProfileGenderSvg(gender) {
+  if (gender === 'male') {
+    return '<svg class="gender-male" viewBox="0 0 24 24" fill="none"><g class="gender-stroke-bg"><circle cx="10" cy="14" r="5"/><line x1="13.8" y1="10.2" x2="20" y2="4"/><polyline points="15 4 20 4 20 9"/></g><g class="gender-stroke-fg"><circle cx="10" cy="14" r="5"/><line x1="13.8" y1="10.2" x2="20" y2="4"/><polyline points="15 4 20 4 20 9"/></g></svg>';
+  }
+  return '<svg class="gender-female" viewBox="0 0 24 24" fill="none"><g class="gender-stroke-bg"><circle cx="12" cy="9" r="5"/><line x1="12" y1="14" x2="12" y2="21"/><line x1="9" y1="18" x2="15" y2="18"/></g><g class="gender-stroke-fg"><circle cx="12" cy="9" r="5"/><line x1="12" y1="14" x2="12" y2="21"/><line x1="9" y1="18" x2="15" y2="18"/></g></svg>';
+}
+
+function hydrateMineProfileSubpage() {
   const profile = getLocalUserProfile();
-  const nameInput = document.getElementById('mineEditNameInput');
-  const bioInput = document.getElementById('mineEditBioInput');
-  const avatarInput = document.getElementById('mineEditAvatarInput');
-  if (nameInput) nameInput.value = profile.nickname || '';
-  if (bioInput) bioInput.value = profile.bio || '';
-  if (avatarInput) avatarInput.value = profile.avatarUrl || '';
-  modal.classList.add('active');
+  const avatarEl = document.getElementById('profileUserAvatarDisplay');
+  const genderBadge = document.getElementById('profileGenderBadge');
+  const genderIcon = document.getElementById('profileGenderIcon');
+  const nameInput = document.getElementById('profileFieldNickname');
+  const bioInput = document.getElementById('profileFieldBio');
+
+  const hasImg = !!(profile.avatarUrl && /^(https?:|data:image\/)/i.test(profile.avatarUrl));
+  if (avatarEl) {
+    if (hasImg) {
+      avatarEl.innerHTML = `<img src="${escapeHtml(profile.avatarUrl)}" alt="">`;
+      const imgNode = avatarEl.querySelector('img');
+      if (imgNode) {
+        imgNode.onerror = () => {
+          avatarEl.innerHTML = getCleanListenerAvatarSvg(50);
+        };
+      }
+    } else {
+      avatarEl.innerHTML = getCleanListenerAvatarSvg(50);
+    }
+  }
+  if (genderBadge && genderIcon) {
+    const g = profile.gender === 'male' ? 'male' : 'female';
+    genderBadge.classList.toggle('gender-male', g === 'male');
+    genderBadge.classList.toggle('gender-female', g !== 'male');
+    genderIcon.innerHTML = getProfileGenderSvg(g);
+  }
+  if (nameInput) nameInput.value = profile.nickname || DEFAULT_LINGXI_PROFILE.nickname;
+  if (bioInput) bioInput.value = profile.bio || DEFAULT_LINGXI_PROFILE.bio;
+  updateMineProfileBtnStates();
+}
+
+function updateMineProfileBtnStates() {
+  const profile = getLocalUserProfile();
+  const nameInput = document.getElementById('profileFieldNickname');
+  const bioInput = document.getElementById('profileFieldBio');
+  const nameBtn = document.getElementById('btnSaveProfileName');
+  const bioBtn = document.getElementById('btnSaveProfileBio');
+  if (nameInput && nameBtn) {
+    const val = nameInput.value.trim();
+    nameBtn.classList.toggle('modified', !!(val && val !== profile.nickname));
+  }
+  if (bioInput && bioBtn) {
+    const val = bioInput.value.trim();
+    bioBtn.classList.toggle('modified', val !== (profile.bio || ''));
+  }
+}
+
+function openMineProfileSubpage() {
+  const page = document.getElementById('viewProfileSubpage');
+  if (!page) return;
+  hydrateMineProfileSubpage();
+  page.classList.add('active');
+}
+
+function closeMineProfileSubpage() {
+  const page = document.getElementById('viewProfileSubpage');
+  if (!page) return;
+  if (document.activeElement && page.contains(document.activeElement)) {
+    try { document.activeElement.blur(); } catch (e) {}
+  }
+  page.classList.remove('active');
+}
+
+function toggleMineProfileGender() {
+  const profile = getLocalUserProfile();
+  const nextGender = profile.gender === 'male' ? 'female' : 'male';
+  saveLocalUserProfile(Object.assign({}, profile, { gender: nextGender }));
+  hydrateMineProfileSubpage();
+  toast(nextGender === 'male' ? '性别已切换为男' : '性别已切换为女');
+}
+
+function saveMineProfileName() {
+  const nameInput = document.getElementById('profileFieldNickname');
+  const nickname = nameInput ? nameInput.value.trim() : '';
+  if (!nickname) {
+    toast('昵称不能为空');
+    return;
+  }
+  const profile = getLocalUserProfile();
+  if (nickname === profile.nickname) return;
+  saveLocalUserProfile(Object.assign({}, profile, { nickname }));
+  renderMinePage();
+  hydrateMineProfileSubpage();
+  toast('昵称已更新');
+}
+
+function saveMineProfileBio() {
+  const bioInput = document.getElementById('profileFieldBio');
+  const bio = (bioInput && bioInput.value.trim()) || DEFAULT_LINGXI_PROFILE.bio;
+  const profile = getLocalUserProfile();
+  if (bio === profile.bio) return;
+  saveLocalUserProfile(Object.assign({}, profile, { bio }));
+  renderMinePage();
+  hydrateMineProfileSubpage();
+  toast('个性签名已保存');
+}
+
+function triggerMineProfileReset() {
+  const doReset = () => {
+    saveLocalUserProfile(Object.assign({}, DEFAULT_LINGXI_PROFILE));
+    renderMinePage();
+    hydrateMineProfileSubpage();
+    toast('个人资料已恢复默认');
+  };
+  if (typeof showUniversalConfirm === 'function') {
+    showUniversalConfirm('重置个人资料', '将恢复默认猫猫头像、默认昵称与个性签名，不会清除你的歌单与听歌记录。', doReset, '恢复默认');
+  } else {
+    doReset();
+  }
+}
+
+function openMineAvatarPreviewModal() {
+  const overlay = document.getElementById('mineAvatarPreviewModal');
+  const display = document.getElementById('mineAvatarPreviewDisplay');
+  if (!overlay || !display) return;
+  const profile = getLocalUserProfile();
+  const hasImg = !!(profile.avatarUrl && /^(https?:|data:image\/)/i.test(profile.avatarUrl));
+  if (hasImg) {
+    display.innerHTML = `<img src="${escapeHtml(profile.avatarUrl)}" alt="">`;
+  } else {
+    display.innerHTML = getCleanListenerAvatarSvg(140);
+  }
+  overlay.classList.add('active');
+}
+
+function closeMineAvatarPreviewModal(e) {
+  const overlay = document.getElementById('mineAvatarPreviewModal');
+  if (!overlay) return;
+  if (e && e.target !== overlay && !e.target.closest('.user-avatar-preview-nav-btn') && !e.target.closest('.user-avatar-preview-stage')) return;
+  overlay.classList.remove('active');
+}
+
+function openMineAvatarActionSheet() {
+  const overlay = document.getElementById('mineAvatarActionSheet');
+  if (!overlay) return;
+  const profile = getLocalUserProfile();
+  const resetItem = document.getElementById('mineAvatarResetItem');
+  if (resetItem) {
+    resetItem.style.display = profile.avatarUrl ? 'flex' : 'none';
+  }
+  overlay.classList.add('active');
+}
+
+function closeMineAvatarActionSheet(e) {
+  const overlay = document.getElementById('mineAvatarActionSheet');
+  if (!overlay) return;
+  if (e && e.target !== overlay && !e.target.closest('.add-sheet-close-btn')) return;
+  overlay.classList.remove('active');
+}
+
+function triggerMineAvatarCamera() {
+  closeMineAvatarActionSheet();
+  const input = document.getElementById('mineAvatarCameraInput');
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
+function triggerMineAvatarFileUpload() {
+  closeMineAvatarActionSheet();
+  const input = document.getElementById('mineAvatarFileInput');
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
+async function handleMineAvatarFileChange(event) {
+  const file = event && event.target && event.target.files && event.target.files[0];
+  if (!file) return;
+  try {
+    const compressed = typeof compressImageFile === 'function'
+      ? await compressImageFile(file, 400, 400, 0.86)
+      : null;
+    if (!compressed) {
+      toast('图片读取失败，请换一张图片');
+      return;
+    }
+    const profile = getLocalUserProfile();
+    saveLocalUserProfile(Object.assign({}, profile, { avatarUrl: compressed }));
+    renderMinePage();
+    hydrateMineProfileSubpage();
+    toast('头像已更新');
+  } catch (e) {
+    toast('头像处理失败');
+  }
+}
+
+function resetMineAvatarToDefault() {
+  closeMineAvatarActionSheet();
+  const profile = getLocalUserProfile();
+  saveLocalUserProfile(Object.assign({}, profile, { avatarUrl: '' }));
+  renderMinePage();
+  hydrateMineProfileSubpage();
+  toast('已恢复默认头像');
+}
+
+function openMineProfileEditModal() {
+  openMineProfileSubpage();
 }
 
 function closeMineProfileEditModal(e) {
   const modal = document.getElementById('mineProfileEditModal');
-  if (!modal) return;
-  if (e && e.target !== modal && !e.target.closest('.modern-pill-cancel')) return;
-  modal.classList.remove('active');
+  if (modal) {
+    if (!e || e.target === modal || e.target.closest('.modern-pill-cancel')) {
+      modal.classList.remove('active');
+    }
+  }
+  closeMineProfileSubpage();
 }
 
 function saveMineProfileEdit() {

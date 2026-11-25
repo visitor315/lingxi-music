@@ -471,6 +471,9 @@ function handleSystemBack() {
     closeCommentPreviewDrawer();
     return;
   }
+  const mineAvatarSheetM = document.getElementById('mineAvatarActionSheet');
+  const mineAvatarPrevM = document.getElementById('mineAvatarPreviewModal');
+  const mineProfileSubP = document.getElementById('viewProfileSubpage');
   const mineProfileM = document.getElementById('mineProfileEditModal');
   const neteaseLoginM = document.getElementById('neteaseLoginModal');
   const createPlaylistM = document.getElementById('createPlaylistModalOverlay');
@@ -513,7 +516,9 @@ function handleSystemBack() {
     return;
   }
 
-  if (mineProfileM && mineProfileM.classList.contains('active')) closeMineProfileEditModal();
+  if (mineAvatarSheetM && mineAvatarSheetM.classList.contains('active')) closeMineAvatarActionSheet();
+  else if (mineAvatarPrevM && mineAvatarPrevM.classList.contains('active')) closeMineAvatarPreviewModal();
+  else if (mineProfileM && mineProfileM.classList.contains('active')) closeMineProfileEditModal();
   else if (neteaseLoginM && neteaseLoginM.classList.contains('active')) closeNeteaseLoginModal();
   else if (createPlaylistM && createPlaylistM.classList.contains('active')) closeCreatePlaylistModal();
   else if (guideM && guideM.classList.contains('active')) closeBeginnerGuideModal();
@@ -536,6 +541,7 @@ function handleSystemBack() {
   else if (fullP && fullP.classList.contains('active')) handleHeaderBackClick();
   else if (prefP && prefP.classList.contains('active')) closePreferencesSubpage();
   else if (themeP && themeP.classList.contains('active')) closeThemeSettingsSubpage();
+  else if (mineProfileSubP && mineProfileSubP.classList.contains('active')) closeMineProfileSubpage();
   else if (settingsHubP && settingsHubP.classList.contains('active')) closeSettingsHubSubpage();
   else if (searchP && searchP.classList.contains('active')) closeSearchView();
   else if (editP && editP.classList.contains('active')) closeEditPlaylistPage();
@@ -744,6 +750,11 @@ function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
     dismissedAny = true;
     closeSettingsHubSubpage();
   }
+  const profileSubView = document.getElementById('viewProfileSubpage');
+  if (profileSubView && profileSubView.classList.contains('active')) {
+    dismissedAny = true;
+    if (typeof closeMineProfileSubpage === 'function') closeMineProfileSubpage();
+  }
   return dismissedAny;
 }
 
@@ -811,9 +822,10 @@ function getActiveHeaderLeftTitleContext() {
     return { scroller, text: titleEl ? titleEl.textContent.trim() : '全部歌曲', isMine: false };
   }
   if (paneSettings && paneSettings.classList.contains('active')) {
+    const scroller = paneSettings.querySelector('.mine-space-body') || paneSettings;
     const nameEl = document.getElementById('mineProfileName');
     const nameText = nameEl && nameEl.textContent.trim() ? nameEl.textContent.trim() : '我的';
-    return { scroller: paneSettings, text: nameText, isMine: true };
+    return { scroller, text: nameText, isMine: true };
   }
   const paneDiscover = document.getElementById('paneDiscover');
   const titleEl = paneDiscover ? paneDiscover.querySelector('.discover-page-title') : null;
@@ -887,7 +899,7 @@ function bindMainPaneScrollHeaders() {
     document.getElementById('paneDiscover'),
     document.querySelector('#panePlaylistSquare .square-grid-scroll'),
     document.querySelector('#paneLibrary .song-list-panel'),
-    document.getElementById('paneSettings')
+    document.querySelector('#paneSettings .mine-space-body') || document.getElementById('paneSettings')
   ];
   targets.forEach(el => {
     if (!el) return;
@@ -956,9 +968,6 @@ function switchBottomTab(tab, targetHomeTab) {
     : (tab === 'mine' ? 'settings' : 'discover');
   const tabChanged = normalizedTab !== _lastMainTabKey;
   _lastMainTabKey = normalizedTab;
-  if (normalizedTab === 'settings' && tabChanged && typeof playMineDialIntro === 'function') {
-    setTimeout(playMineDialIntro, 40);
-  }
 
   const exitDir = (normalizedTab === 'settings') ? 'to-left' : 'to-right';
   /* 歌单页顶栏右侧只保留筛选按钮 */
@@ -1027,14 +1036,15 @@ function switchBottomTab(tab, targetHomeTab) {
     if (homeTabSlider) homeTabSlider.style.display = 'none';
     if (panePlaylistSquare) panePlaylistSquare.classList.remove('active');
     if (paneLibrary) paneLibrary.classList.remove('active');
-    if (paneSettings) paneSettings.classList.add('active');
+    if (paneSettings && tabChanged) {
+      paneSettings.classList.add('mine-vinyl-tucked');
+    }
 
     if (homeNavTitles) homeNavTitles.style.display = 'none';
     if (squareNavTitles) squareNavTitles.style.display = 'none';
     if (libraryAlbumPills) libraryAlbumPills.style.display = 'none';
     if (headerActions) headerActions.style.display = 'flex';
 
-    syncBottomNavActiveState(tabChanged);
     triggerSettingsGearSpin();
     updateCacheStorageDisplay();
     updateDynamicAppVersion();
@@ -1042,6 +1052,11 @@ function switchBottomTab(tab, targetHomeTab) {
     if (typeof updateAudioFocusUI === 'function') updateAudioFocusUI();
     if (typeof updateVideoAutoPauseUI === 'function') updateVideoAutoPauseUI();
     if (typeof renderMinePage === 'function') renderMinePage();
+    if (paneSettings) {
+      paneSettings.classList.add('active');
+    }
+    syncBottomNavActiveState(tabChanged);
+    if (tabChanged && typeof playMineDialIntro === 'function') playMineDialIntro();
     if (typeof updateUI === 'function') updateUI();
   } else {
     // 首页（纯粹单页发现视图，无多余心选与顶部 tab）

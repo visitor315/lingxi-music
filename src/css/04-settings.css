@@ -18,20 +18,9 @@ body.apk-mode.on-mine-view .xianyin-content-scroll {
   box-sizing: border-box !important;
   padding: 0 !important;
   gap: 0;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch !important;
-  scrollbar-width: none;
+  overflow: hidden !important;
   background: var(--bg-page, #F5F5F2) !important;
 }
-.view-settings-page::after {
-  content: "";
-  display: block;
-  flex-shrink: 0;
-  height: calc(118px + var(--safe-bottom, 0px));
-  background: transparent !important;
-}
-.view-settings-page::-webkit-scrollbar { display: none; }
 .view-settings-page.active { display: flex; }
 body.night .view-settings-page {
   background: var(--bg-page) !important;
@@ -240,11 +229,20 @@ body.night .mine-settings-btn.icon-btn {
 .mine-space-body {
   position: relative;
   z-index: 2;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 6px 20px 28px;
-  flex-shrink: 0;
+  padding: calc(var(--safe-top, 38px) + 56px) 20px calc(134px + var(--safe-bottom, 0px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  box-sizing: border-box;
+}
+.mine-space-body::-webkit-scrollbar {
+  display: none;
 }
 
 .mine-airy-profile {
@@ -299,14 +297,15 @@ body.night .mine-settings-btn.icon-btn {
   display: flex;
   align-items: center;
   gap: 6px;
+  margin-top: 2px;
   min-width: 0;
   max-width: 100%;
 }
 .mine-user-bio {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 400;
   color: var(--ink-gray);
-  line-height: 1.28;
+  line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -355,373 +354,319 @@ body.night .mine-login-text-btn {
   color: rgba(255, 255, 255, 0.52) !important;
 }
 
-/* 核心：七日听歌星盘（纯正针管笔线稿风格：极细墨线刻度 + 2px 落墨细弧 + 零灰底块、零阴影） */
-.mine-dial-section {
+/* 核心：实体黑胶唱片架（可拨动封套 + 抽盘黑胶旋转 + 纵轴滚动切字，零白卡、零灰底块） */
+.mine-vinyl-section {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
-  margin-top: 2px;
+  gap: 6px;
+  margin-top: 6px;
 }
-.mine-dial-wrap {
+.mine-vinyl-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-light);
+  letter-spacing: 1.2px;
+  text-align: center;
+  line-height: 1.2;
+  margin-bottom: -4px;
+}
+body.night .mine-vinyl-label {
+  color: rgba(255, 255, 255, 0.42);
+}
+.mine-vinyl-stage {
   position: relative;
-  width: 280px;
-  height: 280px;
-  margin: 0 auto;
+  height: 214px;
+  margin: 0 -20px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   touch-action: pan-y;
+  cursor: grab;
   user-select: none;
   -webkit-user-select: none;
 }
-.mine-dial-ripple {
+.mine-vinyl-stage:active {
+  cursor: grabbing;
+}
+.mine-vinyl-item {
   position: absolute;
-  inset: 26px;
+  width: 170px;
+  height: 170px;
+  transition:
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s ease;
+  cursor: pointer;
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+}
+.mine-vinyl-item.is-dragging {
+  transition: none !important;
+}
+.mine-vinyl-disc {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  width: 156px;
+  height: 156px;
   border-radius: 50%;
-  border: 0.8px solid rgba(198, 97, 63, 0.34);
-  opacity: 0;
+  background:
+    radial-gradient(circle at center,
+      var(--disc-label, #C6613F) 0%,
+      var(--disc-label, #C6613F) 23%,
+      #171716 24%,
+      #242422 33%,
+      #161615 43%,
+      #252523 55%,
+      #161615 67%,
+      #272725 81%,
+      #141413 100%);
+  transform: translate3d(0, 0, 0) rotate(-32deg);
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+  opacity: 0.2;
   pointer-events: none;
 }
-#paneSettings.is-playing .mine-dial-ripple.r1 {
-  animation: mineDialAcousticRipple 4.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-}
-#paneSettings.is-playing .mine-dial-ripple.r2 {
-  animation: mineDialAcousticRipple 4.2s cubic-bezier(0.2, 0.8, 0.2, 1) 2.1s infinite;
-}
-@keyframes mineDialAcousticRipple {
-  0% { opacity: 0.44; transform: scale(0.96); }
-  100% { opacity: 0; transform: scale(1.13); }
-}
-.mine-dial-svg {
+.mine-vinyl-disc::after {
+  content: "";
   position: absolute;
-  inset: 0;
-  width: 280px;
-  height: 280px;
-  overflow: visible;
-  pointer-events: none;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: var(--bg-page, #F5F5F2);
 }
-.mine-dial-outer-frame {
-  fill: none;
-  stroke: rgba(20, 20, 19, 0.14);
-  stroke-width: 0.75;
+.mine-vinyl-disc-spin {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.14) 0deg,
+    rgba(255, 255, 255, 0) 48deg,
+    rgba(255, 255, 255, 0.10) 180deg,
+    rgba(255, 255, 255, 0) 235deg,
+    rgba(255, 255, 255, 0.14) 360deg
+  );
+  animation: mineVinylDiscRotate 14s linear infinite;
+  animation-play-state: paused;
 }
-body.night .mine-dial-outer-frame {
-  stroke: rgba(255, 255, 255, 0.16);
-}
-.mine-dial-tick {
-  stroke: rgba(20, 20, 19, 0.18);
-  stroke-width: 0.85;
-  stroke-linecap: round;
-}
-.mine-dial-tick.is-major {
-  stroke: rgba(20, 20, 19, 0.34);
-  stroke-width: 1;
-}
-body.night .mine-dial-tick {
-  stroke: rgba(255, 255, 255, 0.18);
-}
-body.night .mine-dial-tick.is-major {
-  stroke: rgba(255, 255, 255, 0.36);
-}
-.mine-dial-seg-track {
-  fill: none;
-  stroke: rgba(20, 20, 19, 0.14);
-  stroke-width: 0.9;
-  stroke-dasharray: 2 3.5;
-  stroke-linecap: round;
-}
-body.night .mine-dial-seg-track {
-  stroke: rgba(255, 255, 255, 0.16);
-}
-.mine-dial-seg-fill {
-  fill: none;
-  stroke: var(--ink-black);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  opacity: 0.86;
-  transition: stroke 0.32s ease, stroke-width 0.32s ease, opacity 0.32s ease;
-}
-.mine-dial-seg-fill.is-active {
-  stroke: var(--brand-terracotta, #C6613F);
-  stroke-width: 2.75;
+.mine-vinyl-item.is-center .mine-vinyl-disc {
+  transform: translate3d(50px, 0, 0) rotate(0deg);
   opacity: 1;
 }
-.mine-dial-seg-fill.is-zero {
+#paneSettings.mine-vinyl-tucked .mine-vinyl-item {
+  transition: none !important;
+}
+#paneSettings.mine-vinyl-tucked .mine-vinyl-item.is-center .mine-vinyl-disc {
+  transform: translate3d(0, 0, 0) rotate(-36deg);
   opacity: 0;
+  transition: none !important;
 }
-.mine-dial-seg-hit {
-  fill: none;
-  stroke: transparent;
-  stroke-width: 28;
-  pointer-events: stroke;
-  cursor: pointer;
+#paneSettings.is-playing .mine-vinyl-item.is-center .mine-vinyl-disc-spin {
+  animation-play-state: running;
 }
-.mine-dial-orbit {
-  fill: none;
-  stroke: rgba(20, 20, 19, 0.12);
-  stroke-width: 0.75;
+@keyframes mineVinylDiscRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
-body.night .mine-dial-orbit {
-  stroke: rgba(255, 255, 255, 0.14);
-}
-.mine-dial-orb {
-  color: var(--brand-terracotta, #C6613F);
-  transform-origin: 140px 140px;
-  transition: transform 0.68s cubic-bezier(0.34, 1.32, 0.64, 1);
-}
-.mine-dial-days-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.mine-dial-day-btn {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  margin: -13px 0 0 -13px;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ink-gray);
-  font-size: 11.5px;
-  font-weight: 400;
-  cursor: pointer;
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  -webkit-tap-highlight-color: transparent;
-  transition: color 0.25s ease, border-color 0.28s ease;
-}
-.mine-dial-day-btn.active {
-  color: var(--ink-black);
-  border-color: var(--ink-black);
-  font-weight: 600;
-}
-body.night .mine-dial-day-btn { color: #8A8880; }
-body.night .mine-dial-day-btn.active {
-  color: #F0EFEC;
-  border-color: rgba(240, 239, 236, 0.78);
-}
-.mine-dial-center {
-  position: absolute;
-  inset: 66px;
-  border-radius: 50%;
+
+.mine-vinyl-sleeve {
+  position: relative;
+  z-index: 2;
+  width: 170px;
+  height: 170px;
+  border-radius: 12px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  justify-content: space-between;
+  padding: 14px;
+  color: #FAF9F5;
+  border: none !important;
+  box-shadow: none !important;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  background-size: cover;
+  background-position: center;
 }
-.mine-dial-day-label {
-  font-size: 11.5px;
-  color: var(--ink-gray);
-  letter-spacing: 0.8px;
-  line-height: 1.2;
+.mine-vinyl-item.is-center .mine-vinyl-sleeve {
+  transform: translate3d(-22px, 0, 0);
 }
-.mine-dial-mins-row {
-  display: inline-flex;
-  align-items: baseline;
-  margin: 5px 0 6px;
+#paneSettings.mine-vinyl-tucked .mine-vinyl-item.is-center .mine-vinyl-sleeve {
+  transform: translate3d(0, 0, 0);
+  transition: none !important;
 }
-.mine-dial-mins {
-  font-size: 38px;
-  font-weight: 300;
-  line-height: 1;
-  color: var(--ink-black);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -1.2px;
+.mine-vinyl-sleeve-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
-.mine-dial-unit {
-  font-size: 11.5px;
-  color: var(--ink-gray);
-  margin-left: 3px;
-}
-.mine-dial-top-song {
-  font-size: 12px;
-  color: var(--brand-terracotta, #C6613F);
-  max-width: 120px;
+.mine-vinyl-sleeve-tag {
+  position: relative;
+  z-index: 2;
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  opacity: 0.78;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1.3;
 }
-.mine-dial-top-song.is-empty {
-  color: var(--ink-light);
+.mine-vinyl-sleeve-bottom {
+  position: relative;
+  z-index: 2;
 }
-.mine-dial-center.is-swapping .mine-dial-day-label,
-.mine-dial-center.is-swapping .mine-dial-top-song {
-  animation: mineDialTextSwap 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+.mine-vinyl-sleeve-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: 0.2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-@keyframes mineDialTextSwap {
-  0% { opacity: 0; transform: translateY(5px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-#paneSettings.mine-dial-intro .mine-dial-svg {
-  animation: mineDialCompassIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes mineDialCompassIn {
-  0% { opacity: 0.35; transform: scale(0.95) rotate(-8deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0deg); }
-}
-#paneSettings.mine-dial-intro .mine-dial-center {
-  animation: mineDialCenterIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes mineDialCenterIn {
-  0% { opacity: 0; transform: scale(0.92); }
-  100% { opacity: 1; transform: scale(1); }
-}
-#paneSettings.mine-dial-intro .mine-dial-day-btn {
-  animation: mineDialLabelIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 50ms + 100ms);
-}
-@keyframes mineDialLabelIn {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
+.mine-vinyl-sleeve-artist {
+  font-size: 12px;
+  opacity: 0.82;
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* 年轮下方三列周统计（纯线稿微竖线区隔，零灰底块） */
-.mine-week-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 6px 4px 0;
-}
-.mine-week-stat {
+/* 纵轴滚动切字元数据 */
+.mine-vinyl-meta-roll {
+  text-align: center;
+  min-height: 46px;
   position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 2px 12px;
+  -webkit-tap-highlight-color: transparent;
+}
+.mine-vinyl-meta-inner {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+}
+.mine-vinyl-meta-inner.is-out {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.mine-vinyl-song {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink-black);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mine-vinyl-sub {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--ink-gray);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mine-vinyl-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 8px;
+}
+.mine-vinyl-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  border: none;
+  background: rgba(20, 20, 19, 0.16);
+  transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+  cursor: pointer;
+}
+.mine-vinyl-dot.active {
+  width: 18px;
+  background: var(--ink-black);
+}
+body.night .mine-vinyl-dot {
+  background: rgba(255, 255, 255, 0.22);
+}
+body.night .mine-vinyl-dot.active {
+  background: #F0EFEC;
+}
+
+/* 原方案一直铺宣纸极简动作带（零白卡、零圆框、零阴影、零右箭头，极细墨线横向分割压住视觉分量） */
+.mine-open-list {
   display: flex;
   flex-direction: column;
+  margin-top: 22px;
+  border-top: none;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.mine-open-row {
+  display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 2px;
+  border-bottom: 0.5px solid rgba(20, 20, 19, 0.09);
+  background: transparent !important;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  border-radius: 0;
+  -webkit-tap-highlight-color: transparent;
 }
-.mine-week-stat + .mine-week-stat::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 0.75px;
-  height: 18px;
-  background: rgba(20, 20, 19, 0.14);
+.mine-open-row:last-child {
+  border-bottom: none;
 }
-body.night .mine-week-stat + .mine-week-stat::before {
-  background: rgba(255, 255, 255, 0.16);
+body.night .mine-open-row {
+  border-bottom-color: rgba(255, 255, 255, 0.10);
 }
-.mine-week-val {
+.mine-open-row:active {
+  transform: none !important;
+}
+.mine-open-row-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
   font-size: 16.5px;
   font-weight: 500;
   color: var(--ink-black);
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.2px;
-  white-space: nowrap;
+  min-width: 0;
 }
-.mine-week-val em {
-  font-style: normal;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--ink-gray);
-  margin-left: 2px;
-  letter-spacing: 0;
+.mine-open-row-left svg {
+  width: 21px;
+  height: 21px;
+  color: var(--ink-dark, #383835);
+  display: block;
+  flex-shrink: 0;
 }
-.mine-week-lbl {
-  font-size: 11.5px;
-  color: var(--ink-gray);
-  line-height: 1.2;
-}
-body.night .mine-week-val { color: #F0EFEC; }
-body.night .mine-week-lbl,
-body.night .mine-week-val em { color: #97958D; }
-#paneSettings.mine-dial-intro .mine-week-stat {
-  animation: mineRiseIn 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 65ms + 320ms);
-}
-@keyframes mineRiseIn {
-  0% { opacity: 0; transform: translateY(8px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-.mine-week-stat:nth-child(2), .mine-quick-item:nth-child(2) { --i: 1; }
-.mine-week-stat:nth-child(3), .mine-quick-item:nth-child(3) { --i: 2; }
-.mine-quick-item:nth-child(4) { --i: 3; }
-
-/* 四个纯线稿圆形入口（透明底 + 1px 细墨线圆环，零灰底填充、零阴影、按压不缩放） */
-.mine-quick-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin-top: 20px;
-}
-.mine-quick-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.mine-quick-item:active { transform: none !important; }
-.mine-quick-icon {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: transparent;
-  border: 1px solid rgba(20, 20, 19, 0.18);
-  color: var(--ink-black);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
-}
-.mine-quick-item:active .mine-quick-icon {
-  border-color: rgba(20, 20, 19, 0.38);
-  background: rgba(20, 20, 19, 0.03);
-}
-body.night .mine-quick-icon {
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.22);
+body.night .mine-open-row-left,
+body.night .mine-open-row-left svg {
   color: #F0EFEC;
 }
-body.night .mine-quick-item:active .mine-quick-icon {
-  border-color: rgba(255, 255, 255, 0.42);
-  background: rgba(255, 255, 255, 0.05);
-}
-.mine-quick-icon svg {
-  width: 19px;
-  height: 19px;
-  stroke-width: 1.45;
-  display: block;
-}
-.mine-quick-dot {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 5.5px;
-  height: 5.5px;
-  border-radius: 50%;
-  background: var(--brand-terracotta, #C6613F);
-  opacity: 0;
-  transform: scale(0.4);
-  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
-}
-.mine-quick-item.is-on .mine-quick-dot {
-  opacity: 1;
-  transform: scale(1);
-}
-.mine-quick-label {
-  font-size: 12px;
-  color: var(--ink-soft, #3D3C39);
-  line-height: 1.2;
-  white-space: nowrap;
+.mine-open-row-right {
+  font-size: 14.5px;
+  font-weight: 400;
+  color: var(--ink-gray);
   font-variant-numeric: tabular-nums;
+  max-width: 48%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
 }
-body.night .mine-quick-label { color: #C9C7C0; }
-#paneSettings.mine-dial-intro .mine-quick-item {
-  animation: mineRiseIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 60ms + 440ms);
+body.night .mine-open-row-right {
+  color: #97958D;
 }
 
 /* 最近播放底部抽屉内单曲行 */
@@ -2700,3 +2645,369 @@ body.night .radio-check-icon {
 }
 
 
+
+/* ================== 个人资料子页（1:1 复刻 hhznx #subpage-profile 规范） ================== */
+#viewProfileSubpage {
+  z-index: 605;
+}
+.profile-subpage-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--settings-bg, var(--bg-page));
+  padding: 16px 16px max(96px, calc(72px + var(--safe-bottom, 0px)));
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+.profile-subpage-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.profile-avatar-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0 22px;
+  flex-shrink: 0;
+}
+.profile-avatar-wrapper {
+  position: relative;
+  width: 98px;
+  height: 98px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.profile-avatar-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #DE7E5D, #CB6643);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: none !important;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body.night .profile-avatar-circle {
+  background: linear-gradient(145deg, #E08769, #C8613F);
+}
+.profile-avatar-circle svg {
+  width: 50px !important;
+  height: 50px !important;
+  stroke: #FFFFFF;
+  color: #FFFFFF;
+  display: block;
+}
+.profile-avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+}
+
+.profile-gender-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 28px;
+  height: 28px;
+  background: transparent !important;
+  border: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 2;
+  padding: 0;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.profile-gender-badge svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+.profile-gender-badge svg path,
+.profile-gender-badge svg circle,
+.profile-gender-badge svg line,
+.profile-gender-badge svg polyline {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.profile-gender-badge svg .gender-stroke-bg {
+  stroke: #FFFFFF !important;
+  stroke-width: 3.2 !important;
+}
+.profile-gender-badge.gender-female svg .gender-stroke-fg,
+.profile-gender-badge svg.gender-female .gender-stroke-fg {
+  stroke: #B84B66 !important;
+  stroke-width: 2 !important;
+}
+.profile-gender-badge.gender-male svg .gender-stroke-fg,
+.profile-gender-badge svg.gender-male .gender-stroke-fg {
+  stroke: #2B587D !important;
+  stroke-width: 2 !important;
+}
+.profile-gender-badge:active {
+  transform: scale(0.92);
+}
+body.night .profile-gender-badge svg .gender-stroke-bg {
+  stroke: #18191B !important;
+}
+body.night .profile-gender-badge.gender-female svg .gender-stroke-fg,
+body.night .profile-gender-badge svg.gender-female .gender-stroke-fg {
+  stroke: #C95B77 !important;
+}
+body.night .profile-gender-badge.gender-male svg .gender-stroke-fg,
+body.night .profile-gender-badge svg.gender-male .gender-stroke-fg {
+  stroke: #42729B !important;
+}
+
+.profile-avatar-edit-btn {
+  margin-top: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6.5px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  border-radius: 20px;
+  border: 1.2px solid #D5D5D0;
+  background: transparent !important;
+  color: var(--ink-black);
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.profile-avatar-edit-btn:active {
+  transform: scale(0.96);
+}
+body.night .profile-avatar-edit-btn {
+  border-color: #444440;
+  color: #FAF9F5;
+}
+
+#viewProfileSubpage .claude-field-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 12px;
+  gap: 6px;
+}
+#viewProfileSubpage .profile-bio-group {
+  margin-top: 22px;
+}
+#viewProfileSubpage .claude-field-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-black);
+  letter-spacing: -0.1px;
+}
+body.night #viewProfileSubpage .claude-field-title {
+  color: #FAF9F5;
+}
+#viewProfileSubpage .claude-field-helper {
+  margin: -2px 0 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-gray);
+}
+body.night #viewProfileSubpage .claude-field-helper {
+  color: #9C9A92;
+}
+#viewProfileSubpage .claude-input-card,
+#viewProfileSubpage .claude-textarea-card {
+  width: 100%;
+  box-sizing: border-box;
+  background: transparent !important;
+  border: 1.2px solid #D5D5D0 !important;
+  border-radius: 11.5px !important;
+  color: var(--ink-black);
+  font-family: inherit;
+  caret-color: var(--modal-input-focus, #C6613F) !important;
+  outline: none !important;
+  box-shadow: inset 0 0 0 0 transparent !important;
+  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+body.night #viewProfileSubpage .claude-input-card,
+body.night #viewProfileSubpage .claude-textarea-card {
+  border-color: #444440 !important;
+  color: #FAF9F5;
+}
+#viewProfileSubpage .claude-input-card {
+  min-height: 54px;
+  padding: 15px 16px;
+  font-size: 16px;
+}
+#viewProfileSubpage .claude-textarea-card {
+  min-height: 104px;
+  padding: 13px 16px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  resize: none;
+}
+#viewProfileSubpage .claude-input-card:focus,
+#viewProfileSubpage .claude-textarea-card:focus {
+  border-color: var(--modal-input-focus, #C6613F) !important;
+  box-shadow: inset 0 0 0 0.85px var(--modal-input-focus, #C6613F) !important;
+}
+#viewProfileSubpage .claude-action-btn-adaptive {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+#viewProfileSubpage .sub-group-header {
+  display: block;
+  margin: 26px 0 10px 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-gray);
+}
+.claude-delete-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--heart-red, #BA3B36);
+  font-size: 15.5px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 8px 4px;
+  min-height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.claude-delete-row svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.6;
+  flex-shrink: 0;
+}
+
+/* 头像全屏欣赏大图弹窗（1:1 复刻 hhznx） */
+.user-avatar-preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(14, 14, 16, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.user-avatar-preview-overlay.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.user-avatar-preview-container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.user-avatar-preview-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--safe-top, 36px) + 8px) 8px 0;
+  box-sizing: border-box;
+  z-index: 10;
+}
+.user-avatar-preview-nav-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: transparent !important;
+  border: none !important;
+  color: #FAF9F5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.user-avatar-preview-nav-btn svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+}
+.user-avatar-preview-more-btn svg {
+  fill: currentColor;
+  stroke: none;
+}
+.user-avatar-preview-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.user-avatar-preview-card {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.user-avatar-preview-display {
+  width: min(260px, 70vw);
+  height: min(260px, 70vw);
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(145deg, #DE7E5D, #CB6643);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+}
+.user-avatar-preview-display img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.user-avatar-preview-display svg {
+  width: 56% !important;
+  height: 56% !important;
+  stroke: #FFFFFF !important;
+  color: #FFFFFF !important;
+}
+.user-avatar-preview-badge-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(30, 30, 34, 0.85);
+  color: #FAF9F5;
+  border: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}

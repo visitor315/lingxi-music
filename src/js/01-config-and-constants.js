@@ -128,7 +128,7 @@ function toggleDefaultHomeTabSetting() {
 
 /* ================== 全局完整曲库源（核心：仅保留 1 首演示曲目，支持全网收录） ================== */
 const DEFAULT_LIBRARY_SONGS = [
-  { id: 's1', title: '空谷幽兰', artist: '阿鲲', album: '新萧十一郎 电视剧原声带', onlineId: '405485307', source: 'netease', duration: 186, isFav: true, cover: '', fileUrl: 'https://api.injahow.cn/meting/?server=netease&type=url&id=405485307' }
+  { id: 's1', title: '起风了', artist: '买辣椒也用券', album: '起风了', onlineId: '1330348068', source: 'netease', duration: 325, isFav: true, cover: 'https://p2.music.126.net/diGAyEmpymX8G7JcnElncQ==/109951163699673355.jpg', fileUrl: 'https://api.injahow.cn/meting/?server=netease&type=url&id=1330348068' }
 ];
 
 /* 3大歌单定义（全部歌曲、我喜欢、本地歌曲） */
@@ -175,13 +175,15 @@ function loadPersistedData() {
     ALL_LIBRARY_SONGS = JSON.parse(JSON.stringify(DEFAULT_LIBRARY_SONGS));
   }
 
-  // 深度清理历史残留旧演示曲目 s2~s6，并更正 s1 演示标示与预置直接播放直链
+  // 深度清理历史残留旧演示曲目 s2~s6，并将默认演示曲目 s1 统一升级为《起风了》（带高清封面）
   ALL_LIBRARY_SONGS = ALL_LIBRARY_SONGS.filter(s => !obsoleteIds.has(s.id));
   const s1Track = ALL_LIBRARY_SONGS.find(s => s.id === 's1');
   if (s1Track) {
-    s1Track.title = '空谷幽兰'; s1Track.artist = '阿鲲'; s1Track.onlineId = '405485307'; s1Track.source = 'netease'; s1Track.album = '新萧十一郎 电视剧原声带';
-    if (!s1Track.fileUrl) s1Track.fileUrl = 'https://api.injahow.cn/meting/?server=netease&type=url&id=405485307';
-    if (s1Track.cover === 'https://p1.music.126.net/109951169987201212.jpg') s1Track.cover = '';
+    s1Track.title = '起风了'; s1Track.artist = '买辣椒也用券'; s1Track.onlineId = '1330348068'; s1Track.source = 'netease'; s1Track.album = '起风了'; s1Track.duration = 325;
+    s1Track.cover = 'https://p2.music.126.net/diGAyEmpymX8G7JcnElncQ==/109951163699673355.jpg';
+    if (!s1Track.fileUrl || s1Track.fileUrl.includes('405485307')) {
+      s1Track.fileUrl = 'https://api.injahow.cn/meting/?server=netease&type=url&id=1330348068';
+    }
   }
   // 若曲库为空或仅有1首默认曲目，尝试从原生本地备份文件自动恢复
   if (ALL_LIBRARY_SONGS.length <= 1 && typeof window !== 'undefined' && window.AndroidBridge && window.AndroidBridge.restoreLibraryFromFile) {

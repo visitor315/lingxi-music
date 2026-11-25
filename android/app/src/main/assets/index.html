@@ -2391,20 +2391,9 @@ height: 100% !important;
 box-sizing: border-box !important;
 padding: 0 !important;
 gap: 0;
-overflow-y: auto !important;
-overflow-x: hidden !important;
--webkit-overflow-scrolling: touch !important;
-scrollbar-width: none;
+overflow: hidden !important;
 background: var(--bg-page, #F5F5F2) !important;
 }
-.view-settings-page::after {
-content: "";
-display: block;
-flex-shrink: 0;
-height: calc(118px + var(--safe-bottom, 0px));
-background: transparent !important;
-}
-.view-settings-page::-webkit-scrollbar { display: none; }
 .view-settings-page.active { display: flex; }
 body.night .view-settings-page {
 background: var(--bg-page) !important;
@@ -2609,11 +2598,20 @@ flex-shrink: 0;
 .mine-space-body {
 position: relative;
 z-index: 2;
+flex: 1;
+min-height: 0;
 display: flex;
 flex-direction: column;
 gap: 16px;
-padding: 6px 20px 28px;
-flex-shrink: 0;
+padding: calc(var(--safe-top, 38px) + 56px) 20px calc(134px + var(--safe-bottom, 0px));
+overflow-y: auto;
+overflow-x: hidden;
+-webkit-overflow-scrolling: touch;
+scrollbar-width: none;
+box-sizing: border-box;
+}
+.mine-space-body::-webkit-scrollbar {
+display: none;
 }
 .mine-airy-profile {
 display: flex;
@@ -2667,14 +2665,15 @@ line-height: 1.26;
 display: flex;
 align-items: center;
 gap: 6px;
+margin-top: 2px;
 min-width: 0;
 max-width: 100%;
 }
 .mine-user-bio {
-font-size: 13px;
+font-size: 14.5px;
 font-weight: 400;
 color: var(--ink-gray);
-line-height: 1.28;
+line-height: 1.3;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
@@ -2722,370 +2721,316 @@ body.night .mine-login-text-btn {
 background: transparent !important;
 color: rgba(255, 255, 255, 0.52) !important;
 }
-/* 核心：七日听歌星盘（纯正针管笔线稿风格：极细墨线刻度 + 2px 落墨细弧 + 零灰底块、零阴影） */
-.mine-dial-section {
+/* 核心：实体黑胶唱片架（可拨动封套 + 抽盘黑胶旋转 + 纵轴滚动切字，零白卡、零灰底块） */
+.mine-vinyl-section {
 display: flex;
 flex-direction: column;
 align-items: stretch;
-gap: 10px;
-margin-top: 2px;
+gap: 6px;
+margin-top: 6px;
 }
-.mine-dial-wrap {
+.mine-vinyl-label {
+font-size: 12.5px;
+font-weight: 500;
+color: var(--ink-light);
+letter-spacing: 1.2px;
+text-align: center;
+line-height: 1.2;
+margin-bottom: -4px;
+}
+body.night .mine-vinyl-label {
+color: rgba(255, 255, 255, 0.42);
+}
+.mine-vinyl-stage {
 position: relative;
-width: 280px;
-height: 280px;
-margin: 0 auto;
+height: 214px;
+margin: 0 -20px;
+overflow: hidden;
+display: flex;
+align-items: center;
+justify-content: center;
 touch-action: pan-y;
+cursor: grab;
 user-select: none;
 -webkit-user-select: none;
 }
-.mine-dial-ripple {
+.mine-vinyl-stage:active {
+cursor: grabbing;
+}
+.mine-vinyl-item {
 position: absolute;
-inset: 26px;
+width: 170px;
+height: 170px;
+transition:
+transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+opacity 0.42s ease;
+cursor: pointer;
+will-change: transform, opacity;
+-webkit-tap-highlight-color: transparent;
+}
+.mine-vinyl-item.is-dragging {
+transition: none !important;
+}
+.mine-vinyl-disc {
+position: absolute;
+top: 7px;
+left: 8px;
+width: 156px;
+height: 156px;
 border-radius: 50%;
-border: 0.8px solid rgba(198, 97, 63, 0.34);
-opacity: 0;
+background:
+radial-gradient(circle at center,
+var(--disc-label, #C6613F) 0%,
+var(--disc-label, #C6613F) 23%,
+#171716 24%,
+#242422 33%,
+#161615 43%,
+#252523 55%,
+#161615 67%,
+#272725 81%,
+#141413 100%);
+transform: translate3d(0, 0, 0) rotate(-32deg);
+transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+opacity: 0.2;
 pointer-events: none;
 }
-#paneSettings.is-playing .mine-dial-ripple.r1 {
-animation: mineDialAcousticRipple 4.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-}
-#paneSettings.is-playing .mine-dial-ripple.r2 {
-animation: mineDialAcousticRipple 4.2s cubic-bezier(0.2, 0.8, 0.2, 1) 2.1s infinite;
-}
-@keyframes mineDialAcousticRipple {
-0% { opacity: 0.44; transform: scale(0.96); }
-100% { opacity: 0; transform: scale(1.13); }
-}
-.mine-dial-svg {
+.mine-vinyl-disc::after {
+content: "";
 position: absolute;
-inset: 0;
-width: 280px;
-height: 280px;
-overflow: visible;
-pointer-events: none;
+top: 50%;
+left: 50%;
+width: 11px;
+height: 11px;
+margin: -5.5px 0 0 -5.5px;
+border-radius: 50%;
+background: var(--bg-page, #F5F5F2);
 }
-.mine-dial-outer-frame {
-fill: none;
-stroke: rgba(20, 20, 19, 0.14);
-stroke-width: 0.75;
+.mine-vinyl-disc-spin {
+width: 100%;
+height: 100%;
+border-radius: 50%;
+background: conic-gradient(
+from 0deg,
+rgba(255, 255, 255, 0.14) 0deg,
+rgba(255, 255, 255, 0) 48deg,
+rgba(255, 255, 255, 0.10) 180deg,
+rgba(255, 255, 255, 0) 235deg,
+rgba(255, 255, 255, 0.14) 360deg
+);
+animation: mineVinylDiscRotate 14s linear infinite;
+animation-play-state: paused;
 }
-body.night .mine-dial-outer-frame {
-stroke: rgba(255, 255, 255, 0.16);
-}
-.mine-dial-tick {
-stroke: rgba(20, 20, 19, 0.18);
-stroke-width: 0.85;
-stroke-linecap: round;
-}
-.mine-dial-tick.is-major {
-stroke: rgba(20, 20, 19, 0.34);
-stroke-width: 1;
-}
-body.night .mine-dial-tick {
-stroke: rgba(255, 255, 255, 0.18);
-}
-body.night .mine-dial-tick.is-major {
-stroke: rgba(255, 255, 255, 0.36);
-}
-.mine-dial-seg-track {
-fill: none;
-stroke: rgba(20, 20, 19, 0.14);
-stroke-width: 0.9;
-stroke-dasharray: 2 3.5;
-stroke-linecap: round;
-}
-body.night .mine-dial-seg-track {
-stroke: rgba(255, 255, 255, 0.16);
-}
-.mine-dial-seg-fill {
-fill: none;
-stroke: var(--ink-black);
-stroke-width: 2.2;
-stroke-linecap: round;
-opacity: 0.86;
-transition: stroke 0.32s ease, stroke-width 0.32s ease, opacity 0.32s ease;
-}
-.mine-dial-seg-fill.is-active {
-stroke: var(--brand-terracotta, #C6613F);
-stroke-width: 2.75;
+.mine-vinyl-item.is-center .mine-vinyl-disc {
+transform: translate3d(50px, 0, 0) rotate(0deg);
 opacity: 1;
 }
-.mine-dial-seg-fill.is-zero {
+#paneSettings.mine-vinyl-tucked .mine-vinyl-item {
+transition: none !important;
+}
+#paneSettings.mine-vinyl-tucked .mine-vinyl-item.is-center .mine-vinyl-disc {
+transform: translate3d(0, 0, 0) rotate(-36deg);
 opacity: 0;
+transition: none !important;
 }
-.mine-dial-seg-hit {
-fill: none;
-stroke: transparent;
-stroke-width: 28;
-pointer-events: stroke;
-cursor: pointer;
+#paneSettings.is-playing .mine-vinyl-item.is-center .mine-vinyl-disc-spin {
+animation-play-state: running;
 }
-.mine-dial-orbit {
-fill: none;
-stroke: rgba(20, 20, 19, 0.12);
-stroke-width: 0.75;
+@keyframes mineVinylDiscRotate {
+from { transform: rotate(0deg); }
+to { transform: rotate(360deg); }
 }
-body.night .mine-dial-orbit {
-stroke: rgba(255, 255, 255, 0.14);
-}
-.mine-dial-orb {
-color: var(--brand-terracotta, #C6613F);
-transform-origin: 140px 140px;
-transition: transform 0.68s cubic-bezier(0.34, 1.32, 0.64, 1);
-}
-.mine-dial-days-layer {
-position: absolute;
-inset: 0;
-pointer-events: none;
-}
-.mine-dial-day-btn {
-position: absolute;
-width: 26px;
-height: 26px;
-margin: -13px 0 0 -13px;
-border: 1px solid transparent;
-border-radius: 50%;
-background: transparent;
-color: var(--ink-gray);
-font-size: 11.5px;
-font-weight: 400;
-cursor: pointer;
-pointer-events: auto;
-display: flex;
-align-items: center;
-justify-content: center;
--webkit-tap-highlight-color: transparent;
-transition: color 0.25s ease, border-color 0.28s ease;
-}
-.mine-dial-day-btn.active {
-color: var(--ink-black);
-border-color: var(--ink-black);
-font-weight: 600;
-}
-body.night .mine-dial-day-btn { color: #8A8880; }
-body.night .mine-dial-day-btn.active {
-color: #F0EFEC;
-border-color: rgba(240, 239, 236, 0.78);
-}
-.mine-dial-center {
-position: absolute;
-inset: 66px;
-border-radius: 50%;
+.mine-vinyl-sleeve {
+position: relative;
+z-index: 2;
+width: 170px;
+height: 170px;
+border-radius: 12px;
+overflow: hidden;
 display: flex;
 flex-direction: column;
-align-items: center;
-justify-content: center;
-text-align: center;
-cursor: pointer;
--webkit-tap-highlight-color: transparent;
+justify-content: space-between;
+padding: 14px;
+color: #FAF9F5;
+border: none !important;
+box-shadow: none !important;
+transform: translate3d(0, 0, 0);
+transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+background-size: cover;
+background-position: center;
 }
-.mine-dial-day-label {
-font-size: 11.5px;
-color: var(--ink-gray);
-letter-spacing: 0.8px;
-line-height: 1.2;
+.mine-vinyl-item.is-center .mine-vinyl-sleeve {
+transform: translate3d(-22px, 0, 0);
 }
-.mine-dial-mins-row {
-display: inline-flex;
-align-items: baseline;
-margin: 5px 0 6px;
+#paneSettings.mine-vinyl-tucked .mine-vinyl-item.is-center .mine-vinyl-sleeve {
+transform: translate3d(0, 0, 0);
+transition: none !important;
 }
-.mine-dial-mins {
-font-size: 38px;
-font-weight: 300;
-line-height: 1;
-color: var(--ink-black);
-font-variant-numeric: tabular-nums;
-letter-spacing: -1.2px;
+.mine-vinyl-sleeve-img {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
 }
-.mine-dial-unit {
-font-size: 11.5px;
-color: var(--ink-gray);
-margin-left: 3px;
-}
-.mine-dial-top-song {
-font-size: 12px;
-color: var(--brand-terracotta, #C6613F);
-max-width: 120px;
+.mine-vinyl-sleeve-tag {
+position: relative;
+z-index: 2;
+font-size: 11px;
+letter-spacing: 0.6px;
+opacity: 0.78;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
-line-height: 1.3;
 }
-.mine-dial-top-song.is-empty {
-color: var(--ink-light);
-}
-.mine-dial-center.is-swapping .mine-dial-day-label,
-.mine-dial-center.is-swapping .mine-dial-top-song {
-animation: mineDialTextSwap 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@keyframes mineDialTextSwap {
-0% { opacity: 0; transform: translateY(5px); }
-100% { opacity: 1; transform: translateY(0); }
-}
-#paneSettings.mine-dial-intro .mine-dial-svg {
-animation: mineDialCompassIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes mineDialCompassIn {
-0% { opacity: 0.35; transform: scale(0.95) rotate(-8deg); }
-100% { opacity: 1; transform: scale(1) rotate(0deg); }
-}
-#paneSettings.mine-dial-intro .mine-dial-center {
-animation: mineDialCenterIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes mineDialCenterIn {
-0% { opacity: 0; transform: scale(0.92); }
-100% { opacity: 1; transform: scale(1); }
-}
-#paneSettings.mine-dial-intro .mine-dial-day-btn {
-animation: mineDialLabelIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
-animation-delay: calc(var(--i, 0) * 50ms + 100ms);
-}
-@keyframes mineDialLabelIn {
-0% { opacity: 0; }
-100% { opacity: 1; }
-}
-/* 年轮下方三列周统计（纯线稿微竖线区隔，零灰底块） */
-.mine-week-stats {
-display: grid;
-grid-template-columns: repeat(3, minmax(0, 1fr));
-padding: 6px 4px 0;
-}
-.mine-week-stat {
+.mine-vinyl-sleeve-bottom {
 position: relative;
+z-index: 2;
+}
+.mine-vinyl-sleeve-title {
+font-size: 18px;
+font-weight: 600;
+line-height: 1.22;
+letter-spacing: 0.2px;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+overflow: hidden;
+}
+.mine-vinyl-sleeve-artist {
+font-size: 12px;
+opacity: 0.82;
+margin-top: 3px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+/* 纵轴滚动切字元数据 */
+.mine-vinyl-meta-roll {
+text-align: center;
+min-height: 46px;
+position: relative;
+overflow: hidden;
+cursor: pointer;
+padding: 2px 12px;
+-webkit-tap-highlight-color: transparent;
+}
+.mine-vinyl-meta-inner {
+transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+}
+.mine-vinyl-meta-inner.is-out {
+opacity: 0;
+transform: translateY(8px);
+}
+.mine-vinyl-song {
+font-size: 17px;
+font-weight: 600;
+color: var(--ink-black);
+line-height: 1.3;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.mine-vinyl-sub {
+margin-top: 3px;
+font-size: 12.5px;
+color: var(--ink-gray);
+line-height: 1.25;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.mine-vinyl-dots {
+display: flex;
+justify-content: center;
+align-items: center;
+gap: 6px;
+margin: 2px 0 8px;
+}
+.mine-vinyl-dot {
+width: 5px;
+height: 5px;
+border-radius: 9999px;
+border: none;
+background: rgba(20, 20, 19, 0.16);
+transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+cursor: pointer;
+}
+.mine-vinyl-dot.active {
+width: 18px;
+background: var(--ink-black);
+}
+body.night .mine-vinyl-dot {
+background: rgba(255, 255, 255, 0.22);
+}
+body.night .mine-vinyl-dot.active {
+background: #F0EFEC;
+}
+/* 原方案一直铺宣纸极简动作带（零白卡、零圆框、零阴影、零右箭头，极细墨线横向分割压住视觉分量） */
+.mine-open-list {
 display: flex;
 flex-direction: column;
+margin-top: 22px;
+border-top: none;
+background: transparent !important;
+box-shadow: none !important;
+}
+.mine-open-row {
+display: flex;
 align-items: center;
-gap: 4px;
+justify-content: space-between;
+gap: 12px;
+padding: 16px 2px;
+border-bottom: 0.5px solid rgba(20, 20, 19, 0.09);
+background: transparent !important;
+cursor: pointer;
+position: relative;
+overflow: hidden;
+border-radius: 0;
+-webkit-tap-highlight-color: transparent;
 }
-.mine-week-stat + .mine-week-stat::before {
-content: "";
-position: absolute;
-left: 0;
-top: 50%;
-transform: translateY(-50%);
-width: 0.75px;
-height: 18px;
-background: rgba(20, 20, 19, 0.14);
+.mine-open-row:last-child {
+border-bottom: none;
 }
-body.night .mine-week-stat + .mine-week-stat::before {
-background: rgba(255, 255, 255, 0.16);
+body.night .mine-open-row {
+border-bottom-color: rgba(255, 255, 255, 0.10);
 }
-.mine-week-val {
+.mine-open-row:active {
+transform: none !important;
+}
+.mine-open-row-left {
+display: flex;
+align-items: center;
+gap: 13px;
 font-size: 16.5px;
 font-weight: 500;
 color: var(--ink-black);
-line-height: 1.15;
-font-variant-numeric: tabular-nums;
-letter-spacing: -0.2px;
-white-space: nowrap;
+min-width: 0;
 }
-.mine-week-val em {
-font-style: normal;
-font-size: 11px;
-font-weight: 400;
-color: var(--ink-gray);
-margin-left: 2px;
-letter-spacing: 0;
+.mine-open-row-left svg {
+width: 21px;
+height: 21px;
+color: var(--ink-dark, #383835);
+display: block;
+flex-shrink: 0;
 }
-.mine-week-lbl {
-font-size: 11.5px;
-color: var(--ink-gray);
-line-height: 1.2;
-}
-body.night .mine-week-val { color: #F0EFEC; }
-body.night .mine-week-lbl,
-body.night .mine-week-val em { color: #97958D; }
-#paneSettings.mine-dial-intro .mine-week-stat {
-animation: mineRiseIn 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
-animation-delay: calc(var(--i, 0) * 65ms + 320ms);
-}
-@keyframes mineRiseIn {
-0% { opacity: 0; transform: translateY(8px); }
-100% { opacity: 1; transform: translateY(0); }
-}
-.mine-week-stat:nth-child(2), .mine-quick-item:nth-child(2) { --i: 1; }
-.mine-week-stat:nth-child(3), .mine-quick-item:nth-child(3) { --i: 2; }
-.mine-quick-item:nth-child(4) { --i: 3; }
-/* 四个纯线稿圆形入口（透明底 + 1px 细墨线圆环，零灰底填充、零阴影、按压不缩放） */
-.mine-quick-grid {
-display: grid;
-grid-template-columns: repeat(4, minmax(0, 1fr));
-gap: 6px;
-margin-top: 20px;
-}
-.mine-quick-item {
-display: flex;
-flex-direction: column;
-align-items: center;
-gap: 8px;
-padding: 4px 0;
-border: none;
-background: transparent;
-cursor: pointer;
--webkit-tap-highlight-color: transparent;
-}
-.mine-quick-item:active { transform: none !important; }
-.mine-quick-icon {
-position: relative;
-width: 44px;
-height: 44px;
-border-radius: 50%;
-background: transparent;
-border: 1px solid rgba(20, 20, 19, 0.18);
-color: var(--ink-black);
-display: flex;
-align-items: center;
-justify-content: center;
-transition: border-color 0.18s ease, background-color 0.18s ease;
-}
-.mine-quick-item:active .mine-quick-icon {
-border-color: rgba(20, 20, 19, 0.38);
-background: rgba(20, 20, 19, 0.03);
-}
-body.night .mine-quick-icon {
-background: transparent;
-border-color: rgba(255, 255, 255, 0.22);
+body.night .mine-open-row-left,
+body.night .mine-open-row-left svg {
 color: #F0EFEC;
 }
-body.night .mine-quick-item:active .mine-quick-icon {
-border-color: rgba(255, 255, 255, 0.42);
-background: rgba(255, 255, 255, 0.05);
-}
-.mine-quick-icon svg {
-width: 19px;
-height: 19px;
-stroke-width: 1.45;
-display: block;
-}
-.mine-quick-dot {
-position: absolute;
-top: 7px;
-right: 7px;
-width: 5.5px;
-height: 5.5px;
-border-radius: 50%;
-background: var(--brand-terracotta, #C6613F);
-opacity: 0;
-transform: scale(0.4);
-transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
-}
-.mine-quick-item.is-on .mine-quick-dot {
-opacity: 1;
-transform: scale(1);
-}
-.mine-quick-label {
-font-size: 12px;
-color: var(--ink-soft, #3D3C39);
-line-height: 1.2;
-white-space: nowrap;
+.mine-open-row-right {
+font-size: 14.5px;
+font-weight: 400;
+color: var(--ink-gray);
 font-variant-numeric: tabular-nums;
+max-width: 48%;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+text-align: right;
 }
-body.night .mine-quick-label { color: #C9C7C0; }
-#paneSettings.mine-dial-intro .mine-quick-item {
-animation: mineRiseIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
-animation-delay: calc(var(--i, 0) * 60ms + 440ms);
+body.night .mine-open-row-right {
+color: #97958D;
 }
 /* 最近播放底部抽屉内单曲行 */
 .mine-recent-sheet-clear {
@@ -5010,6 +4955,366 @@ color: #5598E7;
 flex: 0 0 20px;
 width: 20px;
 height: 20px;
+}
+/* ================== 个人资料子页（1:1 复刻 hhznx #subpage-profile 规范） ================== */
+#viewProfileSubpage {
+z-index: 605;
+}
+.profile-subpage-scroll {
+flex: 1;
+min-height: 0;
+overflow-y: auto;
+-webkit-overflow-scrolling: touch;
+background: var(--settings-bg, var(--bg-page));
+padding: 16px 16px max(96px, calc(72px + var(--safe-bottom, 0px)));
+display: flex;
+flex-direction: column;
+box-sizing: border-box;
+}
+.profile-subpage-scroll::-webkit-scrollbar {
+display: none;
+}
+.profile-avatar-hero {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 8px 0 22px;
+flex-shrink: 0;
+}
+.profile-avatar-wrapper {
+position: relative;
+width: 98px;
+height: 98px;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+.profile-avatar-circle {
+width: 100%;
+height: 100%;
+border-radius: 50%;
+background: linear-gradient(145deg, #DE7E5D, #CB6643);
+color: #FFFFFF;
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
+box-shadow: none !important;
+cursor: pointer;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+body.night .profile-avatar-circle {
+background: linear-gradient(145deg, #E08769, #C8613F);
+}
+.profile-avatar-circle svg {
+width: 50px !important;
+height: 50px !important;
+stroke: #FFFFFF;
+color: #FFFFFF;
+display: block;
+}
+.profile-avatar-circle img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+border-radius: 50%;
+}
+.profile-gender-badge {
+position: absolute;
+right: 2px;
+bottom: 2px;
+width: 28px;
+height: 28px;
+background: transparent !important;
+border: none !important;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+z-index: 2;
+padding: 0;
+outline: none !important;
+box-shadow: none !important;
+transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.profile-gender-badge svg {
+width: 24px;
+height: 24px;
+display: block;
+}
+.profile-gender-badge svg path,
+.profile-gender-badge svg circle,
+.profile-gender-badge svg line,
+.profile-gender-badge svg polyline {
+stroke-linecap: round;
+stroke-linejoin: round;
+}
+.profile-gender-badge svg .gender-stroke-bg {
+stroke: #FFFFFF !important;
+stroke-width: 3.2 !important;
+}
+.profile-gender-badge.gender-female svg .gender-stroke-fg,
+.profile-gender-badge svg.gender-female .gender-stroke-fg {
+stroke: #B84B66 !important;
+stroke-width: 2 !important;
+}
+.profile-gender-badge.gender-male svg .gender-stroke-fg,
+.profile-gender-badge svg.gender-male .gender-stroke-fg {
+stroke: #2B587D !important;
+stroke-width: 2 !important;
+}
+.profile-gender-badge:active {
+transform: scale(0.92);
+}
+body.night .profile-gender-badge svg .gender-stroke-bg {
+stroke: #18191B !important;
+}
+body.night .profile-gender-badge.gender-female svg .gender-stroke-fg,
+body.night .profile-gender-badge svg.gender-female .gender-stroke-fg {
+stroke: #C95B77 !important;
+}
+body.night .profile-gender-badge.gender-male svg .gender-stroke-fg,
+body.night .profile-gender-badge svg.gender-male .gender-stroke-fg {
+stroke: #42729B !important;
+}
+.profile-avatar-edit-btn {
+margin-top: 13px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+padding: 6.5px 18px;
+font-size: 13px;
+font-weight: 500;
+line-height: 1.3;
+border-radius: 20px;
+border: 1.2px solid #D5D5D0;
+background: transparent !important;
+color: var(--ink-black);
+cursor: pointer;
+box-shadow: none !important;
+transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+-webkit-tap-highlight-color: transparent;
+}
+.profile-avatar-edit-btn:active {
+transform: scale(0.96);
+}
+body.night .profile-avatar-edit-btn {
+border-color: #444440;
+color: #FAF9F5;
+}
+#viewProfileSubpage .claude-field-group {
+display: flex;
+flex-direction: column;
+margin-bottom: 12px;
+gap: 6px;
+}
+#viewProfileSubpage .profile-bio-group {
+margin-top: 22px;
+}
+#viewProfileSubpage .claude-field-title {
+font-size: 14.5px;
+font-weight: 600;
+color: var(--ink-black);
+letter-spacing: -0.1px;
+}
+body.night #viewProfileSubpage .claude-field-title {
+color: #FAF9F5;
+}
+#viewProfileSubpage .claude-field-helper {
+margin: -2px 0 4px;
+font-size: 13px;
+line-height: 1.45;
+color: var(--ink-gray);
+}
+body.night #viewProfileSubpage .claude-field-helper {
+color: #9C9A92;
+}
+#viewProfileSubpage .claude-input-card,
+#viewProfileSubpage .claude-textarea-card {
+width: 100%;
+box-sizing: border-box;
+background: transparent !important;
+border: 1.2px solid #D5D5D0 !important;
+border-radius: 11.5px !important;
+color: var(--ink-black);
+font-family: inherit;
+caret-color: var(--modal-input-focus, #C6613F) !important;
+outline: none !important;
+box-shadow: inset 0 0 0 0 transparent !important;
+transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+body.night #viewProfileSubpage .claude-input-card,
+body.night #viewProfileSubpage .claude-textarea-card {
+border-color: #444440 !important;
+color: #FAF9F5;
+}
+#viewProfileSubpage .claude-input-card {
+min-height: 54px;
+padding: 15px 16px;
+font-size: 16px;
+}
+#viewProfileSubpage .claude-textarea-card {
+min-height: 104px;
+padding: 13px 16px;
+font-size: 15.5px;
+line-height: 1.6;
+resize: none;
+}
+#viewProfileSubpage .claude-input-card:focus,
+#viewProfileSubpage .claude-textarea-card:focus {
+border-color: var(--modal-input-focus, #C6613F) !important;
+box-shadow: inset 0 0 0 0.85px var(--modal-input-focus, #C6613F) !important;
+}
+#viewProfileSubpage .claude-action-btn-adaptive {
+margin-top: 2px;
+flex-shrink: 0;
+}
+#viewProfileSubpage .sub-group-header {
+display: block;
+margin: 26px 0 10px 2px;
+font-size: 13px;
+font-weight: 500;
+color: var(--ink-gray);
+}
+.claude-delete-row {
+display: flex;
+align-items: center;
+gap: 10px;
+color: var(--heart-red, #BA3B36);
+font-size: 15.5px;
+font-weight: 500;
+cursor: pointer;
+padding: 8px 4px;
+min-height: 36px;
+border-radius: 10px;
+flex-shrink: 0;
+position: relative;
+overflow: hidden;
+-webkit-tap-highlight-color: transparent;
+}
+.claude-delete-row svg {
+width: 19px;
+height: 19px;
+stroke-width: 1.6;
+flex-shrink: 0;
+}
+/* 头像全屏欣赏大图弹窗（1:1 复刻 hhznx） */
+.user-avatar-preview-overlay {
+position: fixed;
+inset: 0;
+z-index: 9999;
+background: rgba(14, 14, 16, 0.92);
+backdrop-filter: blur(20px);
+-webkit-backdrop-filter: blur(20px);
+display: flex;
+align-items: center;
+justify-content: center;
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+transition: opacity 0.22s ease, visibility 0.22s ease;
+-webkit-tap-highlight-color: transparent;
+}
+.user-avatar-preview-overlay.active {
+opacity: 1;
+visibility: visible;
+pointer-events: auto;
+}
+.user-avatar-preview-container {
+position: absolute;
+inset: 0;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+}
+.user-avatar-preview-header {
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: calc(var(--safe-top, 36px) + 8px) 8px 0;
+box-sizing: border-box;
+z-index: 10;
+}
+.user-avatar-preview-nav-btn {
+width: 44px;
+height: 44px;
+border-radius: 50%;
+background: transparent !important;
+border: none !important;
+color: #FAF9F5;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+}
+.user-avatar-preview-nav-btn svg {
+width: 22px;
+height: 22px;
+stroke: currentColor;
+}
+.user-avatar-preview-more-btn svg {
+fill: currentColor;
+stroke: none;
+}
+.user-avatar-preview-stage {
+width: 100%;
+height: 100%;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.user-avatar-preview-card {
+position: relative;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+}
+.user-avatar-preview-display {
+width: min(260px, 70vw);
+height: min(260px, 70vw);
+border-radius: 50%;
+overflow: hidden;
+background: linear-gradient(145deg, #DE7E5D, #CB6643);
+display: flex;
+align-items: center;
+justify-content: center;
+color: #FFFFFF;
+}
+.user-avatar-preview-display img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+}
+.user-avatar-preview-display svg {
+width: 56% !important;
+height: 56% !important;
+stroke: #FFFFFF !important;
+color: #FFFFFF !important;
+}
+.user-avatar-preview-badge-btn {
+position: absolute;
+right: 10px;
+bottom: 10px;
+width: 44px;
+height: 44px;
+border-radius: 50%;
+background: rgba(30, 30, 34, 0.85);
+color: #FAF9F5;
+border: none !important;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
 }
 /* ================== 8. 歌单详情页（统一宣纸水墨底色 + 简约横排头图 + 克制转赞评） ================== */
 .view-playlist-detail {
@@ -8500,8 +8805,12 @@ min-height: 0 !important;
 max-height: 76vh !important;
 padding: 0 0 calc(28px + var(--safe-bottom, 16px)) !important;
 }
-/* 歌单封面底部抽屉：选项较少，预留充足底部留白保持舒展比例 */
-#playlistCoverSheetModal .song-action-sheet-card {
+/* 歌单封面与修改头像底部抽屉：选项精炼，预留充足底部留白保持舒展比例 */
+#mineAvatarActionSheet {
+z-index: 10050 !important;
+}
+#playlistCoverSheetModal .song-action-sheet-card,
+#mineAvatarActionSheet .song-action-sheet-card {
 height: auto !important;
 min-height: clamp(280px, 38vh, 360px) !important;
 max-height: 76vh !important;
@@ -8509,6 +8818,7 @@ padding: 0 0 calc(48px + var(--safe-bottom, 16px)) !important;
 }
 #songMenuOverlay .add-sheet-header,
 #playlistCoverSheetModal .add-sheet-header,
+#mineAvatarActionSheet .add-sheet-header,
 #mineRecentSheetModal .add-sheet-header {
 padding: 16px 20px 6px !important;
 }
@@ -8525,11 +8835,13 @@ overflow-y: auto !important;
 padding-bottom: 14px !important;
 }
 #songMenuOverlay .add-clean-list,
-#playlistCoverSheetModal .add-clean-list {
+#playlistCoverSheetModal .add-clean-list,
+#mineAvatarActionSheet .add-clean-list {
 padding-bottom: 14px !important;
 }
 #songMenuOverlay .add-clean-row,
-#playlistCoverSheetModal .add-clean-row {
+#playlistCoverSheetModal .add-clean-row,
+#mineAvatarActionSheet .add-clean-row {
 padding: 12px 24px !important;
 }
 /* 定时关闭中央弹窗：极简三层结构（标题读数 + 通栏原生分段滑块 + 原生双药丸） */
@@ -8571,12 +8883,13 @@ justify-content: flex-end;
 opacity: 0;
 visibility: hidden;
 pointer-events: none;
-transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
+transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.28s;
 }
 .sheet-modal-overlay.active {
 opacity: 1;
 visibility: visible;
 pointer-events: auto;
+transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
 }
 .sheet-modal-card {
 width: 100%;
@@ -10451,10 +10764,9 @@ padding-bottom: 8px !important;
 .view-settings-page {
 height: 100% !important;
 box-sizing: border-box !important;
-overflow-y: auto !important;
--webkit-overflow-scrolling: touch !important;
+overflow: hidden !important;
 padding-top: 0 !important;
-padding-bottom: 16px !important;
+padding-bottom: 0 !important;
 }
 .view-player-full {
 padding-bottom: 0 !important;
@@ -10499,10 +10811,9 @@ background: transparent !important;
 .view-settings-page {
 height: 100% !important;
 box-sizing: border-box !important;
-overflow-y: auto !important;
--webkit-overflow-scrolling: touch !important;
+overflow: hidden !important;
 padding-top: 0 !important;
-padding-bottom: 16px !important;
+padding-bottom: 0 !important;
 }
 /* ================== Material 3 物理水波纹体系 (1:1 移植自 hhznx) ================== */
 :root {
@@ -10849,7 +11160,8 @@ z-index: 2;
 /* ================= 四主页统一顶部固定渐变遮罩大标题行（1:1 对齐 hhznx 渐变羽化，无磨砂） ================= */
 .home-tab-slider,
 .view-square-page,
-.view-library-page {
+.view-library-page,
+.view-settings-page {
 position: relative;
 }
 /* 顶部固定标题行：去掉磨砂，采用宣纸底色由实到柔的顺滑渐变 + 收敛的下缘 10px 羽化遮罩 */
@@ -10886,10 +11198,14 @@ rgba(var(--bg-page-rgb, 245, 245, 242), 0.34) 55%,
 rgba(var(--bg-page-rgb, 245, 245, 242), 0) 100%
 );
 }
-/* 我的页面本身即滚动容器，使用 sticky 紧贴顶部，坐标与其余三页像素级一致 */
+/* 我的页面顶栏与其余三页一致：绝对定位独立于内滚动容器，按住顶栏上滑不会带动下方内容 */
 .mine-page-header.main-pinned-header {
-position: sticky !important;
+position: absolute !important;
+top: 0 !important;
+left: 0 !important;
+right: 0 !important;
 width: 100%;
+touch-action: none;
 }
 body.home-multi-select-on #homeNormalHeader.main-pinned-header {
 opacity: 0 !important;
@@ -11239,7 +11555,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
         <div class="mine-space-body">
           <!-- 1. 开放式个人资料：直接通透铺在宣纸底色上，严禁放进任何卡片容器 -->
-          <div class="mine-airy-profile" onclick="openMineProfileEditModal()">
+          <div class="mine-airy-profile" onclick="openMineProfileSubpage()">
             <div class="mine-avatar-shell">
               <div class="mine-avatar-breath-ring" aria-hidden="true"></div>
               <div class="mine-avatar-wrap" id="mineAvatarWrap" title="点击修改头像与资料">
@@ -11261,75 +11577,45 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
             </button>
           </div>
 
-          <!-- 2. 七日听歌年轮：七段分格落墨环，今日居正上方，内圈墨点随选中日期弹性环行 -->
-          <section class="mine-dial-section">
-            <div class="mine-dial-wrap" id="mineDialWrap">
-              <div class="mine-dial-ripple r1" aria-hidden="true"></div>
-              <div class="mine-dial-ripple r2" aria-hidden="true"></div>
-              <svg class="mine-dial-svg" viewBox="0 0 280 280" aria-hidden="true">
-                <circle class="mine-dial-outer-frame" cx="140" cy="140" r="109"/>
-                <g class="mine-dial-ticks" id="mineDialTicks"></g>
-                <g id="mineDialSegments"></g>
-                <circle class="mine-dial-orbit" cx="140" cy="140" r="82"/>
-                <g class="mine-dial-orb" id="mineDialOrb">
-                  <line x1="140" y1="53" x2="140" y2="63" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                  <circle cx="140" cy="58" r="2.6" fill="currentColor"/>
-                </g>
-              </svg>
-              <div class="mine-dial-days-layer" id="mineDialDaysLayer"></div>
-              <div class="mine-dial-center" id="mineDialCenter" onclick="playMineDialFocusedSong()">
-                <span class="mine-dial-day-label" id="mineDialDayLabel">今日聆听</span>
-                <div class="mine-dial-mins-row">
-                  <span class="mine-dial-mins" id="mineDialMinsVal">0</span>
-                  <span class="mine-dial-unit">分钟</span>
-                </div>
-                <span class="mine-dial-top-song is-empty" id="mineDialTopSong">暂无听歌记录</span>
-              </div>
-            </div>
+          <!-- 2. 实体黑胶唱片架（可左右拖拽与点选，焦点封套抽出黑胶旋转，零白卡零阴影） -->
+          <section class="mine-vinyl-section">
+            <div class="mine-vinyl-label" id="mineVinylShelfLabel">常听唱片</div>
+            <div class="mine-vinyl-stage" id="mineVinylStage"></div>
 
-            <div class="mine-week-stats">
-              <div class="mine-week-stat">
-                <span class="mine-week-val"><span id="mineWeekTotalVal">0</span><em>分钟</em></span>
-                <span class="mine-week-lbl">本周聆听</span>
-              </div>
-              <div class="mine-week-stat">
-                <span class="mine-week-val"><span id="mineWeekAvgVal">0</span><em>分钟</em></span>
-                <span class="mine-week-lbl">日均聆听</span>
-              </div>
-              <div class="mine-week-stat">
-                <span class="mine-week-val" id="mineWeekPeakVal">暂无</span>
-                <span class="mine-week-lbl">听得最久</span>
+            <div class="mine-vinyl-meta-roll" onclick="playMineVinylFocusedTrack()">
+              <div class="mine-vinyl-meta-inner" id="mineVinylMetaInner">
+                <div class="mine-vinyl-song" id="mineVinylSongName">灵犀音乐</div>
+                <div class="mine-vinyl-sub" id="mineVinylSongSub">点击唱片开始聆听</div>
               </div>
             </div>
+            <div class="mine-vinyl-dots" id="mineVinylDots"></div>
           </section>
 
-          <!-- 3. 四个等宽圆形入口（中性浅墨底，零描边零阴影） -->
-          <div class="mine-quick-grid">
-            <button type="button" class="mine-quick-item" onclick="openMineRecentSheet()">
-              <span class="mine-quick-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>
-              </span>
-              <span class="mine-quick-label">最近播放</span>
-            </button>
-            <button type="button" class="mine-quick-item" onclick="handleAudioRecognizeClick()">
-              <span class="mine-quick-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-              </span>
-              <span class="mine-quick-label">听歌识曲</span>
-            </button>
-            <button type="button" class="mine-quick-item" id="mineQuickTimer" onclick="openSleepTimerModal()">
-              <span class="mine-quick-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><polyline points="12 7 12 12 15.5 14"/></svg>
-                <span class="mine-quick-dot" aria-hidden="true"></span>
-              </span>
-              <span class="mine-quick-label" id="mineSleepTimerSub">定时关闭</span>
-            </button>
-            <button type="button" class="mine-quick-item" onclick="openSettingsHubSubpage()">
-              <span class="mine-quick-icon">
-                <svg class="nav-settings-svg" id="navSettingsSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-              </span>
-              <span class="mine-quick-label">设置</span>
-            </button>
+          <!-- 3. 原方案一直铺宣纸极简动作带（零白卡、零阴影、极细墨线横向分割） -->
+          <div class="mine-open-list">
+            <div class="mine-open-row ripple-btn" onclick="handleAudioRecognizeClick()">
+              <div class="mine-open-row-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span>听歌识曲</span>
+              </div>
+              <span class="mine-open-row-right">随手识别</span>
+            </div>
+
+            <div class="mine-open-row ripple-btn" onclick="openSleepTimerModal()">
+              <div class="mine-open-row-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                <span>定时关闭</span>
+              </div>
+              <span class="mine-open-row-right" id="mineSleepTimerSub">未开启</span>
+            </div>
+
+            <div class="mine-open-row ripple-btn" onclick="openSettingsHubSubpage()">
+              <div class="mine-open-row-left">
+                <svg class="nav-settings-svg" id="navSettingsSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>应用设置</span>
+              </div>
+              <span class="mine-open-row-right">外观与偏好</span>
+            </div>
           </div>
         </div>
 
@@ -11724,6 +12010,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
   <!-- 4.5 独立编辑歌单页（移植自歌单.html） -->
 
   <input type="file" id="coverImageFileInput" accept="image/*" style="display:none;" onchange="handleCoverImageUpload(event)">
+  <input type="file" id="coverCameraFileInput" accept="image/*" capture="environment" style="display:none;" onchange="handleCoverImageUpload(event)">
 
   <input type="file" id="playlistJsonFileInput" accept=".json,application/json" style="display:none;" onchange="handlePlaylistJsonImport(event)">
 
@@ -11773,6 +12060,133 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
 
 
+
+  <!-- 4.4 个人资料子页（1:1 复刻 hhznx 个人资料规范，适配灵犀音乐本地资料与头像管理） -->
+  <div class="view-theme-subpage" id="viewProfileSubpage">
+    <header class="nav-header">
+      <button class="nav-btn fine-back ripple-btn" onclick="closeMineProfileSubpage()" title="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="12" x2="5" y2="12"/>
+          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
+        </svg>
+      </button>
+      <div class="nav-title">个人资料</div>
+      <div style="width:48px;"></div>
+    </header>
+
+    <div class="profile-subpage-scroll">
+      <div class="profile-avatar-hero">
+        <div class="profile-avatar-wrapper">
+          <div class="profile-avatar-circle" id="profileUserAvatarDisplay" onclick="openMineAvatarPreviewModal()" title="查看头像"></div>
+          <button type="button" class="profile-gender-badge gender-female" id="profileGenderBadge" onclick="event.stopPropagation(); toggleMineProfileGender()" title="点击切换性别">
+            <span id="profileGenderIcon"></span>
+          </button>
+        </div>
+        <button type="button" class="profile-avatar-edit-btn ripple-btn" onclick="openMineAvatarActionSheet()">修改头像</button>
+      </div>
+
+      <div class="claude-field-group">
+        <label class="claude-field-title" for="profileFieldNickname">你的昵称</label>
+        <input type="text" class="claude-input-card" id="profileFieldNickname" placeholder="输入你的昵称" maxlength="24" autocomplete="off" oninput="updateMineProfileBtnStates()">
+      </div>
+
+      <button type="button" class="claude-action-btn-adaptive ripple-btn" id="btnSaveProfileName" onclick="saveMineProfileName(this)">更新昵称</button>
+
+      <div class="claude-field-group profile-bio-group">
+        <label class="claude-field-title" for="profileFieldBio">个性签名</label>
+        <p class="claude-field-helper">展示在「我的」主页头像下方，记录此刻听歌心境。</p>
+        <textarea class="claude-textarea-card" id="profileFieldBio" placeholder="净享纯音" maxlength="60" oninput="updateMineProfileBtnStates()"></textarea>
+      </div>
+
+      <button type="button" class="claude-action-btn-adaptive ripple-btn" id="btnSaveProfileBio" onclick="saveMineProfileBio(this)">保存个性签名</button>
+
+      <span class="sub-group-header">资料重置</span>
+      <div class="claude-delete-row ripple-btn" onclick="triggerMineProfileReset()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        <span>重置个人资料（恢复默认头像与昵称）</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 头像全屏欣赏大图弹窗（1:1 复刻 hhznx user-avatar-preview-overlay） -->
+  <div class="user-avatar-preview-overlay" id="mineAvatarPreviewModal" onclick="closeMineAvatarPreviewModal(event)">
+    <div class="user-avatar-preview-container" onclick="event.stopPropagation()">
+      <div class="user-avatar-preview-header">
+        <button type="button" class="user-avatar-preview-nav-btn ripple-btn" onclick="closeMineAvatarPreviewModal()" title="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="12" x2="5" y2="12"/>
+            <polyline points="11.5 18.5 5 12 11.5 5.5"/>
+          </svg>
+        </button>
+        <button type="button" class="user-avatar-preview-nav-btn user-avatar-preview-more-btn ripple-btn" onclick="closeMineAvatarPreviewModal(); openMineAvatarActionSheet();" title="更多">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="5" cy="12" r="1.5"/>
+            <circle cx="12" cy="12" r="1.5"/>
+            <circle cx="19" cy="12" r="1.5"/>
+          </svg>
+        </button>
+      </div>
+      <div class="user-avatar-preview-stage" onclick="closeMineAvatarPreviewModal(event)">
+        <div class="user-avatar-preview-card" onclick="event.stopPropagation()">
+          <div class="user-avatar-preview-display" id="mineAvatarPreviewDisplay"></div>
+          <button type="button" class="user-avatar-preview-badge-btn ripple-btn" onclick="closeMineAvatarPreviewModal(); openMineAvatarActionSheet();" title="修改头像">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
+              <path d="m15 5 4 4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 修改头像底部动作抽屉（1:1 复用全站 .add-sheet-overlay 规范，零顶栏错位） -->
+  <div class="add-sheet-overlay" id="mineAvatarActionSheet" onclick="closeMineAvatarActionSheet(event)">
+    <div class="add-sheet-card song-action-sheet-card" onclick="event.stopPropagation()">
+      <div class="add-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeMineAvatarActionSheet()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <span class="add-sheet-title">修改头像</span>
+        <div class="add-sheet-header-spacer"></div>
+      </div>
+      <div class="add-clean-list">
+        <div class="add-clean-row ripple-btn" onclick="triggerMineAvatarCamera()">
+          <div class="add-clean-icon">
+            <svg viewBox="-2.2 -2.2 28.4 28.4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="stroke-width: 1.78 !important;">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </div>
+          <span class="add-clean-label">拍照</span>
+        </div>
+        <div class="add-clean-row ripple-btn" onclick="triggerMineAvatarFileUpload()">
+          <div class="add-clean-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="3" ry="3"/>
+              <circle cx="15.5" cy="8.5" r="1.5"/>
+              <path d="M3 16l5-5c.928-.893 2.072-.893 3 0l5 5"/>
+              <path d="M14 14l1-1c.928-.893 2.072-.893 3 0l3 3"/>
+            </svg>
+          </div>
+          <span class="add-clean-label">从相册选择</span>
+        </div>
+        <div class="add-clean-row ripple-btn" id="mineAvatarResetItem" onclick="resetMineAvatarToDefault()">
+          <div class="add-clean-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M8.5 14.5s1.2 2 3.5 2 3.5-2 3.5-2"/>
+              <line x1="9" y1="8.5" x2="9" y2="10.8"/>
+              <line x1="15" y1="8.5" x2="15" y2="10.8"/>
+            </svg>
+          </div>
+          <span class="add-clean-label">恢复默认头像</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="mineAvatarCameraInput" accept="image/*" capture="user" style="display:none;" onchange="handleMineAvatarFileChange(event)">
+  <input type="file" id="mineAvatarFileInput" accept="image/*" style="display:none;" onchange="handleMineAvatarFileChange(event)">
 
   <!-- 4.5 设置中心子页（承接原侧边栏全部工具与设置，100% 复用全站原生分组卡片规范） -->
   <div class="view-theme-subpage" id="viewSettingsHub">
@@ -13007,6 +13421,16 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
       </div>
 
       <div class="add-clean-list">
+        <div class="add-clean-row ripple-btn" onclick="closePlaylistCoverSheet(); triggerCoverCameraCapture();">
+          <div class="add-clean-icon">
+            <svg viewBox="-2.2 -2.2 28.4 28.4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="stroke-width: 1.78 !important;">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </div>
+          <span class="add-clean-label">拍照</span>
+        </div>
+
         <div class="add-clean-row ripple-btn" onclick="closePlaylistCoverSheet(); triggerCoverImageUpload();">
           <div class="add-clean-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -13936,7 +14360,7 @@ const OTHER_AVATAR_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="
 const APP_CONFIG = {
   name: '灵犀音乐',
   version: '2.6.8',
-  build: '2026.11.24',
+  build: '2026.11.25',
   codename: 'Pure Sound'
 };
 
@@ -14053,7 +14477,7 @@ function toggleDefaultHomeTabSetting() {
 
 /* ================== 全局完整曲库源（核心：仅保留 1 首演示曲目，支持全网收录） ================== */
 const DEFAULT_LIBRARY_SONGS = [
-  { id: 's1', title: '空谷幽兰', artist: '阿鲲', album: '新萧十一郎 电视剧原声带', onlineId: '405485307', source: 'netease', duration: 186, isFav: true, cover: '', fileUrl: 'https://api.injahow.cn/meting/?server=netease&type=url&id=405485307' }
+  { id: 's1', title: '起风了', artist: '买辣椒也用券', album: '起风了', onlineId: '1330348068', source: 'netease', duration: 325, isFav: true, cover: 'https://p2.music.126.net/diGAyEmpymX8G7JcnElncQ==/109951163699673355.jpg', fileUrl: 'https://api.injahow.cn/meting/?server=netease&type=url&id=1330348068' }
 ];
 
 /* 3大歌单定义（全部歌曲、我喜欢、本地歌曲） */
@@ -14100,13 +14524,15 @@ function loadPersistedData() {
     ALL_LIBRARY_SONGS = JSON.parse(JSON.stringify(DEFAULT_LIBRARY_SONGS));
   }
 
-  // 深度清理历史残留旧演示曲目 s2~s6，并更正 s1 演示标示与预置直接播放直链
+  // 深度清理历史残留旧演示曲目 s2~s6，并将默认演示曲目 s1 统一升级为《起风了》（带高清封面）
   ALL_LIBRARY_SONGS = ALL_LIBRARY_SONGS.filter(s => !obsoleteIds.has(s.id));
   const s1Track = ALL_LIBRARY_SONGS.find(s => s.id === 's1');
   if (s1Track) {
-    s1Track.title = '空谷幽兰'; s1Track.artist = '阿鲲'; s1Track.onlineId = '405485307'; s1Track.source = 'netease'; s1Track.album = '新萧十一郎 电视剧原声带';
-    if (!s1Track.fileUrl) s1Track.fileUrl = 'https://api.injahow.cn/meting/?server=netease&type=url&id=405485307';
-    if (s1Track.cover === 'https://p1.music.126.net/109951169987201212.jpg') s1Track.cover = '';
+    s1Track.title = '起风了'; s1Track.artist = '买辣椒也用券'; s1Track.onlineId = '1330348068'; s1Track.source = 'netease'; s1Track.album = '起风了'; s1Track.duration = 325;
+    s1Track.cover = 'https://p2.music.126.net/diGAyEmpymX8G7JcnElncQ==/109951163699673355.jpg';
+    if (!s1Track.fileUrl || s1Track.fileUrl.includes('405485307')) {
+      s1Track.fileUrl = 'https://api.injahow.cn/meting/?server=netease&type=url&id=1330348068';
+    }
   }
   // 若曲库为空或仅有1首默认曲目，尝试从原生本地备份文件自动恢复
   if (ALL_LIBRARY_SONGS.length <= 1 && typeof window !== 'undefined' && window.AndroidBridge && window.AndroidBridge.restoreLibraryFromFile) {
@@ -24304,13 +24730,36 @@ function openEditPlaylistPage() {
   updateEditPlaylistBtnState();
 
   const modal = document.getElementById('viewEditPlaylist');
-  if (modal) modal.classList.add('active');
+  if (modal) {
+    modal.classList.add('active');
+    void modal.offsetWidth;
+  }
+  if (titleEl) {
+    const focusTitleForEntry = () => {
+      try {
+        titleEl.focus({ preventScroll: true });
+        const endPos = titleEl.value.length;
+        if (typeof titleEl.setSelectionRange === 'function') {
+          titleEl.setSelectionRange(endPos, endPos);
+        }
+      } catch (e) {}
+    };
+    focusTitleForEntry();
+    setTimeout(() => {
+      if (modal && modal.classList.contains('active') && document.activeElement !== titleEl) {
+        focusTitleForEntry();
+      }
+    }, 60);
+  }
 }
 
 function closeEditPlaylistPage(e) {
   const modal = document.getElementById('viewEditPlaylist');
   if (!modal) return;
   if (e && e.target !== modal && !e.target.closest('.sheet-close-x')) return;
+  if (document.activeElement && modal.contains(document.activeElement)) {
+    try { document.activeElement.blur(); } catch (err) {}
+  }
   const card = document.getElementById('editPlaylistSheetCard');
   if (card) card.classList.remove('is-expanded');
   modal.classList.remove('active');
@@ -24355,6 +24804,14 @@ function compressImageFile(file, maxWidth = 360, maxHeight = 360, quality = 0.82
 
 function triggerCoverImageUpload() {
   const input = document.getElementById('coverImageFileInput');
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
+function triggerCoverCameraCapture() {
+  const input = document.getElementById('coverCameraFileInput');
   if (input) {
     input.value = '';
     input.click();
@@ -24578,7 +25035,8 @@ const LINGXI_NETEASE_ACCOUNT_KEY = 'lingxi_netease_account_v1';
 const DEFAULT_LINGXI_PROFILE = {
   nickname: '灵犀听友',
   bio: '净享纯音',
-  avatarUrl: ''
+  avatarUrl: '',
+  gender: 'female'
 };
 
 function getDefaultNeteaseAccountState() {
@@ -24602,7 +25060,8 @@ function getLocalUserProfile() {
         return {
           nickname: (parsed.nickname && String(parsed.nickname).trim()) || DEFAULT_LINGXI_PROFILE.nickname,
           bio: (parsed.bio && String(parsed.bio).trim()) || DEFAULT_LINGXI_PROFILE.bio,
-          avatarUrl: (parsed.avatarUrl && String(parsed.avatarUrl).trim()) || ''
+          avatarUrl: (parsed.avatarUrl && String(parsed.avatarUrl).trim()) || '',
+          gender: parsed.gender === 'male' ? 'male' : 'female'
         };
       }
     }
@@ -24611,11 +25070,13 @@ function getLocalUserProfile() {
 }
 
 function saveLocalUserProfile(profile) {
+  const current = getLocalUserProfile();
   try {
     localStorage.setItem(LINGXI_PROFILE_STORAGE_KEY, JSON.stringify({
       nickname: (profile && profile.nickname) || DEFAULT_LINGXI_PROFILE.nickname,
       bio: (profile && profile.bio) || DEFAULT_LINGXI_PROFILE.bio,
-      avatarUrl: (profile && profile.avatarUrl) || ''
+      avatarUrl: (profile && typeof profile.avatarUrl === 'string') ? profile.avatarUrl : current.avatarUrl,
+      gender: (profile && profile.gender) ? (profile.gender === 'male' ? 'male' : 'female') : current.gender
     }));
   } catch (e) {}
 }
@@ -25687,71 +26148,18 @@ function getMineFirstCoverUrl(songs) {
   return '';
 }
 
-let mineDialDaysCache = [];
-let mineDialActiveIdx = 6;
-let mineDialOrbAngle = 0;
-let mineDialSwipeBound = false;
-let mineDialNumRaf = null;
-const MINE_DIAL_C = 140;
-const MINE_DIAL_R = 96;
-const MINE_DIAL_LABEL_R = 128;
-const MINE_DIAL_STEP = 360 / 7;
-const MINE_DIAL_SPAN = MINE_DIAL_STEP - 10;
-
-function getMineDialCenterAngle(i) {
-  return -90 + (i - 6) * MINE_DIAL_STEP;
-}
-
-function mineDialPolar(r, deg) {
-  const rad = (deg * Math.PI) / 180;
-  return [MINE_DIAL_C + Math.cos(rad) * r, MINE_DIAL_C + Math.sin(rad) * r];
-}
-
-function mineDialArcPath(r, startDeg, endDeg) {
-  const [x1, y1] = mineDialPolar(r, startDeg);
-  const [x2, y2] = mineDialPolar(r, endDeg);
-  const large = (endDeg - startDeg) > 180 ? 1 : 0;
-  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
-}
-
-function getMineSevenDayDialData() {
-  const dailyMap = getMineDailyListenMap();
-  const hist = getMinePlayHistoryList();
-  const weekChars = ['日', '一', '二', '三', '四', '五', '六'];
-  const fullNames = ['周日聆听', '周一聆听', '周二聆听', '周三聆听', '周四聆听', '周五聆听', '周六聆听'];
-  const peakNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-  const now = new Date();
-  const days = [];
-  let maxMins = 0;
-  let weekTotalMins = 0;
-
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-    const dateKey = getLocalDateKey(d);
-    const sec = Math.max(0, Number(dailyMap[dateKey]) || 0);
-    const mins = sec > 0 ? Math.max(1, Math.round(sec / 60)) : 0;
-    weekTotalMins += mins;
-    if (mins > maxMins) maxMins = mins;
-    const dayTracks = hist.filter(item => item && item.lastPlayedAt && getLocalDateKey(new Date(item.lastPlayedAt)) === dateKey);
-    const topSong = dayTracks[0] || (i === 0 && hist[0] ? hist[0] : null);
-    days.push({
-      dateKey,
-      shortLabel: i === 0 ? '今' : weekChars[d.getDay()],
-      fullLabel: i === 0 ? '今日聆听' : fullNames[d.getDay()],
-      peakLabel: i === 0 ? '今天' : peakNames[d.getDay()],
-      mins,
-      topSong,
-      isToday: i === 0
-    });
-  }
-  const cap = Math.max(30, maxMins);
-  days.forEach(item => {
-    item.ratio = item.mins > 0 ? Math.max(0.08, Math.min(1, item.mins / cap)) : 0;
-  });
-  let peakIdx = -1;
-  days.forEach((item, idx) => { if (item.mins > 0 && (peakIdx === -1 || item.mins > days[peakIdx].mins)) peakIdx = idx; });
-  return { days, weekTotalMins, peakIdx };
-}
+const MINE_VINYL_PALETTES = [
+  { bg: 'linear-gradient(145deg, #4A5D6E, #24303B)', disc: '#C6613F' },
+  { bg: 'linear-gradient(145deg, #6E6287, #39324A)', disc: '#B48870' },
+  { bg: 'linear-gradient(145deg, #4E6B56, #283A2D)', disc: '#D4A574' },
+  { bg: 'linear-gradient(145deg, #7C5C4E, #3E2D26)', disc: '#BA3B36' },
+  { bg: 'linear-gradient(145deg, #565B5E, #2A2D2F)', disc: '#C6613F' },
+  { bg: 'linear-gradient(145deg, #5B6B65, #2E3834)', disc: '#B48870' }
+];
+let mineVinylTracksCache = [];
+let mineVinylActiveIdx = 0;
+let mineVinylSwipeBound = false;
+let mineVinylMetaTimer = null;
 
 function animateMineNumber(el, targetVal, duration, fromZero) {
   if (!el) return;
@@ -25770,157 +26178,277 @@ function animateMineNumber(el, targetVal, duration, fromZero) {
   el._numRaf = requestAnimationFrame(tick);
 }
 
-function buildMineDialSegments() {
-  const g = document.getElementById('mineDialSegments');
-  const ticksG = document.getElementById('mineDialTicks');
-  const layer = document.getElementById('mineDialDaysLayer');
-  if (!g || !layer) return;
-  if (ticksG) {
-    const tickParts = [];
-    for (let t = 0; t < 28; t++) {
-      const deg = -90 + (t * 360) / 28;
-      const isMajor = (t % 4 === 0);
-      const [x1, y1] = mineDialPolar(109, deg);
-      const [x2, y2] = mineDialPolar(isMajor ? 103.5 : 106, deg);
-      tickParts.push(`<line class="mine-dial-tick${isMajor ? ' is-major' : ''}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`);
-    }
-    ticksG.innerHTML = tickParts.join('');
+function getMineVinylShelfTracks() {
+  const result = [];
+  const seen = new Set();
+  const pushTrack = (s, sourceTag) => {
+    if (!s || !(s.title || s.name) || result.length >= 6) return;
+    const titleStr = String(s.title || s.name || '未知曲目').trim();
+    const artistStr = String(s.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' ').trim() || '未知歌手';
+    const key = `${titleStr.toLowerCase()}__${artistStr.toLowerCase()}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const coverRaw = s.cover || s.pic || '';
+    const onlineId = s.onlineId || s.url_id || '';
+    const rawObj = Object.assign({}, s, {
+      id: s.id || (onlineId ? `online_${onlineId}` : `vinyl_${result.length}`),
+      title: titleStr,
+      artist: artistStr,
+      cover: coverRaw,
+      onlineId: onlineId,
+      source: s.source || 'netease',
+      fileUrl: s.fileUrl || (onlineId ? `https://api.injahow.cn/meting/?server=netease&type=url&id=${onlineId}` : '')
+    });
+    result.push({
+      id: rawObj.id,
+      title: titleStr,
+      artist: artistStr,
+      cover: (coverRaw && /^(https?:|data:image\/)/i.test(String(coverRaw))) ? normalizeHighResCoverUrl(String(coverRaw)) : '',
+      playCount: Math.max(0, Number(s.playCount) || 0),
+      sourceTag: sourceTag || '',
+      raw: rawObj
+    });
+  };
+  const hist = getMinePlayHistoryList();
+  hist.forEach(s => pushTrack(s, '常听'));
+  const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
+  const favAlb = albums.find(a => a && a.id === 'alb_fav');
+  if (favAlb && Array.isArray(favAlb.songs)) {
+    favAlb.songs.forEach(s => pushTrack(s, '私藏'));
   }
-  const arcLen = (2 * Math.PI * MINE_DIAL_R * MINE_DIAL_SPAN) / 360;
-  g.innerHTML = mineDialDaysCache.map((d, i) => {
-    const c = getMineDialCenterAngle(i);
-    const path = mineDialArcPath(MINE_DIAL_R, c - MINE_DIAL_SPAN / 2, c + MINE_DIAL_SPAN / 2);
-    return `<path class="mine-dial-seg-track" d="${path}"/>` +
-      `<path class="mine-dial-seg-fill${d.mins === 0 ? ' is-zero' : ''}" data-i="${i}" d="${path}" style="stroke-dasharray:${arcLen.toFixed(2)};stroke-dashoffset:${arcLen.toFixed(2)};"/>` +
-      `<path class="mine-dial-seg-hit" d="${path}" onclick="selectMineDialDay(${i})"/>`;
-  }).join('');
-  layer.innerHTML = mineDialDaysCache.map((d, i) => {
-    const [x, y] = mineDialPolar(MINE_DIAL_LABEL_R, getMineDialCenterAngle(i));
-    return `<button type="button" class="mine-dial-day-btn" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--i:${i};" onclick="selectMineDialDay(${i})">${d.shortLabel}</button>`;
-  }).join('');
+  if (Array.isArray(ALL_LIBRARY_SONGS)) {
+    ALL_LIBRARY_SONGS.forEach(s => pushTrack(s, '曲库'));
+  }
+  if (result.length < 3 && typeof DIVERSE_INITIAL_SONG_POOL !== 'undefined' && Array.isArray(DIVERSE_INITIAL_SONG_POOL)) {
+    for (let i = 0; i < DIVERSE_INITIAL_SONG_POOL.length && result.length < 3; i++) {
+      pushTrack(DIVERSE_INITIAL_SONG_POOL[i], '精选');
+    }
+  }
+  return result;
 }
 
-function applyMineDialFills(withStagger) {
-  const arcLen = (2 * Math.PI * MINE_DIAL_R * MINE_DIAL_SPAN) / 360;
-  document.querySelectorAll('#mineDialSegments .mine-dial-seg-fill').forEach(el => {
-    const i = Number(el.getAttribute('data-i'));
-    const d = mineDialDaysCache[i];
-    if (!d) return;
-    el.style.transition = withStagger
-      ? `stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1) ${(i * 70 + 80)}ms, stroke 0.35s ease, opacity 0.35s ease`
-      : 'stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease, opacity 0.35s ease';
-    el.style.strokeDashoffset = (arcLen * (1 - d.ratio)).toFixed(2);
-  });
+function getMineVinylCircularDiff(i, activeIdx, n, preferDir) {
+  if (n <= 1) return 0;
+  let diff = i - activeIdx;
+  if (diff > n / 2) diff -= n;
+  if (diff < -n / 2) diff += n;
+  if (n % 2 === 0 && Math.abs(diff) === n / 2) {
+    diff = preferDir >= 0 ? (n / 2) : -(n / 2);
+  }
+  return diff;
 }
 
-function bindMineDialSwipe() {
-  if (mineDialSwipeBound) return;
-  const wrap = document.getElementById('mineDialWrap');
-  if (!wrap) return;
-  mineDialSwipeBound = true;
+function getMineVinylSlotX(diff) {
+  if (diff === 0) return 0;
+  if (diff < 0) return diff * 168;
+  return diff * 178;
+}
+
+function bindMineVinylSwipe() {
+  if (mineVinylSwipeBound) return;
+  const stage = document.getElementById('mineVinylStage');
+  if (!stage) return;
+  mineVinylSwipeBound = true;
   let startX = null;
-  wrap.addEventListener('pointerdown', (e) => { startX = e.clientX; });
-  wrap.addEventListener('pointerup', (e) => {
-    if (startX === null) return;
-    const dx = e.clientX - startX;
-    startX = null;
-    if (Math.abs(dx) < 30) return;
-    selectMineDialDay(dx < 0 ? Math.min(6, mineDialActiveIdx + 1) : Math.max(0, mineDialActiveIdx - 1));
+  let deltaX = 0;
+
+  stage.addEventListener('pointerdown', (e) => {
+    startX = e.clientX;
+    deltaX = 0;
   });
+  stage.addEventListener('pointermove', (e) => {
+    if (startX === null) return;
+    deltaX = e.clientX - startX;
+    if (Math.abs(deltaX) < 6) return;
+    const items = stage.querySelectorAll('.mine-vinyl-item');
+    const n = items.length;
+    items.forEach((el, i) => {
+      const diff = getMineVinylCircularDiff(i, mineVinylActiveIdx, n, deltaX < 0 ? 1 : -1);
+      if (Math.abs(diff) > 1) return;
+      el.classList.add('is-dragging');
+      const tx = getMineVinylSlotX(diff) + deltaX * 0.65;
+      const scale = diff === 0 ? Math.max(0.84, 1 - Math.abs(deltaX) * 0.00085) : 0.78;
+      const rot = diff * 5 + deltaX * 0.025;
+      el.style.transform = `translate3d(${tx.toFixed(1)}px, ${Math.abs(diff) * 6}px, 0) scale(${scale.toFixed(3)}) rotate(${rot.toFixed(2)}deg)`;
+    });
+  });
+  const finishDrag = () => {
+    if (startX === null) return;
+    const dx = deltaX;
+    startX = null;
+    deltaX = 0;
+    stage.querySelectorAll('.mine-vinyl-item').forEach(el => el.classList.remove('is-dragging'));
+    const n = mineVinylTracksCache.length;
+    if (n <= 1) {
+      updateMineVinylPositions(true);
+      return;
+    }
+    if (dx < -34) {
+      selectMineVinylIndex((mineVinylActiveIdx + 1) % n, false, 1);
+    } else if (dx > 34) {
+      selectMineVinylIndex((mineVinylActiveIdx - 1 + n) % n, false, -1);
+    } else {
+      updateMineVinylPositions(true);
+    }
+  };
+  stage.addEventListener('pointerup', finishDrag);
+  stage.addEventListener('pointercancel', finishDrag);
 }
 
-function updateMineDialCenter(item, animateText) {
-  const center = document.getElementById('mineDialCenter');
-  const dayLbl = document.getElementById('mineDialDayLabel');
-  const songEl = document.getElementById('mineDialTopSong');
-  if (dayLbl) dayLbl.textContent = item.fullLabel;
-  if (songEl) {
-    if (item.topSong && item.topSong.title) {
-      const artist = String(item.topSong.artist || '').replace(/\s*[\/·]\s*/g, ' ').trim();
-      songEl.textContent = artist ? `${item.topSong.title} - ${artist}` : item.topSong.title;
-      songEl.classList.remove('is-empty');
-    } else {
-      songEl.textContent = item.mins > 0 ? '静享纯音时光' : '这天没有听歌';
-      songEl.classList.add('is-empty');
+function buildMineVinylShelfDom() {
+  const stage = document.getElementById('mineVinylStage');
+  const dots = document.getElementById('mineVinylDots');
+  if (!stage || !dots) return;
+  if (!mineVinylTracksCache.length) {
+    stage.innerHTML = '';
+    dots.innerHTML = '';
+    return;
+  }
+  stage.innerHTML = mineVinylTracksCache.map((t, i) => {
+    const pal = MINE_VINYL_PALETTES[i % MINE_VINYL_PALETTES.length];
+    const coverHtml = t.cover
+      ? `<img class="mine-vinyl-sleeve-img" src="${escapeHtml(t.cover)}" alt="" onerror="this.style.display='none';">`
+      : `<div class="mine-vinyl-sleeve-tag">${escapeHtml(t.sourceTag || '灵犀留声')}</div>
+         <div class="mine-vinyl-sleeve-bottom">
+           <div class="mine-vinyl-sleeve-title">${escapeHtml(t.title)}</div>
+           <div class="mine-vinyl-sleeve-artist">${escapeHtml(t.artist)}</div>
+         </div>`;
+    return `
+      <div class="mine-vinyl-item" data-idx="${i}" onclick="handleMineVinylCardTap(${i})">
+        <div class="mine-vinyl-disc" style="--disc-label:${pal.disc};"><div class="mine-vinyl-disc-spin"></div></div>
+        <div class="mine-vinyl-sleeve" style="background:${pal.bg};">${coverHtml}</div>
+      </div>
+    `;
+  }).join('');
+  dots.innerHTML = mineVinylTracksCache.map((_, i) => `<span class="mine-vinyl-dot" data-idx="${i}" onclick="selectMineVinylIndex(${i})"></span>`).join('');
+}
+
+function handleMineVinylCardTap(idx) {
+  if (idx === mineVinylActiveIdx) {
+    playMineVinylFocusedTrack();
+  } else {
+    const n = mineVinylTracksCache.length;
+    const diff = getMineVinylCircularDiff(idx, mineVinylActiveIdx, n, 1);
+    selectMineVinylIndex(idx, false, diff >= 0 ? 1 : -1);
+  }
+}
+
+function selectMineVinylIndex(idx, silent, moveDir) {
+  const n = mineVinylTracksCache.length;
+  if (!n) return;
+  const safeIdx = ((idx % n) + n) % n;
+  const changed = safeIdx !== mineVinylActiveIdx;
+  const prevIdx = mineVinylActiveIdx;
+  const dir = typeof moveDir === 'number'
+    ? moveDir
+    : (getMineVinylCircularDiff(safeIdx, prevIdx, n, 1) >= 0 ? 1 : -1);
+  mineVinylActiveIdx = safeIdx;
+  updateMineVinylPositions(!changed || !!silent, dir);
+}
+
+function updateMineVinylPositions(skipRollAnim, moveDir) {
+  const items = document.querySelectorAll('#mineVinylStage .mine-vinyl-item');
+  const n = items.length;
+  const dir = typeof moveDir === 'number' ? moveDir : 1;
+  items.forEach((el, i) => {
+    const prevDiff = el.dataset.vinylDiff !== undefined ? Number(el.dataset.vinylDiff) : null;
+    const diff = getMineVinylCircularDiff(i, mineVinylActiveIdx, n, dir);
+    const isWrappingAcross = !skipRollAnim && prevDiff !== null && Math.abs(diff - prevDiff) > 1;
+
+    if (isWrappingAcross && Math.abs(diff) === 1) {
+      const entryX = diff > 0 ? 310 : -310;
+      el.classList.add('is-dragging');
+      el.classList.remove('is-center');
+      el.style.transform = `translate3d(${entryX}px, 10px, 0) scale(0.72) rotate(${diff * 7}deg)`;
+      el.style.opacity = '0';
+      el.style.zIndex = '5';
+      void el.offsetWidth;
+      el.classList.remove('is-dragging');
+    }
+
+    el.dataset.vinylDiff = String(diff);
+    el.classList.toggle('is-center', diff === 0);
+    const tx = getMineVinylSlotX(diff);
+    const scale = diff === 0 ? 1 : 0.78;
+    const rot = diff * 5;
+    el.style.transform = `translate3d(${tx}px, ${Math.abs(diff) * 6}px, 0) scale(${scale}) rotate(${rot}deg)`;
+    el.style.opacity = Math.abs(diff) > 1 ? '0' : (diff === 0 ? '1' : '0.52');
+    el.style.zIndex = String(10 - Math.abs(diff));
+    el.style.pointerEvents = Math.abs(diff) > 1 ? 'none' : 'auto';
+  });
+  document.querySelectorAll('#mineVinylDots .mine-vinyl-dot').forEach((d, i) => d.classList.toggle('active', i === mineVinylActiveIdx));
+
+  const labelEl = document.getElementById('mineVinylShelfLabel');
+  if (labelEl) {
+    const hasHistory = getMinePlayHistoryList().length > 0;
+    labelEl.textContent = hasHistory ? '最近常听' : '常听唱片';
+  }
+
+  const t = mineVinylTracksCache[mineVinylActiveIdx];
+  const inner = document.getElementById('mineVinylMetaInner');
+  const titleEl = document.getElementById('mineVinylSongName');
+  const subEl = document.getElementById('mineVinylSongSub');
+  if (!t || !titleEl || !subEl) return;
+
+  const nextSub = t.playCount > 0 ? `${t.artist} - 听过${t.playCount}次` : `${t.artist} - 点击封套播放`;
+  if (skipRollAnim || !inner) {
+    titleEl.textContent = t.title;
+    subEl.textContent = nextSub;
+    if (inner) inner.classList.remove('is-out');
+    return;
+  }
+  clearTimeout(mineVinylMetaTimer);
+  inner.classList.add('is-out');
+  mineVinylMetaTimer = setTimeout(() => {
+    titleEl.textContent = t.title;
+    subEl.textContent = nextSub;
+    inner.classList.remove('is-out');
+  }, 110);
+}
+
+function playMineVinylFocusedTrack() {
+  const t = mineVinylTracksCache[mineVinylActiveIdx];
+  if (!t || !t.raw) return;
+  const hist = getMinePlayHistoryList();
+  window._mineHistorySongs = hist;
+  const hIdx = hist.findIndex(s => s && ((s.id && s.id === t.id) || (s.title === t.title && s.artist === t.raw.artist)));
+  if (hIdx !== -1 && typeof playMineSongFromList === 'function') {
+    playMineSongFromList('history', hIdx);
+    return;
+  }
+  if (Array.isArray(ALL_LIBRARY_SONGS)) {
+    const libIdx = ALL_LIBRARY_SONGS.findIndex(s => s && ((s.id && s.id === t.id) || (s.title === t.title)));
+    if (libIdx !== -1 && typeof playLibrarySongByIndex === 'function') {
+      playLibrarySongByIndex(libIdx);
+      return;
     }
   }
-  if (center && animateText) {
-    center.classList.remove('is-swapping');
-    void center.offsetWidth;
-    center.classList.add('is-swapping');
+  isDiscoverRecommendationQueue = false;
+  currentPlaybackQueue = mineVinylTracksCache.map(item => Object.assign({}, item.raw));
+  if (typeof playSongAtQueue === 'function') {
+    playSongAtQueue(mineVinylActiveIdx);
+    if (typeof maybeAutoOpenPlayerOnSongTap === 'function') {
+      maybeAutoOpenPlayerOnSongTap();
+    } else if (typeof openPlayerFull === 'function') {
+      openPlayerFull();
+    }
   }
-}
-
-function selectMineDialDay(idx, opts) {
-  if (!Array.isArray(mineDialDaysCache) || mineDialDaysCache.length !== 7) return;
-  const options = opts || {};
-  const safeIdx = Math.max(0, Math.min(6, idx));
-  const changed = safeIdx !== mineDialActiveIdx;
-  mineDialActiveIdx = safeIdx;
-  const item = mineDialDaysCache[safeIdx];
-
-  const target = (safeIdx - 6) * MINE_DIAL_STEP;
-  let delta = target - mineDialOrbAngle;
-  while (delta > 180) delta -= 360;
-  while (delta < -180) delta += 360;
-  mineDialOrbAngle += delta;
-  const orb = document.getElementById('mineDialOrb');
-  if (orb) orb.style.transform = `rotate(${mineDialOrbAngle.toFixed(2)}deg)`;
-
-  document.querySelectorAll('#mineDialSegments .mine-dial-seg-fill').forEach(el => {
-    el.classList.toggle('is-active', Number(el.getAttribute('data-i')) === safeIdx);
-  });
-  document.querySelectorAll('#mineDialDaysLayer .mine-dial-day-btn').forEach((b, i) => b.classList.toggle('active', i === safeIdx));
-
-  updateMineDialCenter(item, changed && !options.silent);
-  animateMineNumber(document.getElementById('mineDialMinsVal'), item.mins, options.fromZero ? 900 : 420, !!options.fromZero);
 }
 
 function playMineDialIntro() {
   const pane = document.getElementById('paneSettings');
-  if (!pane || !mineDialDaysCache.length) return;
-  const arcLen = (2 * Math.PI * MINE_DIAL_R * MINE_DIAL_SPAN) / 360;
-  document.querySelectorAll('#mineDialSegments .mine-dial-seg-fill').forEach(el => {
-    el.style.transition = 'none';
-    el.style.strokeDashoffset = arcLen.toFixed(2);
-  });
-  const orb = document.getElementById('mineDialOrb');
-  if (orb) {
-    orb.style.transition = 'none';
-    orb.style.transform = `rotate(${(mineDialOrbAngle - 70).toFixed(2)}deg)`;
-  }
-  pane.classList.remove('mine-dial-intro');
+  if (!pane) return;
+  if (window._mineVinylIntroRaf1) cancelAnimationFrame(window._mineVinylIntroRaf1);
+  if (window._mineVinylIntroRaf2) cancelAnimationFrame(window._mineVinylIntroRaf2);
+  pane.classList.add('mine-vinyl-tucked');
   void pane.offsetWidth;
-  pane.classList.add('mine-dial-intro');
-  requestAnimationFrame(() => {
-    applyMineDialFills(true);
-    if (orb) {
-      orb.style.transition = '';
-      orb.style.transform = `rotate(${mineDialOrbAngle.toFixed(2)}deg)`;
-    }
-    const item = mineDialDaysCache[mineDialActiveIdx];
-    animateMineNumber(document.getElementById('mineDialMinsVal'), item ? item.mins : 0, 900, true);
-    const weekTotalEl = document.getElementById('mineWeekTotalVal');
-    const weekAvgEl = document.getElementById('mineWeekAvgVal');
-    if (weekTotalEl) animateMineNumber(weekTotalEl, weekTotalEl.dataset.target, 900, true);
-    if (weekAvgEl) animateMineNumber(weekAvgEl, weekAvgEl.dataset.target, 900, true);
+  window._mineVinylIntroRaf1 = requestAnimationFrame(() => {
+    window._mineVinylIntroRaf1 = null;
+    window._mineVinylIntroRaf2 = requestAnimationFrame(() => {
+      window._mineVinylIntroRaf2 = null;
+      pane.classList.remove('mine-vinyl-tucked');
+    });
   });
-  clearTimeout(pane._mineIntroTimer);
-  pane._mineIntroTimer = setTimeout(() => pane.classList.remove('mine-dial-intro'), 1400);
-}
-
-function playMineDialFocusedSong() {
-  const item = mineDialDaysCache[mineDialActiveIdx];
-  if (item && item.topSong) {
-    const hist = getMinePlayHistoryList();
-    window._mineHistorySongs = hist;
-    const hIdx = hist.findIndex(s => s && ((s.id && s.id === item.topSong.id) || (s.title === item.topSong.title && s.artist === item.topSong.artist)));
-    if (hIdx !== -1 && typeof playMineSongFromList === 'function') {
-      playMineSongFromList('history', hIdx);
-      return;
-    }
-  }
-  openMineRecentSheet();
 }
 
 function renderMineSpaceContent() {
@@ -25929,41 +26457,41 @@ function renderMineSpaceContent() {
     minePane.classList.toggle('is-playing', !!(typeof isPlaying !== 'undefined' && isPlaying));
   }
 
-  const { days, weekTotalMins, peakIdx } = getMineSevenDayDialData();
-  const prevSignature = mineDialDaysCache.map(d => d.dateKey + ':' + d.mins).join('|');
-  mineDialDaysCache = days;
-  const nextSignature = days.map(d => d.dateKey + ':' + d.mins).join('|');
-  const needRebuild = !document.querySelector('#mineDialSegments .mine-dial-seg-fill') || prevSignature.split('|')[0] !== nextSignature.split('|')[0];
-  if (needRebuild) buildMineDialSegments();
-  bindMineDialSwipe();
-  applyMineDialFills(false);
-  selectMineDialDay(mineDialActiveIdx, { silent: true });
+  const nextTracks = getMineVinylShelfTracks();
+  const prevSig = mineVinylTracksCache.map(t => t.id + ':' + t.title + ':' + t.cover).join('|');
+  const nextSig = nextTracks.map(t => t.id + ':' + t.title + ':' + t.cover).join('|');
+  mineVinylTracksCache = nextTracks;
+  if (mineVinylActiveIdx >= mineVinylTracksCache.length) mineVinylActiveIdx = 0;
 
-  const weekTotalEl = document.getElementById('mineWeekTotalVal');
-  const weekAvgEl = document.getElementById('mineWeekAvgVal');
-  const peakEl = document.getElementById('mineWeekPeakVal');
-  const avg = Math.round(weekTotalMins / 7);
-  if (weekTotalEl) { weekTotalEl.dataset.target = String(weekTotalMins); weekTotalEl.textContent = String(weekTotalMins); }
-  if (weekAvgEl) { weekAvgEl.dataset.target = String(avg); weekAvgEl.textContent = String(avg); }
-  if (peakEl) peakEl.textContent = peakIdx === -1 ? '暂无' : days[peakIdx].peakLabel;
-
-  const timerItem = document.getElementById('mineQuickTimer');
-  const timerLbl = document.getElementById('mineSleepTimerSub');
-  let timerOn = false;
-  let timerText = '定时关闭';
-  if (typeof currentSleepTimerType !== 'undefined') {
-    if (currentSleepTimerType === 'track') {
-      timerOn = true;
-      timerText = '播完停止';
-    } else if (currentSleepTimerType === 'time' && typeof sleepTimerTargetTime === 'number' && sleepTimerTargetTime > Date.now()) {
-      timerOn = true;
-      timerText = typeof formatSleepCountdownMMSS === 'function'
-        ? formatSleepCountdownMMSS(sleepTimerTargetTime - Date.now())
-        : `${Math.ceil((sleepTimerTargetTime - Date.now()) / 60000)}分钟`;
-    }
+  if (!document.querySelector('#mineVinylStage .mine-vinyl-item') || prevSig !== nextSig) {
+    buildMineVinylShelfDom();
   }
-  if (timerItem) timerItem.classList.toggle('is-on', timerOn);
-  if (timerLbl) timerLbl.textContent = timerText;
+  bindMineVinylSwipe();
+  updateMineVinylPositions(true);
+
+  // 最近播放摘要
+  const hist = getMinePlayHistoryList();
+  const recentSummaryEl = document.getElementById('mineRecentSummaryText');
+  if (recentSummaryEl) {
+    recentSummaryEl.textContent = hist.length > 0 ? `${hist.length}首` : '暂无记录';
+  }
+
+  // 定时关闭实时状态
+  const timerLbl = document.getElementById('mineSleepTimerSub');
+  if (timerLbl) {
+    let timerText = '未开启';
+    if (typeof currentSleepTimerType !== 'undefined') {
+      if (currentSleepTimerType === 'track') {
+        timerText = '播完当前歌曲';
+      } else if (currentSleepTimerType === 'time' && typeof sleepTimerTargetTime === 'number' && sleepTimerTargetTime > Date.now()) {
+        const remainText = typeof formatSleepCountdownMMSS === 'function'
+          ? formatSleepCountdownMMSS(sleepTimerTargetTime - Date.now())
+          : `${Math.ceil((sleepTimerTargetTime - Date.now()) / 60000)}分钟`;
+        timerText = `剩余${remainText}`;
+      }
+    }
+    timerLbl.textContent = timerText;
+  }
 
   const recentModal = document.getElementById('mineRecentSheetModal');
   if (recentModal && recentModal.classList.contains('active')) {
@@ -26051,24 +26579,225 @@ function openMineAllSongsPlaylist() {
   }
 }
 
-function openMineProfileEditModal() {
-  const modal = document.getElementById('mineProfileEditModal');
-  if (!modal) return;
+function getProfileGenderSvg(gender) {
+  if (gender === 'male') {
+    return '<svg class="gender-male" viewBox="0 0 24 24" fill="none"><g class="gender-stroke-bg"><circle cx="10" cy="14" r="5"/><line x1="13.8" y1="10.2" x2="20" y2="4"/><polyline points="15 4 20 4 20 9"/></g><g class="gender-stroke-fg"><circle cx="10" cy="14" r="5"/><line x1="13.8" y1="10.2" x2="20" y2="4"/><polyline points="15 4 20 4 20 9"/></g></svg>';
+  }
+  return '<svg class="gender-female" viewBox="0 0 24 24" fill="none"><g class="gender-stroke-bg"><circle cx="12" cy="9" r="5"/><line x1="12" y1="14" x2="12" y2="21"/><line x1="9" y1="18" x2="15" y2="18"/></g><g class="gender-stroke-fg"><circle cx="12" cy="9" r="5"/><line x1="12" y1="14" x2="12" y2="21"/><line x1="9" y1="18" x2="15" y2="18"/></g></svg>';
+}
+
+function hydrateMineProfileSubpage() {
   const profile = getLocalUserProfile();
-  const nameInput = document.getElementById('mineEditNameInput');
-  const bioInput = document.getElementById('mineEditBioInput');
-  const avatarInput = document.getElementById('mineEditAvatarInput');
-  if (nameInput) nameInput.value = profile.nickname || '';
-  if (bioInput) bioInput.value = profile.bio || '';
-  if (avatarInput) avatarInput.value = profile.avatarUrl || '';
-  modal.classList.add('active');
+  const avatarEl = document.getElementById('profileUserAvatarDisplay');
+  const genderBadge = document.getElementById('profileGenderBadge');
+  const genderIcon = document.getElementById('profileGenderIcon');
+  const nameInput = document.getElementById('profileFieldNickname');
+  const bioInput = document.getElementById('profileFieldBio');
+
+  const hasImg = !!(profile.avatarUrl && /^(https?:|data:image\/)/i.test(profile.avatarUrl));
+  if (avatarEl) {
+    if (hasImg) {
+      avatarEl.innerHTML = `<img src="${escapeHtml(profile.avatarUrl)}" alt="">`;
+      const imgNode = avatarEl.querySelector('img');
+      if (imgNode) {
+        imgNode.onerror = () => {
+          avatarEl.innerHTML = getCleanListenerAvatarSvg(50);
+        };
+      }
+    } else {
+      avatarEl.innerHTML = getCleanListenerAvatarSvg(50);
+    }
+  }
+  if (genderBadge && genderIcon) {
+    const g = profile.gender === 'male' ? 'male' : 'female';
+    genderBadge.classList.toggle('gender-male', g === 'male');
+    genderBadge.classList.toggle('gender-female', g !== 'male');
+    genderIcon.innerHTML = getProfileGenderSvg(g);
+  }
+  if (nameInput) nameInput.value = profile.nickname || DEFAULT_LINGXI_PROFILE.nickname;
+  if (bioInput) bioInput.value = profile.bio || DEFAULT_LINGXI_PROFILE.bio;
+  updateMineProfileBtnStates();
+}
+
+function updateMineProfileBtnStates() {
+  const profile = getLocalUserProfile();
+  const nameInput = document.getElementById('profileFieldNickname');
+  const bioInput = document.getElementById('profileFieldBio');
+  const nameBtn = document.getElementById('btnSaveProfileName');
+  const bioBtn = document.getElementById('btnSaveProfileBio');
+  if (nameInput && nameBtn) {
+    const val = nameInput.value.trim();
+    nameBtn.classList.toggle('modified', !!(val && val !== profile.nickname));
+  }
+  if (bioInput && bioBtn) {
+    const val = bioInput.value.trim();
+    bioBtn.classList.toggle('modified', val !== (profile.bio || ''));
+  }
+}
+
+function openMineProfileSubpage() {
+  const page = document.getElementById('viewProfileSubpage');
+  if (!page) return;
+  hydrateMineProfileSubpage();
+  page.classList.add('active');
+}
+
+function closeMineProfileSubpage() {
+  const page = document.getElementById('viewProfileSubpage');
+  if (!page) return;
+  if (document.activeElement && page.contains(document.activeElement)) {
+    try { document.activeElement.blur(); } catch (e) {}
+  }
+  page.classList.remove('active');
+}
+
+function toggleMineProfileGender() {
+  const profile = getLocalUserProfile();
+  const nextGender = profile.gender === 'male' ? 'female' : 'male';
+  saveLocalUserProfile(Object.assign({}, profile, { gender: nextGender }));
+  hydrateMineProfileSubpage();
+  toast(nextGender === 'male' ? '性别已切换为男' : '性别已切换为女');
+}
+
+function saveMineProfileName() {
+  const nameInput = document.getElementById('profileFieldNickname');
+  const nickname = nameInput ? nameInput.value.trim() : '';
+  if (!nickname) {
+    toast('昵称不能为空');
+    return;
+  }
+  const profile = getLocalUserProfile();
+  if (nickname === profile.nickname) return;
+  saveLocalUserProfile(Object.assign({}, profile, { nickname }));
+  renderMinePage();
+  hydrateMineProfileSubpage();
+  toast('昵称已更新');
+}
+
+function saveMineProfileBio() {
+  const bioInput = document.getElementById('profileFieldBio');
+  const bio = (bioInput && bioInput.value.trim()) || DEFAULT_LINGXI_PROFILE.bio;
+  const profile = getLocalUserProfile();
+  if (bio === profile.bio) return;
+  saveLocalUserProfile(Object.assign({}, profile, { bio }));
+  renderMinePage();
+  hydrateMineProfileSubpage();
+  toast('个性签名已保存');
+}
+
+function triggerMineProfileReset() {
+  const doReset = () => {
+    saveLocalUserProfile(Object.assign({}, DEFAULT_LINGXI_PROFILE));
+    renderMinePage();
+    hydrateMineProfileSubpage();
+    toast('个人资料已恢复默认');
+  };
+  if (typeof showUniversalConfirm === 'function') {
+    showUniversalConfirm('重置个人资料', '将恢复默认猫猫头像、默认昵称与个性签名，不会清除你的歌单与听歌记录。', doReset, '恢复默认');
+  } else {
+    doReset();
+  }
+}
+
+function openMineAvatarPreviewModal() {
+  const overlay = document.getElementById('mineAvatarPreviewModal');
+  const display = document.getElementById('mineAvatarPreviewDisplay');
+  if (!overlay || !display) return;
+  const profile = getLocalUserProfile();
+  const hasImg = !!(profile.avatarUrl && /^(https?:|data:image\/)/i.test(profile.avatarUrl));
+  if (hasImg) {
+    display.innerHTML = `<img src="${escapeHtml(profile.avatarUrl)}" alt="">`;
+  } else {
+    display.innerHTML = getCleanListenerAvatarSvg(140);
+  }
+  overlay.classList.add('active');
+}
+
+function closeMineAvatarPreviewModal(e) {
+  const overlay = document.getElementById('mineAvatarPreviewModal');
+  if (!overlay) return;
+  if (e && e.target !== overlay && !e.target.closest('.user-avatar-preview-nav-btn') && !e.target.closest('.user-avatar-preview-stage')) return;
+  overlay.classList.remove('active');
+}
+
+function openMineAvatarActionSheet() {
+  const overlay = document.getElementById('mineAvatarActionSheet');
+  if (!overlay) return;
+  const profile = getLocalUserProfile();
+  const resetItem = document.getElementById('mineAvatarResetItem');
+  if (resetItem) {
+    resetItem.style.display = profile.avatarUrl ? 'flex' : 'none';
+  }
+  overlay.classList.add('active');
+}
+
+function closeMineAvatarActionSheet(e) {
+  const overlay = document.getElementById('mineAvatarActionSheet');
+  if (!overlay) return;
+  if (e && e.target !== overlay && !e.target.closest('.add-sheet-close-btn')) return;
+  overlay.classList.remove('active');
+}
+
+function triggerMineAvatarCamera() {
+  closeMineAvatarActionSheet();
+  const input = document.getElementById('mineAvatarCameraInput');
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
+function triggerMineAvatarFileUpload() {
+  closeMineAvatarActionSheet();
+  const input = document.getElementById('mineAvatarFileInput');
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
+async function handleMineAvatarFileChange(event) {
+  const file = event && event.target && event.target.files && event.target.files[0];
+  if (!file) return;
+  try {
+    const compressed = typeof compressImageFile === 'function'
+      ? await compressImageFile(file, 400, 400, 0.86)
+      : null;
+    if (!compressed) {
+      toast('图片读取失败，请换一张图片');
+      return;
+    }
+    const profile = getLocalUserProfile();
+    saveLocalUserProfile(Object.assign({}, profile, { avatarUrl: compressed }));
+    renderMinePage();
+    hydrateMineProfileSubpage();
+    toast('头像已更新');
+  } catch (e) {
+    toast('头像处理失败');
+  }
+}
+
+function resetMineAvatarToDefault() {
+  closeMineAvatarActionSheet();
+  const profile = getLocalUserProfile();
+  saveLocalUserProfile(Object.assign({}, profile, { avatarUrl: '' }));
+  renderMinePage();
+  hydrateMineProfileSubpage();
+  toast('已恢复默认头像');
+}
+
+function openMineProfileEditModal() {
+  openMineProfileSubpage();
 }
 
 function closeMineProfileEditModal(e) {
   const modal = document.getElementById('mineProfileEditModal');
-  if (!modal) return;
-  if (e && e.target !== modal && !e.target.closest('.modern-pill-cancel')) return;
-  modal.classList.remove('active');
+  if (modal) {
+    if (!e || e.target === modal || e.target.closest('.modern-pill-cancel')) {
+      modal.classList.remove('active');
+    }
+  }
+  closeMineProfileSubpage();
 }
 
 function saveMineProfileEdit() {
@@ -30597,6 +31326,9 @@ function handleSystemBack() {
     closeCommentPreviewDrawer();
     return;
   }
+  const mineAvatarSheetM = document.getElementById('mineAvatarActionSheet');
+  const mineAvatarPrevM = document.getElementById('mineAvatarPreviewModal');
+  const mineProfileSubP = document.getElementById('viewProfileSubpage');
   const mineProfileM = document.getElementById('mineProfileEditModal');
   const neteaseLoginM = document.getElementById('neteaseLoginModal');
   const createPlaylistM = document.getElementById('createPlaylistModalOverlay');
@@ -30639,7 +31371,9 @@ function handleSystemBack() {
     return;
   }
 
-  if (mineProfileM && mineProfileM.classList.contains('active')) closeMineProfileEditModal();
+  if (mineAvatarSheetM && mineAvatarSheetM.classList.contains('active')) closeMineAvatarActionSheet();
+  else if (mineAvatarPrevM && mineAvatarPrevM.classList.contains('active')) closeMineAvatarPreviewModal();
+  else if (mineProfileM && mineProfileM.classList.contains('active')) closeMineProfileEditModal();
   else if (neteaseLoginM && neteaseLoginM.classList.contains('active')) closeNeteaseLoginModal();
   else if (createPlaylistM && createPlaylistM.classList.contains('active')) closeCreatePlaylistModal();
   else if (guideM && guideM.classList.contains('active')) closeBeginnerGuideModal();
@@ -30662,6 +31396,7 @@ function handleSystemBack() {
   else if (fullP && fullP.classList.contains('active')) handleHeaderBackClick();
   else if (prefP && prefP.classList.contains('active')) closePreferencesSubpage();
   else if (themeP && themeP.classList.contains('active')) closeThemeSettingsSubpage();
+  else if (mineProfileSubP && mineProfileSubP.classList.contains('active')) closeMineProfileSubpage();
   else if (settingsHubP && settingsHubP.classList.contains('active')) closeSettingsHubSubpage();
   else if (searchP && searchP.classList.contains('active')) closeSearchView();
   else if (editP && editP.classList.contains('active')) closeEditPlaylistPage();
@@ -30870,6 +31605,11 @@ function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
     dismissedAny = true;
     closeSettingsHubSubpage();
   }
+  const profileSubView = document.getElementById('viewProfileSubpage');
+  if (profileSubView && profileSubView.classList.contains('active')) {
+    dismissedAny = true;
+    if (typeof closeMineProfileSubpage === 'function') closeMineProfileSubpage();
+  }
   return dismissedAny;
 }
 
@@ -30937,9 +31677,10 @@ function getActiveHeaderLeftTitleContext() {
     return { scroller, text: titleEl ? titleEl.textContent.trim() : '全部歌曲', isMine: false };
   }
   if (paneSettings && paneSettings.classList.contains('active')) {
+    const scroller = paneSettings.querySelector('.mine-space-body') || paneSettings;
     const nameEl = document.getElementById('mineProfileName');
     const nameText = nameEl && nameEl.textContent.trim() ? nameEl.textContent.trim() : '我的';
-    return { scroller: paneSettings, text: nameText, isMine: true };
+    return { scroller, text: nameText, isMine: true };
   }
   const paneDiscover = document.getElementById('paneDiscover');
   const titleEl = paneDiscover ? paneDiscover.querySelector('.discover-page-title') : null;
@@ -31013,7 +31754,7 @@ function bindMainPaneScrollHeaders() {
     document.getElementById('paneDiscover'),
     document.querySelector('#panePlaylistSquare .square-grid-scroll'),
     document.querySelector('#paneLibrary .song-list-panel'),
-    document.getElementById('paneSettings')
+    document.querySelector('#paneSettings .mine-space-body') || document.getElementById('paneSettings')
   ];
   targets.forEach(el => {
     if (!el) return;
@@ -31082,9 +31823,6 @@ function switchBottomTab(tab, targetHomeTab) {
     : (tab === 'mine' ? 'settings' : 'discover');
   const tabChanged = normalizedTab !== _lastMainTabKey;
   _lastMainTabKey = normalizedTab;
-  if (normalizedTab === 'settings' && tabChanged && typeof playMineDialIntro === 'function') {
-    setTimeout(playMineDialIntro, 40);
-  }
 
   const exitDir = (normalizedTab === 'settings') ? 'to-left' : 'to-right';
   /* 歌单页顶栏右侧只保留筛选按钮 */
@@ -31153,14 +31891,15 @@ function switchBottomTab(tab, targetHomeTab) {
     if (homeTabSlider) homeTabSlider.style.display = 'none';
     if (panePlaylistSquare) panePlaylistSquare.classList.remove('active');
     if (paneLibrary) paneLibrary.classList.remove('active');
-    if (paneSettings) paneSettings.classList.add('active');
+    if (paneSettings && tabChanged) {
+      paneSettings.classList.add('mine-vinyl-tucked');
+    }
 
     if (homeNavTitles) homeNavTitles.style.display = 'none';
     if (squareNavTitles) squareNavTitles.style.display = 'none';
     if (libraryAlbumPills) libraryAlbumPills.style.display = 'none';
     if (headerActions) headerActions.style.display = 'flex';
 
-    syncBottomNavActiveState(tabChanged);
     triggerSettingsGearSpin();
     updateCacheStorageDisplay();
     updateDynamicAppVersion();
@@ -31168,6 +31907,11 @@ function switchBottomTab(tab, targetHomeTab) {
     if (typeof updateAudioFocusUI === 'function') updateAudioFocusUI();
     if (typeof updateVideoAutoPauseUI === 'function') updateVideoAutoPauseUI();
     if (typeof renderMinePage === 'function') renderMinePage();
+    if (paneSettings) {
+      paneSettings.classList.add('active');
+    }
+    syncBottomNavActiveState(tabChanged);
+    if (tabChanged && typeof playMineDialIntro === 'function') playMineDialIntro();
     if (typeof updateUI === 'function') updateUI();
   } else {
     // 首页（纯粹单页发现视图，无多余心选与顶部 tab）
@@ -31837,6 +32581,7 @@ window.addEventListener('load', () => {
       const themeP = document.getElementById('viewThemeSettings');
       const prefP = document.getElementById('viewPreferencesSettings');
       const settingsHubP = document.getElementById('viewSettingsHub');
+      const profileSubP = document.getElementById('viewProfileSubpage');
       const detailP = document.getElementById('viewPlaylistDetail');
       const editP = document.getElementById('viewEditPlaylist');
       if (
@@ -31848,6 +32593,7 @@ window.addEventListener('load', () => {
         (themeP && themeP.classList.contains('active')) ||
         (prefP && prefP.classList.contains('active')) ||
         (settingsHubP && settingsHubP.classList.contains('active')) ||
+        (profileSubP && profileSubP.classList.contains('active')) ||
         (detailP && detailP.classList.contains('active')) ||
         (editP && editP.classList.contains('active'))
       ) {

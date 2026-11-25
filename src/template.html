@@ -264,7 +264,7 @@
 
         <div class="mine-space-body">
           <!-- 1. 开放式个人资料：直接通透铺在宣纸底色上，严禁放进任何卡片容器 -->
-          <div class="mine-airy-profile" onclick="openMineProfileEditModal()">
+          <div class="mine-airy-profile" onclick="openMineProfileSubpage()">
             <div class="mine-avatar-shell">
               <div class="mine-avatar-breath-ring" aria-hidden="true"></div>
               <div class="mine-avatar-wrap" id="mineAvatarWrap" title="点击修改头像与资料">
@@ -286,75 +286,45 @@
             </button>
           </div>
 
-          <!-- 2. 七日听歌年轮：七段分格落墨环，今日居正上方，内圈墨点随选中日期弹性环行 -->
-          <section class="mine-dial-section">
-            <div class="mine-dial-wrap" id="mineDialWrap">
-              <div class="mine-dial-ripple r1" aria-hidden="true"></div>
-              <div class="mine-dial-ripple r2" aria-hidden="true"></div>
-              <svg class="mine-dial-svg" viewBox="0 0 280 280" aria-hidden="true">
-                <circle class="mine-dial-outer-frame" cx="140" cy="140" r="109"/>
-                <g class="mine-dial-ticks" id="mineDialTicks"></g>
-                <g id="mineDialSegments"></g>
-                <circle class="mine-dial-orbit" cx="140" cy="140" r="82"/>
-                <g class="mine-dial-orb" id="mineDialOrb">
-                  <line x1="140" y1="53" x2="140" y2="63" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                  <circle cx="140" cy="58" r="2.6" fill="currentColor"/>
-                </g>
-              </svg>
-              <div class="mine-dial-days-layer" id="mineDialDaysLayer"></div>
-              <div class="mine-dial-center" id="mineDialCenter" onclick="playMineDialFocusedSong()">
-                <span class="mine-dial-day-label" id="mineDialDayLabel">今日聆听</span>
-                <div class="mine-dial-mins-row">
-                  <span class="mine-dial-mins" id="mineDialMinsVal">0</span>
-                  <span class="mine-dial-unit">分钟</span>
-                </div>
-                <span class="mine-dial-top-song is-empty" id="mineDialTopSong">暂无听歌记录</span>
-              </div>
-            </div>
+          <!-- 2. 实体黑胶唱片架（可左右拖拽与点选，焦点封套抽出黑胶旋转，零白卡零阴影） -->
+          <section class="mine-vinyl-section">
+            <div class="mine-vinyl-label" id="mineVinylShelfLabel">常听唱片</div>
+            <div class="mine-vinyl-stage" id="mineVinylStage"></div>
 
-            <div class="mine-week-stats">
-              <div class="mine-week-stat">
-                <span class="mine-week-val"><span id="mineWeekTotalVal">0</span><em>分钟</em></span>
-                <span class="mine-week-lbl">本周聆听</span>
-              </div>
-              <div class="mine-week-stat">
-                <span class="mine-week-val"><span id="mineWeekAvgVal">0</span><em>分钟</em></span>
-                <span class="mine-week-lbl">日均聆听</span>
-              </div>
-              <div class="mine-week-stat">
-                <span class="mine-week-val" id="mineWeekPeakVal">暂无</span>
-                <span class="mine-week-lbl">听得最久</span>
+            <div class="mine-vinyl-meta-roll" onclick="playMineVinylFocusedTrack()">
+              <div class="mine-vinyl-meta-inner" id="mineVinylMetaInner">
+                <div class="mine-vinyl-song" id="mineVinylSongName">灵犀音乐</div>
+                <div class="mine-vinyl-sub" id="mineVinylSongSub">点击唱片开始聆听</div>
               </div>
             </div>
+            <div class="mine-vinyl-dots" id="mineVinylDots"></div>
           </section>
 
-          <!-- 3. 四个等宽圆形入口（中性浅墨底，零描边零阴影） -->
-          <div class="mine-quick-grid">
-            <button type="button" class="mine-quick-item" onclick="openMineRecentSheet()">
-              <span class="mine-quick-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>
-              </span>
-              <span class="mine-quick-label">最近播放</span>
-            </button>
-            <button type="button" class="mine-quick-item" onclick="handleAudioRecognizeClick()">
-              <span class="mine-quick-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-              </span>
-              <span class="mine-quick-label">听歌识曲</span>
-            </button>
-            <button type="button" class="mine-quick-item" id="mineQuickTimer" onclick="openSleepTimerModal()">
-              <span class="mine-quick-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><polyline points="12 7 12 12 15.5 14"/></svg>
-                <span class="mine-quick-dot" aria-hidden="true"></span>
-              </span>
-              <span class="mine-quick-label" id="mineSleepTimerSub">定时关闭</span>
-            </button>
-            <button type="button" class="mine-quick-item" onclick="openSettingsHubSubpage()">
-              <span class="mine-quick-icon">
-                <svg class="nav-settings-svg" id="navSettingsSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-              </span>
-              <span class="mine-quick-label">设置</span>
-            </button>
+          <!-- 3. 原方案一直铺宣纸极简动作带（零白卡、零阴影、极细墨线横向分割） -->
+          <div class="mine-open-list">
+            <div class="mine-open-row ripple-btn" onclick="handleAudioRecognizeClick()">
+              <div class="mine-open-row-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span>听歌识曲</span>
+              </div>
+              <span class="mine-open-row-right">随手识别</span>
+            </div>
+
+            <div class="mine-open-row ripple-btn" onclick="openSleepTimerModal()">
+              <div class="mine-open-row-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                <span>定时关闭</span>
+              </div>
+              <span class="mine-open-row-right" id="mineSleepTimerSub">未开启</span>
+            </div>
+
+            <div class="mine-open-row ripple-btn" onclick="openSettingsHubSubpage()">
+              <div class="mine-open-row-left">
+                <svg class="nav-settings-svg" id="navSettingsSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>应用设置</span>
+              </div>
+              <span class="mine-open-row-right">外观与偏好</span>
+            </div>
           </div>
         </div>
 
@@ -749,6 +719,7 @@
   <!-- 4.5 独立编辑歌单页（移植自歌单.html） -->
 
   <input type="file" id="coverImageFileInput" accept="image/*" style="display:none;" onchange="handleCoverImageUpload(event)">
+  <input type="file" id="coverCameraFileInput" accept="image/*" capture="environment" style="display:none;" onchange="handleCoverImageUpload(event)">
 
   <input type="file" id="playlistJsonFileInput" accept=".json,application/json" style="display:none;" onchange="handlePlaylistJsonImport(event)">
 
@@ -798,6 +769,133 @@
 
 
 
+
+  <!-- 4.4 个人资料子页（1:1 复刻 hhznx 个人资料规范，适配灵犀音乐本地资料与头像管理） -->
+  <div class="view-theme-subpage" id="viewProfileSubpage">
+    <header class="nav-header">
+      <button class="nav-btn fine-back ripple-btn" onclick="closeMineProfileSubpage()" title="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="12" x2="5" y2="12"/>
+          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
+        </svg>
+      </button>
+      <div class="nav-title">个人资料</div>
+      <div style="width:48px;"></div>
+    </header>
+
+    <div class="profile-subpage-scroll">
+      <div class="profile-avatar-hero">
+        <div class="profile-avatar-wrapper">
+          <div class="profile-avatar-circle" id="profileUserAvatarDisplay" onclick="openMineAvatarPreviewModal()" title="查看头像"></div>
+          <button type="button" class="profile-gender-badge gender-female" id="profileGenderBadge" onclick="event.stopPropagation(); toggleMineProfileGender()" title="点击切换性别">
+            <span id="profileGenderIcon"></span>
+          </button>
+        </div>
+        <button type="button" class="profile-avatar-edit-btn ripple-btn" onclick="openMineAvatarActionSheet()">修改头像</button>
+      </div>
+
+      <div class="claude-field-group">
+        <label class="claude-field-title" for="profileFieldNickname">你的昵称</label>
+        <input type="text" class="claude-input-card" id="profileFieldNickname" placeholder="输入你的昵称" maxlength="24" autocomplete="off" oninput="updateMineProfileBtnStates()">
+      </div>
+
+      <button type="button" class="claude-action-btn-adaptive ripple-btn" id="btnSaveProfileName" onclick="saveMineProfileName(this)">更新昵称</button>
+
+      <div class="claude-field-group profile-bio-group">
+        <label class="claude-field-title" for="profileFieldBio">个性签名</label>
+        <p class="claude-field-helper">展示在「我的」主页头像下方，记录此刻听歌心境。</p>
+        <textarea class="claude-textarea-card" id="profileFieldBio" placeholder="净享纯音" maxlength="60" oninput="updateMineProfileBtnStates()"></textarea>
+      </div>
+
+      <button type="button" class="claude-action-btn-adaptive ripple-btn" id="btnSaveProfileBio" onclick="saveMineProfileBio(this)">保存个性签名</button>
+
+      <span class="sub-group-header">资料重置</span>
+      <div class="claude-delete-row ripple-btn" onclick="triggerMineProfileReset()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        <span>重置个人资料（恢复默认头像与昵称）</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 头像全屏欣赏大图弹窗（1:1 复刻 hhznx user-avatar-preview-overlay） -->
+  <div class="user-avatar-preview-overlay" id="mineAvatarPreviewModal" onclick="closeMineAvatarPreviewModal(event)">
+    <div class="user-avatar-preview-container" onclick="event.stopPropagation()">
+      <div class="user-avatar-preview-header">
+        <button type="button" class="user-avatar-preview-nav-btn ripple-btn" onclick="closeMineAvatarPreviewModal()" title="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="12" x2="5" y2="12"/>
+            <polyline points="11.5 18.5 5 12 11.5 5.5"/>
+          </svg>
+        </button>
+        <button type="button" class="user-avatar-preview-nav-btn user-avatar-preview-more-btn ripple-btn" onclick="closeMineAvatarPreviewModal(); openMineAvatarActionSheet();" title="更多">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="5" cy="12" r="1.5"/>
+            <circle cx="12" cy="12" r="1.5"/>
+            <circle cx="19" cy="12" r="1.5"/>
+          </svg>
+        </button>
+      </div>
+      <div class="user-avatar-preview-stage" onclick="closeMineAvatarPreviewModal(event)">
+        <div class="user-avatar-preview-card" onclick="event.stopPropagation()">
+          <div class="user-avatar-preview-display" id="mineAvatarPreviewDisplay"></div>
+          <button type="button" class="user-avatar-preview-badge-btn ripple-btn" onclick="closeMineAvatarPreviewModal(); openMineAvatarActionSheet();" title="修改头像">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
+              <path d="m15 5 4 4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 修改头像底部动作抽屉（1:1 复用全站 .add-sheet-overlay 规范，零顶栏错位） -->
+  <div class="add-sheet-overlay" id="mineAvatarActionSheet" onclick="closeMineAvatarActionSheet(event)">
+    <div class="add-sheet-card song-action-sheet-card" onclick="event.stopPropagation()">
+      <div class="add-sheet-header">
+        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeMineAvatarActionSheet()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <span class="add-sheet-title">修改头像</span>
+        <div class="add-sheet-header-spacer"></div>
+      </div>
+      <div class="add-clean-list">
+        <div class="add-clean-row ripple-btn" onclick="triggerMineAvatarCamera()">
+          <div class="add-clean-icon">
+            <svg viewBox="-2.2 -2.2 28.4 28.4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="stroke-width: 1.78 !important;">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </div>
+          <span class="add-clean-label">拍照</span>
+        </div>
+        <div class="add-clean-row ripple-btn" onclick="triggerMineAvatarFileUpload()">
+          <div class="add-clean-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="3" ry="3"/>
+              <circle cx="15.5" cy="8.5" r="1.5"/>
+              <path d="M3 16l5-5c.928-.893 2.072-.893 3 0l5 5"/>
+              <path d="M14 14l1-1c.928-.893 2.072-.893 3 0l3 3"/>
+            </svg>
+          </div>
+          <span class="add-clean-label">从相册选择</span>
+        </div>
+        <div class="add-clean-row ripple-btn" id="mineAvatarResetItem" onclick="resetMineAvatarToDefault()">
+          <div class="add-clean-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M8.5 14.5s1.2 2 3.5 2 3.5-2 3.5-2"/>
+              <line x1="9" y1="8.5" x2="9" y2="10.8"/>
+              <line x1="15" y1="8.5" x2="15" y2="10.8"/>
+            </svg>
+          </div>
+          <span class="add-clean-label">恢复默认头像</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="mineAvatarCameraInput" accept="image/*" capture="user" style="display:none;" onchange="handleMineAvatarFileChange(event)">
+  <input type="file" id="mineAvatarFileInput" accept="image/*" style="display:none;" onchange="handleMineAvatarFileChange(event)">
 
   <!-- 4.5 设置中心子页（承接原侧边栏全部工具与设置，100% 复用全站原生分组卡片规范） -->
   <div class="view-theme-subpage" id="viewSettingsHub">
@@ -2032,6 +2130,16 @@
       </div>
 
       <div class="add-clean-list">
+        <div class="add-clean-row ripple-btn" onclick="closePlaylistCoverSheet(); triggerCoverCameraCapture();">
+          <div class="add-clean-icon">
+            <svg viewBox="-2.2 -2.2 28.4 28.4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="stroke-width: 1.78 !important;">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </div>
+          <span class="add-clean-label">拍照</span>
+        </div>
+
         <div class="add-clean-row ripple-btn" onclick="closePlaylistCoverSheet(); triggerCoverImageUpload();">
           <div class="add-clean-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">

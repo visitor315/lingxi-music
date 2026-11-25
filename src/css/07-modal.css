@@ -524,8 +524,12 @@ body.night .choose-sheet-confirm-btn {
   max-height: 76vh !important;
   padding: 0 0 calc(28px + var(--safe-bottom, 16px)) !important;
 }
-/* 歌单封面底部抽屉：选项较少，预留充足底部留白保持舒展比例 */
-#playlistCoverSheetModal .song-action-sheet-card {
+/* 歌单封面与修改头像底部抽屉：选项精炼，预留充足底部留白保持舒展比例 */
+#mineAvatarActionSheet {
+  z-index: 10050 !important;
+}
+#playlistCoverSheetModal .song-action-sheet-card,
+#mineAvatarActionSheet .song-action-sheet-card {
   height: auto !important;
   min-height: clamp(280px, 38vh, 360px) !important;
   max-height: 76vh !important;
@@ -533,6 +537,7 @@ body.night .choose-sheet-confirm-btn {
 }
 #songMenuOverlay .add-sheet-header,
 #playlistCoverSheetModal .add-sheet-header,
+#mineAvatarActionSheet .add-sheet-header,
 #mineRecentSheetModal .add-sheet-header {
   padding: 16px 20px 6px !important;
 }
@@ -549,11 +554,13 @@ body.night .choose-sheet-confirm-btn {
   padding-bottom: 14px !important;
 }
 #songMenuOverlay .add-clean-list,
-#playlistCoverSheetModal .add-clean-list {
+#playlistCoverSheetModal .add-clean-list,
+#mineAvatarActionSheet .add-clean-list {
   padding-bottom: 14px !important;
 }
 #songMenuOverlay .add-clean-row,
-#playlistCoverSheetModal .add-clean-row {
+#playlistCoverSheetModal .add-clean-row,
+#mineAvatarActionSheet .add-clean-row {
   padding: 12px 24px !important;
 }
 
@@ -597,12 +604,13 @@ body.night .sleep-timer-header-val.active {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.28s;
 }
 .sheet-modal-overlay.active {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
 }
 .sheet-modal-card {
   width: 100%;
