@@ -1720,11 +1720,15 @@ function openFontModal() {
 function closeFontModal(e) {
   if (!e || e.target === e.currentTarget) {
     const el = document.getElementById('font-modal-overlay');
-    if (el) el.classList.remove('active');
+    if (el) {
+      el.classList.remove('active');
+      el.querySelectorAll('.m3-ripple-ink').forEach(r => r.remove());
+    }
   }
 }
 
 function selectAppFont(fontKey, rowEl) {
+  closeFontModal();
   document.querySelectorAll('#font-modal-overlay .color-option-row').forEach(r => r.classList.remove('selected'));
   if (rowEl) rowEl.classList.add('selected');
 
@@ -1735,11 +1739,7 @@ function selectAppFont(fontKey, rowEl) {
   syncAppearanceVisualPickers();
   updateAppFontScale(currentAppFontScale, false);
 
-  setTimeout(() => {
-    const overlay = document.getElementById('font-modal-overlay');
-    if (overlay) overlay.classList.remove('active');
-  }, 120);
-  toast('已切换字体为 ' + (fontKey === 'system' ? '系统自带' : '霞鹜文楷'));
+  toast('已切换字体为' + (fontKey === 'system' ? '系统自带' : '霞鹜文楷'));
 }
 
 function syncAppearanceVisualPickers() {
@@ -1794,11 +1794,15 @@ function openColorModal() {
 function closeColorModal(e) {
   if (!e || e.target === e.currentTarget) {
     const el = document.getElementById('color-modal-overlay');
-    if (el) el.classList.remove('active');
+    if (el) {
+      el.classList.remove('active');
+      el.querySelectorAll('.m3-ripple-ink').forEach(r => r.remove());
+    }
   }
 }
 
 function selectTheme(mode, rowEl) {
+  closeColorModal();
   document.querySelectorAll('#color-modal-overlay .color-option-row').forEach(r => r.classList.remove('selected'));
   if (rowEl) rowEl.classList.add('selected');
 
@@ -1812,11 +1816,7 @@ function selectTheme(mode, rowEl) {
   const disp = document.getElementById('main-theme-display');
   if (disp) disp.textContent = textMap[mode] || '跟随系统';
 
-  setTimeout(() => {
-    const overlay = document.getElementById('color-modal-overlay');
-    if (overlay) overlay.classList.remove('active');
-  }, 120);
-  toast('显示模式已切换为 ' + (textMap[mode] || mode));
+  toast('显示模式已切换为' + (textMap[mode] || mode));
 }
 
 function openThemeColorModal() {
@@ -1844,11 +1844,15 @@ function openThemeColorModal() {
 function closeThemeColorModal(e) {
   if (!e || e.target === e.currentTarget) {
     const el = document.getElementById('theme-color-modal-overlay');
-    if (el) el.classList.remove('active');
+    if (el) {
+      el.classList.remove('active');
+      el.querySelectorAll('.m3-ripple-ink').forEach(r => r.remove());
+    }
   }
 }
 
 function selectThemeColor(colorId, colorHex, nameText, rowEl, notify = true) {
+  closeThemeColorModal();
   document.querySelectorAll('#theme-color-modal-overlay .color-option-row').forEach(r => {
     r.classList.remove('selected');
     const tag = r.querySelector('.theme-cur-tag');
@@ -1873,10 +1877,6 @@ function selectThemeColor(colorId, colorHex, nameText, rowEl, notify = true) {
 
   updateSettingsSummary();
 
-  setTimeout(() => {
-    const overlay = document.getElementById('theme-color-modal-overlay');
-    if (overlay) overlay.classList.remove('active');
-  }, 120);
   if (notify) toast('已选用「' + nameText + '」配色');
 }
 

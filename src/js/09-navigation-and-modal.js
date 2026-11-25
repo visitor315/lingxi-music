@@ -1380,17 +1380,17 @@ function openSourceSwitchModal() {
 function closeSourceSwitchModal(e) {
   if (!e || e.target === e.currentTarget) {
     const el = document.getElementById('sourceSwitchModal');
-    if (el) el.classList.remove('active');
+    if (el) {
+      el.classList.remove('active');
+      el.querySelectorAll('.m3-ripple-ink').forEach(r => r.remove());
+    }
   }
 }
 
 function selectManualSource(sourceKey, rowEl) {
+  closeSourceSwitchModal();
   document.querySelectorAll('#sourceSwitchModal .color-option-row').forEach(r => r.classList.remove('selected'));
   if (rowEl) rowEl.classList.add('selected');
-  setTimeout(() => {
-    const el = document.getElementById('sourceSwitchModal');
-    if (el) el.classList.remove('active');
-  }, 150);
   manualSwitchSongSource(sourceKey);
 }
 

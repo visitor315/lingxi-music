@@ -47,7 +47,10 @@ function openSleepTimerModal() {
 function closeSleepTimerModal(e) {
   if (!e || e.target === e.currentTarget || (e.target && e.target.classList && (e.target.classList.contains('sheet-modal-overlay') || e.target.classList.contains('voice-central-modal-overlay') || e.target.classList.contains('modern-dialog-backdrop') || e.target.classList.contains('modern-pill-cancel')))) {
     const modal = document.getElementById('sleepTimerModal');
-    if (modal) modal.classList.remove('active');
+    if (modal) {
+      modal.classList.remove('active');
+      modal.querySelectorAll('.m3-ripple-ink').forEach(r => r.remove());
+    }
   }
 }
 
@@ -103,9 +106,9 @@ function updateSleepTimerOptionSelection() {
 }
 
 function selectSleepTimer(type, mins) {
+  closeSleepTimerModal();
   if (type === 'off') {
     cancelSleepTimer(true);
-    setTimeout(closeSleepTimerModal, 120);
     return;
   }
   if (type === 'track') {
@@ -115,12 +118,10 @@ function selectSleepTimer(type, mins) {
     sleepTimerTotalMinutes = 0;
     updateSleepTimerUI();
     toast('将在播完当前歌曲后停止播放');
-    setTimeout(closeSleepTimerModal, 120);
     return;
   }
   if (type === 'time' && mins > 0) {
     startSleepTimerWithMinutes(mins);
-    setTimeout(closeSleepTimerModal, 120);
   }
 }
 

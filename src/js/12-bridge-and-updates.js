@@ -352,11 +352,15 @@ function openQualityModal() {
 function closeQualityModal(e) {
   if (!e || e.target === e.currentTarget) {
     const el = document.getElementById('audioQualityModal');
-    if (el) el.classList.remove('active');
+    if (el) {
+      el.classList.remove('active');
+      el.querySelectorAll('.m3-ripple-ink').forEach(r => r.remove());
+    }
   }
 }
 
 function selectQuality(q, rowEl) {
+  closeQualityModal();
   document.querySelectorAll('#audioQualityModal .color-option-row').forEach(r => r.classList.remove('selected'));
   if (rowEl) {
     rowEl.classList.add('selected');
@@ -367,11 +371,7 @@ function selectQuality(q, rowEl) {
   currentAudioQuality = q;
   localStorage.setItem('yyrc_audio_quality', q);
   updateQualityDescText();
-  toast(q === '320' ? '已切换至极高音质 (320 kbps)' : '已切换至标准音质 (128 kbps)');
-  setTimeout(() => {
-    const el = document.getElementById('audioQualityModal');
-    if (el) el.classList.remove('active');
-  }, 120);
+  toast(q === '320' ? '已切换至极高音质 (320kbps)' : '已切换至标准音质 (128kbps)');
 }
 
 function updateQualityDescText() {
