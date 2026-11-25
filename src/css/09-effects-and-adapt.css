@@ -195,8 +195,7 @@ body.in-pip-mode .view-player-full {
 
 /* ================= 全屏各子页面消除顶部/底部留白与全面屏完美适配 ================= */
 .view-search-full,
-.view-player-full,
-.view-playlist-detail {
+.view-player-full {
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
@@ -206,8 +205,7 @@ body.in-pip-mode .view-player-full {
   height: 100% !important;
 }
 
-.full-player-header,
-.playlist-header-nav {
+.full-player-header {
   height: auto !important;
   min-height: 52px !important;
   padding-top: calc(var(--safe-top, 38px) + 8px) !important;

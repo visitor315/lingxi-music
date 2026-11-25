@@ -945,9 +945,14 @@ function syncPlaylistHeroCollectBtn() {
   if (!btn) return;
   if (typeof cancelHeartLikeAnim === 'function') cancelHeartLikeAnim(btn);
   const alb = VINYL_ALBUMS[activeRadioIndex];
-  const isOnline = !!(alb && alb.isOnlineNetease);
+  const isSystemDefault = !alb || alb.id === 'alb_fav' || alb.id === 'alb_local' || alb.id === 'alb_all';
+  if (isSystemDefault) {
+    btn.style.display = 'none';
+    return;
+  }
+  const isOnline = !!alb.isOnlineNetease;
   btn.style.display = 'inline-flex';
-  const collected = isOnline ? (alb.isCollected === true) : !!(alb && alb.isSelfCollected);
+  const collected = isOnline ? (alb.isCollected === true) : !!alb.isSelfCollected;
   btn.classList.toggle('is-collected', collected);
   btn.title = collected ? '取消收藏歌单' : '收藏歌单';
   const svg = btn.querySelector('svg');
@@ -1171,12 +1176,24 @@ function openPlaylistDetail(idx) {
   }
 
   renderPlaylistDetailSongsOnly();
+  const sheetCard = document.getElementById('playlistDetailSheetCard');
+  if (sheetCard) {
+    sheetCard.classList.remove('is-dragging');
+    sheetCard.style.transform = '';
+  }
+  const detailScroller = document.getElementById('playlistPageScroll');
+  if (detailScroller) detailScroller.scrollTop = 0;
   document.getElementById('viewPlaylistDetail').classList.add('active');
   document.body.classList.add('on-playlist-detail');
 }
 function closePlaylistDetail() {
   exitMultiSelectMode();
   closePlaylistMenu();
+  const sheetCard = document.getElementById('playlistDetailSheetCard');
+  if (sheetCard) {
+    sheetCard.classList.remove('is-dragging');
+    sheetCard.style.transform = '';
+  }
   document.getElementById('viewPlaylistDetail').classList.remove('active');
   document.body.classList.remove('on-playlist-detail');
   /* 退出歌单详情后把当前索引交还给乐库 tab，杜绝歌单标题与 tab 高亮被歌单索引带偏 */
@@ -1184,6 +1201,83 @@ function closePlaylistDetail() {
   if (typeof renderLibraryAlbumPills === 'function') renderLibraryAlbumPills();
   if (typeof renderSongList === 'function') renderSongList();
 }
+
+/* 歌单详情底抽弹窗原生下滑收起手势（顶部拖拽条、标题栏或列表回顶时顺滑跟手收起） */
+(function initPlaylistDetailSheetDrag() {
+  function bindDrag() {
+    const overlay = document.getElementById('viewPlaylistDetail');
+    const card = document.getElementById('playlistDetailSheetCard');
+    const scroller = document.getElementById('playlistPageScroll');
+    if (!overlay || !card) return;
+
+    let startY = 0;
+    let startX = 0;
+    let startTime = 0;
+    let dragDy = 0;
+    let tracking = false;
+    let dragging = false;
+
+    card.addEventListener('touchstart', function (e) {
+      if (!overlay.classList.contains('active') || !e.touches || e.touches.length !== 1) return;
+      const inHeader = !!(e.target && (e.target.closest('.playlist-sheet-drag-pill') || e.target.closest('.playlist-header-nav')));
+      const atTop = !scroller || scroller.scrollTop <= 1;
+      if (!inHeader && !atTop) {
+        tracking = false;
+        return;
+      }
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+      startTime = Date.now();
+      dragDy = 0;
+      tracking = true;
+      dragging = false;
+    }, { passive: true });
+
+    card.addEventListener('touchmove', function (e) {
+      if (!tracking || !e.touches || e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - startY;
+      const dx = Math.abs(e.touches[0].clientX - startX);
+      if (!dragging) {
+        if (dy < 6 || (dx > dy && dy < 18)) {
+          if (dy < -4) tracking = false;
+          return;
+        }
+        dragging = true;
+        card.classList.add('is-dragging');
+      }
+      if (dy > 0) {
+        dragDy = dy;
+        card.style.transform = 'translate3d(0, ' + dy + 'px, 0)';
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+
+    const finishDrag = function () {
+      if (!tracking) return;
+      tracking = false;
+      if (!dragging) return;
+      dragging = false;
+      card.classList.remove('is-dragging');
+      const elapsed = Math.max(1, Date.now() - startTime);
+      const velocity = dragDy / elapsed;
+      if (dragDy > 110 || (dragDy > 48 && velocity > 0.55)) {
+        closePlaylistDetail();
+      } else {
+        card.style.transform = '';
+      }
+      dragDy = 0;
+    };
+
+    card.addEventListener('touchend', finishDrag, { passive: true });
+    card.addEventListener('touchcancel', finishDrag, { passive: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindDrag);
+  } else {
+    bindDrag();
+  }
+})();
 
 function playSongFromAlbum(sIdx) {
   currentPlayingAlbumIndex = activeRadioIndex;
