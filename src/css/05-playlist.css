@@ -964,12 +964,12 @@ body.night .view-theme-subpage {
 #viewApiSourcesSubpage,
 #viewApiSourcesSubpage .nav-header,
 #viewApiSourcesSubpage .api-cards-scroll {
-  background: #F2F1EC !important;
+  background: #F5F5F2 !important;
 }
 body.night #viewApiSourcesSubpage,
 body.night #viewApiSourcesSubpage .nav-header,
 body.night #viewApiSourcesSubpage .api-cards-scroll {
-  background: #141413 !important;
+  background: var(--settings-bg, #141413) !important;
 }
 .api-header-add-btn {
   justify-self: end;
@@ -1000,7 +1000,7 @@ body.night #viewApiSourcesSubpage .api-cards-scroll {
   gap: 14px;
   padding: 16px 18px;
   border-radius: 12px;
-  background: #FCFBF8;
+  background: #FEFEFC;
   border: none !important;
   box-shadow: none !important;
   cursor: pointer;
@@ -1010,7 +1010,7 @@ body.night #viewApiSourcesSubpage .api-cards-scroll {
   -webkit-tap-highlight-color: transparent;
 }
 body.night .api-source-card {
-  background: #1C1C1A;
+  background: var(--card-bg, #1C1C1A);
 }
 .api-card-texts {
   flex: 1;
