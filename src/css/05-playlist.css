@@ -956,8 +956,129 @@ body.night .view-theme-subpage {
   background: var(--settings-bg, #141413) !important;
 }
 #viewThemeSettings,
-#viewPreferencesSettings {
+#viewPreferencesSettings,
+#viewDataStorageSubpage,
+#viewApiSourcesSubpage {
   z-index: 610;
+}
+#viewApiSourcesSubpage,
+#viewApiSourcesSubpage .nav-header,
+#viewApiSourcesSubpage .api-cards-scroll {
+  background: #F2F1EC !important;
+}
+body.night #viewApiSourcesSubpage,
+body.night #viewApiSourcesSubpage .nav-header,
+body.night #viewApiSourcesSubpage .api-cards-scroll {
+  background: #141413 !important;
+}
+.api-header-add-btn {
+  justify-self: end;
+  margin: auto 4px auto auto !important;
+}
+.api-header-add-btn:active {
+  transform: none !important;
+}
+.api-header-add-btn svg {
+  width: 22px !important;
+  height: 22px !important;
+  stroke-width: 1.55 !important;
+  display: block;
+}
+.api-cards-scroll {
+  padding: 10px 16px max(36px, calc(24px + var(--safe-bottom, 0px))) !important;
+  gap: 12px !important;
+}
+.api-source-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.api-source-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #FCFBF8;
+  border: none !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body.night .api-source-card {
+  background: #1C1C1A;
+}
+.api-card-texts {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.api-source-card-title {
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--ink-black);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.night .api-source-card-title {
+  color: #FAF9F5;
+}
+.api-source-card-sub {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ink-gray);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+body.night .api-source-card-sub {
+  color: #97958D;
+}
+.api-card-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.api-source-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none !important;
+  background: transparent !important;
+  color: var(--ink-gray);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.api-source-icon-btn:active {
+  transform: none !important;
+}
+.api-source-icon-btn svg {
+  width: 16.5px;
+  height: 16.5px;
+  display: block;
+}
+.api-source-icon-btn.is-delete {
+  color: var(--heart-red, #BA3B36);
+}
+body.night .api-source-icon-btn {
+  color: #9A9890;
+}
+body.night .api-source-icon-btn.is-delete {
+  color: #D45852;
 }
 
 .view-theme-subpage .nav-header {

@@ -410,6 +410,9 @@ function bindHomeSideDrawerSwipeClose() {
 function openSettingsHubSubpage() {
   const el = document.getElementById('viewSettingsHub');
   if (el) el.classList.add('active');
+  if (typeof updateSettingsSummary === 'function') updateSettingsSummary();
+  if (typeof updateApiDescText === 'function') updateApiDescText();
+  if (typeof updateCacheStorageDisplay === 'function') updateCacheStorageDisplay();
 }
 
 function closeSettingsHubSubpage() {
@@ -446,7 +449,7 @@ function closeHomeSideDrawerSilent() {
 
 function handleSystemBack() {
   const sideDrawer = document.getElementById('homeSideDrawer');
-  const activeSettingsSub = document.querySelector('#viewThemeSettings.active, #viewPreferencesSettings.active');
+  const activeSettingsSub = document.querySelector('#viewThemeSettings.active, #viewPreferencesSettings.active, #viewDataStorageSubpage.active, #viewApiSourcesSubpage.active');
   if (sideDrawer && sideDrawer.classList.contains('open') && !activeSettingsSub) {
     closeHomeSideDrawer();
     return;
@@ -482,6 +485,7 @@ function handleSystemBack() {
   const sourceM = document.getElementById('sourceSwitchModal');
   const coverM = document.getElementById('coverPreviewModal');
   const uniConfirm = document.getElementById('universalConfirmModal');
+  const apiSourceFormM = document.getElementById('apiSourceFormModal');
   const configM = document.getElementById('apiConfigModal');
   const customApiM = document.getElementById('customApiModal');
   const updateModal = document.getElementById('appUpdateModal');
@@ -495,6 +499,8 @@ function handleSystemBack() {
   const fullP = document.getElementById('viewPlayerFull');
   const themeP = document.getElementById('viewThemeSettings');
   const prefP = document.getElementById('viewPreferencesSettings');
+  const dataStorageP = document.getElementById('viewDataStorageSubpage');
+  const apiSourcesP = document.getElementById('viewApiSourcesSubpage');
   const settingsHubP = document.getElementById('viewSettingsHub');
   const searchP = document.getElementById('viewSearchFull');
   const editP = document.getElementById('viewEditPlaylist');
@@ -526,6 +532,7 @@ function handleSystemBack() {
   else if (sourceM && sourceM.classList.contains('active')) closeSourceSwitchModal();
   else if (coverM && coverM.classList.contains('active')) closeCoverPreview();
   else if (uniConfirm && uniConfirm.classList.contains('active')) closeUniversalConfirm();
+  else if (apiSourceFormM && apiSourceFormM.classList.contains('active')) closeApiSourceFormModal();
   else if (customApiM && customApiM.classList.contains('active')) closeCustomApiModal();
   else if (configM && configM.classList.contains('active')) closeApiConfigModal();
   else if (updateModal && updateModal.classList.contains('active')) closeAppUpdateModalDirect();
@@ -539,6 +546,8 @@ function handleSystemBack() {
   else if (playlistMenu && playlistMenu.classList.contains('active')) closePlaylistMenu();
   else if (drawer && drawer.classList.contains('open')) closePlaylistDrawer();
   else if (fullP && fullP.classList.contains('active')) handleHeaderBackClick();
+  else if (apiSourcesP && apiSourcesP.classList.contains('active')) closeApiSourcesSubpage();
+  else if (dataStorageP && dataStorageP.classList.contains('active')) closeDataStorageSubpage();
   else if (prefP && prefP.classList.contains('active')) closePreferencesSubpage();
   else if (themeP && themeP.classList.contains('active')) closeThemeSettingsSubpage();
   else if (mineProfileSubP && mineProfileSubP.classList.contains('active')) closeMineProfileSubpage();
@@ -572,6 +581,7 @@ function handleSystemHome() {
   const sourceM = document.getElementById('sourceSwitchModal');
   const coverM = document.getElementById('coverPreviewModal');
   const uniConfirm = document.getElementById('universalConfirmModal');
+  const apiSourceFormM = document.getElementById('apiSourceFormModal');
   const configM = document.getElementById('apiConfigModal');
   const customApiM = document.getElementById('customApiModal');
   const updateModal = document.getElementById('appUpdateModal');
@@ -744,6 +754,16 @@ function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
   if (prefView && prefView.classList.contains('active')) {
     dismissedAny = true;
     if (typeof closePreferencesSubpage === 'function') closePreferencesSubpage();
+  }
+  const dataStorageView = document.getElementById('viewDataStorageSubpage');
+  if (dataStorageView && dataStorageView.classList.contains('active')) {
+    dismissedAny = true;
+    if (typeof closeDataStorageSubpage === 'function') closeDataStorageSubpage();
+  }
+  const apiSourcesView = document.getElementById('viewApiSourcesSubpage');
+  if (apiSourcesView && apiSourcesView.classList.contains('active')) {
+    dismissedAny = true;
+    if (typeof closeApiSourcesSubpage === 'function') closeApiSourcesSubpage();
   }
   const settingsHubView = document.getElementById('viewSettingsHub');
   if (settingsHubView && settingsHubView.classList.contains('active')) {
@@ -1045,7 +1065,6 @@ function switchBottomTab(tab, targetHomeTab) {
     if (libraryAlbumPills) libraryAlbumPills.style.display = 'none';
     if (headerActions) headerActions.style.display = 'flex';
 
-    triggerSettingsGearSpin();
     updateCacheStorageDisplay();
     updateDynamicAppVersion();
     if (typeof updateSleepTimerUI === 'function') updateSleepTimerUI();
@@ -1172,17 +1191,7 @@ function triggerListenWaveTap() {
 }
 
 function triggerSettingsGearSpin() {
-  const settingsSvg = document.getElementById('navSettingsSvg');
-  if (!settingsSvg) return;
-  settingsSvg.classList.remove('anim-gear-spin');
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      settingsSvg.classList.add('anim-gear-spin');
-      settingsSvg.addEventListener('animationend', () => {
-        settingsSvg.classList.remove('anim-gear-spin');
-      }, { once: true });
-    });
-  });
+  // 设置齿轮保持绝对静止，不再触发旋转动效
 }
 
 /* ================== 封面提取与预览保存 ================== */

@@ -2985,158 +2985,610 @@ function openDiscoverSongMenu(e, idx) {
   document.getElementById('songMenuOverlay').classList.add('active');
 }
 
-/* 自定义音源弹窗与接口通道选择器管理 */
-const API_CHANNELS = {
-  injahow: {
-    title: 'Injahow 镜像 (高可用)',
-    desc: '推荐 - 实时鉴权 302 直链',
-    url: 'https://api.injahow.cn/meting/'
+/* 多音源管理引擎、连通测速与独立子页逻辑 */
+const API_SOURCES_STORAGE_KEY = 'lingxi_api_sources_v1';
+const API_PRIMARY_ID_KEY = 'lingxi_api_primary_source_id';
+const API_FAILOVER_KEY = 'lingxi_api_failover_enabled';
+
+const BUILTIN_API_SOURCES = [
+  {
+    id: 'gdstudio',
+    name: 'GDStudio聚合解析',
+    desc: '支持网易云、QQ与酷狗搜索及高音质直链',
+    url: 'https://music-api.gdstudio.xyz/api.php',
+    protocol: 'gdstudio',
+    builtin: true
   },
-  gdstudio: {
-    title: 'GDStudio 聚合',
-    desc: '备用 - 多音源聚合解析通道',
-    url: 'https://music-api.gdstudio.xyz/api.php'
-  },
-  custom: {
-    title: '自定义私有接口',
-    desc: '填入第三方或自建兼容 API',
-    url: ''
+  {
+    id: 'injahow',
+    name: 'Injahow镜像',
+    desc: 'Meting实时鉴权302播放直链',
+    url: 'https://api.injahow.cn/meting/',
+    protocol: 'meting',
+    builtin: true
   }
+];
+
+const API_CHANNELS = {
+  injahow: { title: 'Injahow镜像', desc: 'Meting实时鉴权302播放直链', url: 'https://api.injahow.cn/meting/' },
+  gdstudio: { title: 'GDStudio聚合解析', desc: '多平台聚合解析通道', url: 'https://music-api.gdstudio.xyz/api.php' },
+  custom: { title: '自定义音源', desc: '自建或第三方兼容接口', url: '' }
 };
 
-let selectedApiChannelKey = 'injahow';
+let apiSourceLatencyMap = {};
+let editingCustomApiSourceId = null;
+let isTestingApiSources = false;
 
-function openApiConfigModal() {
-  const overlay = document.getElementById('apiConfigModal');
-  if (!overlay) return;
+function detectApiSourceProtocol(url, explicitProto) {
+  if (explicitProto === 'gdstudio' || explicitProto === 'meting') return explicitProto;
+  const u = String(url || '').toLowerCase();
+  if (u.includes('api.php') || u.includes('gdstudio')) return 'gdstudio';
+  return 'meting';
+}
 
-  let currentKey = 'injahow';
-  if (!currentApiBase || currentApiBase.includes('injahow')) {
-    currentKey = 'injahow';
-  } else if (currentApiBase === DEFAULT_API_BASE || currentApiBase.includes('gdstudio')) {
-    currentKey = 'gdstudio';
-  } else {
-    currentKey = 'custom';
+function getCustomApiSources() {
+  try {
+    const raw = localStorage.getItem(API_SOURCES_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) {
+      return parsed.filter(s => s && s.id && s.url && typeof s.url === 'string');
+    }
+  } catch (e) {}
+  return [];
+}
+
+function saveCustomApiSources(list) {
+  try {
+    localStorage.setItem(API_SOURCES_STORAGE_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+  } catch (e) {}
+}
+
+function ensureMigratedCustomApiSource() {
+  const customList = getCustomApiSources();
+  const legacyUrl = String(localStorage.getItem('yyrc_api_base') || '').trim();
+  if (
+    legacyUrl &&
+    /^https?:\/\//i.test(legacyUrl) &&
+    !legacyUrl.includes('injahow') &&
+    !legacyUrl.includes('gdstudio') &&
+    !customList.some(s => s.url === legacyUrl)
+  ) {
+    const migrated = {
+      id: 'custom_' + Date.now().toString(36),
+      name: '私有音源',
+      url: legacyUrl,
+      protocol: 'auto',
+      builtin: false
+    };
+    customList.push(migrated);
+    saveCustomApiSources(customList);
+    if (!localStorage.getItem(API_PRIMARY_ID_KEY)) {
+      localStorage.setItem(API_PRIMARY_ID_KEY, migrated.id);
+    }
+  }
+}
+
+function getAllApiSources() {
+  ensureMigratedCustomApiSource();
+  const customs = getCustomApiSources().map(s => Object.assign({}, s, { builtin: false }));
+  return [...BUILTIN_API_SOURCES.map(s => Object.assign({}, s)), ...customs];
+}
+
+function getPrimaryApiSourceId() {
+  const all = getAllApiSources();
+  const storedId = localStorage.getItem(API_PRIMARY_ID_KEY);
+  if (storedId && all.some(s => s.id === storedId)) return storedId;
+  const base = String(currentApiBase || localStorage.getItem('yyrc_api_base') || '');
+  if (base.includes('injahow')) return 'injahow';
+  if (base.includes('gdstudio') || !base) return 'gdstudio';
+  const matched = all.find(s => s.url === base);
+  return matched ? matched.id : 'gdstudio';
+}
+
+function getPrimaryApiSource() {
+  const all = getAllApiSources();
+  const pid = getPrimaryApiSourceId();
+  return all.find(s => s.id === pid) || all[0];
+}
+
+function isApiFailoverEnabled() {
+  const val = localStorage.getItem(API_FAILOVER_KEY);
+  return val === null ? true : val === '1';
+}
+
+function toggleApiFailoverSetting() {
+  const next = !isApiFailoverEnabled();
+  localStorage.setItem(API_FAILOVER_KEY, next ? '1' : '0');
+  syncApiFailoverToggleUI();
+  toast(next ? '已开启主源失败自动切换备用源' : '已关闭多源自动切换');
+}
+
+function syncApiFailoverToggleUI() {
+  const sw = document.getElementById('apiFailoverToggle');
+  if (sw) sw.classList.toggle('active', isApiFailoverEnabled());
+}
+
+function getOrderedActiveApiSources() {
+  const all = getAllApiSources();
+  const pid = getPrimaryApiSourceId();
+  const primary = all.find(s => s.id === pid) || all[0];
+  if (!isApiFailoverEnabled()) return primary ? [primary] : [];
+  return [primary, ...all.filter(s => s.id !== primary.id)].filter(Boolean);
+}
+
+function buildApiSearchUrl(sourceObj, platform, keyword, count, page) {
+  if (!sourceObj || !sourceObj.url) return '';
+  const base = sourceObj.url.trim();
+  const sep = base.includes('?') ? '&' : '?';
+  const proto = detectApiSourceProtocol(base, sourceObj.protocol);
+  const kw = encodeURIComponent(keyword || '');
+  const srv = platform || 'netease';
+  if (proto === 'gdstudio') {
+    return `${base}${sep}types=search&count=${count || 30}&source=${srv}&pages=${page || 1}&name=${kw}`;
+  }
+  return `${base}${sep}server=${srv}&type=search&id=${kw}`;
+}
+
+async function resolveAudioUrlViaSources(songId, platform, quality, allowTrialFallback) {
+  if (!songId) return '';
+  const ordered = getOrderedActiveApiSources();
+  const srv = platform || 'netease';
+  const br = quality || (typeof currentAudioQuality !== 'undefined' ? currentAudioQuality : 320);
+
+  for (const src of ordered) {
+    const base = String(src.url || '').trim();
+    if (!base) continue;
+    const sep = base.includes('?') ? '&' : '?';
+    const proto = detectApiSourceProtocol(base, src.protocol);
+
+    if (proto === 'gdstudio') {
+      try {
+        const urlApi = `${base}${sep}types=url&id=${songId}&source=${srv}&br=${br}`;
+        const uRes = await universalFetch(urlApi, { timeout: 2800 });
+        if (uRes && uRes.ok) {
+          const uData = await uRes.json();
+          if (uData && uData.url && typeof uData.url === 'string' && uData.url.startsWith('http')) {
+            if (!allowTrialFallback || !uData.url.includes('musicrep-ts')) {
+              return uData.url;
+            }
+          }
+        }
+      } catch (e) {}
+    } else {
+      return `${base}${sep}server=${srv}&type=url&id=${songId}`;
+    }
   }
 
-  selectedApiChannelKey = currentKey;
+  return `https://api.injahow.cn/meting/?server=${srv}&type=url&id=${songId}`;
+}
 
-  ['injahow', 'gdstudio', 'custom'].forEach(k => {
-    const row = document.getElementById(`apiOpt_${k}`);
-    if (row) row.classList.toggle('selected', k === currentKey);
-  });
+function selectPrimaryApiSource(id) {
+  const all = getAllApiSources();
+  const target = all.find(s => s.id === id);
+  if (!target) return;
+  localStorage.setItem(API_PRIMARY_ID_KEY, target.id);
+  currentApiBase = target.url;
+  localStorage.setItem('yyrc_api_base', currentApiBase);
+  updateApiDescText();
+  const stack = document.getElementById('apiSourceCardsStack');
+  const cards = stack ? stack.querySelectorAll('.api-source-card[data-source-id]') : null;
+  if (cards && cards.length === all.length) {
+    cards.forEach(card => {
+      const active = card.getAttribute('data-source-id') === target.id;
+      card.classList.toggle('is-active', active);
+      const sw = card.querySelector('.blue-toggle-switch');
+      if (sw) sw.classList.toggle('active', active);
+    });
+  } else {
+    renderApiSourcesSubpage();
+  }
+}
 
-  overlay.classList.add('active');
+function getApiSourceCardVersion(sourceObj) {
+  if (!sourceObj) return 'v1.0';
+  if (sourceObj.version) return String(sourceObj.version);
+  if (sourceObj.id === 'gdstudio') return 'v2.0';
+  if (sourceObj.id === 'injahow') return 'v1.0';
+  return 'v1.0';
+}
+
+function renderApiSourcesSubpage() {
+  const stack = document.getElementById('apiSourceCardsStack');
+  const primaryId = getPrimaryApiSourceId();
+  const all = getAllApiSources();
+
+  if (stack) {
+    stack.innerHTML = all.map(s => {
+      const isSelected = s.id === primaryId;
+      const versionText = getApiSourceCardVersion(s);
+      const editBtnHtml = s.builtin ? '' : `
+        <button type="button" class="api-source-icon-btn ripple-btn" onclick="event.stopPropagation(); openApiSourceFormModal('${escapeHtml(s.id)}')" title="编辑音源" aria-label="编辑音源">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        </button>
+      `;
+      const deleteBtnHtml = s.builtin ? '' : `
+        <button type="button" class="api-source-icon-btn is-delete ripple-btn" onclick="event.stopPropagation(); confirmDeleteCustomApiSource('${escapeHtml(s.id)}')" title="删除音源" aria-label="删除音源">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      `;
+
+      return `
+        <div class="api-source-card ripple-btn ${isSelected ? 'is-active' : ''}" data-source-id="${escapeHtml(s.id)}" onclick="selectPrimaryApiSource('${escapeHtml(s.id)}')">
+          <div class="api-card-texts">
+            <span class="api-source-card-title">${escapeHtml(s.name)}</span>
+            <span class="api-source-card-sub">${escapeHtml(versionText)}</span>
+          </div>
+          <div class="api-card-right">
+            ${editBtnHtml}
+            ${deleteBtnHtml}
+            <div class="blue-toggle-switch ${isSelected ? 'active' : ''}" onclick="event.stopPropagation(); selectPrimaryApiSource('${escapeHtml(s.id)}')"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function deriveApiSourceNameFromUrl(url) {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./i, '');
+    const main = host.split('.')[0] || '自定义音源';
+    return main.charAt(0).toUpperCase() + main.slice(1) + '音源';
+  } catch (e) {
+    return '自定义音源';
+  }
+}
+
+function quickAddApiSourceFromInput() {
+  const input = document.getElementById('apiQuickUrlInput');
+  const url = input ? input.value.trim() : '';
+  if (!url) {
+    openApiSourceFormModal(null);
+    return;
+  }
+  if (!/^https?:\/\/.+/i.test(url)) {
+    toast('请输入以http或https开头的接口地址');
+    return;
+  }
+  const list = getCustomApiSources();
+  if (list.some(s => s.url === url)) {
+    toast('该音源地址已存在');
+    return;
+  }
+  const newItem = {
+    id: 'custom_' + Date.now().toString(36),
+    name: deriveApiSourceNameFromUrl(url),
+    url: url,
+    protocol: 'auto',
+    builtin: false
+  };
+  list.push(newItem);
+  saveCustomApiSources(list);
+  localStorage.setItem(API_PRIMARY_ID_KEY, newItem.id);
+  currentApiBase = url;
+  localStorage.setItem('yyrc_api_base', currentApiBase);
+  if (input) input.value = '';
+  renderApiSourcesSubpage();
+  updateApiDescText();
+  toast(`已添加并启用「${newItem.name}」`);
+}
+
+function triggerApiSourceJsonImport() {
+  const input = document.getElementById('apiSourceJsonFileInput');
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
+function handleApiSourceJsonImport(event) {
+  const file = event && event.target && event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || ''));
+      const rawItems = Array.isArray(parsed)
+        ? parsed
+        : (Array.isArray(parsed && parsed.sources) ? parsed.sources : [parsed]);
+      const list = getCustomApiSources();
+      let addedCount = 0;
+      let lastAdded = null;
+      rawItems.forEach((item, idx) => {
+        if (!item || typeof item.url !== 'string') return;
+        const url = item.url.trim();
+        if (!/^https?:\/\/.+/i.test(url) || list.some(s => s.url === url)) return;
+        const name = String(item.name || item.title || deriveApiSourceNameFromUrl(url)).trim().slice(0, 24);
+        const protocol = (item.protocol === 'gdstudio' || item.protocol === 'meting') ? item.protocol : 'auto';
+        const entry = {
+          id: 'custom_' + Date.now().toString(36) + '_' + idx,
+          name: name || '自定义音源',
+          url,
+          protocol,
+          builtin: false
+        };
+        list.push(entry);
+        lastAdded = entry;
+        addedCount += 1;
+      });
+      if (addedCount === 0) {
+        toast('未识别到可导入的新音源配置');
+        return;
+      }
+      saveCustomApiSources(list);
+      if (lastAdded) {
+        localStorage.setItem(API_PRIMARY_ID_KEY, lastAdded.id);
+        currentApiBase = lastAdded.url;
+        localStorage.setItem('yyrc_api_base', currentApiBase);
+      }
+      renderApiSourcesSubpage();
+      updateApiDescText();
+      toast(`已成功导入${addedCount}个音源`);
+    } catch (e) {
+      toast('JSON文件格式不正确');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function openApiSourcesSubpage() {
+  const el = document.getElementById('viewApiSourcesSubpage');
+  if (!el) return;
+  renderApiSourcesSubpage();
+  el.classList.add('active');
+}
+
+function closeApiSourcesSubpage() {
+  const el = document.getElementById('viewApiSourcesSubpage');
+  if (el) el.classList.remove('active');
+  updateApiDescText();
+}
+
+function openApiConfigModal() {
+  openApiSourcesSubpage();
 }
 
 function closeApiConfigModal(e) {
-  if (!e || e.target === e.currentTarget) {
-    const el = document.getElementById('apiConfigModal');
-    if (el) el.classList.remove('active');
+  const el = document.getElementById('apiConfigModal');
+  if (el) el.classList.remove('active');
+}
+
+/* 全站通用自定义下拉选择框控制器（1:1 对齐 hhznx，彻底替代原生 select） */
+function closeAllCustomSelects(exceptId) {
+  document.querySelectorAll('.custom-select-menu.open').forEach(menu => {
+    if (exceptId && menu.id === exceptId + 'Menu') return;
+    menu.classList.remove('open', 'open-upward');
+  });
+  document.querySelectorAll('.custom-select-card.active').forEach(card => {
+    if (exceptId && card.id === exceptId + 'Trigger') return;
+    card.classList.remove('active');
+  });
+}
+
+function syncCustomSelectUI(selectId, value) {
+  const input = document.getElementById(selectId);
+  const label = document.getElementById(selectId + 'Label');
+  const menu = document.getElementById(selectId + 'Menu');
+  const val = String(value || (input ? input.value : '') || '');
+  if (input) input.value = val;
+  if (menu) {
+    let matchedLabel = '';
+    menu.querySelectorAll('.custom-select-item').forEach(item => {
+      const isSelected = item.getAttribute('data-value') === val;
+      item.classList.toggle('selected', isSelected);
+      const check = item.querySelector('.custom-select-check');
+      if (check) check.style.display = isSelected ? 'block' : 'none';
+      if (isSelected) {
+        const textEl = item.querySelector('.custom-select-item-text');
+        if (textEl) matchedLabel = textEl.textContent.trim();
+      }
+    });
+    if (label && matchedLabel) label.textContent = matchedLabel;
   }
 }
 
-function selectApiChannelDirect(key, rowEl) {
-  if (key === 'custom') {
-    openCustomApiModal();
+function toggleCustomSelect(selectId, ev) {
+  if (ev) ev.stopPropagation();
+  const menu = document.getElementById(selectId + 'Menu');
+  const trigger = document.getElementById(selectId + 'Trigger');
+  if (!menu || !trigger) return;
+  const wasOpen = menu.classList.contains('open');
+  closeAllCustomSelects();
+  if (wasOpen) return;
+  if (document.activeElement && document.activeElement !== trigger && typeof document.activeElement.blur === 'function') {
+    try { document.activeElement.blur(); } catch (e) {}
+  }
+
+  // 若下方空间不足 165px 自动向上展开，防止在底部抽屉内被裁切
+  const rect = trigger.getBoundingClientRect();
+  const sheetCard = trigger.closest('.sheet-modal-card');
+  const limitBottom = sheetCard ? sheetCard.getBoundingClientRect().bottom - 72 : window.innerHeight - 20;
+  const spaceBelow = limitBottom - rect.bottom;
+  menu.classList.toggle('open-upward', spaceBelow < 165);
+  menu.classList.add('open');
+  trigger.classList.add('active');
+}
+
+function selectCustomSelectOption(selectId, val, displayLabel) {
+  syncCustomSelectUI(selectId, val);
+  const label = document.getElementById(selectId + 'Label');
+  if (label && displayLabel) label.textContent = displayLabel;
+  closeAllCustomSelects();
+  if (selectId === 'apiSourceProtoSelect') {
+    updateApiSourceFormBtnState();
+  } else if (selectId === 'editPlaylistVisibilitySelect' && typeof updateEditPlaylistBtnState === 'function') {
+    updateEditPlaylistBtnState();
+  }
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.custom-select-wrapper')) {
+    closeAllCustomSelects();
+  }
+});
+
+function openApiSourceFormModal(sourceId) {
+  const overlay = document.getElementById('apiSourceFormModal');
+  const titleEl = document.getElementById('apiSourceFormTitle');
+  const nameInput = document.getElementById('apiSourceNameInput');
+  const urlInput = document.getElementById('apiSourceUrlInput');
+  const protoSelect = document.getElementById('apiSourceProtoSelect');
+  if (!overlay) return;
+
+  closeAllCustomSelects();
+  editingCustomApiSourceId = sourceId || null;
+  const existing = sourceId ? getCustomApiSources().find(s => s.id === sourceId) : null;
+  if (titleEl) titleEl.textContent = existing ? '编辑自定义音源' : '添加自定义音源';
+  if (nameInput) nameInput.value = existing ? (existing.name || '') : '';
+  if (urlInput) urlInput.value = existing ? (existing.url || '') : '';
+  const protoVal = existing ? (existing.protocol || 'auto') : 'auto';
+  if (protoSelect) protoSelect.value = protoVal;
+  syncCustomSelectUI('apiSourceProtoSelect', protoVal);
+
+  updateApiSourceFormBtnState();
+  overlay.classList.add('active');
+  if (nameInput) {
+    try { nameInput.focus(); } catch (e) {}
+  }
+}
+
+function closeApiSourceFormModal(e) {
+  const overlay = document.getElementById('apiSourceFormModal');
+  if (!overlay) return;
+  if (e && e.target !== overlay && !e.target.closest('.sheet-close-x')) return;
+  closeAllCustomSelects();
+  if (document.activeElement && overlay.contains(document.activeElement)) {
+    try { document.activeElement.blur(); } catch (err) {}
+  }
+  overlay.classList.remove('active');
+}
+
+function updateApiSourceFormBtnState() {
+  const nameInput = document.getElementById('apiSourceNameInput');
+  const urlInput = document.getElementById('apiSourceUrlInput');
+  const btn = document.getElementById('apiSourceSubmitBtn');
+  if (!btn) return;
+  const nameVal = nameInput ? nameInput.value.trim() : '';
+  const urlVal = urlInput ? urlInput.value.trim() : '';
+  const valid = nameVal.length > 0 && /^https?:\/\/.+/i.test(urlVal);
+  btn.classList.toggle('modified', valid);
+}
+
+function saveApiSourceForm() {
+  const nameInput = document.getElementById('apiSourceNameInput');
+  const urlInput = document.getElementById('apiSourceUrlInput');
+  const protoSelect = document.getElementById('apiSourceProtoSelect');
+  const name = nameInput ? nameInput.value.trim() : '';
+  const url = urlInput ? urlInput.value.trim() : '';
+  const protocol = protoSelect ? protoSelect.value : 'auto';
+
+  if (!name) {
+    toast('请输入音源名称');
+    return;
+  }
+  if (!/^https?:\/\/.+/i.test(url)) {
+    toast('请输入以http或https开头的接口地址');
     return;
   }
 
-  selectedApiChannelKey = key;
-  ['injahow', 'gdstudio', 'custom'].forEach(k => {
-    const row = document.getElementById(`apiOpt_${k}`);
-    if (row) row.classList.toggle('selected', k === key);
-  });
-
-  if (key === 'injahow') {
-    currentApiBase = API_CHANNELS.injahow.url;
-    localStorage.setItem('yyrc_api_base', currentApiBase);
-    updateApiDescText();
-    setTimeout(() => {
-      const modal = document.getElementById('apiConfigModal');
-      if (modal) modal.classList.remove('active');
-    }, 120);
-    toast('已切换至 Injahow 镜像通道');
-  } else if (key === 'gdstudio') {
-    currentApiBase = API_CHANNELS.gdstudio.url;
-    localStorage.setItem('yyrc_api_base', currentApiBase);
-    updateApiDescText();
-    setTimeout(() => {
-      const modal = document.getElementById('apiConfigModal');
-      if (modal) modal.classList.remove('active');
-    }, 120);
-    toast('已切换至 GDStudio 聚合解析');
-  }
-}
-
-let customApiInitialVal = '';
-
-function onCustomApiInputChanged(inputEl) {
-  const btn = document.getElementById('btnConfirmCustomApi');
-  if (!btn) return;
-  const val = inputEl ? inputEl.value.trim() : '';
-  btn.classList.toggle('ready', val.length > 0 && val !== customApiInitialVal);
-}
-
-function openCustomApiModal() {
-  const modal = document.getElementById('customApiModal');
-  if (!modal) return;
-  const inputEl = document.getElementById('apiServerInput');
-  if (inputEl) {
-    if (currentApiBase && !currentApiBase.includes('injahow') && !currentApiBase.includes('gdstudio')) {
-      inputEl.value = currentApiBase;
-    } else {
-      inputEl.value = '';
+  const list = getCustomApiSources();
+  let savedId = editingCustomApiSourceId;
+  if (savedId) {
+    const idx = list.findIndex(s => s.id === savedId);
+    if (idx !== -1) {
+      list[idx] = Object.assign({}, list[idx], { name, url, protocol });
+      delete apiSourceLatencyMap[savedId];
     }
-    customApiInitialVal = inputEl.value.trim();
   } else {
-    customApiInitialVal = '';
+    savedId = 'custom_' + Date.now().toString(36);
+    list.push({ id: savedId, name, url, protocol, builtin: false });
   }
-  const btn = document.getElementById('btnConfirmCustomApi');
-  if (btn) btn.classList.remove('ready');
-  modal.classList.add('active');
-  if (inputEl) {
-    setTimeout(() => inputEl.focus(), 150);
+  saveCustomApiSources(list);
+
+  // 新添加或正在使用的源自动同步 currentApiBase
+  if (!editingCustomApiSourceId || getPrimaryApiSourceId() === savedId) {
+    localStorage.setItem(API_PRIMARY_ID_KEY, savedId);
+    currentApiBase = url;
+    localStorage.setItem('yyrc_api_base', currentApiBase);
   }
+  closeApiSourceFormModal();
+  renderApiSourcesSubpage();
+  updateApiDescText();
+  toast(editingCustomApiSourceId ? `已更新音源「${name}」` : `已添加并切换至「${name}」`);
+}
+
+function confirmDeleteCustomApiSource(sourceId) {
+  const list = getCustomApiSources();
+  const target = list.find(s => s.id === sourceId);
+  if (!target) return;
+  const doDelete = () => {
+    const next = getCustomApiSources().filter(s => s.id !== sourceId);
+    saveCustomApiSources(next);
+    delete apiSourceLatencyMap[sourceId];
+    if (getPrimaryApiSourceId() === sourceId) {
+      localStorage.setItem(API_PRIMARY_ID_KEY, 'gdstudio');
+      currentApiBase = BUILTIN_API_SOURCES[0].url;
+      localStorage.setItem('yyrc_api_base', currentApiBase);
+    }
+    renderApiSourcesSubpage();
+    updateApiDescText();
+    toast(`已删除音源「${target.name}」`);
+  };
+  if (typeof showUniversalConfirm === 'function') {
+    showUniversalConfirm('删除自定义音源', `确定要删除音源「${target.name}」吗？`, doDelete, '删除');
+  } else {
+    doDelete();
+  }
+}
+
+async function testAllApiSourcesLatency() {
+  if (isTestingApiSources) return;
+  isTestingApiSources = true;
+  const btn = document.getElementById('btnTestApiSources');
+  if (btn) btn.textContent = '检测中';
+
+  const all = getAllApiSources();
+  all.forEach(s => {
+    apiSourceLatencyMap[s.id] = { state: 'testing' };
+  });
+  renderApiSourcesSubpage();
+
+  await Promise.all(all.map(async (src) => {
+    const t0 = performance.now();
+    try {
+      const testUrl = buildApiSearchUrl(src, 'netease', '起风了', 1, 1);
+      const res = await universalFetch(testUrl, { timeout: 3500 });
+      const ms = Math.max(1, Math.round(performance.now() - t0));
+      if (res && res.ok) {
+        apiSourceLatencyMap[src.id] = { state: 'ok', ms };
+      } else {
+        apiSourceLatencyMap[src.id] = { state: 'fail' };
+      }
+    } catch (e) {
+      apiSourceLatencyMap[src.id] = { state: 'fail' };
+    }
+    renderApiSourcesSubpage();
+  }));
+
+  isTestingApiSources = false;
+  if (btn) btn.textContent = '检测连通性';
+  toast('音源连通性检测完成');
 }
 
 function closeCustomApiModal(e) {
-  if (!e || e.target === e.currentTarget || (e.target && e.target.closest && e.target.closest('.modern-pill-cancel'))) {
-    const modal = document.getElementById('customApiModal');
-    if (modal) modal.classList.remove('active');
-  }
-}
-
-function saveCustomApiUrl() {
-  const inputEl = document.getElementById('apiServerInput');
-  const val = inputEl ? inputEl.value.trim() : '';
-  if (!val || val === customApiInitialVal) {
-    return;
-  }
-  selectedApiChannelKey = 'custom';
-  currentApiBase = val;
-  localStorage.setItem('yyrc_api_base', currentApiBase);
-  updateApiDescText();
-
-  ['injahow', 'gdstudio', 'custom'].forEach(k => {
-    const row = document.getElementById(`apiOpt_${k}`);
-    if (row) row.classList.toggle('selected', k === 'custom');
-  });
-
-  toast('已应用自定义私有接口');
-  closeCustomApiModal();
+  const modal = document.getElementById('customApiModal');
+  if (modal) modal.classList.remove('active');
 }
 
 function updateApiDescText() {
+  const primary = getPrimaryApiSource();
   const descEl = document.getElementById('currentApiServerDesc');
-  if (descEl) {
-    if (!currentApiBase || currentApiBase.includes('injahow')) {
-      descEl.textContent = 'Injahow 镜像 (高可用)';
-    } else if (currentApiBase === DEFAULT_API_BASE || currentApiBase.includes('gdstudio')) {
-      descEl.textContent = 'GDStudio 聚合解析通道';
-    } else {
-      descEl.textContent = '私有接口 - ' + currentApiBase.replace(/^https?:\/\//, '').slice(0, 18) + '...';
-    }
+  if (descEl && primary) {
+    descEl.textContent = primary.name;
+  }
+  const hubSubEl = document.getElementById('settingsHubApiDesc');
+  if (hubSubEl && primary) {
+    hubSubEl.textContent = primary.name;
   }
 }
 

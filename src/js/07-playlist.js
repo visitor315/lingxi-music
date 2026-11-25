@@ -1348,6 +1348,17 @@ function closePreferencesSubpage() {
   updateSettingsSummary();
 }
 
+function openDataStorageSubpage() {
+  const el = document.getElementById('viewDataStorageSubpage');
+  if (el) el.classList.add('active');
+  if (typeof updateCacheStorageDisplay === 'function') updateCacheStorageDisplay();
+}
+
+function closeDataStorageSubpage() {
+  const el = document.getElementById('viewDataStorageSubpage');
+  if (el) el.classList.remove('active');
+}
+
 /* ================== 偏好设置核心功能（试听换全曲、自动展开播放页、歌词翻译、常亮、备份恢复） ================== */
 const PREF_KEY_TRIAL_FALLBACK = 'lingxi_pref_trial_fallback';
 const PREF_KEY_AUTO_OPEN_PLAYER = 'lingxi_pref_auto_open_player';
@@ -2205,6 +2216,7 @@ function openEditPlaylistPage() {
   if (titleEl) titleEl.value = initTitle;
   if (descEl) descEl.value = initDesc;
   if (visEl) visEl.value = initVis;
+  if (typeof syncCustomSelectUI === 'function') syncCustomSelectUI('editPlaylistVisibilitySelect', initVis);
   setEditPlaylistActiveField(titleEl);
   updateEditPlaylistBtnState();
 
@@ -3627,18 +3639,21 @@ function getMineFirstCoverUrl(songs) {
   return '';
 }
 
-const MINE_VINYL_PALETTES = [
-  { bg: 'linear-gradient(145deg, #8B5E4B, #4A3127)', disc: '#C6613F', aura: 'radial-gradient(circle at 30% 18%, rgba(217, 119, 87, 0.22), transparent 72%)', auraNight: 'radial-gradient(circle at 30% 18%, rgba(217, 119, 87, 0.28), transparent 72%)' },
-  { bg: 'linear-gradient(145deg, #7C5C4E, #3E2D26)', disc: '#B48870', aura: 'radial-gradient(circle at 34% 18%, rgba(198, 108, 76, 0.21), transparent 72%)', auraNight: 'radial-gradient(circle at 34% 18%, rgba(198, 108, 76, 0.28), transparent 72%)' },
-  { bg: 'linear-gradient(145deg, #916B55, #4B372C)', disc: '#D4A574', aura: 'radial-gradient(circle at 32% 18%, rgba(204, 134, 96, 0.21), transparent 72%)', auraNight: 'radial-gradient(circle at 32% 18%, rgba(204, 134, 96, 0.27), transparent 72%)' },
-  { bg: 'linear-gradient(145deg, #8A6558, #44312B)', disc: '#BA3B36', aura: 'radial-gradient(circle at 34% 18%, rgba(192, 116, 88, 0.20), transparent 72%)', auraNight: 'radial-gradient(circle at 34% 18%, rgba(192, 116, 88, 0.27), transparent 72%)' },
-  { bg: 'linear-gradient(145deg, #7E6254, #3D2F28)', disc: '#C6613F', aura: 'radial-gradient(circle at 30% 18%, rgba(210, 126, 94, 0.20), transparent 72%)', auraNight: 'radial-gradient(circle at 30% 18%, rgba(210, 126, 94, 0.26), transparent 72%)' },
-  { bg: 'linear-gradient(145deg, #866858, #43332B)', disc: '#B48870', aura: 'radial-gradient(circle at 32% 18%, rgba(196, 122, 92, 0.20), transparent 72%)', auraNight: 'radial-gradient(circle at 32% 18%, rgba(196, 122, 92, 0.26), transparent 72%)' }
+const MINE_JOURNAL_FALLBACK_COLORS = [
+  'linear-gradient(145deg, #8B5E4B, #4A3127)',
+  'linear-gradient(145deg, #4E6B56, #283A2D)',
+  'linear-gradient(145deg, #4A5D6E, #24303B)'
 ];
+const MINE_JOURNAL_PERIODS = [
+  { key: 'morning', label: '晨间', insight: '偏爱晨间聆听', x: 40 },
+  { key: 'afternoon', label: '午后', insight: '偏爱午后聆听', x: 120 },
+  { key: 'evening', label: '傍晚', insight: '偏爱傍晚聆听', x: 200 },
+  { key: 'night', label: '深夜', insight: '偏爱深夜聆听', x: 280 }
+];
+const MINE_JOURNAL_IDLE_WEIGHTS = { morning: 4, afternoon: 46, evening: 6, night: 88 };
 let mineVinylTracksCache = [];
-let mineVinylActiveIdx = 0;
-let mineVinylSwipeBound = false;
-let mineVinylMetaTimer = null;
+let mineJournalSelectedPeriod = null;
+let mineJournalLastPoints = [];
 
 function animateMineNumber(el, targetVal, duration, fromZero) {
   if (!el) return;
@@ -3661,7 +3676,7 @@ function getMineVinylShelfTracks() {
   const result = [];
   const seen = new Set();
   const pushTrack = (s, sourceTag) => {
-    if (!s || !(s.title || s.name) || result.length >= 6) return;
+    if (!s || !(s.title || s.name) || result.length >= 3) return;
     const titleStr = String(s.title || s.name || '未知曲目').trim();
     const artistStr = String(s.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' ').trim() || '未知歌手';
     const key = `${titleStr.toLowerCase()}__${artistStr.toLowerCase()}`;
@@ -3670,7 +3685,7 @@ function getMineVinylShelfTracks() {
     const coverRaw = s.cover || s.pic || '';
     const onlineId = s.onlineId || s.url_id || '';
     const rawObj = Object.assign({}, s, {
-      id: s.id || (onlineId ? `online_${onlineId}` : `vinyl_${result.length}`),
+      id: s.id || (onlineId ? `online_${onlineId}` : `recent_${result.length}`),
       title: titleStr,
       artist: artistStr,
       cover: coverRaw,
@@ -3706,193 +3721,157 @@ function getMineVinylShelfTracks() {
   return result;
 }
 
-function getMineOdometerMetrics() {
-  const hist = getMinePlayHistoryList();
+function getMineJournalMetrics() {
+  const dailyMap = typeof getMineDailyListenMap === 'function' ? getMineDailyListenMap() : {};
+  const periodMap = typeof getMinePeriodListenMap === 'function' ? getMinePeriodListenMap() : {};
+  const now = new Date();
+  let weekSec = 0;
+  for (let offset = 0; offset < 7; offset++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    const key = typeof getLocalDateKey === 'function' ? getLocalDateKey(d) : '';
+    weekSec += Math.max(0, Number(dailyMap[key]) || 0);
+  }
   const totalSec = typeof getMineListenSeconds === 'function' ? getMineListenSeconds() : 0;
-  const listenMins = Math.max(0, Math.floor(totalSec / 60));
+  const weekMins = weekSec > 0 ? Math.floor(weekSec / 60) : Math.floor(totalSec / 60);
+
+  let streakDays = 0;
+  for (let offset = 0; offset < 30; offset++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    const key = typeof getLocalDateKey === 'function' ? getLocalDateKey(d) : '';
+    if (Number(dailyMap[key]) > 0) streakDays += 1;
+    else if (offset > 0) break;
+  }
+
+  const hist = getMinePlayHistoryList();
   const totalPlays = hist.reduce((sum, item) => sum + Math.max(1, Number(item && item.playCount) || 1), 0);
   const trackCount = hist.length > 0 ? hist.length : mineVinylTracksCache.length;
-  return { listenMins, totalPlays, trackCount };
-}
 
-function updateMineFilmAura() {}
-
-function getMineVinylCircularDiff(i, activeIdx, n, preferDir) {
-  if (n <= 1) return 0;
-  let diff = i - activeIdx;
-  if (diff > n / 2) diff -= n;
-  if (diff < -n / 2) diff += n;
-  if (n % 2 === 0 && Math.abs(diff) === n / 2) {
-    diff = preferDir >= 0 ? (n / 2) : -(n / 2);
-  }
-  return diff;
-}
-
-function getMineVinylSlotX(diff) {
-  if (diff === 0) return 0;
-  if (diff < 0) return diff * 158;
-  return diff * 168;
-}
-
-function bindMineVinylSwipe() {
-  if (mineVinylSwipeBound) return;
-  const stage = document.getElementById('mineVinylStage');
-  if (!stage) return;
-  mineVinylSwipeBound = true;
-  let startX = null;
-  let deltaX = 0;
-
-  stage.addEventListener('pointerdown', (e) => {
-    startX = e.clientX;
-    deltaX = 0;
+  const realWeights = { morning: 0, afternoon: 0, evening: 0, night: 0 };
+  let totalPeriodW = 0;
+  MINE_JOURNAL_PERIODS.forEach(p => {
+    const v = Math.max(0, Number(periodMap[p.key]) || 0);
+    realWeights[p.key] = v;
+    totalPeriodW += v;
   });
-  stage.addEventListener('pointermove', (e) => {
-    if (startX === null) return;
-    deltaX = e.clientX - startX;
-    if (Math.abs(deltaX) < 6) return;
-    const items = stage.querySelectorAll('.mine-vinyl-item');
-    const n = items.length;
-    items.forEach((el, i) => {
-      const diff = getMineVinylCircularDiff(i, mineVinylActiveIdx, n, deltaX < 0 ? 1 : -1);
-      if (Math.abs(diff) > 1) return;
-      el.classList.add('is-dragging');
-      const tx = getMineVinylSlotX(diff) + deltaX * 0.65;
-      const scale = diff === 0 ? Math.max(0.84, 1 - Math.abs(deltaX) * 0.00085) : 0.78;
-      const rot = diff * 5 + deltaX * 0.025;
-      el.style.transform = `translate3d(${tx.toFixed(1)}px, ${Math.abs(diff) * 6}px, 0) scale(${scale.toFixed(3)}) rotate(${rot.toFixed(2)}deg)`;
+  if (totalPeriodW === 0 && hist.length > 0 && typeof getTimePeriodKey === 'function') {
+    hist.forEach(item => {
+      if (!item || !item.playedAt) return;
+      const pk = getTimePeriodKey(new Date(Number(item.playedAt)));
+      const w = Math.max(1, Number(item.playCount) || 1);
+      if (realWeights[pk] !== undefined) {
+        realWeights[pk] += w;
+        totalPeriodW += w;
+      }
     });
+  }
+
+  const hasRealPeriods = totalPeriodW > 0;
+  const weights = hasRealPeriods ? realWeights : MINE_JOURNAL_IDLE_WEIGHTS;
+  let peakKey = 'night';
+  let peakVal = -1;
+  MINE_JOURNAL_PERIODS.forEach(p => {
+    if (weights[p.key] > peakVal) {
+      peakVal = weights[p.key];
+      peakKey = p.key;
+    }
   });
-  const finishDrag = () => {
-    if (startX === null) return;
-    const dx = deltaX;
-    startX = null;
-    deltaX = 0;
-    stage.querySelectorAll('.mine-vinyl-item').forEach(el => el.classList.remove('is-dragging'));
-    const n = mineVinylTracksCache.length;
-    if (n <= 1) {
-      updateMineVinylPositions(true);
-      return;
-    }
-    if (dx < -34) {
-      selectMineVinylIndex((mineVinylActiveIdx + 1) % n, false, 1);
-    } else if (dx > 34) {
-      selectMineVinylIndex((mineVinylActiveIdx - 1 + n) % n, false, -1);
-    } else {
-      updateMineVinylPositions(true);
-    }
-  };
-  stage.addEventListener('pointerup', finishDrag);
-  stage.addEventListener('pointercancel', finishDrag);
+
+  return { weekMins, totalPlays, trackCount, streakDays, weights, hasRealPeriods, totalPeriodW, peakKey };
 }
 
-function buildMineVinylShelfDom() {
-  const stage = document.getElementById('mineVinylStage');
-  const dots = document.getElementById('mineVinylDots');
-  if (!stage || !dots) return;
-  if (!mineVinylTracksCache.length) {
-    stage.innerHTML = '';
-    dots.innerHTML = '';
-    return;
+function buildSmoothSplineSvgPath(pts) {
+  if (!pts || pts.length < 2) return '';
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
   }
-  stage.innerHTML = mineVinylTracksCache.map((t, i) => {
-    const pal = MINE_VINYL_PALETTES[i % MINE_VINYL_PALETTES.length];
-    const coverHtml = t.cover
-      ? `<img class="mine-vinyl-sleeve-img" src="${escapeHtml(t.cover)}" alt="" onerror="this.style.display='none';">`
-      : `<div class="mine-vinyl-sleeve-tag">${escapeHtml(t.sourceTag || '灵犀留声')}</div>
-         <div class="mine-vinyl-sleeve-bottom">
-           <div class="mine-vinyl-sleeve-title">${escapeHtml(t.title)}</div>
-           <div class="mine-vinyl-sleeve-artist">${escapeHtml(t.artist)}</div>
-         </div>`;
+  return d;
+}
+
+function renderMineJournalWave(metrics) {
+  const linePath = document.getElementById('mineWaveLinePath');
+  const dot = document.getElementById('mineWaveDot');
+  const insightEl = document.getElementById('mineJournalInsight');
+  if (!linePath) return;
+
+  const vals = MINE_JOURNAL_PERIODS.map(p => metrics.weights[p.key] || 0);
+  const maxVal = Math.max(1, ...vals);
+  const baselineY = 44;
+  const topY = 10;
+
+  const corePts = MINE_JOURNAL_PERIODS.map(p => {
+    const ratio = (metrics.weights[p.key] || 0) / maxVal;
+    const y = baselineY - ratio * (baselineY - topY);
+    return { key: p.key, label: p.label, insight: p.insight, x: p.x, y, val: metrics.weights[p.key] || 0 };
+  });
+  mineJournalLastPoints = corePts;
+
+  const fullPts = [
+    { x: 6, y: Math.min(baselineY, corePts[0].y + 1.5) },
+    ...corePts,
+    { x: 314, y: Math.min(baselineY, Math.max(corePts[corePts.length - 1].y + 26, 36)) }
+  ];
+  const curveD = buildSmoothSplineSvgPath(fullPts);
+  linePath.setAttribute('d', curveD);
+
+  const activeKey = mineJournalSelectedPeriod || metrics.peakKey;
+  const activePt = corePts.find(pt => pt.key === activeKey) || corePts[3];
+  if (dot && activePt) {
+    dot.setAttribute('cx', activePt.x.toFixed(1));
+    dot.setAttribute('cy', activePt.y.toFixed(1));
+  }
+
+  document.querySelectorAll('#mineJournalPeriods .mine-period-btn').forEach(btn => {
+    btn.classList.toggle('is-active', btn.dataset.period === activeKey);
+  });
+
+  if (insightEl && activePt) {
+    if (mineJournalSelectedPeriod && metrics.hasRealPeriods && metrics.totalPeriodW > 0) {
+      const pct = Math.round((activePt.val / metrics.totalPeriodW) * 100);
+      insightEl.textContent = `${activePt.label}占比${pct}%`;
+    } else if (metrics.hasRealPeriods) {
+      insightEl.textContent = activePt.insight;
+    } else {
+      insightEl.textContent = mineJournalSelectedPeriod ? `${activePt.label}静听时刻` : '静候开启旋律';
+    }
+  }
+}
+
+function selectMineJournalPeriod(periodKey) {
+  mineJournalSelectedPeriod = (mineJournalSelectedPeriod === periodKey) ? null : periodKey;
+  const metrics = getMineJournalMetrics();
+  renderMineJournalWave(metrics);
+}
+
+function renderMineRecentCoverGrid() {
+  const grid = document.getElementById('mineRecentCoverGrid');
+  if (!grid) return;
+  grid.innerHTML = mineVinylTracksCache.slice(0, 3).map((t, idx) => {
+    const bg = MINE_JOURNAL_FALLBACK_COLORS[idx % MINE_JOURNAL_FALLBACK_COLORS.length];
     return `
-      <div class="mine-vinyl-item" data-idx="${i}" onclick="handleMineVinylCardTap(${i})">
-        <div class="mine-vinyl-disc" style="--disc-label:${pal.disc};"><div class="mine-vinyl-disc-spin"></div></div>
-        <div class="mine-vinyl-sleeve" style="background:${pal.bg};">${coverHtml}</div>
+      <div class="mine-recent-cover-item" onclick="playMineJournalTrack(${idx})">
+        <div class="mine-recent-cover-art" style="background:${bg};">
+          ${t.cover
+            ? `<img src="${escapeHtml(t.cover)}" alt="" onerror="this.style.display='none';">`
+            : `<span class="mine-recent-cover-fallback-title">${escapeHtml(t.title)}</span>`}
+        </div>
+        <div class="mine-recent-cover-song">${escapeHtml(t.title)}</div>
+        <div class="mine-recent-cover-artist">${escapeHtml(t.artist)}</div>
       </div>
     `;
   }).join('');
-  dots.innerHTML = mineVinylTracksCache.map((_, i) => `<span class="mine-vinyl-dot" data-idx="${i}" onclick="selectMineVinylIndex(${i})"></span>`).join('');
 }
 
-function handleMineVinylCardTap(idx) {
-  if (idx === mineVinylActiveIdx) {
-    playMineVinylFocusedTrack();
-  } else {
-    const n = mineVinylTracksCache.length;
-    const diff = getMineVinylCircularDiff(idx, mineVinylActiveIdx, n, 1);
-    selectMineVinylIndex(idx, false, diff >= 0 ? 1 : -1);
-  }
-}
-
-function selectMineVinylIndex(idx, silent, moveDir) {
-  const n = mineVinylTracksCache.length;
-  if (!n) return;
-  const safeIdx = ((idx % n) + n) % n;
-  const changed = safeIdx !== mineVinylActiveIdx;
-  const prevIdx = mineVinylActiveIdx;
-  const dir = typeof moveDir === 'number'
-    ? moveDir
-    : (getMineVinylCircularDiff(safeIdx, prevIdx, n, 1) >= 0 ? 1 : -1);
-  mineVinylActiveIdx = safeIdx;
-  updateMineVinylPositions(!changed || !!silent, dir);
-  updateMineFilmAura();
-}
-
-function updateMineVinylPositions(skipRollAnim, moveDir) {
-  const items = document.querySelectorAll('#mineVinylStage .mine-vinyl-item');
-  const n = items.length;
-  const dir = typeof moveDir === 'number' ? moveDir : 1;
-  items.forEach((el, i) => {
-    const prevDiff = el.dataset.vinylDiff !== undefined ? Number(el.dataset.vinylDiff) : null;
-    const diff = getMineVinylCircularDiff(i, mineVinylActiveIdx, n, dir);
-    const isWrappingAcross = !skipRollAnim && prevDiff !== null && Math.abs(diff - prevDiff) > 1;
-
-    if (isWrappingAcross && Math.abs(diff) === 1) {
-      const entryX = diff > 0 ? 300 : -300;
-      el.classList.add('is-dragging');
-      el.classList.remove('is-center');
-      el.style.transform = `translate3d(${entryX}px, 10px, 0) scale(0.72) rotate(${diff * 7}deg)`;
-      el.style.opacity = '0';
-      el.style.zIndex = '5';
-      void el.offsetWidth;
-      el.classList.remove('is-dragging');
-    }
-
-    el.dataset.vinylDiff = String(diff);
-    el.classList.toggle('is-center', diff === 0);
-    const tx = getMineVinylSlotX(diff);
-    const scale = diff === 0 ? 1 : 0.78;
-    const rot = diff * 5;
-    el.style.transform = `translate3d(${tx}px, ${Math.abs(diff) * 6}px, 0) scale(${scale}) rotate(${rot}deg)`;
-    el.style.opacity = Math.abs(diff) > 1 ? '0' : (diff === 0 ? '1' : '0.52');
-    el.style.zIndex = String(10 - Math.abs(diff));
-    el.style.pointerEvents = Math.abs(diff) > 1 ? 'none' : 'auto';
-  });
-  document.querySelectorAll('#mineVinylDots .mine-vinyl-dot').forEach((d, i) => d.classList.toggle('active', i === mineVinylActiveIdx));
-
-  const t = mineVinylTracksCache[mineVinylActiveIdx];
-  const inner = document.getElementById('mineVinylMetaInner');
-  const titleEl = document.getElementById('mineVinylSongName');
-  const subEl = document.getElementById('mineVinylSongSub');
-  if (!t || !titleEl || !subEl) return;
-
-  const nextSub = t.playCount > 0 ? `${t.artist} - 听过${t.playCount}次` : `${t.artist} - 点击封套播放`;
-  if (skipRollAnim || !inner) {
-    titleEl.textContent = t.title;
-    subEl.textContent = nextSub;
-    if (inner) inner.classList.remove('is-out');
-    return;
-  }
-  clearTimeout(mineVinylMetaTimer);
-  inner.classList.add('is-out');
-  mineVinylMetaTimer = setTimeout(() => {
-    titleEl.textContent = t.title;
-    subEl.textContent = nextSub;
-    inner.classList.remove('is-out');
-  }, 110);
-}
-
-function playMineVinylFocusedTrack() {
-  const t = mineVinylTracksCache[mineVinylActiveIdx];
+function playMineJournalTrack(idx) {
+  const t = mineVinylTracksCache[idx];
   if (!t || !t.raw) return;
   const hist = getMinePlayHistoryList();
   window._mineHistorySongs = hist;
@@ -3911,7 +3890,7 @@ function playMineVinylFocusedTrack() {
   isDiscoverRecommendationQueue = false;
   currentPlaybackQueue = mineVinylTracksCache.map(item => Object.assign({}, item.raw));
   if (typeof playSongAtQueue === 'function') {
-    playSongAtQueue(mineVinylActiveIdx);
+    playSongAtQueue(idx);
     if (typeof maybeAutoOpenPlayerOnSongTap === 'function') {
       maybeAutoOpenPlayerOnSongTap();
     } else if (typeof openPlayerFull === 'function') {
@@ -3922,23 +3901,36 @@ function playMineVinylFocusedTrack() {
 
 function playMineDialIntro() {
   const pane = document.getElementById('paneSettings');
+  const linePath = document.getElementById('mineWaveLinePath');
   if (!pane) return;
   if (window._mineVinylIntroRaf1) cancelAnimationFrame(window._mineVinylIntroRaf1);
   if (window._mineVinylIntroRaf2) cancelAnimationFrame(window._mineVinylIntroRaf2);
+
   pane.classList.add('mine-vinyl-tucked');
+  if (linePath && typeof linePath.getTotalLength === 'function') {
+    try {
+      const len = linePath.getTotalLength();
+      if (len > 0) {
+        linePath.style.strokeDasharray = `${len.toFixed(1)}`;
+        linePath.style.strokeDashoffset = `${len.toFixed(1)}`;
+      }
+    } catch (e) {}
+  }
   void pane.offsetWidth;
   window._mineVinylIntroRaf1 = requestAnimationFrame(() => {
     window._mineVinylIntroRaf1 = null;
     window._mineVinylIntroRaf2 = requestAnimationFrame(() => {
       window._mineVinylIntroRaf2 = null;
       pane.classList.remove('mine-vinyl-tucked');
+      if (linePath) linePath.style.strokeDashoffset = '0';
     });
   });
-  const m = getMineOdometerMetrics();
-  animateMineNumber(document.getElementById('mineOdoMin'), m.listenMins, 600, true);
-  animateMineNumber(document.getElementById('mineOdoPlay'), m.totalPlays, 520, true);
-  animateMineNumber(document.getElementById('mineOdoTrack'), m.trackCount, 460, true);
-  updateMineFilmAura();
+
+  const m = getMineJournalMetrics();
+  animateMineNumber(document.getElementById('mineOdoMin'), m.weekMins, 560, true);
+  animateMineNumber(document.getElementById('mineOdoPlay'), m.totalPlays, 480, true);
+  animateMineNumber(document.getElementById('mineOdoTrack'), m.trackCount, 420, true);
+  animateMineNumber(document.getElementById('mineOdoStreak'), m.streakDays, 420, true);
 }
 
 function renderMineSpaceContent() {
@@ -3951,22 +3943,28 @@ function renderMineSpaceContent() {
   const prevSig = mineVinylTracksCache.map(t => t.id + ':' + t.title + ':' + t.cover).join('|');
   const nextSig = nextTracks.map(t => t.id + ':' + t.title + ':' + t.cover).join('|');
   mineVinylTracksCache = nextTracks;
-  if (mineVinylActiveIdx >= mineVinylTracksCache.length) mineVinylActiveIdx = 0;
 
-  if (!document.querySelector('#mineVinylStage .mine-vinyl-item') || prevSig !== nextSig) {
-    buildMineVinylShelfDom();
+  if (!document.querySelector('#mineRecentCoverGrid .mine-recent-cover-item') || prevSig !== nextSig) {
+    renderMineRecentCoverGrid();
   }
-  bindMineVinylSwipe();
-  updateMineVinylPositions(true);
-  updateMineFilmAura();
 
-  const m = getMineOdometerMetrics();
+  const m = getMineJournalMetrics();
   const minEl = document.getElementById('mineOdoMin');
   const playEl = document.getElementById('mineOdoPlay');
   const trackEl = document.getElementById('mineOdoTrack');
-  if (minEl) minEl.textContent = String(m.listenMins);
+  const streakEl = document.getElementById('mineOdoStreak');
+  if (minEl) minEl.textContent = String(m.weekMins);
   if (playEl) playEl.textContent = String(m.totalPlays);
   if (trackEl) trackEl.textContent = String(m.trackCount);
+  if (streakEl) streakEl.textContent = String(m.streakDays);
+
+  renderMineJournalWave(m);
+
+  const recentDescEl = document.getElementById('mineRecentOpenDesc');
+  if (recentDescEl) {
+    const histCount = getMinePlayHistoryList().length;
+    recentDescEl.textContent = histCount > 0 ? `最近听过${histCount}首` : '精选曲目';
+  }
 
   // 定时关闭实时状态
   const timerLbl = document.getElementById('mineSleepTimerSub');

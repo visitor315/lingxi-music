@@ -2594,6 +2594,39 @@ color: var(--ink-black);
 /* 3.5 我的页面：水墨听歌年轮仪（全页通透宣纸直铺，头像绝不进卡片，零阴影、零右箭头） */
 .mine-page-header {
 flex-shrink: 0;
+display: flex !important;
+align-items: center !important;
+justify-content: space-between !important;
+}
+.mine-header-gear-btn {
+width: 38px;
+height: 38px;
+border-radius: 50%;
+border: none !important;
+background: transparent !important;
+color: var(--ink-black);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+padding: 0;
+margin-left: auto;
+margin-right: -6px;
+flex-shrink: 0;
+position: relative;
+overflow: hidden;
+-webkit-tap-highlight-color: transparent;
+}
+.mine-header-gear-btn:active {
+transform: none !important;
+}
+.mine-header-gear-btn svg {
+width: 21px;
+height: 21px;
+display: block;
+}
+body.night .mine-header-gear-btn {
+color: #F0EFEC;
 }
 .mine-space-body {
 position: relative;
@@ -2602,8 +2635,8 @@ flex: 1;
 min-height: 0;
 display: flex;
 flex-direction: column;
-gap: 16px;
-padding: calc(var(--safe-top, 38px) + 56px) 20px calc(134px + var(--safe-bottom, 0px));
+gap: 12px;
+padding: calc(var(--safe-top, 38px) + 64px) 16px calc(134px + var(--safe-bottom, 0px));
 overflow-y: auto;
 overflow-x: hidden;
 -webkit-overflow-scrolling: touch;
@@ -2613,17 +2646,51 @@ box-sizing: border-box;
 .mine-space-body::-webkit-scrollbar {
 display: none;
 }
+.mine-profile-block {
+display: flex;
+flex-direction: column;
+align-items: stretch;
+gap: 14px;
+flex-shrink: 0;
+}
 .mine-airy-profile {
 display: flex;
 align-items: center;
 gap: 14px;
-padding: 4px 0 4px;
+padding: 2px 2px 0;
 background: transparent !important;
 box-shadow: none !important;
 border: none !important;
 cursor: pointer;
 user-select: none;
 -webkit-tap-highlight-color: transparent !important;
+}
+.mine-login-primary-btn {
+width: 100%;
+height: 38px;
+border-radius: 9999px !important;
+border: none !important;
+box-shadow: none !important;
+background: var(--dark-cold-btn, #1E1F21);
+color: #FAF9F5;
+font-size: 13.5px;
+font-weight: 500;
+letter-spacing: 0.2px;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+position: relative;
+overflow: hidden;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+.mine-login-primary-btn:active {
+transform: none !important;
+}
+body.night .mine-login-primary-btn {
+background: #FAF9F5;
+color: #141413;
 }
 .mine-avatar-shell {
 position: relative;
@@ -2721,186 +2788,256 @@ body.night .mine-login-text-btn {
 background: transparent !important;
 color: rgba(255, 255, 255, 0.52) !important;
 }
-/* 核心：三列机械数字滚轮 + 三联循环黑胶唱片架（纯宣纸统一底色，零色块晕染、零白卡、零封面描边） */
+/* 核心：新方案 B 杂志风「听歌节奏」柔暖瓷白单卡 + 开放宣纸三列常听封面（零阴影、零描边、主次分明） */
 #paneSettings .mine-space-body {
 position: relative;
 z-index: 2;
+gap: 26px;
 }
-.mine-film-section {
+.mine-journal-card {
 display: flex;
 flex-direction: column;
-align-items: stretch;
-gap: 8px;
-margin-top: 2px;
+padding: 18px 18px 14px;
+border-radius: 12px;
+/* 温柔暖调瓷白：比刺眼纯白 #FFFFFF 更柔和贴合宣纸 #F5F5F2，但仍保持洁净白色质感 */
+background: #FCFBF8;
+border: none !important;
+box-shadow: none !important;
+flex-shrink: 0;
 }
-.mine-odo-row {
-display: grid;
-grid-template-columns: repeat(3, 1fr);
-padding: 2px 2px 6px;
+body.night .mine-journal-card {
+background: #1C1C1A;
+}
+.mine-journal-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
 cursor: pointer;
--webkit-tap-highlight-color: transparent;
 }
-.mine-odo-cell {
+.mine-journal-kicker,
+.mine-journal-scope {
+font-size: 13px;
+font-weight: 400;
+color: var(--ink-gray);
+letter-spacing: 0.2px;
+}
+body.night .mine-journal-kicker,
+body.night .mine-journal-scope {
+color: #97958D;
+}
+.mine-journal-hero-row {
 display: flex;
-flex-direction: column;
-align-items: flex-start;
-gap: 2px;
+align-items: baseline;
+justify-content: space-between;
+gap: 12px;
+margin-top: 6px;
+cursor: pointer;
 }
-.mine-odo-val {
-font-size: 24px;
-font-weight: 600;
+.mine-journal-big {
+font-size: 32px;
+font-weight: 400;
 color: var(--ink-black);
 font-variant-numeric: tabular-nums;
-letter-spacing: -0.6px;
-line-height: 1.15;
+letter-spacing: -0.7px;
+line-height: 1.08;
 display: inline-flex;
 align-items: baseline;
 }
-body.night .mine-odo-val {
+body.night .mine-journal-big {
 color: #FAF9F5;
 }
-.mine-odo-unit {
-font-size: 12.5px;
+.mine-journal-unit {
+font-size: 13.5px;
+font-weight: 400;
+color: var(--ink-dark, #383835);
+margin-left: 3px;
+letter-spacing: 0;
+}
+body.night .mine-journal-unit {
+color: #D0CFC8;
+}
+.mine-journal-insight {
+font-size: 13.5px;
 font-weight: 400;
 color: var(--ink-gray);
-margin-left: 2px;
-}
-.mine-odo-lbl {
-font-size: 12.5px;
-font-weight: 400;
-color: var(--ink-gray);
-line-height: 1.25;
-}
-body.night .mine-odo-unit,
-body.night .mine-odo-lbl {
-color: #97958D;
-}
-/* 实体三联循环黑胶唱片架（无缝融入暖陶土墨晕与数字滚轮之下，零封面描边） */
-.mine-vinyl-stage {
-position: relative;
-height: 186px;
-margin: 2px -20px 0;
+white-space: nowrap;
 overflow: hidden;
+text-overflow: ellipsis;
+}
+body.night .mine-journal-insight {
+color: #A19F98;
+}
+.mine-journal-wave-wrap {
+margin-top: 10px;
 display: flex;
-align-items: center;
-justify-content: center;
-touch-action: pan-y;
-cursor: grab;
-user-select: none;
--webkit-user-select: none;
+flex-direction: column;
+gap: 6px;
 }
-.mine-vinyl-stage:active {
-cursor: grabbing;
-}
-.mine-vinyl-item {
-position: absolute;
-width: 154px;
-height: 154px;
-transition:
-transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
-opacity 0.42s ease;
-cursor: pointer;
-will-change: transform, opacity;
--webkit-tap-highlight-color: transparent;
-}
-.mine-vinyl-item.is-dragging {
-transition: none !important;
-}
-.mine-vinyl-disc {
-position: absolute;
-top: 6px;
-left: 7px;
-width: 142px;
-height: 142px;
-border-radius: 50%;
-background:
-radial-gradient(circle at center,
-var(--disc-label, #C6613F) 0%,
-var(--disc-label, #C6613F) 23%,
-#171716 24%,
-#242422 33%,
-#161615 43%,
-#252523 55%,
-#161615 67%,
-#272725 81%,
-#141413 100%);
-transform: translate3d(0, 0, 0) rotate(-32deg);
-transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
-opacity: 0.2;
-pointer-events: none;
-}
-.mine-vinyl-disc::after {
-content: "";
-position: absolute;
-top: 50%;
-left: 50%;
-width: 10px;
-height: 10px;
-margin: -5px 0 0 -5px;
-border-radius: 50%;
-background: var(--bg-page, #F5F5F2);
-}
-.mine-vinyl-disc-spin {
+.mine-journal-wave-svg {
 width: 100%;
-height: 100%;
-border-radius: 50%;
-background: conic-gradient(
-from 0deg,
-rgba(255, 255, 255, 0.14) 0deg,
-rgba(255, 255, 255, 0) 48deg,
-rgba(255, 255, 255, 0.10) 180deg,
-rgba(255, 255, 255, 0) 235deg,
-rgba(255, 255, 255, 0.14) 360deg
-);
-animation: mineVinylDiscRotate 14s linear infinite;
-animation-play-state: paused;
+aspect-ratio: 320 / 52;
+height: auto;
+display: block;
+overflow: visible;
+color: #3E3D39;
 }
-.mine-vinyl-item.is-center .mine-vinyl-disc {
-transform: translate3d(46px, 0, 0) rotate(0deg);
-opacity: 1;
+body.night .mine-journal-wave-svg {
+color: #D6D3CB;
 }
-#paneSettings.mine-vinyl-tucked .mine-vinyl-item {
+.mine-wave-line {
+fill: none;
+stroke: currentColor;
+stroke-width: 1.5;
+stroke-linecap: round;
+stroke-linejoin: round;
+transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mine-wave-dot {
+fill: var(--brand-terracotta, #C6613F);
+stroke: none;
+transition: cx 0.42s cubic-bezier(0.22, 1, 0.36, 1), cy 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+body.night .mine-wave-dot {
+fill: #D97757;
+}
+#paneSettings.mine-vinyl-tucked .mine-wave-line {
 transition: none !important;
 }
-#paneSettings.mine-vinyl-tucked .mine-vinyl-item.is-center .mine-vinyl-disc {
-transform: translate3d(0, 0, 0) rotate(-36deg);
+#paneSettings.mine-vinyl-tucked .mine-wave-dot {
 opacity: 0;
 transition: none !important;
 }
-#paneSettings.is-playing .mine-vinyl-item.is-center .mine-vinyl-disc-spin {
-animation-play-state: running;
+.mine-journal-periods {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+padding: 2px 0 4px;
 }
-@keyframes mineVinylDiscRotate {
-from { transform: rotate(0deg); }
-to { transform: rotate(360deg); }
+.mine-period-btn {
+border: none;
+background: transparent;
+padding: 4px 0;
+font-size: 13px;
+font-weight: 400;
+color: var(--ink-gray);
+text-align: center;
+cursor: pointer;
+transition: color 0.2s ease, font-weight 0.2s ease;
+-webkit-tap-highlight-color: transparent;
 }
-.mine-vinyl-sleeve {
-position: relative;
-z-index: 2;
-width: 154px;
-height: 154px;
-border-radius: 12px;
-overflow: hidden;
+.mine-period-btn.is-active {
+color: var(--ink-black);
+font-weight: 600;
+}
+body.night .mine-period-btn {
+color: #8E8C84;
+}
+body.night .mine-period-btn.is-active {
+color: #FAF9F5;
+}
+.mine-journal-stats {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+margin-top: 8px;
+padding-top: 12px;
+border-top: 0.5px solid rgba(20, 20, 19, 0.065);
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+}
+body.night .mine-journal-stats {
+border-top-color: rgba(255, 255, 255, 0.075);
+}
+.mine-journal-stat-col {
 display: flex;
 flex-direction: column;
-justify-content: space-between;
-padding: 13px;
+align-items: center;
+justify-content: center;
+gap: 4px;
+}
+.mine-journal-stat-lbl {
+font-size: 12px;
+font-weight: 400;
+color: var(--ink-gray);
+line-height: 1.2;
+}
+body.night .mine-journal-stat-lbl {
+color: #97958D;
+}
+.mine-journal-stat-val {
+font-size: 16px;
+font-weight: 600;
+color: var(--ink-black);
+font-variant-numeric: tabular-nums;
+line-height: 1.2;
+}
+body.night .mine-journal-stat-val {
 color: #FAF9F5;
+}
+/* 开放宣纸「最近常听」三列方封面流（零白卡、零描边、直接呼吸在宣纸上） */
+.mine-recent-open-section {
+display: flex;
+flex-direction: column;
+gap: 12px;
+padding: 4px 2px 0;
+flex-shrink: 0;
+}
+.mine-recent-open-head {
+display: flex;
+align-items: baseline;
+justify-content: space-between;
+padding: 0 2px;
+}
+.mine-recent-open-title {
+margin: 0;
+font-size: 17px;
+font-weight: 600;
+color: var(--ink-black);
+letter-spacing: -0.15px;
+line-height: 1.25;
+}
+body.night .mine-recent-open-title {
+color: #FAF9F5;
+}
+.mine-recent-open-desc {
+color: var(--ink-gray);
+font-size: 13px;
+font-weight: 400;
+line-height: 1.25;
+user-select: none;
+pointer-events: none;
+}
+body.night .mine-recent-open-desc {
+color: #97958D;
+}
+.mine-recent-cover-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 14px;
+}
+.mine-recent-cover-item {
+display: flex;
+flex-direction: column;
+min-width: 0;
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+}
+.mine-recent-cover-art {
+width: 100%;
+aspect-ratio: 1 / 1;
+border-radius: 6px;
+overflow: hidden;
+position: relative;
+display: flex;
+align-items: flex-end;
+padding: 10px;
+box-sizing: border-box;
 border: none !important;
 box-shadow: none !important;
-transform: translate3d(0, 0, 0);
-transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
-background-size: cover;
-background-position: center;
+background: #DCD9D0;
 }
-.mine-vinyl-item.is-center .mine-vinyl-sleeve {
-transform: translate3d(-20px, 0, 0);
+body.night .mine-recent-cover-art {
+background: #272724;
 }
-#paneSettings.mine-vinyl-tucked .mine-vinyl-item.is-center .mine-vinyl-sleeve {
-transform: translate3d(0, 0, 0);
-transition: none !important;
-}
-.mine-vinyl-sleeve-img {
+.mine-recent-cover-art img {
 position: absolute;
 inset: 0;
 width: 100%;
@@ -2908,162 +3045,38 @@ height: 100%;
 object-fit: cover;
 display: block;
 }
-.mine-vinyl-sleeve-tag {
+.mine-recent-cover-fallback-title {
 position: relative;
 z-index: 2;
-font-size: 11px;
-letter-spacing: 0.6px;
-opacity: 0.78;
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-}
-.mine-vinyl-sleeve-bottom {
-position: relative;
-z-index: 2;
-}
-.mine-vinyl-sleeve-title {
-font-size: 16.5px;
+font-size: 13px;
 font-weight: 600;
-line-height: 1.22;
-display: -webkit-box;
--webkit-line-clamp: 2;
--webkit-box-orient: vertical;
-overflow: hidden;
+color: #FAF9F5;
+line-height: 1.2;
 }
-.mine-vinyl-sleeve-artist {
-font-size: 12px;
-opacity: 0.82;
-margin-top: 3px;
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-}
-.mine-vinyl-meta-roll {
-text-align: center;
-min-height: 40px;
-overflow: hidden;
-cursor: pointer;
-margin-top: -2px;
--webkit-tap-highlight-color: transparent;
-}
-.mine-vinyl-meta-inner {
-transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-}
-.mine-vinyl-meta-inner.is-out {
-opacity: 0;
-transform: translateY(7px);
-}
-.mine-vinyl-song {
-font-size: 16px;
+.mine-recent-cover-song {
+margin-top: 8px;
+font-size: 14px;
 font-weight: 600;
 color: var(--ink-black);
+line-height: 1.28;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+body.night .mine-recent-cover-song {
+color: #FAF9F5;
+}
+.mine-recent-cover-artist {
+margin-top: 2px;
+font-size: 12px;
+font-weight: 400;
+color: var(--ink-gray);
 line-height: 1.25;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
 }
-body.night .mine-vinyl-song {
-color: #FAF9F5;
-}
-.mine-vinyl-sub {
-font-size: 12.5px;
-color: var(--ink-gray);
-margin-top: 2px;
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-}
-.mine-vinyl-dots {
-display: flex;
-justify-content: center;
-align-items: center;
-gap: 6px;
-margin: 0 0 2px;
-}
-.mine-vinyl-dot {
-width: 5px;
-height: 5px;
-border-radius: 9999px;
-border: none;
-background: rgba(20, 20, 19, 0.16);
-transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
-cursor: pointer;
-}
-.mine-vinyl-dot.active {
-width: 18px;
-background: var(--ink-black);
-}
-body.night .mine-vinyl-dot {
-background: rgba(255, 255, 255, 0.22);
-}
-body.night .mine-vinyl-dot.active {
-background: #F0EFEC;
-}
-/* 底部直铺宣纸极简动作带（1:1 复刻原型：无顶线、仅行间极细墨线分割、零白卡零阴影） */
-.mine-open-list {
-display: flex;
-flex-direction: column;
-margin-top: -6px;
-border-top: none;
-background: transparent !important;
-box-shadow: none !important;
-}
-.mine-open-row {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 12px;
-padding: 14.5px 2px;
-border-bottom: 0.5px solid rgba(20, 20, 19, 0.09);
-background: transparent !important;
-cursor: pointer;
-position: relative;
-overflow: hidden;
-border-radius: 0;
--webkit-tap-highlight-color: transparent;
-}
-.mine-open-row:last-child {
-border-bottom: none;
-}
-body.night .mine-open-row {
-border-bottom-color: rgba(255, 255, 255, 0.09);
-}
-.mine-open-row:active {
-transform: none !important;
-}
-.mine-open-row-left {
-display: flex;
-align-items: center;
-gap: 12px;
-font-size: 15.5px;
-font-weight: 600;
-color: var(--ink-black);
-min-width: 0;
-}
-.mine-open-row-left svg {
-width: 20px;
-height: 20px;
-color: var(--ink-dark, #383835);
-display: block;
-flex-shrink: 0;
-}
-body.night .mine-open-row-left,
-body.night .mine-open-row-left svg {
-color: #F0EFEC;
-}
-.mine-open-row-right {
-font-size: 13.5px;
-font-weight: 400;
-color: var(--ink-gray);
-font-variant-numeric: tabular-nums;
-max-width: 48%;
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-text-align: right;
-}
-body.night .mine-open-row-right {
+body.night .mine-recent-cover-artist {
 color: #97958D;
 }
 /* 最近播放底部抽屉内单曲行 */
@@ -4132,9 +4145,10 @@ transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 body.night .blue-toggle-switch { background: #383834; }
-/* 开关与单选选中态固定沿用旧版蓝色，不跟随主题强调色变化 */
-.blue-toggle-switch.active { background: #2878E4 !important; }
-body.night .blue-toggle-switch.active { background: #3682EE !important; }
+/* 开关激活态采用沉稳水墨黑，保留原版尺寸、圆点阴影与弹性滑块过渡 */
+.blue-toggle-switch.active { background: #1E1F21 !important; }
+body.night .blue-toggle-switch.active { background: #FAF9F5 !important; }
+body.night .blue-toggle-switch.active::after { background: #141413 !important; }
 .blue-toggle-switch.active::after { transform: translateX(19px); }
 /* ================== 7. 悬浮迷你播控条与四标签底栏 ================== */
 .xianyin-bottom-chrome {
@@ -4666,15 +4680,9 @@ animation: waveBarBounce4 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 55% { height: 5px; }
 }
 .nav-settings-svg {
-transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-transform-origin: center center;
-}
-.nav-settings-svg.anim-gear-spin {
-animation: settingsGearSpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-@keyframes settingsGearSpin {
-0% { transform: rotate(0deg); }
-100% { transform: rotate(180deg); }
+transform: none !important;
+transition: none !important;
+animation: none !important;
 }
 /* ================= 极简半屏直出覆盖式侧边栏（顶部参考风头像昵称 + 原版统一 20px 线性图标与极细分组线） ================= */
 .side-menu-backdrop,
@@ -6285,8 +6293,129 @@ body.night .view-theme-subpage {
 background: var(--settings-bg, #141413) !important;
 }
 #viewThemeSettings,
-#viewPreferencesSettings {
+#viewPreferencesSettings,
+#viewDataStorageSubpage,
+#viewApiSourcesSubpage {
 z-index: 610;
+}
+#viewApiSourcesSubpage,
+#viewApiSourcesSubpage .nav-header,
+#viewApiSourcesSubpage .api-cards-scroll {
+background: #F2F1EC !important;
+}
+body.night #viewApiSourcesSubpage,
+body.night #viewApiSourcesSubpage .nav-header,
+body.night #viewApiSourcesSubpage .api-cards-scroll {
+background: #141413 !important;
+}
+.api-header-add-btn {
+justify-self: end;
+margin: auto 4px auto auto !important;
+}
+.api-header-add-btn:active {
+transform: none !important;
+}
+.api-header-add-btn svg {
+width: 22px !important;
+height: 22px !important;
+stroke-width: 1.55 !important;
+display: block;
+}
+.api-cards-scroll {
+padding: 10px 16px max(36px, calc(24px + var(--safe-bottom, 0px))) !important;
+gap: 12px !important;
+}
+.api-source-cards-stack {
+display: flex;
+flex-direction: column;
+gap: 11px;
+}
+.api-source-card {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 14px;
+padding: 16px 18px;
+border-radius: 12px;
+background: #FCFBF8;
+border: none !important;
+box-shadow: none !important;
+cursor: pointer;
+position: relative;
+overflow: hidden;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+body.night .api-source-card {
+background: #1C1C1A;
+}
+.api-card-texts {
+flex: 1;
+min-width: 0;
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+.api-source-card-title {
+font-size: 15.5px;
+font-weight: 500;
+color: var(--ink-black);
+line-height: 1.3;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+body.night .api-source-card-title {
+color: #FAF9F5;
+}
+.api-source-card-sub {
+font-size: 12.5px;
+font-weight: 400;
+color: var(--ink-gray);
+line-height: 1.3;
+font-variant-numeric: tabular-nums;
+}
+body.night .api-source-card-sub {
+color: #97958D;
+}
+.api-card-right {
+display: inline-flex;
+align-items: center;
+gap: 10px;
+flex-shrink: 0;
+}
+.api-source-icon-btn {
+width: 32px;
+height: 32px;
+border-radius: 50%;
+border: none !important;
+background: transparent !important;
+color: var(--ink-gray);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+padding: 0;
+cursor: pointer;
+position: relative;
+overflow: hidden;
+-webkit-tap-highlight-color: transparent;
+}
+.api-source-icon-btn:active {
+transform: none !important;
+}
+.api-source-icon-btn svg {
+width: 16.5px;
+height: 16.5px;
+display: block;
+}
+.api-source-icon-btn.is-delete {
+color: var(--heart-red, #BA3B36);
+}
+body.night .api-source-icon-btn {
+color: #9A9890;
+}
+body.night .api-source-icon-btn.is-delete {
+color: #D45852;
 }
 .view-theme-subpage .nav-header {
 padding: 0;
@@ -9039,6 +9168,133 @@ margin-bottom: 14px !important;
 gap: 4px !important;
 -webkit-tap-highlight-color: transparent !important;
 }
+/* 1:1 移植自 hhznx：自定义水墨下拉选择框（彻底替代浏览器原生 select 弹窗） */
+.custom-select-wrapper {
+position: relative;
+width: 100%;
+}
+.custom-select-card {
+display: flex;
+align-items: center;
+justify-content: space-between;
+width: 100%;
+min-height: 52px;
+padding: 14px 16px;
+background: transparent !important;
+border: 1px solid #D5D5D0 !important;
+border-radius: 11.5px !important;
+color: var(--ink-black, #141413) !important;
+font-size: 16px !important;
+box-sizing: border-box !important;
+cursor: pointer;
+user-select: none;
+position: relative;
+overflow: hidden;
+-webkit-tap-highlight-color: transparent !important;
+transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+body.night .custom-select-card {
+border-color: #444440 !important;
+color: #FAF9F5 !important;
+}
+.custom-select-card:focus,
+.custom-select-card.active,
+.custom-select-card.is-active-field {
+border-color: var(--modal-input-focus, #C6613F) !important;
+box-shadow: inset 0 0 0 0.85px var(--modal-input-focus, #C6613F) !important;
+outline: none !important;
+}
+.custom-select-label {
+font-size: 16px;
+font-weight: 400;
+line-height: 1.3;
+color: inherit;
+}
+.custom-select-chevron {
+flex-shrink: 0;
+color: #787670;
+stroke: currentColor;
+transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+body.night .custom-select-chevron {
+color: #C7C5BB;
+}
+.custom-select-card.active .custom-select-chevron {
+transform: rotate(180deg);
+}
+.custom-select-menu {
+position: absolute;
+top: calc(100% + 5px);
+left: 0;
+right: 0;
+z-index: 260;
+background: #FFFFFF;
+border: 1px solid rgba(0, 0, 0, 0.08);
+border-radius: 11.5px;
+box-shadow: none !important;
+padding: 4px;
+display: flex;
+flex-direction: column;
+gap: 2px;
+box-sizing: border-box;
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+transform: translateY(-6px);
+transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.22s;
+max-height: 240px;
+overflow-y: auto;
+-webkit-overflow-scrolling: touch;
+}
+.custom-select-menu.open-upward {
+top: auto;
+bottom: calc(100% + 5px);
+transform: translateY(6px);
+}
+body.night .custom-select-menu {
+background: #232321;
+border: 1px solid rgba(255, 255, 255, 0.09);
+box-shadow: none !important;
+}
+.custom-select-menu.open {
+opacity: 1;
+visibility: visible;
+pointer-events: auto;
+transform: translateY(0);
+}
+.custom-select-item {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 12px 14px;
+border-radius: 8.5px;
+cursor: pointer;
+user-select: none;
+-webkit-tap-highlight-color: transparent !important;
+background: transparent !important;
+}
+.custom-select-item-text {
+font-size: 15.5px;
+font-weight: 400;
+color: var(--ink-black, #141413);
+}
+body.night .custom-select-item-text {
+color: #FAF9F5;
+}
+.custom-select-item.selected .custom-select-item-text {
+font-weight: 500;
+color: var(--ink-black, #141413);
+}
+body.night .custom-select-item.selected .custom-select-item-text {
+color: #FAF9F5;
+}
+.custom-select-check {
+stroke: #7B7974 !important;
+flex-shrink: 0;
+}
+body.night .custom-select-check {
+stroke: #A8A7A1 !important;
+}
 .config-sheet-modal .claude-field-title {
 font-size: 14.2px !important;
 font-weight: 600 !important;
@@ -11232,7 +11488,7 @@ rgba(var(--bg-page-rgb, 245, 245, 242), 0.34) 55%,
 rgba(var(--bg-page-rgb, 245, 245, 242), 0) 100%
 );
 }
-/* 我的页面顶栏与其余三页一致：绝对定位独立于内滚动容器，按住顶栏上滑不会带动下方内容 */
+/* 我的页面顶栏：绝对定位独立于内滚动容器，按住顶栏上滑不会带动下方内容；关闭下缘 10px 羽化遮罩防止压住头像顶部 */
 .mine-page-header.main-pinned-header {
 position: absolute !important;
 top: 0 !important;
@@ -11240,6 +11496,9 @@ left: 0 !important;
 right: 0 !important;
 width: 100%;
 touch-action: none;
+}
+.mine-page-header.main-pinned-header::after {
+display: none !important;
 }
 body.home-multi-select-on #homeNormalHeader.main-pinned-header {
 opacity: 0 !important;
@@ -11588,83 +11847,69 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
         </div>
 
         <div class="mine-space-body">
-          <!-- 1. 开放式个人资料：直接通透铺在宣纸底色上，严禁放进任何卡片容器 -->
-          <div class="mine-airy-profile" onclick="openMineProfileSubpage()">
-            <div class="mine-avatar-shell">
-              <div class="mine-avatar-breath-ring" aria-hidden="true"></div>
-              <div class="mine-avatar-wrap" id="mineAvatarWrap" title="点击修改头像与资料">
-                <img class="mine-avatar-img" id="mineProfileAvatarImg" src="" alt="" style="display:none;">
-                <div class="mine-avatar-fallback" id="mineProfileAvatarFallback"></div>
+          <!-- 1. 开放式个人资料与登录按钮：直接通透铺在宣纸底色上，严禁放进任何卡片容器 -->
+          <div class="mine-profile-block">
+            <div class="mine-airy-profile" onclick="openMineProfileSubpage()">
+              <div class="mine-avatar-shell">
+                <div class="mine-avatar-breath-ring" aria-hidden="true"></div>
+                <div class="mine-avatar-wrap" id="mineAvatarWrap" title="点击修改头像与资料">
+                  <img class="mine-avatar-img" id="mineProfileAvatarImg" src="" alt="" style="display:none;">
+                  <div class="mine-avatar-fallback" id="mineProfileAvatarFallback"></div>
+                </div>
               </div>
+
+              <div class="mine-profile-meta">
+                <span class="mine-username" id="mineProfileName">灵犀听友</span>
+                <div class="mine-bio-line">
+                  <span class="mine-user-bio" id="mineProfileBio">净享纯音</span>
+                  <span class="mine-live-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+                </div>
+              </div>
+
+              <button type="button" class="mine-header-gear-btn ripple-btn" onclick="event.stopPropagation(); openSettingsHubSubpage();" title="应用设置" aria-label="应用设置">
+                <svg class="nav-settings-svg" id="navSettingsSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
             </div>
 
-            <div class="mine-profile-meta">
-              <span class="mine-username" id="mineProfileName">灵犀听友</span>
-              <div class="mine-bio-line">
-                <span class="mine-user-bio" id="mineProfileBio">净享纯音</span>
-                <span class="mine-live-eq" aria-hidden="true"><span></span><span></span><span></span></span>
-              </div>
-            </div>
-
-            <button type="button" class="discover-section-text-action mine-login-text-btn ripple-btn" onclick="event.stopPropagation(); handleMineNeteaseEntry();" title="网易云账号">
+            <button type="button" class="mine-login-primary-btn ripple-btn" onclick="handleMineNeteaseEntry()" title="网易云账号">
               <span id="mineLoginPill">登录网易云</span>
             </button>
           </div>
 
-          <!-- 2. 方案三：宣纸柔焦墨晕 + 机械数字滚轮 + 视差留声胶片横滑带 -->
-          <section class="mine-film-section">
-            <div class="mine-odo-row" onclick="openMineRecentSheet()">
-              <div class="mine-odo-cell">
-                <div class="mine-odo-val"><span id="mineOdoMin">0</span><span class="mine-odo-unit">分钟</span></div>
-                <div class="mine-odo-lbl">本周聆听</div>
-              </div>
-              <div class="mine-odo-cell">
-                <div class="mine-odo-val"><span id="mineOdoPlay">0</span><span class="mine-odo-unit">次</span></div>
-                <div class="mine-odo-lbl">累计播放</div>
-              </div>
-              <div class="mine-odo-cell">
-                <div class="mine-odo-val"><span id="mineOdoTrack">0</span><span class="mine-odo-unit">首</span></div>
-                <div class="mine-odo-lbl">常听留声</div>
-              </div>
+          <!-- 2. 新方案 B 主卡：柔暖瓷白「听歌节奏」轻薄极简线稿单卡（零阴影、零描边、留白通透） -->
+          <section class="mine-journal-card">
+            <div class="mine-journal-head" onclick="openMineRecentSheet()">
+              <span class="mine-journal-kicker">听歌节奏</span>
+              <span class="mine-journal-scope" id="mineJournalScope">本周</span>
             </div>
 
-            <div class="mine-vinyl-stage" id="mineVinylStage"></div>
+            <div class="mine-journal-hero-row" onclick="openMineRecentSheet()">
+              <div class="mine-journal-big"><span id="mineOdoMin">0</span><span class="mine-journal-unit">分钟</span></div>
+              <span class="mine-journal-insight" id="mineJournalInsight">静候开启旋律</span>
+            </div>
 
-            <div class="mine-vinyl-meta-roll" onclick="playMineVinylFocusedTrack()">
-              <div class="mine-vinyl-meta-inner" id="mineVinylMetaInner">
-                <div class="mine-vinyl-song" id="mineVinylSongName">起风了</div>
-                <div class="mine-vinyl-sub" id="mineVinylSongSub">买辣椒也用券 - 点击封套播放</div>
+            <div class="mine-journal-wave-wrap">
+              <svg class="mine-journal-wave-svg" id="mineJournalWaveSvg" viewBox="0 0 320 52" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <path class="mine-wave-line" id="mineWaveLinePath" d=""></path>
+                <circle class="mine-wave-dot" id="mineWaveDot" cx="280" cy="11" r="4"></circle>
+              </svg>
+              <div class="mine-journal-periods" id="mineJournalPeriods">
+                <button type="button" class="mine-period-btn" data-period="morning" onclick="selectMineJournalPeriod('morning')">晨间</button>
+                <button type="button" class="mine-period-btn" data-period="afternoon" onclick="selectMineJournalPeriod('afternoon')">午后</button>
+                <button type="button" class="mine-period-btn" data-period="evening" onclick="selectMineJournalPeriod('evening')">傍晚</button>
+                <button type="button" class="mine-period-btn is-active" data-period="night" onclick="selectMineJournalPeriod('night')">深夜</button>
               </div>
             </div>
-            <div class="mine-vinyl-dots" id="mineVinylDots"></div>
           </section>
 
-          <!-- 3. 原方案一直铺宣纸极简动作带（零白卡、零阴影、极细墨线横向分割） -->
-          <div class="mine-open-list">
-            <div class="mine-open-row ripple-btn" onclick="handleAudioRecognizeClick()">
-              <div class="mine-open-row-left">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                <span>听歌识曲</span>
-              </div>
-              <span class="mine-open-row-right">随手识别</span>
+          <!-- 3. 开放宣纸「最近常听」三列方封面流（直铺宣纸、零白卡、保留充足呼吸感） -->
+          <section class="mine-recent-open-section">
+            <div class="mine-recent-open-head">
+              <h2 class="mine-recent-open-title">最近常听</h2>
+              <span class="mine-recent-open-desc" id="mineRecentOpenDesc">精选曲目</span>
             </div>
-
-            <div class="mine-open-row ripple-btn" onclick="openSleepTimerModal()">
-              <div class="mine-open-row-left">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><polyline points="12 7 12 12 15.5 14"/></svg>
-                <span>定时关闭</span>
-              </div>
-              <span class="mine-open-row-right" id="mineSleepTimerSub">未开启</span>
-            </div>
-
-            <div class="mine-open-row ripple-btn" onclick="openSettingsHubSubpage()">
-              <div class="mine-open-row-left">
-                <svg class="nav-settings-svg" id="navSettingsSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                <span>应用设置</span>
-              </div>
-              <span class="mine-open-row-right">外观与偏好</span>
-            </div>
-          </div>
+            <div class="mine-recent-cover-grid" id="mineRecentCoverGrid"></div>
+          </section>
         </div>
 
         <!-- 隐藏兼容节点，防止外部旧逻辑空指针 -->
@@ -12087,11 +12332,24 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
         </div>
 
         <div class="claude-field-group">
-          <label class="claude-field-title" for="editPlaylistVisibilitySelect">可见性</label>
-          <select id="editPlaylistVisibilitySelect" class="claude-select-card" onfocus="setEditPlaylistActiveField(this)" onchange="updateEditPlaylistBtnState()">
-            <option value="public">公开</option>
-            <option value="private">私密</option>
-          </select>
+          <label class="claude-field-title">可见性</label>
+          <div class="custom-select-wrapper" data-custom-select="editPlaylistVisibilitySelect">
+            <div class="custom-select-card ripple-btn" id="editPlaylistVisibilitySelectTrigger" onclick="toggleCustomSelect('editPlaylistVisibilitySelect', event)">
+              <span class="custom-select-label" id="editPlaylistVisibilitySelectLabel">公开</span>
+              <svg class="custom-select-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="custom-select-menu" id="editPlaylistVisibilitySelectMenu" onclick="event.stopPropagation()">
+              <div class="custom-select-item selected" data-value="public" onclick="selectCustomSelectOption('editPlaylistVisibilitySelect', 'public', '公开')">
+                <span class="custom-select-item-text">公开</span>
+                <svg class="custom-select-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+              <div class="custom-select-item" data-value="private" onclick="selectCustomSelectOption('editPlaylistVisibilitySelect', 'private', '私密')">
+                <span class="custom-select-item-text">私密</span>
+                <svg class="custom-select-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+            </div>
+            <input type="hidden" id="editPlaylistVisibilitySelect" value="public">
+          </div>
         </div>
       </div>
 
@@ -12251,154 +12509,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
     <div class="settings-subview-scroll">
       <section class="group-menu-card">
-        <div class="group-menu-item ripple-btn" onclick="handleAudioRecognizeClick()">
-          <div class="item-left-main">
-            <div class="item-icon-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18V5l12-2v13"/>
-                <circle cx="6" cy="18" r="3"/>
-                <circle cx="18" cy="16" r="3"/>
-              </svg>
-            </div>
-            <div class="item-content">
-              <span class="item-main-title">听歌识曲</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="group-menu-item ripple-btn" onclick="openQualityModal()">
-          <div class="item-left-main">
-            <div class="item-icon-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-              </svg>
-            </div>
-            <div class="item-content">
-              <span class="item-main-title">播放音质</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="group-menu-item ripple-btn" onclick="openSleepTimerModal()">
-          <div class="item-left-main">
-            <div class="item-icon-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9.5"/>
-                <polyline points="12 7 12 12 15.5 14"/>
-              </svg>
-            </div>
-            <div class="item-content">
-              <span class="item-main-title">定时关闭</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <span class="sub-group-header">应用设置</span>
-      <section class="group-menu-card">
-        <div class="group-menu-item ripple-btn" onclick="openThemeSettingsSubpage(false)">
-          <div class="item-left-main">
-            <div class="item-icon-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2.5a9.5 9.5 0 0 0 0 19 1.6 1.6 0 0 0 1.6-1.6c0-.4-.15-.78-.41-1.07a1.55 1.55 0 0 1 1.15-2.6h1.96A5.2 5.2 0 0 0 21.5 11c0-4.7-4.25-8.5-9.5-8.5z"/>
-                <circle cx="7.5" cy="11.5" r="0.85" fill="currentColor" stroke="none"/>
-                <circle cx="10.2" cy="7.8" r="0.85" fill="currentColor" stroke="none"/>
-                <circle cx="14.8" cy="7.8" r="0.85" fill="currentColor" stroke="none"/>
-                <circle cx="17.2" cy="11.3" r="0.85" fill="currentColor" stroke="none"/>
-              </svg>
-            </div>
-            <div class="item-content">
-              <span class="item-main-title">外观设置</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="group-menu-item ripple-btn" onclick="openPreferencesSubpage(false)">
-          <div class="item-left-main">
-            <div class="item-icon-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10 8h4m-2 13v-9m0-4V3m5 13h4m-2-4V3m0 18v-5M3 14h4m-2-4V3m0 18v-7"/>
-              </svg>
-            </div>
-            <div class="item-content">
-              <span class="item-main-title">偏好设置</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="group-menu-item ripple-btn" onclick="openApiConfigModal()">
-          <div class="item-left-main">
-            <div class="item-icon-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
-                <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
-                <circle cx="12" cy="12" r="2"/>
-                <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
-                <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
-              </svg>
-            </div>
-            <div class="item-content">
-              <span class="item-main-title">音源接口</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <span class="sub-group-header">曲库导入</span>
-      <section class="group-menu-card">
-        <div class="group-menu-item ripple-btn" onclick="triggerFileImport()">
-          <div class="item-left-main">
-            <div class="item-icon-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9.5"/>
-                <circle cx="12" cy="12" r="2.5"/>
-                <path d="M6 12c0-1.7.7-3.2 1.8-4.2"/>
-                <path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/>
-              </svg>
-            </div>
-            <div class="item-content">
-              <span class="item-main-title">导入本地音频</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="group-menu-item ripple-btn" onclick="openPlaylistImportDialog()">
-          <div class="item-left-main">
-            <div class="item-icon-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-                <line x1="16" y1="13" x2="8" y2="13"/>
-                <line x1="16" y1="17" x2="8" y2="17"/>
-              </svg>
-            </div>
-            <div class="item-content">
-              <span class="item-main-title">导入歌单文本</span>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <!-- 4.6 外观设置子页（背景与卡片 1:1 对齐 hhznx） -->
-  <div class="view-theme-subpage" id="viewThemeSettings">
-    <header class="nav-header">
-      <button class="nav-btn fine-back ripple-btn" onclick="closeThemeSettingsSubpage()" title="返回">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="22" y1="12" x2="5" y2="12"/>
-          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
-        </svg>
-      </button>
-      <div class="nav-title">外观设置</div>
-      <div style="width:48px;"></div>
-    </header>
-
-    <div class="settings-subview-scroll">
-      <section class="group-menu-card">
-        <!-- 1. 主题配色：参考图极简迷你界面预览卡（6 套整站联动东方纸色主题，日夜双态自动适配） -->
+        <!-- 1. 主题配色：直接外置在设置首页顶部，6 套东方纸色迷你预览卡一触即切 -->
         <div class="theme-visual-panel no-morph">
           <div class="theme-panel-header">
             <div class="item-icon-wrap">
@@ -12484,7 +12595,6 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
           </div>
         </div>
 
-        <!-- 2. 显示模式：克制简洁的普通列表行 -->
         <div class="group-menu-item ripple-btn" onclick="openColorModal()">
           <div class="item-left-main">
             <div class="item-icon-wrap">
@@ -12499,7 +12609,137 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
           </div>
         </div>
 
-        <!-- 3. 字体样式：克制简洁的普通列表行 -->
+        <div class="group-menu-item ripple-btn" onclick="openThemeSettingsSubpage(false)">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12h6"/>
+                <path d="M7 12v7"/>
+                <path d="M11 6h9"/>
+                <path d="M15.5 6v13"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">字体与显示</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <span class="sub-group-header">播放与偏好</span>
+      <section class="group-menu-card">
+        <div class="group-menu-item ripple-btn" onclick="openQualityModal()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">播放音质</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openSleepTimerModal()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <polyline points="12 7 12 12 15.5 14"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">定时关闭</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openApiSourcesSubpage()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+                <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+                <circle cx="12" cy="12" r="2"/>
+                <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+                <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">音源接口</span>
+              <span class="item-subtitle-tight" id="settingsHubApiDesc">GDStudio聚合解析</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openPreferencesSubpage(false)">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 8h4m-2 13v-9m0-4V3m5 13h4m-2-4V3m0 18v-5M3 14h4m-2-4V3m0 18v-7"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">偏好设置</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <span class="sub-group-header">数据与关于</span>
+      <section class="group-menu-card">
+        <div class="group-menu-item ripple-btn" onclick="openDataStorageSubpage()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                <path d="M3 5v14a9 3 0 0 0 18 0V5"/>
+                <path d="M3 12a9 3 0 0 0 18 0"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">曲库与数据</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="checkAppUpdate(true)">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 13v8l-4-4"/>
+                <path d="m12 21 4-4"/>
+                <path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">检查应用更新</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 4.6 字体与显示子页 -->
+  <div class="view-theme-subpage" id="viewThemeSettings">
+    <header class="nav-header">
+      <button class="nav-btn fine-back ripple-btn" onclick="closeThemeSettingsSubpage()" title="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="12" x2="5" y2="12"/>
+          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
+        </svg>
+      </button>
+      <div class="nav-title">字体与显示</div>
+      <div style="width:48px;"></div>
+    </header>
+
+    <div class="settings-subview-scroll">
+      <section class="group-menu-card">
+        <!-- 1. 字体样式：克制简洁的普通列表行 -->
         <div class="group-menu-item ripple-btn" onclick="openFontModal()">
           <div class="item-left-main">
             <div class="item-icon-wrap">
@@ -12761,22 +13001,52 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
           <svg class="radio-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
       </section>
+    </div>
+  </div>
 
-      <span class="sub-group-header">存储与关于</span>
+  <!-- 4.8 曲库与数据二级子页（统一收纳导入、备份、缓存与重置） -->
+  <div class="view-theme-subpage" id="viewDataStorageSubpage">
+    <header class="nav-header">
+      <button class="nav-btn fine-back ripple-btn" onclick="closeDataStorageSubpage()" title="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="12" x2="5" y2="12"/>
+          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
+        </svg>
+      </button>
+      <div class="nav-title">曲库与数据</div>
+      <div style="width:48px;"></div>
+    </header>
+
+    <div class="settings-subview-scroll">
       <section class="group-menu-card">
-        <div class="group-menu-item ripple-btn" onclick="clearCachedMedia()">
+        <div class="group-menu-item ripple-btn" onclick="triggerFileImport()">
           <div class="item-left-main">
             <div class="item-icon-wrap">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="3 6 5 6 21 6"/>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                <line x1="10" y1="11" x2="10" y2="17"/>
-                <line x1="14" y1="11" x2="14" y2="17"/>
+                <circle cx="12" cy="12" r="9.5"/>
+                <circle cx="12" cy="12" r="2.5"/>
+                <path d="M6 12c0-1.7.7-3.2 1.8-4.2"/>
+                <path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/>
               </svg>
             </div>
             <div class="item-content">
-              <span class="item-main-title">清理媒体缓存</span>
-              <span class="item-subtitle-tight" id="cacheStorageDesc">当前已占用 0 KB 临时缓存</span>
+              <span class="item-main-title">导入本地音频</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-menu-item ripple-btn" onclick="openPlaylistImportDialog()">
+          <div class="item-left-main">
+            <div class="item-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+            </div>
+            <div class="item-content">
+              <span class="item-main-title">导入歌单文本</span>
             </div>
           </div>
         </div>
@@ -12798,25 +13068,27 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
             </div>
           </div>
         </div>
+      </section>
 
-        <div class="group-menu-item ripple-btn" onclick="checkAppUpdate(true)">
+      <span class="sub-group-header">存储与重置</span>
+      <section class="group-menu-card">
+        <div class="group-menu-item ripple-btn" onclick="clearCachedMedia()">
           <div class="item-left-main">
             <div class="item-icon-wrap">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 13v8l-4-4"/>
-                <path d="m12 21 4-4"/>
-                <path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284"/>
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <line x1="10" y1="11" x2="10" y2="17"/>
+                <line x1="14" y1="11" x2="14" y2="17"/>
               </svg>
             </div>
             <div class="item-content">
-              <span class="item-main-title">检查应用更新</span>
+              <span class="item-main-title">清理媒体缓存</span>
+              <span class="item-subtitle-tight" id="cacheStorageDesc">当前已占用 0 KB 临时缓存</span>
             </div>
           </div>
         </div>
-      </section>
 
-      <span class="sub-group-header">危险操作</span>
-      <section class="group-menu-card">
         <div class="group-menu-item is-danger ripple-btn" onclick="promptResetAppData()">
           <div class="item-left-main">
             <div class="item-icon-wrap">
@@ -12833,6 +13105,84 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
           </div>
         </div>
       </section>
+    </div>
+  </div>
+
+  <!-- 4.9 音源接口独立二级子页（纯卡片流：名称、版本号、极简开关，右上角加号新增卡片） -->
+  <div class="view-theme-subpage" id="viewApiSourcesSubpage">
+    <header class="nav-header">
+      <button class="nav-btn fine-back ripple-btn" onclick="closeApiSourcesSubpage()" title="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="12" x2="5" y2="12"/>
+          <polyline points="11.5 18.5 5 12 11.5 5.5"/>
+        </svg>
+      </button>
+      <div class="nav-title">音源接口</div>
+      <button type="button" class="nav-btn api-header-add-btn ripple-btn" onclick="openApiSourceFormModal(null)" title="添加音源" aria-label="添加音源">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="settings-subview-scroll api-cards-scroll">
+      <div class="api-source-cards-stack" id="apiSourceCardsStack"></div>
+    </div>
+  </div>
+
+  <!-- 4.9.1 添加或编辑自定义音源底部抽屉（1:1 复用全站原生底抽表单规范） -->
+  <div class="sheet-modal-overlay config-sheet-modal" id="apiSourceFormModal" onclick="closeApiSourceFormModal(event)">
+    <div class="sheet-modal-card" onclick="event.stopPropagation()">
+      <div class="sheet-drag-pill"></div>
+      <div class="sheet-header-line">
+        <button type="button" class="sheet-close-x ripple-btn" onclick="closeApiSourceFormModal()" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <span class="sheet-header-title" id="apiSourceFormTitle">添加自定义音源</span>
+        <div style="width:32px;"></div>
+      </div>
+
+      <div class="sheet-scroll-fields">
+        <div class="claude-field-group">
+          <label class="claude-field-title" for="apiSourceNameInput">音源名称</label>
+          <input type="text" id="apiSourceNameInput" class="claude-input-card" placeholder="例如 自建节点 或 备用镜像" maxlength="24" autocomplete="off" oninput="updateApiSourceFormBtnState()">
+        </div>
+
+        <div class="claude-field-group">
+          <label class="claude-field-title" for="apiSourceUrlInput">接口地址</label>
+          <input type="url" id="apiSourceUrlInput" class="claude-input-card" placeholder="输入以https开头的兼容接口地址" autocomplete="off" spellcheck="false" oninput="updateApiSourceFormBtnState()" onkeydown="if(event.key==='Enter')saveApiSourceForm()">
+        </div>
+
+        <div class="claude-field-group">
+          <label class="claude-field-title">接口协议</label>
+          <div class="custom-select-wrapper" data-custom-select="apiSourceProtoSelect">
+            <div class="custom-select-card ripple-btn" id="apiSourceProtoSelectTrigger" onclick="toggleCustomSelect('apiSourceProtoSelect', event)">
+              <span class="custom-select-label" id="apiSourceProtoSelectLabel">自动识别</span>
+              <svg class="custom-select-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="custom-select-menu" id="apiSourceProtoSelectMenu" onclick="event.stopPropagation()">
+              <div class="custom-select-item selected" data-value="auto" onclick="selectCustomSelectOption('apiSourceProtoSelect', 'auto', '自动识别')">
+                <span class="custom-select-item-text">自动识别</span>
+                <svg class="custom-select-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+              <div class="custom-select-item" data-value="meting" onclick="selectCustomSelectOption('apiSourceProtoSelect', 'meting', 'Meting兼容')">
+                <span class="custom-select-item-text">Meting兼容</span>
+                <svg class="custom-select-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+              <div class="custom-select-item" data-value="gdstudio" onclick="selectCustomSelectOption('apiSourceProtoSelect', 'gdstudio', 'GDStudio兼容')">
+                <span class="custom-select-item-text">GDStudio兼容</span>
+                <svg class="custom-select-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+            </div>
+            <input type="hidden" id="apiSourceProtoSelect" value="auto">
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-bottom-btn-box" style="padding-top: 12px;">
+        <button type="button" id="apiSourceSubmitBtn" class="claude-action-btn-adaptive ripple-btn" onclick="saveApiSourceForm()">保存音源</button>
+      </div>
     </div>
   </div>
 
@@ -14162,11 +14512,24 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
         </div>
 
         <div class="claude-field-group">
-          <label class="claude-field-title" for="importPlaylistVisibilitySelect">可见性</label>
-          <select id="importPlaylistVisibilitySelect" class="claude-select-card" onfocus="setPlaylistImportActiveField(this)">
-            <option value="public">公开</option>
-            <option value="private">私密</option>
-          </select>
+          <label class="claude-field-title">可见性</label>
+          <div class="custom-select-wrapper" data-custom-select="importPlaylistVisibilitySelect">
+            <div class="custom-select-card ripple-btn" id="importPlaylistVisibilitySelectTrigger" onclick="toggleCustomSelect('importPlaylistVisibilitySelect', event)">
+              <span class="custom-select-label" id="importPlaylistVisibilitySelectLabel">公开</span>
+              <svg class="custom-select-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="custom-select-menu" id="importPlaylistVisibilitySelectMenu" onclick="event.stopPropagation()">
+              <div class="custom-select-item selected" data-value="public" onclick="selectCustomSelectOption('importPlaylistVisibilitySelect', 'public', '公开')">
+                <span class="custom-select-item-text">公开</span>
+                <svg class="custom-select-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+              <div class="custom-select-item" data-value="private" onclick="selectCustomSelectOption('importPlaylistVisibilitySelect', 'private', '私密')">
+                <span class="custom-select-item-text">私密</span>
+                <svg class="custom-select-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+            </div>
+            <input type="hidden" id="importPlaylistVisibilitySelect" value="public">
+          </div>
         </div>
 
         <div class="claude-field-group">
@@ -16871,8 +17234,22 @@ async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = 
   // 用户搜索词本身即包含伴奏等字样时，视为主动想听伴奏版本，结果过滤自动放行
   const kwWantsBadVersion = BAD_AUTO_MATCH_KEYWORDS.some(k => keyword.toLowerCase().includes(k.toLowerCase()));
 
-  // 用户自建或备用自定义通道
-  if (currentApiBase && !currentApiBase.includes('injahow') && !currentApiBase.includes('gdstudio')) {
+  // 用户自建与多音源候选通道（若首选为自定义源则提前优先检索）
+  if (typeof getOrderedActiveApiSources === 'function') {
+    const customSources = getOrderedActiveApiSources().filter(s => s && !s.builtin && s.url);
+    customSources.forEach((src, idx) => {
+      const candidate = {
+        url: buildApiSearchUrl(src, preferredSource || 'netease', keyword, count, page),
+        defaultSource: preferredSource || 'netease',
+        timeout: 3200
+      };
+      if (idx === 0 && typeof getPrimaryApiSourceId === 'function' && getPrimaryApiSourceId() === src.id) {
+        candidates.unshift(candidate);
+      } else {
+        candidates.push(candidate);
+      }
+    });
+  } else if (currentApiBase && !currentApiBase.includes('injahow') && !currentApiBase.includes('gdstudio')) {
     candidates.push({
       url: `${currentApiBase}?types=search&count=${count}&source=netease&pages=${page}&name=${encodedKw}`,
       defaultSource: 'netease',
@@ -17076,26 +17453,12 @@ async function playOnlineTrack(idx) {
 
   toast(`正在加载《${item.name}》...`);
 
-  // 2. 异步拉取真实音频播放 URL
+  // 2. 异步拉取真实音频播放 URL（走多音源顺序与容灾引擎）
   let realAudioUrl = '';
   const allowTrialFallback = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
-  try {
-    const urlApi = `${currentApiBase}?types=url&id=${item.url_id}&source=${item.source}&br=${currentAudioQuality}`;
-    const urlRes = await universalFetch(urlApi, { timeout: 2500 });
-    if (urlRes.ok) {
-      const uData = await urlRes.json();
-      if (uData && uData.url && typeof uData.url === 'string' && uData.url.startsWith('http')) {
-        if (!allowTrialFallback || !uData.url.includes('musicrep-ts')) {
-          realAudioUrl = uData.url;
-        } else {
-          console.warn("Direct URL is trial sample snippet (musicrep-ts), skipping direct url");
-        }
-      }
-    }
-  } catch(e) {
-    console.warn("Direct URL resolve failed, fallback to meting", e);
+  if (typeof resolveAudioUrlViaSources === 'function') {
+    realAudioUrl = await resolveAudioUrlViaSources(item.url_id || item.id, item.source || 'netease', currentAudioQuality, allowTrialFallback);
   }
-
   if (!realAudioUrl) {
     realAudioUrl = `https://api.injahow.cn/meting/?server=${item.source || 'netease'}&type=url&id=${item.url_id || item.id}`;
   }
@@ -21332,158 +21695,610 @@ function openDiscoverSongMenu(e, idx) {
   document.getElementById('songMenuOverlay').classList.add('active');
 }
 
-/* 自定义音源弹窗与接口通道选择器管理 */
-const API_CHANNELS = {
-  injahow: {
-    title: 'Injahow 镜像 (高可用)',
-    desc: '推荐 - 实时鉴权 302 直链',
-    url: 'https://api.injahow.cn/meting/'
+/* 多音源管理引擎、连通测速与独立子页逻辑 */
+const API_SOURCES_STORAGE_KEY = 'lingxi_api_sources_v1';
+const API_PRIMARY_ID_KEY = 'lingxi_api_primary_source_id';
+const API_FAILOVER_KEY = 'lingxi_api_failover_enabled';
+
+const BUILTIN_API_SOURCES = [
+  {
+    id: 'gdstudio',
+    name: 'GDStudio聚合解析',
+    desc: '支持网易云、QQ与酷狗搜索及高音质直链',
+    url: 'https://music-api.gdstudio.xyz/api.php',
+    protocol: 'gdstudio',
+    builtin: true
   },
-  gdstudio: {
-    title: 'GDStudio 聚合',
-    desc: '备用 - 多音源聚合解析通道',
-    url: 'https://music-api.gdstudio.xyz/api.php'
-  },
-  custom: {
-    title: '自定义私有接口',
-    desc: '填入第三方或自建兼容 API',
-    url: ''
+  {
+    id: 'injahow',
+    name: 'Injahow镜像',
+    desc: 'Meting实时鉴权302播放直链',
+    url: 'https://api.injahow.cn/meting/',
+    protocol: 'meting',
+    builtin: true
   }
+];
+
+const API_CHANNELS = {
+  injahow: { title: 'Injahow镜像', desc: 'Meting实时鉴权302播放直链', url: 'https://api.injahow.cn/meting/' },
+  gdstudio: { title: 'GDStudio聚合解析', desc: '多平台聚合解析通道', url: 'https://music-api.gdstudio.xyz/api.php' },
+  custom: { title: '自定义音源', desc: '自建或第三方兼容接口', url: '' }
 };
 
-let selectedApiChannelKey = 'injahow';
+let apiSourceLatencyMap = {};
+let editingCustomApiSourceId = null;
+let isTestingApiSources = false;
 
-function openApiConfigModal() {
-  const overlay = document.getElementById('apiConfigModal');
-  if (!overlay) return;
+function detectApiSourceProtocol(url, explicitProto) {
+  if (explicitProto === 'gdstudio' || explicitProto === 'meting') return explicitProto;
+  const u = String(url || '').toLowerCase();
+  if (u.includes('api.php') || u.includes('gdstudio')) return 'gdstudio';
+  return 'meting';
+}
 
-  let currentKey = 'injahow';
-  if (!currentApiBase || currentApiBase.includes('injahow')) {
-    currentKey = 'injahow';
-  } else if (currentApiBase === DEFAULT_API_BASE || currentApiBase.includes('gdstudio')) {
-    currentKey = 'gdstudio';
-  } else {
-    currentKey = 'custom';
+function getCustomApiSources() {
+  try {
+    const raw = localStorage.getItem(API_SOURCES_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) {
+      return parsed.filter(s => s && s.id && s.url && typeof s.url === 'string');
+    }
+  } catch (e) {}
+  return [];
+}
+
+function saveCustomApiSources(list) {
+  try {
+    localStorage.setItem(API_SOURCES_STORAGE_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+  } catch (e) {}
+}
+
+function ensureMigratedCustomApiSource() {
+  const customList = getCustomApiSources();
+  const legacyUrl = String(localStorage.getItem('yyrc_api_base') || '').trim();
+  if (
+    legacyUrl &&
+    /^https?:\/\//i.test(legacyUrl) &&
+    !legacyUrl.includes('injahow') &&
+    !legacyUrl.includes('gdstudio') &&
+    !customList.some(s => s.url === legacyUrl)
+  ) {
+    const migrated = {
+      id: 'custom_' + Date.now().toString(36),
+      name: '私有音源',
+      url: legacyUrl,
+      protocol: 'auto',
+      builtin: false
+    };
+    customList.push(migrated);
+    saveCustomApiSources(customList);
+    if (!localStorage.getItem(API_PRIMARY_ID_KEY)) {
+      localStorage.setItem(API_PRIMARY_ID_KEY, migrated.id);
+    }
+  }
+}
+
+function getAllApiSources() {
+  ensureMigratedCustomApiSource();
+  const customs = getCustomApiSources().map(s => Object.assign({}, s, { builtin: false }));
+  return [...BUILTIN_API_SOURCES.map(s => Object.assign({}, s)), ...customs];
+}
+
+function getPrimaryApiSourceId() {
+  const all = getAllApiSources();
+  const storedId = localStorage.getItem(API_PRIMARY_ID_KEY);
+  if (storedId && all.some(s => s.id === storedId)) return storedId;
+  const base = String(currentApiBase || localStorage.getItem('yyrc_api_base') || '');
+  if (base.includes('injahow')) return 'injahow';
+  if (base.includes('gdstudio') || !base) return 'gdstudio';
+  const matched = all.find(s => s.url === base);
+  return matched ? matched.id : 'gdstudio';
+}
+
+function getPrimaryApiSource() {
+  const all = getAllApiSources();
+  const pid = getPrimaryApiSourceId();
+  return all.find(s => s.id === pid) || all[0];
+}
+
+function isApiFailoverEnabled() {
+  const val = localStorage.getItem(API_FAILOVER_KEY);
+  return val === null ? true : val === '1';
+}
+
+function toggleApiFailoverSetting() {
+  const next = !isApiFailoverEnabled();
+  localStorage.setItem(API_FAILOVER_KEY, next ? '1' : '0');
+  syncApiFailoverToggleUI();
+  toast(next ? '已开启主源失败自动切换备用源' : '已关闭多源自动切换');
+}
+
+function syncApiFailoverToggleUI() {
+  const sw = document.getElementById('apiFailoverToggle');
+  if (sw) sw.classList.toggle('active', isApiFailoverEnabled());
+}
+
+function getOrderedActiveApiSources() {
+  const all = getAllApiSources();
+  const pid = getPrimaryApiSourceId();
+  const primary = all.find(s => s.id === pid) || all[0];
+  if (!isApiFailoverEnabled()) return primary ? [primary] : [];
+  return [primary, ...all.filter(s => s.id !== primary.id)].filter(Boolean);
+}
+
+function buildApiSearchUrl(sourceObj, platform, keyword, count, page) {
+  if (!sourceObj || !sourceObj.url) return '';
+  const base = sourceObj.url.trim();
+  const sep = base.includes('?') ? '&' : '?';
+  const proto = detectApiSourceProtocol(base, sourceObj.protocol);
+  const kw = encodeURIComponent(keyword || '');
+  const srv = platform || 'netease';
+  if (proto === 'gdstudio') {
+    return `${base}${sep}types=search&count=${count || 30}&source=${srv}&pages=${page || 1}&name=${kw}`;
+  }
+  return `${base}${sep}server=${srv}&type=search&id=${kw}`;
+}
+
+async function resolveAudioUrlViaSources(songId, platform, quality, allowTrialFallback) {
+  if (!songId) return '';
+  const ordered = getOrderedActiveApiSources();
+  const srv = platform || 'netease';
+  const br = quality || (typeof currentAudioQuality !== 'undefined' ? currentAudioQuality : 320);
+
+  for (const src of ordered) {
+    const base = String(src.url || '').trim();
+    if (!base) continue;
+    const sep = base.includes('?') ? '&' : '?';
+    const proto = detectApiSourceProtocol(base, src.protocol);
+
+    if (proto === 'gdstudio') {
+      try {
+        const urlApi = `${base}${sep}types=url&id=${songId}&source=${srv}&br=${br}`;
+        const uRes = await universalFetch(urlApi, { timeout: 2800 });
+        if (uRes && uRes.ok) {
+          const uData = await uRes.json();
+          if (uData && uData.url && typeof uData.url === 'string' && uData.url.startsWith('http')) {
+            if (!allowTrialFallback || !uData.url.includes('musicrep-ts')) {
+              return uData.url;
+            }
+          }
+        }
+      } catch (e) {}
+    } else {
+      return `${base}${sep}server=${srv}&type=url&id=${songId}`;
+    }
   }
 
-  selectedApiChannelKey = currentKey;
+  return `https://api.injahow.cn/meting/?server=${srv}&type=url&id=${songId}`;
+}
 
-  ['injahow', 'gdstudio', 'custom'].forEach(k => {
-    const row = document.getElementById(`apiOpt_${k}`);
-    if (row) row.classList.toggle('selected', k === currentKey);
-  });
+function selectPrimaryApiSource(id) {
+  const all = getAllApiSources();
+  const target = all.find(s => s.id === id);
+  if (!target) return;
+  localStorage.setItem(API_PRIMARY_ID_KEY, target.id);
+  currentApiBase = target.url;
+  localStorage.setItem('yyrc_api_base', currentApiBase);
+  updateApiDescText();
+  const stack = document.getElementById('apiSourceCardsStack');
+  const cards = stack ? stack.querySelectorAll('.api-source-card[data-source-id]') : null;
+  if (cards && cards.length === all.length) {
+    cards.forEach(card => {
+      const active = card.getAttribute('data-source-id') === target.id;
+      card.classList.toggle('is-active', active);
+      const sw = card.querySelector('.blue-toggle-switch');
+      if (sw) sw.classList.toggle('active', active);
+    });
+  } else {
+    renderApiSourcesSubpage();
+  }
+}
 
-  overlay.classList.add('active');
+function getApiSourceCardVersion(sourceObj) {
+  if (!sourceObj) return 'v1.0';
+  if (sourceObj.version) return String(sourceObj.version);
+  if (sourceObj.id === 'gdstudio') return 'v2.0';
+  if (sourceObj.id === 'injahow') return 'v1.0';
+  return 'v1.0';
+}
+
+function renderApiSourcesSubpage() {
+  const stack = document.getElementById('apiSourceCardsStack');
+  const primaryId = getPrimaryApiSourceId();
+  const all = getAllApiSources();
+
+  if (stack) {
+    stack.innerHTML = all.map(s => {
+      const isSelected = s.id === primaryId;
+      const versionText = getApiSourceCardVersion(s);
+      const editBtnHtml = s.builtin ? '' : `
+        <button type="button" class="api-source-icon-btn ripple-btn" onclick="event.stopPropagation(); openApiSourceFormModal('${escapeHtml(s.id)}')" title="编辑音源" aria-label="编辑音源">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        </button>
+      `;
+      const deleteBtnHtml = s.builtin ? '' : `
+        <button type="button" class="api-source-icon-btn is-delete ripple-btn" onclick="event.stopPropagation(); confirmDeleteCustomApiSource('${escapeHtml(s.id)}')" title="删除音源" aria-label="删除音源">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      `;
+
+      return `
+        <div class="api-source-card ripple-btn ${isSelected ? 'is-active' : ''}" data-source-id="${escapeHtml(s.id)}" onclick="selectPrimaryApiSource('${escapeHtml(s.id)}')">
+          <div class="api-card-texts">
+            <span class="api-source-card-title">${escapeHtml(s.name)}</span>
+            <span class="api-source-card-sub">${escapeHtml(versionText)}</span>
+          </div>
+          <div class="api-card-right">
+            ${editBtnHtml}
+            ${deleteBtnHtml}
+            <div class="blue-toggle-switch ${isSelected ? 'active' : ''}" onclick="event.stopPropagation(); selectPrimaryApiSource('${escapeHtml(s.id)}')"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function deriveApiSourceNameFromUrl(url) {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./i, '');
+    const main = host.split('.')[0] || '自定义音源';
+    return main.charAt(0).toUpperCase() + main.slice(1) + '音源';
+  } catch (e) {
+    return '自定义音源';
+  }
+}
+
+function quickAddApiSourceFromInput() {
+  const input = document.getElementById('apiQuickUrlInput');
+  const url = input ? input.value.trim() : '';
+  if (!url) {
+    openApiSourceFormModal(null);
+    return;
+  }
+  if (!/^https?:\/\/.+/i.test(url)) {
+    toast('请输入以http或https开头的接口地址');
+    return;
+  }
+  const list = getCustomApiSources();
+  if (list.some(s => s.url === url)) {
+    toast('该音源地址已存在');
+    return;
+  }
+  const newItem = {
+    id: 'custom_' + Date.now().toString(36),
+    name: deriveApiSourceNameFromUrl(url),
+    url: url,
+    protocol: 'auto',
+    builtin: false
+  };
+  list.push(newItem);
+  saveCustomApiSources(list);
+  localStorage.setItem(API_PRIMARY_ID_KEY, newItem.id);
+  currentApiBase = url;
+  localStorage.setItem('yyrc_api_base', currentApiBase);
+  if (input) input.value = '';
+  renderApiSourcesSubpage();
+  updateApiDescText();
+  toast(`已添加并启用「${newItem.name}」`);
+}
+
+function triggerApiSourceJsonImport() {
+  const input = document.getElementById('apiSourceJsonFileInput');
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
+function handleApiSourceJsonImport(event) {
+  const file = event && event.target && event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || ''));
+      const rawItems = Array.isArray(parsed)
+        ? parsed
+        : (Array.isArray(parsed && parsed.sources) ? parsed.sources : [parsed]);
+      const list = getCustomApiSources();
+      let addedCount = 0;
+      let lastAdded = null;
+      rawItems.forEach((item, idx) => {
+        if (!item || typeof item.url !== 'string') return;
+        const url = item.url.trim();
+        if (!/^https?:\/\/.+/i.test(url) || list.some(s => s.url === url)) return;
+        const name = String(item.name || item.title || deriveApiSourceNameFromUrl(url)).trim().slice(0, 24);
+        const protocol = (item.protocol === 'gdstudio' || item.protocol === 'meting') ? item.protocol : 'auto';
+        const entry = {
+          id: 'custom_' + Date.now().toString(36) + '_' + idx,
+          name: name || '自定义音源',
+          url,
+          protocol,
+          builtin: false
+        };
+        list.push(entry);
+        lastAdded = entry;
+        addedCount += 1;
+      });
+      if (addedCount === 0) {
+        toast('未识别到可导入的新音源配置');
+        return;
+      }
+      saveCustomApiSources(list);
+      if (lastAdded) {
+        localStorage.setItem(API_PRIMARY_ID_KEY, lastAdded.id);
+        currentApiBase = lastAdded.url;
+        localStorage.setItem('yyrc_api_base', currentApiBase);
+      }
+      renderApiSourcesSubpage();
+      updateApiDescText();
+      toast(`已成功导入${addedCount}个音源`);
+    } catch (e) {
+      toast('JSON文件格式不正确');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function openApiSourcesSubpage() {
+  const el = document.getElementById('viewApiSourcesSubpage');
+  if (!el) return;
+  renderApiSourcesSubpage();
+  el.classList.add('active');
+}
+
+function closeApiSourcesSubpage() {
+  const el = document.getElementById('viewApiSourcesSubpage');
+  if (el) el.classList.remove('active');
+  updateApiDescText();
+}
+
+function openApiConfigModal() {
+  openApiSourcesSubpage();
 }
 
 function closeApiConfigModal(e) {
-  if (!e || e.target === e.currentTarget) {
-    const el = document.getElementById('apiConfigModal');
-    if (el) el.classList.remove('active');
+  const el = document.getElementById('apiConfigModal');
+  if (el) el.classList.remove('active');
+}
+
+/* 全站通用自定义下拉选择框控制器（1:1 对齐 hhznx，彻底替代原生 select） */
+function closeAllCustomSelects(exceptId) {
+  document.querySelectorAll('.custom-select-menu.open').forEach(menu => {
+    if (exceptId && menu.id === exceptId + 'Menu') return;
+    menu.classList.remove('open', 'open-upward');
+  });
+  document.querySelectorAll('.custom-select-card.active').forEach(card => {
+    if (exceptId && card.id === exceptId + 'Trigger') return;
+    card.classList.remove('active');
+  });
+}
+
+function syncCustomSelectUI(selectId, value) {
+  const input = document.getElementById(selectId);
+  const label = document.getElementById(selectId + 'Label');
+  const menu = document.getElementById(selectId + 'Menu');
+  const val = String(value || (input ? input.value : '') || '');
+  if (input) input.value = val;
+  if (menu) {
+    let matchedLabel = '';
+    menu.querySelectorAll('.custom-select-item').forEach(item => {
+      const isSelected = item.getAttribute('data-value') === val;
+      item.classList.toggle('selected', isSelected);
+      const check = item.querySelector('.custom-select-check');
+      if (check) check.style.display = isSelected ? 'block' : 'none';
+      if (isSelected) {
+        const textEl = item.querySelector('.custom-select-item-text');
+        if (textEl) matchedLabel = textEl.textContent.trim();
+      }
+    });
+    if (label && matchedLabel) label.textContent = matchedLabel;
   }
 }
 
-function selectApiChannelDirect(key, rowEl) {
-  if (key === 'custom') {
-    openCustomApiModal();
+function toggleCustomSelect(selectId, ev) {
+  if (ev) ev.stopPropagation();
+  const menu = document.getElementById(selectId + 'Menu');
+  const trigger = document.getElementById(selectId + 'Trigger');
+  if (!menu || !trigger) return;
+  const wasOpen = menu.classList.contains('open');
+  closeAllCustomSelects();
+  if (wasOpen) return;
+  if (document.activeElement && document.activeElement !== trigger && typeof document.activeElement.blur === 'function') {
+    try { document.activeElement.blur(); } catch (e) {}
+  }
+
+  // 若下方空间不足 165px 自动向上展开，防止在底部抽屉内被裁切
+  const rect = trigger.getBoundingClientRect();
+  const sheetCard = trigger.closest('.sheet-modal-card');
+  const limitBottom = sheetCard ? sheetCard.getBoundingClientRect().bottom - 72 : window.innerHeight - 20;
+  const spaceBelow = limitBottom - rect.bottom;
+  menu.classList.toggle('open-upward', spaceBelow < 165);
+  menu.classList.add('open');
+  trigger.classList.add('active');
+}
+
+function selectCustomSelectOption(selectId, val, displayLabel) {
+  syncCustomSelectUI(selectId, val);
+  const label = document.getElementById(selectId + 'Label');
+  if (label && displayLabel) label.textContent = displayLabel;
+  closeAllCustomSelects();
+  if (selectId === 'apiSourceProtoSelect') {
+    updateApiSourceFormBtnState();
+  } else if (selectId === 'editPlaylistVisibilitySelect' && typeof updateEditPlaylistBtnState === 'function') {
+    updateEditPlaylistBtnState();
+  }
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.custom-select-wrapper')) {
+    closeAllCustomSelects();
+  }
+});
+
+function openApiSourceFormModal(sourceId) {
+  const overlay = document.getElementById('apiSourceFormModal');
+  const titleEl = document.getElementById('apiSourceFormTitle');
+  const nameInput = document.getElementById('apiSourceNameInput');
+  const urlInput = document.getElementById('apiSourceUrlInput');
+  const protoSelect = document.getElementById('apiSourceProtoSelect');
+  if (!overlay) return;
+
+  closeAllCustomSelects();
+  editingCustomApiSourceId = sourceId || null;
+  const existing = sourceId ? getCustomApiSources().find(s => s.id === sourceId) : null;
+  if (titleEl) titleEl.textContent = existing ? '编辑自定义音源' : '添加自定义音源';
+  if (nameInput) nameInput.value = existing ? (existing.name || '') : '';
+  if (urlInput) urlInput.value = existing ? (existing.url || '') : '';
+  const protoVal = existing ? (existing.protocol || 'auto') : 'auto';
+  if (protoSelect) protoSelect.value = protoVal;
+  syncCustomSelectUI('apiSourceProtoSelect', protoVal);
+
+  updateApiSourceFormBtnState();
+  overlay.classList.add('active');
+  if (nameInput) {
+    try { nameInput.focus(); } catch (e) {}
+  }
+}
+
+function closeApiSourceFormModal(e) {
+  const overlay = document.getElementById('apiSourceFormModal');
+  if (!overlay) return;
+  if (e && e.target !== overlay && !e.target.closest('.sheet-close-x')) return;
+  closeAllCustomSelects();
+  if (document.activeElement && overlay.contains(document.activeElement)) {
+    try { document.activeElement.blur(); } catch (err) {}
+  }
+  overlay.classList.remove('active');
+}
+
+function updateApiSourceFormBtnState() {
+  const nameInput = document.getElementById('apiSourceNameInput');
+  const urlInput = document.getElementById('apiSourceUrlInput');
+  const btn = document.getElementById('apiSourceSubmitBtn');
+  if (!btn) return;
+  const nameVal = nameInput ? nameInput.value.trim() : '';
+  const urlVal = urlInput ? urlInput.value.trim() : '';
+  const valid = nameVal.length > 0 && /^https?:\/\/.+/i.test(urlVal);
+  btn.classList.toggle('modified', valid);
+}
+
+function saveApiSourceForm() {
+  const nameInput = document.getElementById('apiSourceNameInput');
+  const urlInput = document.getElementById('apiSourceUrlInput');
+  const protoSelect = document.getElementById('apiSourceProtoSelect');
+  const name = nameInput ? nameInput.value.trim() : '';
+  const url = urlInput ? urlInput.value.trim() : '';
+  const protocol = protoSelect ? protoSelect.value : 'auto';
+
+  if (!name) {
+    toast('请输入音源名称');
+    return;
+  }
+  if (!/^https?:\/\/.+/i.test(url)) {
+    toast('请输入以http或https开头的接口地址');
     return;
   }
 
-  selectedApiChannelKey = key;
-  ['injahow', 'gdstudio', 'custom'].forEach(k => {
-    const row = document.getElementById(`apiOpt_${k}`);
-    if (row) row.classList.toggle('selected', k === key);
-  });
-
-  if (key === 'injahow') {
-    currentApiBase = API_CHANNELS.injahow.url;
-    localStorage.setItem('yyrc_api_base', currentApiBase);
-    updateApiDescText();
-    setTimeout(() => {
-      const modal = document.getElementById('apiConfigModal');
-      if (modal) modal.classList.remove('active');
-    }, 120);
-    toast('已切换至 Injahow 镜像通道');
-  } else if (key === 'gdstudio') {
-    currentApiBase = API_CHANNELS.gdstudio.url;
-    localStorage.setItem('yyrc_api_base', currentApiBase);
-    updateApiDescText();
-    setTimeout(() => {
-      const modal = document.getElementById('apiConfigModal');
-      if (modal) modal.classList.remove('active');
-    }, 120);
-    toast('已切换至 GDStudio 聚合解析');
-  }
-}
-
-let customApiInitialVal = '';
-
-function onCustomApiInputChanged(inputEl) {
-  const btn = document.getElementById('btnConfirmCustomApi');
-  if (!btn) return;
-  const val = inputEl ? inputEl.value.trim() : '';
-  btn.classList.toggle('ready', val.length > 0 && val !== customApiInitialVal);
-}
-
-function openCustomApiModal() {
-  const modal = document.getElementById('customApiModal');
-  if (!modal) return;
-  const inputEl = document.getElementById('apiServerInput');
-  if (inputEl) {
-    if (currentApiBase && !currentApiBase.includes('injahow') && !currentApiBase.includes('gdstudio')) {
-      inputEl.value = currentApiBase;
-    } else {
-      inputEl.value = '';
+  const list = getCustomApiSources();
+  let savedId = editingCustomApiSourceId;
+  if (savedId) {
+    const idx = list.findIndex(s => s.id === savedId);
+    if (idx !== -1) {
+      list[idx] = Object.assign({}, list[idx], { name, url, protocol });
+      delete apiSourceLatencyMap[savedId];
     }
-    customApiInitialVal = inputEl.value.trim();
   } else {
-    customApiInitialVal = '';
+    savedId = 'custom_' + Date.now().toString(36);
+    list.push({ id: savedId, name, url, protocol, builtin: false });
   }
-  const btn = document.getElementById('btnConfirmCustomApi');
-  if (btn) btn.classList.remove('ready');
-  modal.classList.add('active');
-  if (inputEl) {
-    setTimeout(() => inputEl.focus(), 150);
+  saveCustomApiSources(list);
+
+  // 新添加或正在使用的源自动同步 currentApiBase
+  if (!editingCustomApiSourceId || getPrimaryApiSourceId() === savedId) {
+    localStorage.setItem(API_PRIMARY_ID_KEY, savedId);
+    currentApiBase = url;
+    localStorage.setItem('yyrc_api_base', currentApiBase);
   }
+  closeApiSourceFormModal();
+  renderApiSourcesSubpage();
+  updateApiDescText();
+  toast(editingCustomApiSourceId ? `已更新音源「${name}」` : `已添加并切换至「${name}」`);
+}
+
+function confirmDeleteCustomApiSource(sourceId) {
+  const list = getCustomApiSources();
+  const target = list.find(s => s.id === sourceId);
+  if (!target) return;
+  const doDelete = () => {
+    const next = getCustomApiSources().filter(s => s.id !== sourceId);
+    saveCustomApiSources(next);
+    delete apiSourceLatencyMap[sourceId];
+    if (getPrimaryApiSourceId() === sourceId) {
+      localStorage.setItem(API_PRIMARY_ID_KEY, 'gdstudio');
+      currentApiBase = BUILTIN_API_SOURCES[0].url;
+      localStorage.setItem('yyrc_api_base', currentApiBase);
+    }
+    renderApiSourcesSubpage();
+    updateApiDescText();
+    toast(`已删除音源「${target.name}」`);
+  };
+  if (typeof showUniversalConfirm === 'function') {
+    showUniversalConfirm('删除自定义音源', `确定要删除音源「${target.name}」吗？`, doDelete, '删除');
+  } else {
+    doDelete();
+  }
+}
+
+async function testAllApiSourcesLatency() {
+  if (isTestingApiSources) return;
+  isTestingApiSources = true;
+  const btn = document.getElementById('btnTestApiSources');
+  if (btn) btn.textContent = '检测中';
+
+  const all = getAllApiSources();
+  all.forEach(s => {
+    apiSourceLatencyMap[s.id] = { state: 'testing' };
+  });
+  renderApiSourcesSubpage();
+
+  await Promise.all(all.map(async (src) => {
+    const t0 = performance.now();
+    try {
+      const testUrl = buildApiSearchUrl(src, 'netease', '起风了', 1, 1);
+      const res = await universalFetch(testUrl, { timeout: 3500 });
+      const ms = Math.max(1, Math.round(performance.now() - t0));
+      if (res && res.ok) {
+        apiSourceLatencyMap[src.id] = { state: 'ok', ms };
+      } else {
+        apiSourceLatencyMap[src.id] = { state: 'fail' };
+      }
+    } catch (e) {
+      apiSourceLatencyMap[src.id] = { state: 'fail' };
+    }
+    renderApiSourcesSubpage();
+  }));
+
+  isTestingApiSources = false;
+  if (btn) btn.textContent = '检测连通性';
+  toast('音源连通性检测完成');
 }
 
 function closeCustomApiModal(e) {
-  if (!e || e.target === e.currentTarget || (e.target && e.target.closest && e.target.closest('.modern-pill-cancel'))) {
-    const modal = document.getElementById('customApiModal');
-    if (modal) modal.classList.remove('active');
-  }
-}
-
-function saveCustomApiUrl() {
-  const inputEl = document.getElementById('apiServerInput');
-  const val = inputEl ? inputEl.value.trim() : '';
-  if (!val || val === customApiInitialVal) {
-    return;
-  }
-  selectedApiChannelKey = 'custom';
-  currentApiBase = val;
-  localStorage.setItem('yyrc_api_base', currentApiBase);
-  updateApiDescText();
-
-  ['injahow', 'gdstudio', 'custom'].forEach(k => {
-    const row = document.getElementById(`apiOpt_${k}`);
-    if (row) row.classList.toggle('selected', k === 'custom');
-  });
-
-  toast('已应用自定义私有接口');
-  closeCustomApiModal();
+  const modal = document.getElementById('customApiModal');
+  if (modal) modal.classList.remove('active');
 }
 
 function updateApiDescText() {
+  const primary = getPrimaryApiSource();
   const descEl = document.getElementById('currentApiServerDesc');
-  if (descEl) {
-    if (!currentApiBase || currentApiBase.includes('injahow')) {
-      descEl.textContent = 'Injahow 镜像 (高可用)';
-    } else if (currentApiBase === DEFAULT_API_BASE || currentApiBase.includes('gdstudio')) {
-      descEl.textContent = 'GDStudio 聚合解析通道';
-    } else {
-      descEl.textContent = '私有接口 - ' + currentApiBase.replace(/^https?:\/\//, '').slice(0, 18) + '...';
-    }
+  if (descEl && primary) {
+    descEl.textContent = primary.name;
+  }
+  const hubSubEl = document.getElementById('settingsHubApiDesc');
+  if (hubSubEl && primary) {
+    hubSubEl.textContent = primary.name;
   }
 }
 
@@ -23917,6 +24732,17 @@ function closePreferencesSubpage() {
   updateSettingsSummary();
 }
 
+function openDataStorageSubpage() {
+  const el = document.getElementById('viewDataStorageSubpage');
+  if (el) el.classList.add('active');
+  if (typeof updateCacheStorageDisplay === 'function') updateCacheStorageDisplay();
+}
+
+function closeDataStorageSubpage() {
+  const el = document.getElementById('viewDataStorageSubpage');
+  if (el) el.classList.remove('active');
+}
+
 /* ================== 偏好设置核心功能（试听换全曲、自动展开播放页、歌词翻译、常亮、备份恢复） ================== */
 const PREF_KEY_TRIAL_FALLBACK = 'lingxi_pref_trial_fallback';
 const PREF_KEY_AUTO_OPEN_PLAYER = 'lingxi_pref_auto_open_player';
@@ -24774,6 +25600,7 @@ function openEditPlaylistPage() {
   if (titleEl) titleEl.value = initTitle;
   if (descEl) descEl.value = initDesc;
   if (visEl) visEl.value = initVis;
+  if (typeof syncCustomSelectUI === 'function') syncCustomSelectUI('editPlaylistVisibilitySelect', initVis);
   setEditPlaylistActiveField(titleEl);
   updateEditPlaylistBtnState();
 
@@ -26196,18 +27023,21 @@ function getMineFirstCoverUrl(songs) {
   return '';
 }
 
-const MINE_VINYL_PALETTES = [
-  { bg: 'linear-gradient(145deg, #8B5E4B, #4A3127)', disc: '#C6613F', aura: 'radial-gradient(circle at 30% 18%, rgba(217, 119, 87, 0.22), transparent 72%)', auraNight: 'radial-gradient(circle at 30% 18%, rgba(217, 119, 87, 0.28), transparent 72%)' },
-  { bg: 'linear-gradient(145deg, #7C5C4E, #3E2D26)', disc: '#B48870', aura: 'radial-gradient(circle at 34% 18%, rgba(198, 108, 76, 0.21), transparent 72%)', auraNight: 'radial-gradient(circle at 34% 18%, rgba(198, 108, 76, 0.28), transparent 72%)' },
-  { bg: 'linear-gradient(145deg, #916B55, #4B372C)', disc: '#D4A574', aura: 'radial-gradient(circle at 32% 18%, rgba(204, 134, 96, 0.21), transparent 72%)', auraNight: 'radial-gradient(circle at 32% 18%, rgba(204, 134, 96, 0.27), transparent 72%)' },
-  { bg: 'linear-gradient(145deg, #8A6558, #44312B)', disc: '#BA3B36', aura: 'radial-gradient(circle at 34% 18%, rgba(192, 116, 88, 0.20), transparent 72%)', auraNight: 'radial-gradient(circle at 34% 18%, rgba(192, 116, 88, 0.27), transparent 72%)' },
-  { bg: 'linear-gradient(145deg, #7E6254, #3D2F28)', disc: '#C6613F', aura: 'radial-gradient(circle at 30% 18%, rgba(210, 126, 94, 0.20), transparent 72%)', auraNight: 'radial-gradient(circle at 30% 18%, rgba(210, 126, 94, 0.26), transparent 72%)' },
-  { bg: 'linear-gradient(145deg, #866858, #43332B)', disc: '#B48870', aura: 'radial-gradient(circle at 32% 18%, rgba(196, 122, 92, 0.20), transparent 72%)', auraNight: 'radial-gradient(circle at 32% 18%, rgba(196, 122, 92, 0.26), transparent 72%)' }
+const MINE_JOURNAL_FALLBACK_COLORS = [
+  'linear-gradient(145deg, #8B5E4B, #4A3127)',
+  'linear-gradient(145deg, #4E6B56, #283A2D)',
+  'linear-gradient(145deg, #4A5D6E, #24303B)'
 ];
+const MINE_JOURNAL_PERIODS = [
+  { key: 'morning', label: '晨间', insight: '偏爱晨间聆听', x: 40 },
+  { key: 'afternoon', label: '午后', insight: '偏爱午后聆听', x: 120 },
+  { key: 'evening', label: '傍晚', insight: '偏爱傍晚聆听', x: 200 },
+  { key: 'night', label: '深夜', insight: '偏爱深夜聆听', x: 280 }
+];
+const MINE_JOURNAL_IDLE_WEIGHTS = { morning: 4, afternoon: 46, evening: 6, night: 88 };
 let mineVinylTracksCache = [];
-let mineVinylActiveIdx = 0;
-let mineVinylSwipeBound = false;
-let mineVinylMetaTimer = null;
+let mineJournalSelectedPeriod = null;
+let mineJournalLastPoints = [];
 
 function animateMineNumber(el, targetVal, duration, fromZero) {
   if (!el) return;
@@ -26230,7 +27060,7 @@ function getMineVinylShelfTracks() {
   const result = [];
   const seen = new Set();
   const pushTrack = (s, sourceTag) => {
-    if (!s || !(s.title || s.name) || result.length >= 6) return;
+    if (!s || !(s.title || s.name) || result.length >= 3) return;
     const titleStr = String(s.title || s.name || '未知曲目').trim();
     const artistStr = String(s.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' ').trim() || '未知歌手';
     const key = `${titleStr.toLowerCase()}__${artistStr.toLowerCase()}`;
@@ -26239,7 +27069,7 @@ function getMineVinylShelfTracks() {
     const coverRaw = s.cover || s.pic || '';
     const onlineId = s.onlineId || s.url_id || '';
     const rawObj = Object.assign({}, s, {
-      id: s.id || (onlineId ? `online_${onlineId}` : `vinyl_${result.length}`),
+      id: s.id || (onlineId ? `online_${onlineId}` : `recent_${result.length}`),
       title: titleStr,
       artist: artistStr,
       cover: coverRaw,
@@ -26275,193 +27105,157 @@ function getMineVinylShelfTracks() {
   return result;
 }
 
-function getMineOdometerMetrics() {
-  const hist = getMinePlayHistoryList();
+function getMineJournalMetrics() {
+  const dailyMap = typeof getMineDailyListenMap === 'function' ? getMineDailyListenMap() : {};
+  const periodMap = typeof getMinePeriodListenMap === 'function' ? getMinePeriodListenMap() : {};
+  const now = new Date();
+  let weekSec = 0;
+  for (let offset = 0; offset < 7; offset++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    const key = typeof getLocalDateKey === 'function' ? getLocalDateKey(d) : '';
+    weekSec += Math.max(0, Number(dailyMap[key]) || 0);
+  }
   const totalSec = typeof getMineListenSeconds === 'function' ? getMineListenSeconds() : 0;
-  const listenMins = Math.max(0, Math.floor(totalSec / 60));
+  const weekMins = weekSec > 0 ? Math.floor(weekSec / 60) : Math.floor(totalSec / 60);
+
+  let streakDays = 0;
+  for (let offset = 0; offset < 30; offset++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    const key = typeof getLocalDateKey === 'function' ? getLocalDateKey(d) : '';
+    if (Number(dailyMap[key]) > 0) streakDays += 1;
+    else if (offset > 0) break;
+  }
+
+  const hist = getMinePlayHistoryList();
   const totalPlays = hist.reduce((sum, item) => sum + Math.max(1, Number(item && item.playCount) || 1), 0);
   const trackCount = hist.length > 0 ? hist.length : mineVinylTracksCache.length;
-  return { listenMins, totalPlays, trackCount };
-}
 
-function updateMineFilmAura() {}
-
-function getMineVinylCircularDiff(i, activeIdx, n, preferDir) {
-  if (n <= 1) return 0;
-  let diff = i - activeIdx;
-  if (diff > n / 2) diff -= n;
-  if (diff < -n / 2) diff += n;
-  if (n % 2 === 0 && Math.abs(diff) === n / 2) {
-    diff = preferDir >= 0 ? (n / 2) : -(n / 2);
-  }
-  return diff;
-}
-
-function getMineVinylSlotX(diff) {
-  if (diff === 0) return 0;
-  if (diff < 0) return diff * 158;
-  return diff * 168;
-}
-
-function bindMineVinylSwipe() {
-  if (mineVinylSwipeBound) return;
-  const stage = document.getElementById('mineVinylStage');
-  if (!stage) return;
-  mineVinylSwipeBound = true;
-  let startX = null;
-  let deltaX = 0;
-
-  stage.addEventListener('pointerdown', (e) => {
-    startX = e.clientX;
-    deltaX = 0;
+  const realWeights = { morning: 0, afternoon: 0, evening: 0, night: 0 };
+  let totalPeriodW = 0;
+  MINE_JOURNAL_PERIODS.forEach(p => {
+    const v = Math.max(0, Number(periodMap[p.key]) || 0);
+    realWeights[p.key] = v;
+    totalPeriodW += v;
   });
-  stage.addEventListener('pointermove', (e) => {
-    if (startX === null) return;
-    deltaX = e.clientX - startX;
-    if (Math.abs(deltaX) < 6) return;
-    const items = stage.querySelectorAll('.mine-vinyl-item');
-    const n = items.length;
-    items.forEach((el, i) => {
-      const diff = getMineVinylCircularDiff(i, mineVinylActiveIdx, n, deltaX < 0 ? 1 : -1);
-      if (Math.abs(diff) > 1) return;
-      el.classList.add('is-dragging');
-      const tx = getMineVinylSlotX(diff) + deltaX * 0.65;
-      const scale = diff === 0 ? Math.max(0.84, 1 - Math.abs(deltaX) * 0.00085) : 0.78;
-      const rot = diff * 5 + deltaX * 0.025;
-      el.style.transform = `translate3d(${tx.toFixed(1)}px, ${Math.abs(diff) * 6}px, 0) scale(${scale.toFixed(3)}) rotate(${rot.toFixed(2)}deg)`;
+  if (totalPeriodW === 0 && hist.length > 0 && typeof getTimePeriodKey === 'function') {
+    hist.forEach(item => {
+      if (!item || !item.playedAt) return;
+      const pk = getTimePeriodKey(new Date(Number(item.playedAt)));
+      const w = Math.max(1, Number(item.playCount) || 1);
+      if (realWeights[pk] !== undefined) {
+        realWeights[pk] += w;
+        totalPeriodW += w;
+      }
     });
+  }
+
+  const hasRealPeriods = totalPeriodW > 0;
+  const weights = hasRealPeriods ? realWeights : MINE_JOURNAL_IDLE_WEIGHTS;
+  let peakKey = 'night';
+  let peakVal = -1;
+  MINE_JOURNAL_PERIODS.forEach(p => {
+    if (weights[p.key] > peakVal) {
+      peakVal = weights[p.key];
+      peakKey = p.key;
+    }
   });
-  const finishDrag = () => {
-    if (startX === null) return;
-    const dx = deltaX;
-    startX = null;
-    deltaX = 0;
-    stage.querySelectorAll('.mine-vinyl-item').forEach(el => el.classList.remove('is-dragging'));
-    const n = mineVinylTracksCache.length;
-    if (n <= 1) {
-      updateMineVinylPositions(true);
-      return;
-    }
-    if (dx < -34) {
-      selectMineVinylIndex((mineVinylActiveIdx + 1) % n, false, 1);
-    } else if (dx > 34) {
-      selectMineVinylIndex((mineVinylActiveIdx - 1 + n) % n, false, -1);
-    } else {
-      updateMineVinylPositions(true);
-    }
-  };
-  stage.addEventListener('pointerup', finishDrag);
-  stage.addEventListener('pointercancel', finishDrag);
+
+  return { weekMins, totalPlays, trackCount, streakDays, weights, hasRealPeriods, totalPeriodW, peakKey };
 }
 
-function buildMineVinylShelfDom() {
-  const stage = document.getElementById('mineVinylStage');
-  const dots = document.getElementById('mineVinylDots');
-  if (!stage || !dots) return;
-  if (!mineVinylTracksCache.length) {
-    stage.innerHTML = '';
-    dots.innerHTML = '';
-    return;
+function buildSmoothSplineSvgPath(pts) {
+  if (!pts || pts.length < 2) return '';
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
   }
-  stage.innerHTML = mineVinylTracksCache.map((t, i) => {
-    const pal = MINE_VINYL_PALETTES[i % MINE_VINYL_PALETTES.length];
-    const coverHtml = t.cover
-      ? `<img class="mine-vinyl-sleeve-img" src="${escapeHtml(t.cover)}" alt="" onerror="this.style.display='none';">`
-      : `<div class="mine-vinyl-sleeve-tag">${escapeHtml(t.sourceTag || '灵犀留声')}</div>
-         <div class="mine-vinyl-sleeve-bottom">
-           <div class="mine-vinyl-sleeve-title">${escapeHtml(t.title)}</div>
-           <div class="mine-vinyl-sleeve-artist">${escapeHtml(t.artist)}</div>
-         </div>`;
+  return d;
+}
+
+function renderMineJournalWave(metrics) {
+  const linePath = document.getElementById('mineWaveLinePath');
+  const dot = document.getElementById('mineWaveDot');
+  const insightEl = document.getElementById('mineJournalInsight');
+  if (!linePath) return;
+
+  const vals = MINE_JOURNAL_PERIODS.map(p => metrics.weights[p.key] || 0);
+  const maxVal = Math.max(1, ...vals);
+  const baselineY = 44;
+  const topY = 10;
+
+  const corePts = MINE_JOURNAL_PERIODS.map(p => {
+    const ratio = (metrics.weights[p.key] || 0) / maxVal;
+    const y = baselineY - ratio * (baselineY - topY);
+    return { key: p.key, label: p.label, insight: p.insight, x: p.x, y, val: metrics.weights[p.key] || 0 };
+  });
+  mineJournalLastPoints = corePts;
+
+  const fullPts = [
+    { x: 6, y: Math.min(baselineY, corePts[0].y + 1.5) },
+    ...corePts,
+    { x: 314, y: Math.min(baselineY, Math.max(corePts[corePts.length - 1].y + 26, 36)) }
+  ];
+  const curveD = buildSmoothSplineSvgPath(fullPts);
+  linePath.setAttribute('d', curveD);
+
+  const activeKey = mineJournalSelectedPeriod || metrics.peakKey;
+  const activePt = corePts.find(pt => pt.key === activeKey) || corePts[3];
+  if (dot && activePt) {
+    dot.setAttribute('cx', activePt.x.toFixed(1));
+    dot.setAttribute('cy', activePt.y.toFixed(1));
+  }
+
+  document.querySelectorAll('#mineJournalPeriods .mine-period-btn').forEach(btn => {
+    btn.classList.toggle('is-active', btn.dataset.period === activeKey);
+  });
+
+  if (insightEl && activePt) {
+    if (mineJournalSelectedPeriod && metrics.hasRealPeriods && metrics.totalPeriodW > 0) {
+      const pct = Math.round((activePt.val / metrics.totalPeriodW) * 100);
+      insightEl.textContent = `${activePt.label}占比${pct}%`;
+    } else if (metrics.hasRealPeriods) {
+      insightEl.textContent = activePt.insight;
+    } else {
+      insightEl.textContent = mineJournalSelectedPeriod ? `${activePt.label}静听时刻` : '静候开启旋律';
+    }
+  }
+}
+
+function selectMineJournalPeriod(periodKey) {
+  mineJournalSelectedPeriod = (mineJournalSelectedPeriod === periodKey) ? null : periodKey;
+  const metrics = getMineJournalMetrics();
+  renderMineJournalWave(metrics);
+}
+
+function renderMineRecentCoverGrid() {
+  const grid = document.getElementById('mineRecentCoverGrid');
+  if (!grid) return;
+  grid.innerHTML = mineVinylTracksCache.slice(0, 3).map((t, idx) => {
+    const bg = MINE_JOURNAL_FALLBACK_COLORS[idx % MINE_JOURNAL_FALLBACK_COLORS.length];
     return `
-      <div class="mine-vinyl-item" data-idx="${i}" onclick="handleMineVinylCardTap(${i})">
-        <div class="mine-vinyl-disc" style="--disc-label:${pal.disc};"><div class="mine-vinyl-disc-spin"></div></div>
-        <div class="mine-vinyl-sleeve" style="background:${pal.bg};">${coverHtml}</div>
+      <div class="mine-recent-cover-item" onclick="playMineJournalTrack(${idx})">
+        <div class="mine-recent-cover-art" style="background:${bg};">
+          ${t.cover
+            ? `<img src="${escapeHtml(t.cover)}" alt="" onerror="this.style.display='none';">`
+            : `<span class="mine-recent-cover-fallback-title">${escapeHtml(t.title)}</span>`}
+        </div>
+        <div class="mine-recent-cover-song">${escapeHtml(t.title)}</div>
+        <div class="mine-recent-cover-artist">${escapeHtml(t.artist)}</div>
       </div>
     `;
   }).join('');
-  dots.innerHTML = mineVinylTracksCache.map((_, i) => `<span class="mine-vinyl-dot" data-idx="${i}" onclick="selectMineVinylIndex(${i})"></span>`).join('');
 }
 
-function handleMineVinylCardTap(idx) {
-  if (idx === mineVinylActiveIdx) {
-    playMineVinylFocusedTrack();
-  } else {
-    const n = mineVinylTracksCache.length;
-    const diff = getMineVinylCircularDiff(idx, mineVinylActiveIdx, n, 1);
-    selectMineVinylIndex(idx, false, diff >= 0 ? 1 : -1);
-  }
-}
-
-function selectMineVinylIndex(idx, silent, moveDir) {
-  const n = mineVinylTracksCache.length;
-  if (!n) return;
-  const safeIdx = ((idx % n) + n) % n;
-  const changed = safeIdx !== mineVinylActiveIdx;
-  const prevIdx = mineVinylActiveIdx;
-  const dir = typeof moveDir === 'number'
-    ? moveDir
-    : (getMineVinylCircularDiff(safeIdx, prevIdx, n, 1) >= 0 ? 1 : -1);
-  mineVinylActiveIdx = safeIdx;
-  updateMineVinylPositions(!changed || !!silent, dir);
-  updateMineFilmAura();
-}
-
-function updateMineVinylPositions(skipRollAnim, moveDir) {
-  const items = document.querySelectorAll('#mineVinylStage .mine-vinyl-item');
-  const n = items.length;
-  const dir = typeof moveDir === 'number' ? moveDir : 1;
-  items.forEach((el, i) => {
-    const prevDiff = el.dataset.vinylDiff !== undefined ? Number(el.dataset.vinylDiff) : null;
-    const diff = getMineVinylCircularDiff(i, mineVinylActiveIdx, n, dir);
-    const isWrappingAcross = !skipRollAnim && prevDiff !== null && Math.abs(diff - prevDiff) > 1;
-
-    if (isWrappingAcross && Math.abs(diff) === 1) {
-      const entryX = diff > 0 ? 300 : -300;
-      el.classList.add('is-dragging');
-      el.classList.remove('is-center');
-      el.style.transform = `translate3d(${entryX}px, 10px, 0) scale(0.72) rotate(${diff * 7}deg)`;
-      el.style.opacity = '0';
-      el.style.zIndex = '5';
-      void el.offsetWidth;
-      el.classList.remove('is-dragging');
-    }
-
-    el.dataset.vinylDiff = String(diff);
-    el.classList.toggle('is-center', diff === 0);
-    const tx = getMineVinylSlotX(diff);
-    const scale = diff === 0 ? 1 : 0.78;
-    const rot = diff * 5;
-    el.style.transform = `translate3d(${tx}px, ${Math.abs(diff) * 6}px, 0) scale(${scale}) rotate(${rot}deg)`;
-    el.style.opacity = Math.abs(diff) > 1 ? '0' : (diff === 0 ? '1' : '0.52');
-    el.style.zIndex = String(10 - Math.abs(diff));
-    el.style.pointerEvents = Math.abs(diff) > 1 ? 'none' : 'auto';
-  });
-  document.querySelectorAll('#mineVinylDots .mine-vinyl-dot').forEach((d, i) => d.classList.toggle('active', i === mineVinylActiveIdx));
-
-  const t = mineVinylTracksCache[mineVinylActiveIdx];
-  const inner = document.getElementById('mineVinylMetaInner');
-  const titleEl = document.getElementById('mineVinylSongName');
-  const subEl = document.getElementById('mineVinylSongSub');
-  if (!t || !titleEl || !subEl) return;
-
-  const nextSub = t.playCount > 0 ? `${t.artist} - 听过${t.playCount}次` : `${t.artist} - 点击封套播放`;
-  if (skipRollAnim || !inner) {
-    titleEl.textContent = t.title;
-    subEl.textContent = nextSub;
-    if (inner) inner.classList.remove('is-out');
-    return;
-  }
-  clearTimeout(mineVinylMetaTimer);
-  inner.classList.add('is-out');
-  mineVinylMetaTimer = setTimeout(() => {
-    titleEl.textContent = t.title;
-    subEl.textContent = nextSub;
-    inner.classList.remove('is-out');
-  }, 110);
-}
-
-function playMineVinylFocusedTrack() {
-  const t = mineVinylTracksCache[mineVinylActiveIdx];
+function playMineJournalTrack(idx) {
+  const t = mineVinylTracksCache[idx];
   if (!t || !t.raw) return;
   const hist = getMinePlayHistoryList();
   window._mineHistorySongs = hist;
@@ -26480,7 +27274,7 @@ function playMineVinylFocusedTrack() {
   isDiscoverRecommendationQueue = false;
   currentPlaybackQueue = mineVinylTracksCache.map(item => Object.assign({}, item.raw));
   if (typeof playSongAtQueue === 'function') {
-    playSongAtQueue(mineVinylActiveIdx);
+    playSongAtQueue(idx);
     if (typeof maybeAutoOpenPlayerOnSongTap === 'function') {
       maybeAutoOpenPlayerOnSongTap();
     } else if (typeof openPlayerFull === 'function') {
@@ -26491,23 +27285,36 @@ function playMineVinylFocusedTrack() {
 
 function playMineDialIntro() {
   const pane = document.getElementById('paneSettings');
+  const linePath = document.getElementById('mineWaveLinePath');
   if (!pane) return;
   if (window._mineVinylIntroRaf1) cancelAnimationFrame(window._mineVinylIntroRaf1);
   if (window._mineVinylIntroRaf2) cancelAnimationFrame(window._mineVinylIntroRaf2);
+
   pane.classList.add('mine-vinyl-tucked');
+  if (linePath && typeof linePath.getTotalLength === 'function') {
+    try {
+      const len = linePath.getTotalLength();
+      if (len > 0) {
+        linePath.style.strokeDasharray = `${len.toFixed(1)}`;
+        linePath.style.strokeDashoffset = `${len.toFixed(1)}`;
+      }
+    } catch (e) {}
+  }
   void pane.offsetWidth;
   window._mineVinylIntroRaf1 = requestAnimationFrame(() => {
     window._mineVinylIntroRaf1 = null;
     window._mineVinylIntroRaf2 = requestAnimationFrame(() => {
       window._mineVinylIntroRaf2 = null;
       pane.classList.remove('mine-vinyl-tucked');
+      if (linePath) linePath.style.strokeDashoffset = '0';
     });
   });
-  const m = getMineOdometerMetrics();
-  animateMineNumber(document.getElementById('mineOdoMin'), m.listenMins, 600, true);
-  animateMineNumber(document.getElementById('mineOdoPlay'), m.totalPlays, 520, true);
-  animateMineNumber(document.getElementById('mineOdoTrack'), m.trackCount, 460, true);
-  updateMineFilmAura();
+
+  const m = getMineJournalMetrics();
+  animateMineNumber(document.getElementById('mineOdoMin'), m.weekMins, 560, true);
+  animateMineNumber(document.getElementById('mineOdoPlay'), m.totalPlays, 480, true);
+  animateMineNumber(document.getElementById('mineOdoTrack'), m.trackCount, 420, true);
+  animateMineNumber(document.getElementById('mineOdoStreak'), m.streakDays, 420, true);
 }
 
 function renderMineSpaceContent() {
@@ -26520,22 +27327,28 @@ function renderMineSpaceContent() {
   const prevSig = mineVinylTracksCache.map(t => t.id + ':' + t.title + ':' + t.cover).join('|');
   const nextSig = nextTracks.map(t => t.id + ':' + t.title + ':' + t.cover).join('|');
   mineVinylTracksCache = nextTracks;
-  if (mineVinylActiveIdx >= mineVinylTracksCache.length) mineVinylActiveIdx = 0;
 
-  if (!document.querySelector('#mineVinylStage .mine-vinyl-item') || prevSig !== nextSig) {
-    buildMineVinylShelfDom();
+  if (!document.querySelector('#mineRecentCoverGrid .mine-recent-cover-item') || prevSig !== nextSig) {
+    renderMineRecentCoverGrid();
   }
-  bindMineVinylSwipe();
-  updateMineVinylPositions(true);
-  updateMineFilmAura();
 
-  const m = getMineOdometerMetrics();
+  const m = getMineJournalMetrics();
   const minEl = document.getElementById('mineOdoMin');
   const playEl = document.getElementById('mineOdoPlay');
   const trackEl = document.getElementById('mineOdoTrack');
-  if (minEl) minEl.textContent = String(m.listenMins);
+  const streakEl = document.getElementById('mineOdoStreak');
+  if (minEl) minEl.textContent = String(m.weekMins);
   if (playEl) playEl.textContent = String(m.totalPlays);
   if (trackEl) trackEl.textContent = String(m.trackCount);
+  if (streakEl) streakEl.textContent = String(m.streakDays);
+
+  renderMineJournalWave(m);
+
+  const recentDescEl = document.getElementById('mineRecentOpenDesc');
+  if (recentDescEl) {
+    const histCount = getMinePlayHistoryList().length;
+    recentDescEl.textContent = histCount > 0 ? `最近听过${histCount}首` : '精选曲目';
+  }
 
   // 定时关闭实时状态
   const timerLbl = document.getElementById('mineSleepTimerSub');
@@ -28256,22 +29069,11 @@ async function prefetchOnlineSongSource(song) {
     let targetSource = song.source || 'netease';
     let audioUrl = '';
     if (targetOnlineId) {
-      if (currentApiBase.includes('injahow')) {
-        audioUrl = `https://api.injahow.cn/meting/?server=${targetSource}&type=url&id=${targetOnlineId}`;
+      const allowTrial = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
+      if (typeof resolveAudioUrlViaSources === 'function') {
+        audioUrl = await resolveAudioUrlViaSources(targetOnlineId, targetSource, currentAudioQuality, allowTrial);
       } else {
-        try {
-          const urlApi = `${currentApiBase}?types=url&id=${targetOnlineId}&source=${targetSource}&br=${currentAudioQuality}`;
-          const uRes = await universalFetch(urlApi, { timeout: 4500 });
-          if (uRes.ok) {
-            const uData = await uRes.json();
-            if (uData && uData.url && typeof uData.url === 'string' && uData.url.startsWith('http')) {
-              audioUrl = uData.url;
-            }
-          }
-        } catch(e) {}
-        if (!audioUrl) {
-          audioUrl = `https://api.injahow.cn/meting/?server=${targetSource}&type=url&id=${targetOnlineId}`;
-        }
+        audioUrl = `https://api.injahow.cn/meting/?server=${targetSource}&type=url&id=${targetOnlineId}`;
       }
     } else if (song.title) {
       const query = `${song.title} ${song.artist !== '未知歌手' ? song.artist : ''}`.trim();
@@ -29160,6 +29962,7 @@ function openPlaylistImportDialog() {
   if (nameInput) nameInput.value = '';
   if (descInput) descInput.value = '';
   if (visibilitySelect) visibilitySelect.value = 'public';
+  if (typeof syncCustomSelectUI === 'function') syncCustomSelectUI('importPlaylistVisibilitySelect', 'public');
   if (textInput) textInput.value = '';
   setPlaylistImportActiveField(nameInput);
   updatePlaylistImportBtnState();
@@ -31326,6 +32129,9 @@ function bindHomeSideDrawerSwipeClose() {
 function openSettingsHubSubpage() {
   const el = document.getElementById('viewSettingsHub');
   if (el) el.classList.add('active');
+  if (typeof updateSettingsSummary === 'function') updateSettingsSummary();
+  if (typeof updateApiDescText === 'function') updateApiDescText();
+  if (typeof updateCacheStorageDisplay === 'function') updateCacheStorageDisplay();
 }
 
 function closeSettingsHubSubpage() {
@@ -31362,7 +32168,7 @@ function closeHomeSideDrawerSilent() {
 
 function handleSystemBack() {
   const sideDrawer = document.getElementById('homeSideDrawer');
-  const activeSettingsSub = document.querySelector('#viewThemeSettings.active, #viewPreferencesSettings.active');
+  const activeSettingsSub = document.querySelector('#viewThemeSettings.active, #viewPreferencesSettings.active, #viewDataStorageSubpage.active, #viewApiSourcesSubpage.active');
   if (sideDrawer && sideDrawer.classList.contains('open') && !activeSettingsSub) {
     closeHomeSideDrawer();
     return;
@@ -31398,6 +32204,7 @@ function handleSystemBack() {
   const sourceM = document.getElementById('sourceSwitchModal');
   const coverM = document.getElementById('coverPreviewModal');
   const uniConfirm = document.getElementById('universalConfirmModal');
+  const apiSourceFormM = document.getElementById('apiSourceFormModal');
   const configM = document.getElementById('apiConfigModal');
   const customApiM = document.getElementById('customApiModal');
   const updateModal = document.getElementById('appUpdateModal');
@@ -31411,6 +32218,8 @@ function handleSystemBack() {
   const fullP = document.getElementById('viewPlayerFull');
   const themeP = document.getElementById('viewThemeSettings');
   const prefP = document.getElementById('viewPreferencesSettings');
+  const dataStorageP = document.getElementById('viewDataStorageSubpage');
+  const apiSourcesP = document.getElementById('viewApiSourcesSubpage');
   const settingsHubP = document.getElementById('viewSettingsHub');
   const searchP = document.getElementById('viewSearchFull');
   const editP = document.getElementById('viewEditPlaylist');
@@ -31442,6 +32251,7 @@ function handleSystemBack() {
   else if (sourceM && sourceM.classList.contains('active')) closeSourceSwitchModal();
   else if (coverM && coverM.classList.contains('active')) closeCoverPreview();
   else if (uniConfirm && uniConfirm.classList.contains('active')) closeUniversalConfirm();
+  else if (apiSourceFormM && apiSourceFormM.classList.contains('active')) closeApiSourceFormModal();
   else if (customApiM && customApiM.classList.contains('active')) closeCustomApiModal();
   else if (configM && configM.classList.contains('active')) closeApiConfigModal();
   else if (updateModal && updateModal.classList.contains('active')) closeAppUpdateModalDirect();
@@ -31455,6 +32265,8 @@ function handleSystemBack() {
   else if (playlistMenu && playlistMenu.classList.contains('active')) closePlaylistMenu();
   else if (drawer && drawer.classList.contains('open')) closePlaylistDrawer();
   else if (fullP && fullP.classList.contains('active')) handleHeaderBackClick();
+  else if (apiSourcesP && apiSourcesP.classList.contains('active')) closeApiSourcesSubpage();
+  else if (dataStorageP && dataStorageP.classList.contains('active')) closeDataStorageSubpage();
   else if (prefP && prefP.classList.contains('active')) closePreferencesSubpage();
   else if (themeP && themeP.classList.contains('active')) closeThemeSettingsSubpage();
   else if (mineProfileSubP && mineProfileSubP.classList.contains('active')) closeMineProfileSubpage();
@@ -31488,6 +32300,7 @@ function handleSystemHome() {
   const sourceM = document.getElementById('sourceSwitchModal');
   const coverM = document.getElementById('coverPreviewModal');
   const uniConfirm = document.getElementById('universalConfirmModal');
+  const apiSourceFormM = document.getElementById('apiSourceFormModal');
   const configM = document.getElementById('apiConfigModal');
   const customApiM = document.getElementById('customApiModal');
   const updateModal = document.getElementById('appUpdateModal');
@@ -31660,6 +32473,16 @@ function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
   if (prefView && prefView.classList.contains('active')) {
     dismissedAny = true;
     if (typeof closePreferencesSubpage === 'function') closePreferencesSubpage();
+  }
+  const dataStorageView = document.getElementById('viewDataStorageSubpage');
+  if (dataStorageView && dataStorageView.classList.contains('active')) {
+    dismissedAny = true;
+    if (typeof closeDataStorageSubpage === 'function') closeDataStorageSubpage();
+  }
+  const apiSourcesView = document.getElementById('viewApiSourcesSubpage');
+  if (apiSourcesView && apiSourcesView.classList.contains('active')) {
+    dismissedAny = true;
+    if (typeof closeApiSourcesSubpage === 'function') closeApiSourcesSubpage();
   }
   const settingsHubView = document.getElementById('viewSettingsHub');
   if (settingsHubView && settingsHubView.classList.contains('active')) {
@@ -31961,7 +32784,6 @@ function switchBottomTab(tab, targetHomeTab) {
     if (libraryAlbumPills) libraryAlbumPills.style.display = 'none';
     if (headerActions) headerActions.style.display = 'flex';
 
-    triggerSettingsGearSpin();
     updateCacheStorageDisplay();
     updateDynamicAppVersion();
     if (typeof updateSleepTimerUI === 'function') updateSleepTimerUI();
@@ -32088,17 +32910,7 @@ function triggerListenWaveTap() {
 }
 
 function triggerSettingsGearSpin() {
-  const settingsSvg = document.getElementById('navSettingsSvg');
-  if (!settingsSvg) return;
-  settingsSvg.classList.remove('anim-gear-spin');
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      settingsSvg.classList.add('anim-gear-spin');
-      settingsSvg.addEventListener('animationend', () => {
-        settingsSvg.classList.remove('anim-gear-spin');
-      }, { once: true });
-    });
-  });
+  // 设置齿轮保持绝对静止，不再触发旋转动效
 }
 
 /* ================== 封面提取与预览保存 ================== */
@@ -32641,6 +33453,8 @@ window.addEventListener('load', () => {
       const searchP = document.getElementById('viewSearchFull');
       const themeP = document.getElementById('viewThemeSettings');
       const prefP = document.getElementById('viewPreferencesSettings');
+      const dataStorageP = document.getElementById('viewDataStorageSubpage');
+      const apiSourcesP = document.getElementById('viewApiSourcesSubpage');
       const settingsHubP = document.getElementById('viewSettingsHub');
       const profileSubP = document.getElementById('viewProfileSubpage');
       const detailP = document.getElementById('viewPlaylistDetail');
@@ -32653,6 +33467,8 @@ window.addEventListener('load', () => {
         (searchP && searchP.classList.contains('active')) ||
         (themeP && themeP.classList.contains('active')) ||
         (prefP && prefP.classList.contains('active')) ||
+        (dataStorageP && dataStorageP.classList.contains('active')) ||
+        (apiSourcesP && apiSourcesP.classList.contains('active')) ||
         (settingsHubP && settingsHubP.classList.contains('active')) ||
         (profileSubP && profileSubP.classList.contains('active')) ||
         (detailP && detailP.classList.contains('active')) ||
@@ -33059,10 +33875,24 @@ window.addEventListener('load', () => {
     if (e.target.closest('input, textarea, select')) return;
     if (e.target.closest('.multi-select-check-box')) return;
     if (e.target.closest('.fav-btn, .discover-card-fav')) return;
+    if (e.target.closest('.blue-toggle-switch, .sheet-toggle-switch')) return;
 
     const btn = e.target.closest(RIPPLE_SELECTOR);
     if (!btn) return;
     if (btn.classList.contains('no-ripple') || btn.classList.contains('fav-btn') || btn.classList.contains('discover-card-fav')) return;
+    // 移动端触控容错：点击命中开关控件周围 10px 缓冲热区时同样不触发整张卡片水波纹
+    const innerSwitch = btn.querySelector('.blue-toggle-switch, .sheet-toggle-switch');
+    if (innerSwitch) {
+      const swRect = innerSwitch.getBoundingClientRect();
+      if (
+        e.clientX >= swRect.left - 10 &&
+        e.clientX <= swRect.right + 10 &&
+        e.clientY >= swRect.top - 10 &&
+        e.clientY <= swRect.bottom + 10
+      ) {
+        return;
+      }
+    }
     if (window.getComputedStyle(btn).pointerEvents === 'none') return;
 
     cancelPending();

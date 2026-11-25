@@ -225,6 +225,39 @@ body.night .mine-settings-btn.icon-btn {
 /* 3.5 我的页面：水墨听歌年轮仪（全页通透宣纸直铺，头像绝不进卡片，零阴影、零右箭头） */
 .mine-page-header {
   flex-shrink: 0;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+.mine-header-gear-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none !important;
+  background: transparent !important;
+  color: var(--ink-black);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  margin-left: auto;
+  margin-right: -6px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.mine-header-gear-btn:active {
+  transform: none !important;
+}
+.mine-header-gear-btn svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+}
+body.night .mine-header-gear-btn {
+  color: #F0EFEC;
 }
 .mine-space-body {
   position: relative;
@@ -233,8 +266,8 @@ body.night .mine-settings-btn.icon-btn {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: calc(var(--safe-top, 38px) + 56px) 20px calc(134px + var(--safe-bottom, 0px));
+  gap: 12px;
+  padding: calc(var(--safe-top, 38px) + 64px) 16px calc(134px + var(--safe-bottom, 0px));
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -245,17 +278,51 @@ body.night .mine-settings-btn.icon-btn {
   display: none;
 }
 
+.mine-profile-block {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  flex-shrink: 0;
+}
 .mine-airy-profile {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 4px 0 4px;
+  padding: 2px 2px 0;
   background: transparent !important;
   box-shadow: none !important;
   border: none !important;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent !important;
+}
+.mine-login-primary-btn {
+  width: 100%;
+  height: 38px;
+  border-radius: 9999px !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: var(--dark-cold-btn, #1E1F21);
+  color: #FAF9F5;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mine-login-primary-btn:active {
+  transform: none !important;
+}
+body.night .mine-login-primary-btn {
+  background: #FAF9F5;
+  color: #141413;
 }
 .mine-avatar-shell {
   position: relative;
@@ -354,188 +421,261 @@ body.night .mine-login-text-btn {
   color: rgba(255, 255, 255, 0.52) !important;
 }
 
-/* 核心：三列机械数字滚轮 + 三联循环黑胶唱片架（纯宣纸统一底色，零色块晕染、零白卡、零封面描边） */
+/* 核心：新方案 B 杂志风「听歌节奏」柔暖瓷白单卡 + 开放宣纸三列常听封面（零阴影、零描边、主次分明） */
 #paneSettings .mine-space-body {
   position: relative;
   z-index: 2;
+  gap: 26px;
 }
-.mine-film-section {
+.mine-journal-card {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  margin-top: 2px;
+  padding: 18px 18px 14px;
+  border-radius: 12px;
+  /* 温柔暖调瓷白：比刺眼纯白 #FFFFFF 更柔和贴合宣纸 #F5F5F2，但仍保持洁净白色质感 */
+  background: #FCFBF8;
+  border: none !important;
+  box-shadow: none !important;
+  flex-shrink: 0;
 }
-.mine-odo-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 2px 2px 6px;
+body.night .mine-journal-card {
+  background: #1C1C1A;
+}
+.mine-journal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
-.mine-odo-cell {
+.mine-journal-kicker,
+.mine-journal-scope {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-gray);
+  letter-spacing: 0.2px;
+}
+body.night .mine-journal-kicker,
+body.night .mine-journal-scope {
+  color: #97958D;
+}
+.mine-journal-hero-row {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  cursor: pointer;
 }
-.mine-odo-val {
-  font-size: 24px;
-  font-weight: 600;
+.mine-journal-big {
+  font-size: 32px;
+  font-weight: 400;
   color: var(--ink-black);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.6px;
-  line-height: 1.15;
+  letter-spacing: -0.7px;
+  line-height: 1.08;
   display: inline-flex;
   align-items: baseline;
 }
-body.night .mine-odo-val {
+body.night .mine-journal-big {
   color: #FAF9F5;
 }
-.mine-odo-unit {
-  font-size: 12.5px;
+.mine-journal-unit {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--ink-dark, #383835);
+  margin-left: 3px;
+  letter-spacing: 0;
+}
+body.night .mine-journal-unit {
+  color: #D0CFC8;
+}
+.mine-journal-insight {
+  font-size: 13.5px;
   font-weight: 400;
   color: var(--ink-gray);
-  margin-left: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.mine-odo-lbl {
-  font-size: 12.5px;
-  font-weight: 400;
-  color: var(--ink-gray);
-  line-height: 1.25;
-}
-body.night .mine-odo-unit,
-body.night .mine-odo-lbl {
-  color: #97958D;
+body.night .mine-journal-insight {
+  color: #A19F98;
 }
 
-/* 实体三联循环黑胶唱片架（无缝融入暖陶土墨晕与数字滚轮之下，零封面描边） */
-.mine-vinyl-stage {
-  position: relative;
-  height: 186px;
-  margin: 2px -20px 0;
-  overflow: hidden;
+.mine-journal-wave-wrap {
+  margin-top: 10px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  touch-action: pan-y;
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
+  flex-direction: column;
+  gap: 6px;
 }
-.mine-vinyl-stage:active {
-  cursor: grabbing;
-}
-.mine-vinyl-item {
-  position: absolute;
-  width: 154px;
-  height: 154px;
-  transition:
-    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.42s ease;
-  cursor: pointer;
-  will-change: transform, opacity;
-  -webkit-tap-highlight-color: transparent;
-}
-.mine-vinyl-item.is-dragging {
-  transition: none !important;
-}
-.mine-vinyl-disc {
-  position: absolute;
-  top: 6px;
-  left: 7px;
-  width: 142px;
-  height: 142px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at center,
-      var(--disc-label, #C6613F) 0%,
-      var(--disc-label, #C6613F) 23%,
-      #171716 24%,
-      #242422 33%,
-      #161615 43%,
-      #252523 55%,
-      #161615 67%,
-      #272725 81%,
-      #141413 100%);
-  transform: translate3d(0, 0, 0) rotate(-32deg);
-  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
-  opacity: 0.2;
-  pointer-events: none;
-}
-.mine-vinyl-disc::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  border-radius: 50%;
-  background: var(--bg-page, #F5F5F2);
-}
-.mine-vinyl-disc-spin {
+.mine-journal-wave-svg {
   width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    rgba(255, 255, 255, 0.14) 0deg,
-    rgba(255, 255, 255, 0) 48deg,
-    rgba(255, 255, 255, 0.10) 180deg,
-    rgba(255, 255, 255, 0) 235deg,
-    rgba(255, 255, 255, 0.14) 360deg
-  );
-  animation: mineVinylDiscRotate 14s linear infinite;
-  animation-play-state: paused;
+  aspect-ratio: 320 / 52;
+  height: auto;
+  display: block;
+  overflow: visible;
+  color: #3E3D39;
 }
-.mine-vinyl-item.is-center .mine-vinyl-disc {
-  transform: translate3d(46px, 0, 0) rotate(0deg);
-  opacity: 1;
+body.night .mine-journal-wave-svg {
+  color: #D6D3CB;
 }
-#paneSettings.mine-vinyl-tucked .mine-vinyl-item {
+.mine-wave-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mine-wave-dot {
+  fill: var(--brand-terracotta, #C6613F);
+  stroke: none;
+  transition: cx 0.42s cubic-bezier(0.22, 1, 0.36, 1), cy 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+body.night .mine-wave-dot {
+  fill: #D97757;
+}
+#paneSettings.mine-vinyl-tucked .mine-wave-line {
   transition: none !important;
 }
-#paneSettings.mine-vinyl-tucked .mine-vinyl-item.is-center .mine-vinyl-disc {
-  transform: translate3d(0, 0, 0) rotate(-36deg);
+#paneSettings.mine-vinyl-tucked .mine-wave-dot {
   opacity: 0;
   transition: none !important;
 }
-#paneSettings.is-playing .mine-vinyl-item.is-center .mine-vinyl-disc-spin {
-  animation-play-state: running;
+
+.mine-journal-periods {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 2px 0 4px;
 }
-@keyframes mineVinylDiscRotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+.mine-period-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-gray);
+  text-align: center;
+  cursor: pointer;
+  transition: color 0.2s ease, font-weight 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.mine-period-btn.is-active {
+  color: var(--ink-black);
+  font-weight: 600;
+}
+body.night .mine-period-btn {
+  color: #8E8C84;
+}
+body.night .mine-period-btn.is-active {
+  color: #FAF9F5;
 }
 
-.mine-vinyl-sleeve {
-  position: relative;
-  z-index: 2;
-  width: 154px;
-  height: 154px;
-  border-radius: 12px;
-  overflow: hidden;
+.mine-journal-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 0.5px solid rgba(20, 20, 19, 0.065);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+body.night .mine-journal-stats {
+  border-top-color: rgba(255, 255, 255, 0.075);
+}
+.mine-journal-stat-col {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 13px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.mine-journal-stat-lbl {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-gray);
+  line-height: 1.2;
+}
+body.night .mine-journal-stat-lbl {
+  color: #97958D;
+}
+.mine-journal-stat-val {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-black);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+body.night .mine-journal-stat-val {
   color: #FAF9F5;
+}
+
+/* 开放宣纸「最近常听」三列方封面流（零白卡、零描边、直接呼吸在宣纸上） */
+.mine-recent-open-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 2px 0;
+  flex-shrink: 0;
+}
+.mine-recent-open-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+.mine-recent-open-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink-black);
+  letter-spacing: -0.15px;
+  line-height: 1.25;
+}
+body.night .mine-recent-open-title {
+  color: #FAF9F5;
+}
+.mine-recent-open-desc {
+  color: var(--ink-gray);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.25;
+  user-select: none;
+  pointer-events: none;
+}
+body.night .mine-recent-open-desc {
+  color: #97958D;
+}
+
+.mine-recent-cover-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.mine-recent-cover-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mine-recent-cover-art {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 10px;
+  box-sizing: border-box;
   border: none !important;
   box-shadow: none !important;
-  transform: translate3d(0, 0, 0);
-  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
-  background-size: cover;
-  background-position: center;
+  background: #DCD9D0;
 }
-.mine-vinyl-item.is-center .mine-vinyl-sleeve {
-  transform: translate3d(-20px, 0, 0);
+body.night .mine-recent-cover-art {
+  background: #272724;
 }
-#paneSettings.mine-vinyl-tucked .mine-vinyl-item.is-center .mine-vinyl-sleeve {
-  transform: translate3d(0, 0, 0);
-  transition: none !important;
-}
-.mine-vinyl-sleeve-img {
+.mine-recent-cover-art img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -543,163 +683,38 @@ body.night .mine-odo-lbl {
   object-fit: cover;
   display: block;
 }
-.mine-vinyl-sleeve-tag {
+.mine-recent-cover-fallback-title {
   position: relative;
   z-index: 2;
-  font-size: 11px;
-  letter-spacing: 0.6px;
-  opacity: 0.78;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mine-vinyl-sleeve-bottom {
-  position: relative;
-  z-index: 2;
-}
-.mine-vinyl-sleeve-title {
-  font-size: 16.5px;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.22;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  color: #FAF9F5;
+  line-height: 1.2;
 }
-.mine-vinyl-sleeve-artist {
-  font-size: 12px;
-  opacity: 0.82;
-  margin-top: 3px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mine-vinyl-meta-roll {
-  text-align: center;
-  min-height: 40px;
-  overflow: hidden;
-  cursor: pointer;
-  margin-top: -2px;
-  -webkit-tap-highlight-color: transparent;
-}
-.mine-vinyl-meta-inner {
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-}
-.mine-vinyl-meta-inner.is-out {
-  opacity: 0;
-  transform: translateY(7px);
-}
-.mine-vinyl-song {
-  font-size: 16px;
+.mine-recent-cover-song {
+  margin-top: 8px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--ink-black);
+  line-height: 1.28;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.night .mine-recent-cover-song {
+  color: #FAF9F5;
+}
+.mine-recent-cover-artist {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-gray);
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-body.night .mine-vinyl-song {
-  color: #FAF9F5;
-}
-.mine-vinyl-sub {
-  font-size: 12.5px;
-  color: var(--ink-gray);
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mine-vinyl-dots {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 2px;
-}
-.mine-vinyl-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 9999px;
-  border: none;
-  background: rgba(20, 20, 19, 0.16);
-  transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
-  cursor: pointer;
-}
-.mine-vinyl-dot.active {
-  width: 18px;
-  background: var(--ink-black);
-}
-body.night .mine-vinyl-dot {
-  background: rgba(255, 255, 255, 0.22);
-}
-body.night .mine-vinyl-dot.active {
-  background: #F0EFEC;
-}
-
-/* 底部直铺宣纸极简动作带（1:1 复刻原型：无顶线、仅行间极细墨线分割、零白卡零阴影） */
-.mine-open-list {
-  display: flex;
-  flex-direction: column;
-  margin-top: -6px;
-  border-top: none;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-.mine-open-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14.5px 2px;
-  border-bottom: 0.5px solid rgba(20, 20, 19, 0.09);
-  background: transparent !important;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  border-radius: 0;
-  -webkit-tap-highlight-color: transparent;
-}
-.mine-open-row:last-child {
-  border-bottom: none;
-}
-body.night .mine-open-row {
-  border-bottom-color: rgba(255, 255, 255, 0.09);
-}
-.mine-open-row:active {
-  transform: none !important;
-}
-.mine-open-row-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 15.5px;
-  font-weight: 600;
-  color: var(--ink-black);
-  min-width: 0;
-}
-.mine-open-row-left svg {
-  width: 20px;
-  height: 20px;
-  color: var(--ink-dark, #383835);
-  display: block;
-  flex-shrink: 0;
-}
-body.night .mine-open-row-left,
-body.night .mine-open-row-left svg {
-  color: #F0EFEC;
-}
-.mine-open-row-right {
-  font-size: 13.5px;
-  font-weight: 400;
-  color: var(--ink-gray);
-  font-variant-numeric: tabular-nums;
-  max-width: 48%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: right;
-}
-body.night .mine-open-row-right {
+body.night .mine-recent-cover-artist {
   color: #97958D;
 }
 
@@ -1794,9 +1809,10 @@ body.night .group-menu-card > .settings-item-row {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 body.night .blue-toggle-switch { background: #383834; }
-/* 开关与单选选中态固定沿用旧版蓝色，不跟随主题强调色变化 */
-.blue-toggle-switch.active { background: #2878E4 !important; }
-body.night .blue-toggle-switch.active { background: #3682EE !important; }
+/* 开关激活态采用沉稳水墨黑，保留原版尺寸、圆点阴影与弹性滑块过渡 */
+.blue-toggle-switch.active { background: #1E1F21 !important; }
+body.night .blue-toggle-switch.active { background: #FAF9F5 !important; }
+body.night .blue-toggle-switch.active::after { background: #141413 !important; }
 .blue-toggle-switch.active::after { transform: translateX(19px); }
 
 /* ================== 7. 悬浮迷你播控条与四标签底栏 ================== */
@@ -2340,15 +2356,9 @@ body.night .bottom-tab-item.active {
 }
 
 .nav-settings-svg {
-  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  transform-origin: center center;
-}
-.nav-settings-svg.anim-gear-spin {
-  animation: settingsGearSpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-@keyframes settingsGearSpin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(180deg); }
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
 }
 
 /* ================= 极简半屏直出覆盖式侧边栏（顶部参考风头像昵称 + 原版统一 20px 线性图标与极细分组线） ================= */

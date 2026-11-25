@@ -68,22 +68,11 @@ async function prefetchOnlineSongSource(song) {
     let targetSource = song.source || 'netease';
     let audioUrl = '';
     if (targetOnlineId) {
-      if (currentApiBase.includes('injahow')) {
-        audioUrl = `https://api.injahow.cn/meting/?server=${targetSource}&type=url&id=${targetOnlineId}`;
+      const allowTrial = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
+      if (typeof resolveAudioUrlViaSources === 'function') {
+        audioUrl = await resolveAudioUrlViaSources(targetOnlineId, targetSource, currentAudioQuality, allowTrial);
       } else {
-        try {
-          const urlApi = `${currentApiBase}?types=url&id=${targetOnlineId}&source=${targetSource}&br=${currentAudioQuality}`;
-          const uRes = await universalFetch(urlApi, { timeout: 4500 });
-          if (uRes.ok) {
-            const uData = await uRes.json();
-            if (uData && uData.url && typeof uData.url === 'string' && uData.url.startsWith('http')) {
-              audioUrl = uData.url;
-            }
-          }
-        } catch(e) {}
-        if (!audioUrl) {
-          audioUrl = `https://api.injahow.cn/meting/?server=${targetSource}&type=url&id=${targetOnlineId}`;
-        }
+        audioUrl = `https://api.injahow.cn/meting/?server=${targetSource}&type=url&id=${targetOnlineId}`;
       }
     } else if (song.title) {
       const query = `${song.title} ${song.artist !== '未知歌手' ? song.artist : ''}`.trim();
@@ -972,6 +961,7 @@ function openPlaylistImportDialog() {
   if (nameInput) nameInput.value = '';
   if (descInput) descInput.value = '';
   if (visibilitySelect) visibilitySelect.value = 'public';
+  if (typeof syncCustomSelectUI === 'function') syncCustomSelectUI('importPlaylistVisibilitySelect', 'public');
   if (textInput) textInput.value = '';
   setPlaylistImportActiveField(nameInput);
   updatePlaylistImportBtnState();

@@ -109,6 +109,8 @@ window.addEventListener('load', () => {
       const searchP = document.getElementById('viewSearchFull');
       const themeP = document.getElementById('viewThemeSettings');
       const prefP = document.getElementById('viewPreferencesSettings');
+      const dataStorageP = document.getElementById('viewDataStorageSubpage');
+      const apiSourcesP = document.getElementById('viewApiSourcesSubpage');
       const settingsHubP = document.getElementById('viewSettingsHub');
       const profileSubP = document.getElementById('viewProfileSubpage');
       const detailP = document.getElementById('viewPlaylistDetail');
@@ -121,6 +123,8 @@ window.addEventListener('load', () => {
         (searchP && searchP.classList.contains('active')) ||
         (themeP && themeP.classList.contains('active')) ||
         (prefP && prefP.classList.contains('active')) ||
+        (dataStorageP && dataStorageP.classList.contains('active')) ||
+        (apiSourcesP && apiSourcesP.classList.contains('active')) ||
         (settingsHubP && settingsHubP.classList.contains('active')) ||
         (profileSubP && profileSubP.classList.contains('active')) ||
         (detailP && detailP.classList.contains('active')) ||
@@ -528,10 +532,24 @@ window.addEventListener('load', () => {
     if (e.target.closest('input, textarea, select')) return;
     if (e.target.closest('.multi-select-check-box')) return;
     if (e.target.closest('.fav-btn, .discover-card-fav')) return;
+    if (e.target.closest('.blue-toggle-switch, .sheet-toggle-switch')) return;
 
     const btn = e.target.closest(RIPPLE_SELECTOR);
     if (!btn) return;
     if (btn.classList.contains('no-ripple') || btn.classList.contains('fav-btn') || btn.classList.contains('discover-card-fav')) return;
+    // 移动端触控容错：点击命中开关控件周围 10px 缓冲热区时同样不触发整张卡片水波纹
+    const innerSwitch = btn.querySelector('.blue-toggle-switch, .sheet-toggle-switch');
+    if (innerSwitch) {
+      const swRect = innerSwitch.getBoundingClientRect();
+      if (
+        e.clientX >= swRect.left - 10 &&
+        e.clientX <= swRect.right + 10 &&
+        e.clientY >= swRect.top - 10 &&
+        e.clientY <= swRect.bottom + 10
+      ) {
+        return;
+      }
+    }
     if (window.getComputedStyle(btn).pointerEvents === 'none') return;
 
     cancelPending();

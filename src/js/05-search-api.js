@@ -592,8 +592,22 @@ async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = 
   // 用户搜索词本身即包含伴奏等字样时，视为主动想听伴奏版本，结果过滤自动放行
   const kwWantsBadVersion = BAD_AUTO_MATCH_KEYWORDS.some(k => keyword.toLowerCase().includes(k.toLowerCase()));
 
-  // 用户自建或备用自定义通道
-  if (currentApiBase && !currentApiBase.includes('injahow') && !currentApiBase.includes('gdstudio')) {
+  // 用户自建与多音源候选通道（若首选为自定义源则提前优先检索）
+  if (typeof getOrderedActiveApiSources === 'function') {
+    const customSources = getOrderedActiveApiSources().filter(s => s && !s.builtin && s.url);
+    customSources.forEach((src, idx) => {
+      const candidate = {
+        url: buildApiSearchUrl(src, preferredSource || 'netease', keyword, count, page),
+        defaultSource: preferredSource || 'netease',
+        timeout: 3200
+      };
+      if (idx === 0 && typeof getPrimaryApiSourceId === 'function' && getPrimaryApiSourceId() === src.id) {
+        candidates.unshift(candidate);
+      } else {
+        candidates.push(candidate);
+      }
+    });
+  } else if (currentApiBase && !currentApiBase.includes('injahow') && !currentApiBase.includes('gdstudio')) {
     candidates.push({
       url: `${currentApiBase}?types=search&count=${count}&source=netease&pages=${page}&name=${encodedKw}`,
       defaultSource: 'netease',
@@ -797,26 +811,12 @@ async function playOnlineTrack(idx) {
 
   toast(`正在加载《${item.name}》...`);
 
-  // 2. 异步拉取真实音频播放 URL
+  // 2. 异步拉取真实音频播放 URL（走多音源顺序与容灾引擎）
   let realAudioUrl = '';
   const allowTrialFallback = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
-  try {
-    const urlApi = `${currentApiBase}?types=url&id=${item.url_id}&source=${item.source}&br=${currentAudioQuality}`;
-    const urlRes = await universalFetch(urlApi, { timeout: 2500 });
-    if (urlRes.ok) {
-      const uData = await urlRes.json();
-      if (uData && uData.url && typeof uData.url === 'string' && uData.url.startsWith('http')) {
-        if (!allowTrialFallback || !uData.url.includes('musicrep-ts')) {
-          realAudioUrl = uData.url;
-        } else {
-          console.warn("Direct URL is trial sample snippet (musicrep-ts), skipping direct url");
-        }
-      }
-    }
-  } catch(e) {
-    console.warn("Direct URL resolve failed, fallback to meting", e);
+  if (typeof resolveAudioUrlViaSources === 'function') {
+    realAudioUrl = await resolveAudioUrlViaSources(item.url_id || item.id, item.source || 'netease', currentAudioQuality, allowTrialFallback);
   }
-
   if (!realAudioUrl) {
     realAudioUrl = `https://api.injahow.cn/meting/?server=${item.source || 'netease'}&type=url&id=${item.url_id || item.id}`;
   }

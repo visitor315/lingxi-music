@@ -701,7 +701,7 @@ body:not(.home-on-fav):not(.delay-mini-player) .mini-player-float {
     rgba(var(--bg-page-rgb, 245, 245, 242), 0) 100%
   );
 }
-/* 我的页面顶栏与其余三页一致：绝对定位独立于内滚动容器，按住顶栏上滑不会带动下方内容 */
+/* 我的页面顶栏：绝对定位独立于内滚动容器，按住顶栏上滑不会带动下方内容；关闭下缘 10px 羽化遮罩防止压住头像顶部 */
 .mine-page-header.main-pinned-header {
   position: absolute !important;
   top: 0 !important;
@@ -709,6 +709,9 @@ body:not(.home-on-fav):not(.delay-mini-player) .mini-player-float {
   right: 0 !important;
   width: 100%;
   touch-action: none;
+}
+.mine-page-header.main-pinned-header::after {
+  display: none !important;
 }
 body.home-multi-select-on #homeNormalHeader.main-pinned-header {
   opacity: 0 !important;

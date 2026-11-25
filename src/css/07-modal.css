@@ -726,6 +726,134 @@ body.night .sheet-header-title {
   gap: 4px !important;
   -webkit-tap-highlight-color: transparent !important;
 }
+
+/* 1:1 移植自 hhznx：自定义水墨下拉选择框（彻底替代浏览器原生 select 弹窗） */
+.custom-select-wrapper {
+  position: relative;
+  width: 100%;
+}
+.custom-select-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 16px;
+  background: transparent !important;
+  border: 1px solid #D5D5D0 !important;
+  border-radius: 11.5px !important;
+  color: var(--ink-black, #141413) !important;
+  font-size: 16px !important;
+  box-sizing: border-box !important;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+body.night .custom-select-card {
+  border-color: #444440 !important;
+  color: #FAF9F5 !important;
+}
+.custom-select-card:focus,
+.custom-select-card.active,
+.custom-select-card.is-active-field {
+  border-color: var(--modal-input-focus, #C6613F) !important;
+  box-shadow: inset 0 0 0 0.85px var(--modal-input-focus, #C6613F) !important;
+  outline: none !important;
+}
+.custom-select-label {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: inherit;
+}
+.custom-select-chevron {
+  flex-shrink: 0;
+  color: #787670;
+  stroke: currentColor;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+body.night .custom-select-chevron {
+  color: #C7C5BB;
+}
+.custom-select-card.active .custom-select-chevron {
+  transform: rotate(180deg);
+}
+.custom-select-menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  z-index: 260;
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 11.5px;
+  box-shadow: none !important;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.22s;
+  max-height: 240px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.custom-select-menu.open-upward {
+  top: auto;
+  bottom: calc(100% + 5px);
+  transform: translateY(6px);
+}
+body.night .custom-select-menu {
+  background: #232321;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: none !important;
+}
+.custom-select-menu.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.custom-select-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 8.5px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent !important;
+  background: transparent !important;
+}
+.custom-select-item-text {
+  font-size: 15.5px;
+  font-weight: 400;
+  color: var(--ink-black, #141413);
+}
+body.night .custom-select-item-text {
+  color: #FAF9F5;
+}
+.custom-select-item.selected .custom-select-item-text {
+  font-weight: 500;
+  color: var(--ink-black, #141413);
+}
+body.night .custom-select-item.selected .custom-select-item-text {
+  color: #FAF9F5;
+}
+.custom-select-check {
+  stroke: #7B7974 !important;
+  flex-shrink: 0;
+}
+body.night .custom-select-check {
+  stroke: #A8A7A1 !important;
+}
 .config-sheet-modal .claude-field-title {
   font-size: 14.2px !important;
   font-weight: 600 !important;
