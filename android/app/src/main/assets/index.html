@@ -2636,7 +2636,7 @@ min-height: 0;
 display: flex;
 flex-direction: column;
 gap: 12px;
-padding: calc(var(--safe-top, 38px) + 64px) 16px calc(134px + var(--safe-bottom, 0px));
+padding: calc(var(--safe-top, 38px) + 58px) 16px calc(134px + var(--safe-bottom, 0px));
 overflow-y: auto;
 overflow-x: hidden;
 -webkit-overflow-scrolling: touch;
@@ -2650,14 +2650,14 @@ display: none;
 display: flex;
 flex-direction: column;
 align-items: stretch;
-gap: 14px;
+padding: 2px 0;
 flex-shrink: 0;
 }
 .mine-airy-profile {
 display: flex;
 align-items: center;
 gap: 14px;
-padding: 2px 2px 0;
+padding: 2px 2px 4px;
 background: transparent !important;
 box-shadow: none !important;
 border: none !important;
@@ -2665,37 +2665,10 @@ cursor: pointer;
 user-select: none;
 -webkit-tap-highlight-color: transparent !important;
 }
-.mine-login-primary-btn {
-width: 100%;
-height: 38px;
-border-radius: 9999px !important;
-border: none !important;
-box-shadow: none !important;
-background: var(--dark-cold-btn, #1E1F21);
-color: #FAF9F5;
-font-size: 13.5px;
-font-weight: 500;
-letter-spacing: 0.2px;
-display: flex;
-align-items: center;
-justify-content: center;
-cursor: pointer;
-position: relative;
-overflow: hidden;
-user-select: none;
--webkit-tap-highlight-color: transparent;
-}
-.mine-login-primary-btn:active {
-transform: none !important;
-}
-body.night .mine-login-primary-btn {
-background: #FAF9F5;
-color: #141413;
-}
 .mine-avatar-shell {
 position: relative;
-width: 52px;
-height: 52px;
+width: 54px;
+height: 54px;
 flex-shrink: 0;
 }
 .mine-avatar-breath-ring {
@@ -2716,15 +2689,15 @@ animation: mineAvatarInkBreath 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 100% { opacity: 0; transform: scale(1.24); }
 }
 .mine-airy-profile .mine-avatar-wrap {
-width: 52px;
-height: 52px;
+width: 54px;
+height: 54px;
 }
 .mine-airy-profile .mine-avatar-fallback svg {
-width: 27px !important;
-height: 27px !important;
+width: 28px !important;
+height: 28px !important;
 }
 .mine-airy-profile .mine-username {
-font-size: 18px;
+font-size: 18.5px;
 font-weight: 600;
 line-height: 1.26;
 }
@@ -2737,7 +2710,7 @@ min-width: 0;
 max-width: 100%;
 }
 .mine-user-bio {
-font-size: 14.5px;
+font-size: 13.5px;
 font-weight: 400;
 color: var(--ink-gray);
 line-height: 1.3;
@@ -2776,30 +2749,49 @@ animation: mineLiveEqBar 0.84s ease-in-out 0.32s infinite alternate;
 0% { height: 3px; }
 100% { height: 10px; }
 }
-.mine-login-text-btn {
-background: transparent !important;
-border: none !important;
-color: var(--ink-gray) !important;
-font-size: 13px;
-font-weight: 400;
-flex-shrink: 0;
+.mine-avatar-login-badge {
+position: absolute;
+left: 50%;
+bottom: -6px;
+transform: translateX(-50%);
+z-index: 3;
+height: 17px;
+padding: 0 7px;
+border-radius: 9999px !important;
+border: 1.5px solid var(--bg-page, #F5F5F2) !important;
+background: #1E1F21 !important;
+box-shadow: none !important;
+color: #FAF9F5 !important;
+font-size: 9.5px;
+font-weight: 500;
+line-height: 1;
+white-space: nowrap;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
 }
-body.night .mine-login-text-btn {
-background: transparent !important;
-color: rgba(255, 255, 255, 0.52) !important;
+.mine-avatar-login-badge:active {
+transform: translateX(-50%) !important;
 }
-/* 核心：新方案 B 杂志风「听歌节奏」柔暖瓷白单卡 + 开放宣纸三列常听封面（零阴影、零描边、主次分明） */
+body.night .mine-avatar-login-badge {
+border-color: var(--bg-page, #141413) !important;
+background: #FAF9F5 !important;
+color: #141413 !important;
+}
+/* 核心：柔暖瓷白「听歌节奏」轻薄极简线稿单卡 + 宣纸直铺单列常听曲目 */
 #paneSettings .mine-space-body {
 position: relative;
 z-index: 2;
-gap: 26px;
+gap: 22px;
 }
 .mine-journal-card {
 display: flex;
 flex-direction: column;
 padding: 18px 18px 14px;
 border-radius: 12px;
-/* 温柔暖调瓷白：比刺眼纯白 #FFFFFF 更柔和贴合宣纸 #F5F5F2，但仍保持洁净白色质感 */
 background: #FCFBF8;
 border: none !important;
 box-shadow: none !important;
@@ -2937,8 +2929,8 @@ color: #FAF9F5;
 .mine-journal-stats {
 display: grid;
 grid-template-columns: repeat(3, 1fr);
-margin-top: 8px;
-padding-top: 12px;
+margin: 10px -18px 0;
+padding: 12px 18px 2px;
 border-top: 0.5px solid rgba(20, 20, 19, 0.065);
 cursor: pointer;
 -webkit-tap-highlight-color: transparent;
@@ -2968,9 +2960,20 @@ font-weight: 600;
 color: var(--ink-black);
 font-variant-numeric: tabular-nums;
 line-height: 1.2;
+display: inline-flex;
+align-items: baseline;
+}
+.mine-journal-stat-unit {
+font-size: 11.5px;
+font-weight: 400;
+color: var(--ink-gray);
+margin-left: 1px;
 }
 body.night .mine-journal-stat-val {
 color: #FAF9F5;
+}
+body.night .mine-journal-stat-unit {
+color: #97958D;
 }
 /* 开放宣纸「最近常听」三列方封面流（零白卡、零描边、直接呼吸在宣纸上） */
 .mine-recent-open-section {
@@ -3002,8 +3005,8 @@ color: var(--ink-gray);
 font-size: 13px;
 font-weight: 400;
 line-height: 1.25;
-user-select: none;
-pointer-events: none;
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
 }
 body.night .mine-recent-open-desc {
 color: #97958D;
@@ -3011,7 +3014,7 @@ color: #97958D;
 .mine-recent-cover-grid {
 display: grid;
 grid-template-columns: repeat(3, 1fr);
-gap: 14px;
+gap: 12px;
 }
 .mine-recent-cover-item {
 display: flex;
@@ -3055,11 +3058,13 @@ line-height: 1.2;
 }
 .mine-recent-cover-song {
 margin-top: 8px;
-font-size: 14px;
-font-weight: 600;
+font-size: 13.5px;
+font-weight: 500;
 color: var(--ink-black);
-line-height: 1.28;
-white-space: nowrap;
+line-height: 1.32;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
 overflow: hidden;
 text-overflow: ellipsis;
 }
@@ -3067,7 +3072,7 @@ body.night .mine-recent-cover-song {
 color: #FAF9F5;
 }
 .mine-recent-cover-artist {
-margin-top: 2px;
+margin-top: 3px;
 font-size: 12px;
 font-weight: 400;
 color: var(--ink-gray);
@@ -3078,6 +3083,134 @@ text-overflow: ellipsis;
 }
 body.night .mine-recent-cover-artist {
 color: #97958D;
+}
+/* 宣纸直铺「常听旋律」单列轻盈曲目列表（严格 16px 边距、零白卡、完整歌名不截断） */
+.mine-tracks-section {
+display: flex;
+flex-direction: column;
+gap: 10px;
+flex-shrink: 0;
+}
+.mine-tracks-head {
+display: flex;
+align-items: baseline;
+justify-content: space-between;
+padding: 0 2px;
+}
+.mine-tracks-title {
+margin: 0;
+font-size: 16.5px;
+font-weight: 600;
+color: var(--ink-black);
+letter-spacing: 0.1px;
+line-height: 1.25;
+}
+body.night .mine-tracks-title {
+color: #FAF9F5;
+}
+.mine-tracks-more {
+font-size: 13px;
+font-weight: 400;
+color: var(--ink-gray);
+line-height: 1.25;
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+}
+body.night .mine-tracks-more {
+color: #97958D;
+}
+.mine-tracks-list {
+display: flex;
+flex-direction: column;
+gap: 2px;
+}
+.mine-track-row {
+display: flex;
+align-items: center;
+gap: 14px;
+padding: 9px 2px;
+border-radius: 10px;
+cursor: pointer;
+position: relative;
+overflow: hidden;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+.mine-track-row:active {
+transform: none !important;
+}
+.mine-track-art {
+width: 42px;
+height: 42px;
+border-radius: 3px;
+overflow: hidden;
+position: relative;
+flex-shrink: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+background: var(--claude-pill-bg, #EEEEEB);
+border: none !important;
+box-shadow: none !important;
+}
+body.night .mine-track-art {
+background: #272724;
+}
+.mine-track-art img {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+object-fit: cover;
+border-radius: 3px;
+display: block;
+}
+.mine-track-art-initial {
+font-size: 14px;
+font-weight: 600;
+color: #FAF9F5;
+}
+.mine-track-meta {
+flex: 1;
+min-width: 0;
+display: flex;
+flex-direction: column;
+gap: 3px;
+}
+.mine-track-name {
+font-size: 16px;
+font-weight: 500;
+color: var(--ink-black);
+line-height: 1.28;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+body.night .mine-track-name {
+color: #FAF9F5;
+}
+.mine-track-artist {
+font-size: 12.5px;
+font-weight: 400;
+color: var(--ink-gray);
+line-height: 1.22;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+body.night .mine-track-artist {
+color: #97958D;
+}
+.mine-track-plays {
+font-size: 12px;
+font-weight: 400;
+color: var(--ink-light);
+font-variant-numeric: tabular-nums;
+flex-shrink: 0;
+white-space: nowrap;
+}
+body.night .mine-track-plays {
+color: #77756E;
 }
 /* 最近播放底部抽屉内单曲行 */
 .mine-recent-sheet-clear {
@@ -11847,15 +11980,18 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
         </div>
 
         <div class="mine-space-body">
-          <!-- 1. 开放式个人资料与登录按钮：直接通透铺在宣纸底色上，严禁放进任何卡片容器 -->
+          <!-- 1. 开放式左对齐个人资料：点头像改资料，点整行进设置，头像下沿黑胶囊登录网易云 -->
           <div class="mine-profile-block">
-            <div class="mine-airy-profile" onclick="openMineProfileSubpage()">
+            <div class="mine-airy-profile" onclick="openSettingsHubSubpage()">
               <div class="mine-avatar-shell">
                 <div class="mine-avatar-breath-ring" aria-hidden="true"></div>
-                <div class="mine-avatar-wrap" id="mineAvatarWrap" title="点击修改头像与资料">
+                <div class="mine-avatar-wrap" id="mineAvatarWrap" onclick="event.stopPropagation(); openMineProfileSubpage();" title="点击修改头像与资料">
                   <img class="mine-avatar-img" id="mineProfileAvatarImg" src="" alt="" style="display:none;">
                   <div class="mine-avatar-fallback" id="mineProfileAvatarFallback"></div>
                 </div>
+                <button type="button" class="mine-avatar-login-badge" onclick="event.stopPropagation(); handleMineNeteaseEntry();" title="登录网易云">
+                  <span id="mineLoginPill">未登录</span>
+                </button>
               </div>
 
               <div class="mine-profile-meta">
@@ -11870,13 +12006,9 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
                 <svg class="nav-settings-svg" id="navSettingsSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               </button>
             </div>
-
-            <button type="button" class="mine-login-primary-btn ripple-btn" onclick="handleMineNeteaseEntry()" title="网易云账号">
-              <span id="mineLoginPill">登录网易云</span>
-            </button>
           </div>
 
-          <!-- 2. 新方案 B 主卡：柔暖瓷白「听歌节奏」轻薄极简线稿单卡（零阴影、零描边、留白通透） -->
+          <!-- 2. 主卡：原汁原味柔暖瓷白「听歌节奏」轻薄极简线稿单卡（零阴影、零描边、留白通透） -->
           <section class="mine-journal-card">
             <div class="mine-journal-head" onclick="openMineRecentSheet()">
               <span class="mine-journal-kicker">听歌节奏</span>
@@ -11902,13 +12034,13 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
             </div>
           </section>
 
-          <!-- 3. 开放宣纸「最近常听」三列方封面流（直铺宣纸、零白卡、保留充足呼吸感） -->
-          <section class="mine-recent-open-section">
-            <div class="mine-recent-open-head">
-              <h2 class="mine-recent-open-title">最近常听</h2>
-              <span class="mine-recent-open-desc" id="mineRecentOpenDesc">精选曲目</span>
+          <!-- 3. 宣纸直铺极简「常听旋律」单列曲目：严格对齐 16px 边距、完整歌名不截断、零白卡 -->
+          <section class="mine-tracks-section">
+            <div class="mine-tracks-head">
+              <h2 class="mine-tracks-title">常听旋律</h2>
+              <span class="mine-tracks-more" id="mineRecentOpenDesc" onclick="openMineRecentSheet()">精选曲目</span>
             </div>
-            <div class="mine-recent-cover-grid" id="mineRecentCoverGrid"></div>
+            <div class="mine-tracks-list" id="mineRecentCoverGrid"></div>
           </section>
         </div>
 
@@ -26768,7 +26900,7 @@ function renderMineStatsDashboard() {
   const weekSummaryEl = document.getElementById('mineWeekSummaryText');
   if (weekSummaryEl) {
     weekSummaryEl.textContent = weekTotalSec > 0
-      ? `今日${formatMineDurationBrief(todaySec)}  本周${formatMineDurationBrief(weekTotalSec)}`
+      ? `本周${formatMineDurationBrief(weekTotalSec)}`
       : `今日${formatMineDurationBrief(todaySec)}`;
   }
 
@@ -26831,6 +26963,65 @@ function renderMineStatsDashboard() {
   }
   const offlineEl = document.getElementById('mineOfflineCount');
   if (offlineEl) offlineEl.textContent = String(offlineCount);
+  const localCountEl = document.getElementById('mineLibLocalCount');
+  if (localCountEl) localCountEl.textContent = `${localSongsCount}首`;
+  const favLabelEl = document.getElementById('mineLibFavCount');
+  if (favLabelEl) favLabelEl.textContent = `${favCount}首`;
+  const customLabelEl = document.getElementById('mineLibCustomCount');
+  if (customLabelEl) customLabelEl.textContent = `${customAlbumCount}个`;
+  const summaryEl = document.getElementById('mineSleeveSummary');
+  if (summaryEl) {
+    summaryEl.textContent = totalPlays > 0 ? `累计听过${totalPlays}次` : '播放记录';
+  }
+  const usedSleeveCovers = new Set();
+  const pickDistinctCover = (songs, preferredUrl) => {
+    if (preferredUrl && /^(https?:|data:image\/)/i.test(String(preferredUrl))) {
+      const norm = normalizeHighResCoverUrl(String(preferredUrl));
+      if (!usedSleeveCovers.has(norm)) {
+        usedSleeveCovers.add(norm);
+        return norm;
+      }
+    }
+    if (Array.isArray(songs)) {
+      for (let i = 0; i < songs.length; i++) {
+        const s = songs[i];
+        if (s && s.cover && /^(https?:|data:image\/)/i.test(String(s.cover))) {
+          const norm = normalizeHighResCoverUrl(String(s.cover));
+          if (!usedSleeveCovers.has(norm)) {
+            usedSleeveCovers.add(norm);
+            return norm;
+          }
+        }
+      }
+    }
+    return '';
+  };
+  const applySleeveCover = (elId, coverUrl) => {
+    const box = document.getElementById(elId);
+    if (!box) return;
+    const curImg = box.querySelector('img');
+    if (!coverUrl) {
+      if (curImg) curImg.remove();
+      return;
+    }
+    const safeUrl = escapeHtml(normalizeHighResCoverUrl(coverUrl));
+    if (curImg && curImg.getAttribute('src') === safeUrl) return;
+    if (curImg) {
+      curImg.src = safeUrl;
+    } else {
+      const img = document.createElement('img');
+      img.src = safeUrl;
+      img.alt = '';
+      img.onerror = function() { this.remove(); };
+      box.appendChild(img);
+    }
+  };
+  applySleeveCover('mineShelfFavCover', favAlb && pickDistinctCover(favAlb.songs));
+  applySleeveCover('mineShelfRecentCover', pickDistinctCover(hist) || pickDistinctCover(allSongs));
+  const firstCustomAlb = albums.find(a => a && a.id !== 'alb_all' && a.id !== 'alb_fav' && a.id !== 'alb_local');
+  applySleeveCover('mineShelfCustomCover', firstCustomAlb ? pickDistinctCover(firstCustomAlb.songs, firstCustomAlb.cover) : '');
+  const localAlb = albums.find(a => a && a.id === 'alb_local');
+  applySleeveCover('mineShelfLocalCover', localAlb && pickDistinctCover(localAlb.songs));
   const offlineSubEl = document.getElementById('mineOfflineSubText');
   if (offlineSubEl) {
     if (localSongsCount > 0 && dlList.length > 0) {
@@ -26863,7 +27054,7 @@ function renderMineStatsDashboard() {
 
   const artistMetaEl = document.getElementById('mineArtistMetaText');
   if (artistMetaEl) {
-    artistMetaEl.textContent = useHistorySource ? '按播放频次统计' : '按私藏曲库统计';
+    artistMetaEl.textContent = useHistorySource ? '常听' : '曲库';
   }
   const artistListEl = document.getElementById('mineArtistRankList');
   if (artistListEl) {
@@ -26971,7 +27162,7 @@ function renderMinePage() {
 
   const loginPill = document.getElementById('mineLoginPill');
   if (loginPill) {
-    loginPill.textContent = isLinked ? '已登录网易云' : '登录网易云';
+    loginPill.textContent = isLinked ? '已登录' : '未登录';
   }
 
   const badgeEl = document.getElementById('mineAccountBadge');
@@ -27240,15 +27431,20 @@ function renderMineRecentCoverGrid() {
   if (!grid) return;
   grid.innerHTML = mineVinylTracksCache.slice(0, 3).map((t, idx) => {
     const bg = MINE_JOURNAL_FALLBACK_COLORS[idx % MINE_JOURNAL_FALLBACK_COLORS.length];
+    const initial = (t.title || '乐').slice(0, 1);
+    const countHtml = t.playCount > 0 ? `<span class="mine-track-plays">${t.playCount}次</span>` : '';
     return `
-      <div class="mine-recent-cover-item" onclick="playMineJournalTrack(${idx})">
-        <div class="mine-recent-cover-art" style="background:${bg};">
+      <div class="mine-track-row ripple-btn" onclick="playMineJournalTrack(${idx})">
+        <div class="mine-track-art" style="background:${bg};">
           ${t.cover
             ? `<img src="${escapeHtml(t.cover)}" alt="" onerror="this.style.display='none';">`
-            : `<span class="mine-recent-cover-fallback-title">${escapeHtml(t.title)}</span>`}
+            : `<span class="mine-track-art-initial">${escapeHtml(initial)}</span>`}
         </div>
-        <div class="mine-recent-cover-song">${escapeHtml(t.title)}</div>
-        <div class="mine-recent-cover-artist">${escapeHtml(t.artist)}</div>
+        <div class="mine-track-meta">
+          <div class="mine-track-name">${escapeHtml(t.title)}</div>
+          <div class="mine-track-artist">${escapeHtml(t.artist)}</div>
+        </div>
+        ${countHtml}
       </div>
     `;
   }).join('');
@@ -27328,7 +27524,7 @@ function renderMineSpaceContent() {
   const nextSig = nextTracks.map(t => t.id + ':' + t.title + ':' + t.cover).join('|');
   mineVinylTracksCache = nextTracks;
 
-  if (!document.querySelector('#mineRecentCoverGrid .mine-recent-cover-item') || prevSig !== nextSig) {
+  if (!document.querySelector('#mineRecentCoverGrid .mine-track-row') || prevSig !== nextSig) {
     renderMineRecentCoverGrid();
   }
 
@@ -27347,7 +27543,7 @@ function renderMineSpaceContent() {
   const recentDescEl = document.getElementById('mineRecentOpenDesc');
   if (recentDescEl) {
     const histCount = getMinePlayHistoryList().length;
-    recentDescEl.textContent = histCount > 0 ? `最近听过${histCount}首` : '精选曲目';
+    recentDescEl.textContent = histCount > 0 ? `全部${histCount}首` : '精选曲目';
   }
 
   // 定时关闭实时状态
@@ -27419,6 +27615,15 @@ function closeMineRecentSheet(e) {
   if (!modal) return;
   if (e && e.target !== modal && !e.target.closest('.add-sheet-close-btn')) return;
   modal.classList.remove('active');
+}
+
+function openMineFavPlaylist() {
+  const favIdx = (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).findIndex(a => a && a.id === 'alb_fav');
+  if (favIdx !== -1 && typeof openPlaylistDetail === 'function') {
+    openPlaylistDetail(favIdx);
+  } else {
+    toast('我喜欢的歌单未就绪');
+  }
 }
 
 function openMineLocalPlaylist() {

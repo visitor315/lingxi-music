@@ -263,15 +263,18 @@
         </div>
 
         <div class="mine-space-body">
-          <!-- 1. 开放式个人资料与登录按钮：直接通透铺在宣纸底色上，严禁放进任何卡片容器 -->
+          <!-- 1. 开放式左对齐个人资料：点头像改资料，点整行进设置，头像下沿黑胶囊登录网易云 -->
           <div class="mine-profile-block">
-            <div class="mine-airy-profile" onclick="openMineProfileSubpage()">
+            <div class="mine-airy-profile" onclick="openSettingsHubSubpage()">
               <div class="mine-avatar-shell">
                 <div class="mine-avatar-breath-ring" aria-hidden="true"></div>
-                <div class="mine-avatar-wrap" id="mineAvatarWrap" title="点击修改头像与资料">
+                <div class="mine-avatar-wrap" id="mineAvatarWrap" onclick="event.stopPropagation(); openMineProfileSubpage();" title="点击修改头像与资料">
                   <img class="mine-avatar-img" id="mineProfileAvatarImg" src="" alt="" style="display:none;">
                   <div class="mine-avatar-fallback" id="mineProfileAvatarFallback"></div>
                 </div>
+                <button type="button" class="mine-avatar-login-badge" onclick="event.stopPropagation(); handleMineNeteaseEntry();" title="登录网易云">
+                  <span id="mineLoginPill">未登录</span>
+                </button>
               </div>
 
               <div class="mine-profile-meta">
@@ -286,13 +289,9 @@
                 <svg class="nav-settings-svg" id="navSettingsSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               </button>
             </div>
-
-            <button type="button" class="mine-login-primary-btn ripple-btn" onclick="handleMineNeteaseEntry()" title="网易云账号">
-              <span id="mineLoginPill">登录网易云</span>
-            </button>
           </div>
 
-          <!-- 2. 新方案 B 主卡：柔暖瓷白「听歌节奏」轻薄极简线稿单卡（零阴影、零描边、留白通透） -->
+          <!-- 2. 主卡：原汁原味柔暖瓷白「听歌节奏」轻薄极简线稿单卡（零阴影、零描边、留白通透） -->
           <section class="mine-journal-card">
             <div class="mine-journal-head" onclick="openMineRecentSheet()">
               <span class="mine-journal-kicker">听歌节奏</span>
@@ -318,13 +317,13 @@
             </div>
           </section>
 
-          <!-- 3. 开放宣纸「最近常听」三列方封面流（直铺宣纸、零白卡、保留充足呼吸感） -->
-          <section class="mine-recent-open-section">
-            <div class="mine-recent-open-head">
-              <h2 class="mine-recent-open-title">最近常听</h2>
-              <span class="mine-recent-open-desc" id="mineRecentOpenDesc">精选曲目</span>
+          <!-- 3. 宣纸直铺极简「常听旋律」单列曲目：严格对齐 16px 边距、完整歌名不截断、零白卡 -->
+          <section class="mine-tracks-section">
+            <div class="mine-tracks-head">
+              <h2 class="mine-tracks-title">常听旋律</h2>
+              <span class="mine-tracks-more" id="mineRecentOpenDesc" onclick="openMineRecentSheet()">精选曲目</span>
             </div>
-            <div class="mine-recent-cover-grid" id="mineRecentCoverGrid"></div>
+            <div class="mine-tracks-list" id="mineRecentCoverGrid"></div>
           </section>
         </div>
 

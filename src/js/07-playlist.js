@@ -3384,7 +3384,7 @@ function renderMineStatsDashboard() {
   const weekSummaryEl = document.getElementById('mineWeekSummaryText');
   if (weekSummaryEl) {
     weekSummaryEl.textContent = weekTotalSec > 0
-      ? `今日${formatMineDurationBrief(todaySec)}  本周${formatMineDurationBrief(weekTotalSec)}`
+      ? `本周${formatMineDurationBrief(weekTotalSec)}`
       : `今日${formatMineDurationBrief(todaySec)}`;
   }
 
@@ -3447,6 +3447,65 @@ function renderMineStatsDashboard() {
   }
   const offlineEl = document.getElementById('mineOfflineCount');
   if (offlineEl) offlineEl.textContent = String(offlineCount);
+  const localCountEl = document.getElementById('mineLibLocalCount');
+  if (localCountEl) localCountEl.textContent = `${localSongsCount}首`;
+  const favLabelEl = document.getElementById('mineLibFavCount');
+  if (favLabelEl) favLabelEl.textContent = `${favCount}首`;
+  const customLabelEl = document.getElementById('mineLibCustomCount');
+  if (customLabelEl) customLabelEl.textContent = `${customAlbumCount}个`;
+  const summaryEl = document.getElementById('mineSleeveSummary');
+  if (summaryEl) {
+    summaryEl.textContent = totalPlays > 0 ? `累计听过${totalPlays}次` : '播放记录';
+  }
+  const usedSleeveCovers = new Set();
+  const pickDistinctCover = (songs, preferredUrl) => {
+    if (preferredUrl && /^(https?:|data:image\/)/i.test(String(preferredUrl))) {
+      const norm = normalizeHighResCoverUrl(String(preferredUrl));
+      if (!usedSleeveCovers.has(norm)) {
+        usedSleeveCovers.add(norm);
+        return norm;
+      }
+    }
+    if (Array.isArray(songs)) {
+      for (let i = 0; i < songs.length; i++) {
+        const s = songs[i];
+        if (s && s.cover && /^(https?:|data:image\/)/i.test(String(s.cover))) {
+          const norm = normalizeHighResCoverUrl(String(s.cover));
+          if (!usedSleeveCovers.has(norm)) {
+            usedSleeveCovers.add(norm);
+            return norm;
+          }
+        }
+      }
+    }
+    return '';
+  };
+  const applySleeveCover = (elId, coverUrl) => {
+    const box = document.getElementById(elId);
+    if (!box) return;
+    const curImg = box.querySelector('img');
+    if (!coverUrl) {
+      if (curImg) curImg.remove();
+      return;
+    }
+    const safeUrl = escapeHtml(normalizeHighResCoverUrl(coverUrl));
+    if (curImg && curImg.getAttribute('src') === safeUrl) return;
+    if (curImg) {
+      curImg.src = safeUrl;
+    } else {
+      const img = document.createElement('img');
+      img.src = safeUrl;
+      img.alt = '';
+      img.onerror = function() { this.remove(); };
+      box.appendChild(img);
+    }
+  };
+  applySleeveCover('mineShelfFavCover', favAlb && pickDistinctCover(favAlb.songs));
+  applySleeveCover('mineShelfRecentCover', pickDistinctCover(hist) || pickDistinctCover(allSongs));
+  const firstCustomAlb = albums.find(a => a && a.id !== 'alb_all' && a.id !== 'alb_fav' && a.id !== 'alb_local');
+  applySleeveCover('mineShelfCustomCover', firstCustomAlb ? pickDistinctCover(firstCustomAlb.songs, firstCustomAlb.cover) : '');
+  const localAlb = albums.find(a => a && a.id === 'alb_local');
+  applySleeveCover('mineShelfLocalCover', localAlb && pickDistinctCover(localAlb.songs));
   const offlineSubEl = document.getElementById('mineOfflineSubText');
   if (offlineSubEl) {
     if (localSongsCount > 0 && dlList.length > 0) {
@@ -3479,7 +3538,7 @@ function renderMineStatsDashboard() {
 
   const artistMetaEl = document.getElementById('mineArtistMetaText');
   if (artistMetaEl) {
-    artistMetaEl.textContent = useHistorySource ? '按播放频次统计' : '按私藏曲库统计';
+    artistMetaEl.textContent = useHistorySource ? '常听' : '曲库';
   }
   const artistListEl = document.getElementById('mineArtistRankList');
   if (artistListEl) {
@@ -3587,7 +3646,7 @@ function renderMinePage() {
 
   const loginPill = document.getElementById('mineLoginPill');
   if (loginPill) {
-    loginPill.textContent = isLinked ? '已登录网易云' : '登录网易云';
+    loginPill.textContent = isLinked ? '已登录' : '未登录';
   }
 
   const badgeEl = document.getElementById('mineAccountBadge');
@@ -3856,15 +3915,20 @@ function renderMineRecentCoverGrid() {
   if (!grid) return;
   grid.innerHTML = mineVinylTracksCache.slice(0, 3).map((t, idx) => {
     const bg = MINE_JOURNAL_FALLBACK_COLORS[idx % MINE_JOURNAL_FALLBACK_COLORS.length];
+    const initial = (t.title || '乐').slice(0, 1);
+    const countHtml = t.playCount > 0 ? `<span class="mine-track-plays">${t.playCount}次</span>` : '';
     return `
-      <div class="mine-recent-cover-item" onclick="playMineJournalTrack(${idx})">
-        <div class="mine-recent-cover-art" style="background:${bg};">
+      <div class="mine-track-row ripple-btn" onclick="playMineJournalTrack(${idx})">
+        <div class="mine-track-art" style="background:${bg};">
           ${t.cover
             ? `<img src="${escapeHtml(t.cover)}" alt="" onerror="this.style.display='none';">`
-            : `<span class="mine-recent-cover-fallback-title">${escapeHtml(t.title)}</span>`}
+            : `<span class="mine-track-art-initial">${escapeHtml(initial)}</span>`}
         </div>
-        <div class="mine-recent-cover-song">${escapeHtml(t.title)}</div>
-        <div class="mine-recent-cover-artist">${escapeHtml(t.artist)}</div>
+        <div class="mine-track-meta">
+          <div class="mine-track-name">${escapeHtml(t.title)}</div>
+          <div class="mine-track-artist">${escapeHtml(t.artist)}</div>
+        </div>
+        ${countHtml}
       </div>
     `;
   }).join('');
@@ -3944,7 +4008,7 @@ function renderMineSpaceContent() {
   const nextSig = nextTracks.map(t => t.id + ':' + t.title + ':' + t.cover).join('|');
   mineVinylTracksCache = nextTracks;
 
-  if (!document.querySelector('#mineRecentCoverGrid .mine-recent-cover-item') || prevSig !== nextSig) {
+  if (!document.querySelector('#mineRecentCoverGrid .mine-track-row') || prevSig !== nextSig) {
     renderMineRecentCoverGrid();
   }
 
@@ -3963,7 +4027,7 @@ function renderMineSpaceContent() {
   const recentDescEl = document.getElementById('mineRecentOpenDesc');
   if (recentDescEl) {
     const histCount = getMinePlayHistoryList().length;
-    recentDescEl.textContent = histCount > 0 ? `最近听过${histCount}首` : '精选曲目';
+    recentDescEl.textContent = histCount > 0 ? `全部${histCount}首` : '精选曲目';
   }
 
   // 定时关闭实时状态
@@ -4035,6 +4099,15 @@ function closeMineRecentSheet(e) {
   if (!modal) return;
   if (e && e.target !== modal && !e.target.closest('.add-sheet-close-btn')) return;
   modal.classList.remove('active');
+}
+
+function openMineFavPlaylist() {
+  const favIdx = (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).findIndex(a => a && a.id === 'alb_fav');
+  if (favIdx !== -1 && typeof openPlaylistDetail === 'function') {
+    openPlaylistDetail(favIdx);
+  } else {
+    toast('我喜欢的歌单未就绪');
+  }
 }
 
 function openMineLocalPlaylist() {
