@@ -286,15 +286,29 @@
             </button>
           </div>
 
-          <!-- 2. 实体黑胶唱片架（可左右拖拽与点选，焦点封套抽出黑胶旋转，零白卡零阴影） -->
-          <section class="mine-vinyl-section">
-            <div class="mine-vinyl-label" id="mineVinylShelfLabel">常听唱片</div>
+          <!-- 2. 方案三：宣纸柔焦墨晕 + 机械数字滚轮 + 视差留声胶片横滑带 -->
+          <section class="mine-film-section">
+            <div class="mine-odo-row" onclick="openMineRecentSheet()">
+              <div class="mine-odo-cell">
+                <div class="mine-odo-val"><span id="mineOdoMin">0</span><span class="mine-odo-unit">分钟</span></div>
+                <div class="mine-odo-lbl">本周聆听</div>
+              </div>
+              <div class="mine-odo-cell">
+                <div class="mine-odo-val"><span id="mineOdoPlay">0</span><span class="mine-odo-unit">次</span></div>
+                <div class="mine-odo-lbl">累计播放</div>
+              </div>
+              <div class="mine-odo-cell">
+                <div class="mine-odo-val"><span id="mineOdoTrack">0</span><span class="mine-odo-unit">首</span></div>
+                <div class="mine-odo-lbl">常听留声</div>
+              </div>
+            </div>
+
             <div class="mine-vinyl-stage" id="mineVinylStage"></div>
 
             <div class="mine-vinyl-meta-roll" onclick="playMineVinylFocusedTrack()">
               <div class="mine-vinyl-meta-inner" id="mineVinylMetaInner">
-                <div class="mine-vinyl-song" id="mineVinylSongName">灵犀音乐</div>
-                <div class="mine-vinyl-sub" id="mineVinylSongSub">点击唱片开始聆听</div>
+                <div class="mine-vinyl-song" id="mineVinylSongName">起风了</div>
+                <div class="mine-vinyl-sub" id="mineVinylSongSub">买辣椒也用券 - 点击封套播放</div>
               </div>
             </div>
             <div class="mine-vinyl-dots" id="mineVinylDots"></div>

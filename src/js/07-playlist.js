@@ -3628,12 +3628,12 @@ function getMineFirstCoverUrl(songs) {
 }
 
 const MINE_VINYL_PALETTES = [
-  { bg: 'linear-gradient(145deg, #4A5D6E, #24303B)', disc: '#C6613F' },
-  { bg: 'linear-gradient(145deg, #6E6287, #39324A)', disc: '#B48870' },
-  { bg: 'linear-gradient(145deg, #4E6B56, #283A2D)', disc: '#D4A574' },
-  { bg: 'linear-gradient(145deg, #7C5C4E, #3E2D26)', disc: '#BA3B36' },
-  { bg: 'linear-gradient(145deg, #565B5E, #2A2D2F)', disc: '#C6613F' },
-  { bg: 'linear-gradient(145deg, #5B6B65, #2E3834)', disc: '#B48870' }
+  { bg: 'linear-gradient(145deg, #8B5E4B, #4A3127)', disc: '#C6613F', aura: 'radial-gradient(circle at 30% 18%, rgba(217, 119, 87, 0.22), transparent 72%)', auraNight: 'radial-gradient(circle at 30% 18%, rgba(217, 119, 87, 0.28), transparent 72%)' },
+  { bg: 'linear-gradient(145deg, #7C5C4E, #3E2D26)', disc: '#B48870', aura: 'radial-gradient(circle at 34% 18%, rgba(198, 108, 76, 0.21), transparent 72%)', auraNight: 'radial-gradient(circle at 34% 18%, rgba(198, 108, 76, 0.28), transparent 72%)' },
+  { bg: 'linear-gradient(145deg, #916B55, #4B372C)', disc: '#D4A574', aura: 'radial-gradient(circle at 32% 18%, rgba(204, 134, 96, 0.21), transparent 72%)', auraNight: 'radial-gradient(circle at 32% 18%, rgba(204, 134, 96, 0.27), transparent 72%)' },
+  { bg: 'linear-gradient(145deg, #8A6558, #44312B)', disc: '#BA3B36', aura: 'radial-gradient(circle at 34% 18%, rgba(192, 116, 88, 0.20), transparent 72%)', auraNight: 'radial-gradient(circle at 34% 18%, rgba(192, 116, 88, 0.27), transparent 72%)' },
+  { bg: 'linear-gradient(145deg, #7E6254, #3D2F28)', disc: '#C6613F', aura: 'radial-gradient(circle at 30% 18%, rgba(210, 126, 94, 0.20), transparent 72%)', auraNight: 'radial-gradient(circle at 30% 18%, rgba(210, 126, 94, 0.26), transparent 72%)' },
+  { bg: 'linear-gradient(145deg, #866858, #43332B)', disc: '#B48870', aura: 'radial-gradient(circle at 32% 18%, rgba(196, 122, 92, 0.20), transparent 72%)', auraNight: 'radial-gradient(circle at 32% 18%, rgba(196, 122, 92, 0.26), transparent 72%)' }
 ];
 let mineVinylTracksCache = [];
 let mineVinylActiveIdx = 0;
@@ -3647,7 +3647,7 @@ function animateMineNumber(el, targetVal, duration, fromZero) {
   if (el._numRaf) cancelAnimationFrame(el._numRaf);
   if (startVal === endVal) { el.textContent = String(endVal); return; }
   const t0 = performance.now();
-  const dur = duration || 460;
+  const dur = duration || 480;
   const tick = (now) => {
     const p = Math.min(1, (now - t0) / dur);
     const eased = 1 - Math.pow(1 - p, 3);
@@ -3706,6 +3706,17 @@ function getMineVinylShelfTracks() {
   return result;
 }
 
+function getMineOdometerMetrics() {
+  const hist = getMinePlayHistoryList();
+  const totalSec = typeof getMineListenSeconds === 'function' ? getMineListenSeconds() : 0;
+  const listenMins = Math.max(0, Math.floor(totalSec / 60));
+  const totalPlays = hist.reduce((sum, item) => sum + Math.max(1, Number(item && item.playCount) || 1), 0);
+  const trackCount = hist.length > 0 ? hist.length : mineVinylTracksCache.length;
+  return { listenMins, totalPlays, trackCount };
+}
+
+function updateMineFilmAura() {}
+
 function getMineVinylCircularDiff(i, activeIdx, n, preferDir) {
   if (n <= 1) return 0;
   let diff = i - activeIdx;
@@ -3719,8 +3730,8 @@ function getMineVinylCircularDiff(i, activeIdx, n, preferDir) {
 
 function getMineVinylSlotX(diff) {
   if (diff === 0) return 0;
-  if (diff < 0) return diff * 168;
-  return diff * 178;
+  if (diff < 0) return diff * 158;
+  return diff * 168;
 }
 
 function bindMineVinylSwipe() {
@@ -3823,6 +3834,7 @@ function selectMineVinylIndex(idx, silent, moveDir) {
     : (getMineVinylCircularDiff(safeIdx, prevIdx, n, 1) >= 0 ? 1 : -1);
   mineVinylActiveIdx = safeIdx;
   updateMineVinylPositions(!changed || !!silent, dir);
+  updateMineFilmAura();
 }
 
 function updateMineVinylPositions(skipRollAnim, moveDir) {
@@ -3835,7 +3847,7 @@ function updateMineVinylPositions(skipRollAnim, moveDir) {
     const isWrappingAcross = !skipRollAnim && prevDiff !== null && Math.abs(diff - prevDiff) > 1;
 
     if (isWrappingAcross && Math.abs(diff) === 1) {
-      const entryX = diff > 0 ? 310 : -310;
+      const entryX = diff > 0 ? 300 : -300;
       el.classList.add('is-dragging');
       el.classList.remove('is-center');
       el.style.transform = `translate3d(${entryX}px, 10px, 0) scale(0.72) rotate(${diff * 7}deg)`;
@@ -3856,12 +3868,6 @@ function updateMineVinylPositions(skipRollAnim, moveDir) {
     el.style.pointerEvents = Math.abs(diff) > 1 ? 'none' : 'auto';
   });
   document.querySelectorAll('#mineVinylDots .mine-vinyl-dot').forEach((d, i) => d.classList.toggle('active', i === mineVinylActiveIdx));
-
-  const labelEl = document.getElementById('mineVinylShelfLabel');
-  if (labelEl) {
-    const hasHistory = getMinePlayHistoryList().length > 0;
-    labelEl.textContent = hasHistory ? '最近常听' : '常听唱片';
-  }
 
   const t = mineVinylTracksCache[mineVinylActiveIdx];
   const inner = document.getElementById('mineVinylMetaInner');
@@ -3928,6 +3934,11 @@ function playMineDialIntro() {
       pane.classList.remove('mine-vinyl-tucked');
     });
   });
+  const m = getMineOdometerMetrics();
+  animateMineNumber(document.getElementById('mineOdoMin'), m.listenMins, 600, true);
+  animateMineNumber(document.getElementById('mineOdoPlay'), m.totalPlays, 520, true);
+  animateMineNumber(document.getElementById('mineOdoTrack'), m.trackCount, 460, true);
+  updateMineFilmAura();
 }
 
 function renderMineSpaceContent() {
@@ -3947,13 +3958,15 @@ function renderMineSpaceContent() {
   }
   bindMineVinylSwipe();
   updateMineVinylPositions(true);
+  updateMineFilmAura();
 
-  // 最近播放摘要
-  const hist = getMinePlayHistoryList();
-  const recentSummaryEl = document.getElementById('mineRecentSummaryText');
-  if (recentSummaryEl) {
-    recentSummaryEl.textContent = hist.length > 0 ? `${hist.length}首` : '暂无记录';
-  }
+  const m = getMineOdometerMetrics();
+  const minEl = document.getElementById('mineOdoMin');
+  const playEl = document.getElementById('mineOdoPlay');
+  const trackEl = document.getElementById('mineOdoTrack');
+  if (minEl) minEl.textContent = String(m.listenMins);
+  if (playEl) playEl.textContent = String(m.totalPlays);
+  if (trackEl) trackEl.textContent = String(m.trackCount);
 
   // 定时关闭实时状态
   const timerLbl = document.getElementById('mineSleepTimerSub');

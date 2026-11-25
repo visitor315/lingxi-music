@@ -2721,30 +2721,65 @@ body.night .mine-login-text-btn {
 background: transparent !important;
 color: rgba(255, 255, 255, 0.52) !important;
 }
-/* 核心：实体黑胶唱片架（可拨动封套 + 抽盘黑胶旋转 + 纵轴滚动切字，零白卡、零灰底块） */
-.mine-vinyl-section {
+/* 核心：三列机械数字滚轮 + 三联循环黑胶唱片架（纯宣纸统一底色，零色块晕染、零白卡、零封面描边） */
+#paneSettings .mine-space-body {
+position: relative;
+z-index: 2;
+}
+.mine-film-section {
 display: flex;
 flex-direction: column;
 align-items: stretch;
-gap: 6px;
-margin-top: 6px;
+gap: 8px;
+margin-top: 2px;
 }
-.mine-vinyl-label {
+.mine-odo-row {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+padding: 2px 2px 6px;
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+}
+.mine-odo-cell {
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+gap: 2px;
+}
+.mine-odo-val {
+font-size: 24px;
+font-weight: 600;
+color: var(--ink-black);
+font-variant-numeric: tabular-nums;
+letter-spacing: -0.6px;
+line-height: 1.15;
+display: inline-flex;
+align-items: baseline;
+}
+body.night .mine-odo-val {
+color: #FAF9F5;
+}
+.mine-odo-unit {
 font-size: 12.5px;
-font-weight: 500;
-color: var(--ink-light);
-letter-spacing: 1.2px;
-text-align: center;
-line-height: 1.2;
-margin-bottom: -4px;
+font-weight: 400;
+color: var(--ink-gray);
+margin-left: 2px;
 }
-body.night .mine-vinyl-label {
-color: rgba(255, 255, 255, 0.42);
+.mine-odo-lbl {
+font-size: 12.5px;
+font-weight: 400;
+color: var(--ink-gray);
+line-height: 1.25;
 }
+body.night .mine-odo-unit,
+body.night .mine-odo-lbl {
+color: #97958D;
+}
+/* 实体三联循环黑胶唱片架（无缝融入暖陶土墨晕与数字滚轮之下，零封面描边） */
 .mine-vinyl-stage {
 position: relative;
-height: 214px;
-margin: 0 -20px;
+height: 186px;
+margin: 2px -20px 0;
 overflow: hidden;
 display: flex;
 align-items: center;
@@ -2759,8 +2794,8 @@ cursor: grabbing;
 }
 .mine-vinyl-item {
 position: absolute;
-width: 170px;
-height: 170px;
+width: 154px;
+height: 154px;
 transition:
 transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
 opacity 0.42s ease;
@@ -2773,10 +2808,10 @@ transition: none !important;
 }
 .mine-vinyl-disc {
 position: absolute;
-top: 7px;
-left: 8px;
-width: 156px;
-height: 156px;
+top: 6px;
+left: 7px;
+width: 142px;
+height: 142px;
 border-radius: 50%;
 background:
 radial-gradient(circle at center,
@@ -2799,9 +2834,9 @@ content: "";
 position: absolute;
 top: 50%;
 left: 50%;
-width: 11px;
-height: 11px;
-margin: -5.5px 0 0 -5.5px;
+width: 10px;
+height: 10px;
+margin: -5px 0 0 -5px;
 border-radius: 50%;
 background: var(--bg-page, #F5F5F2);
 }
@@ -2821,7 +2856,7 @@ animation: mineVinylDiscRotate 14s linear infinite;
 animation-play-state: paused;
 }
 .mine-vinyl-item.is-center .mine-vinyl-disc {
-transform: translate3d(50px, 0, 0) rotate(0deg);
+transform: translate3d(46px, 0, 0) rotate(0deg);
 opacity: 1;
 }
 #paneSettings.mine-vinyl-tucked .mine-vinyl-item {
@@ -2842,14 +2877,14 @@ to { transform: rotate(360deg); }
 .mine-vinyl-sleeve {
 position: relative;
 z-index: 2;
-width: 170px;
-height: 170px;
+width: 154px;
+height: 154px;
 border-radius: 12px;
 overflow: hidden;
 display: flex;
 flex-direction: column;
 justify-content: space-between;
-padding: 14px;
+padding: 13px;
 color: #FAF9F5;
 border: none !important;
 box-shadow: none !important;
@@ -2859,7 +2894,7 @@ background-size: cover;
 background-position: center;
 }
 .mine-vinyl-item.is-center .mine-vinyl-sleeve {
-transform: translate3d(-22px, 0, 0);
+transform: translate3d(-20px, 0, 0);
 }
 #paneSettings.mine-vinyl-tucked .mine-vinyl-item.is-center .mine-vinyl-sleeve {
 transform: translate3d(0, 0, 0);
@@ -2888,10 +2923,9 @@ position: relative;
 z-index: 2;
 }
 .mine-vinyl-sleeve-title {
-font-size: 18px;
+font-size: 16.5px;
 font-weight: 600;
 line-height: 1.22;
-letter-spacing: 0.2px;
 display: -webkit-box;
 -webkit-line-clamp: 2;
 -webkit-box-orient: vertical;
@@ -2905,37 +2939,37 @@ white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
 }
-/* 纵轴滚动切字元数据 */
 .mine-vinyl-meta-roll {
 text-align: center;
-min-height: 46px;
-position: relative;
+min-height: 40px;
 overflow: hidden;
 cursor: pointer;
-padding: 2px 12px;
+margin-top: -2px;
 -webkit-tap-highlight-color: transparent;
 }
 .mine-vinyl-meta-inner {
-transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
 }
 .mine-vinyl-meta-inner.is-out {
 opacity: 0;
-transform: translateY(8px);
+transform: translateY(7px);
 }
 .mine-vinyl-song {
-font-size: 17px;
+font-size: 16px;
 font-weight: 600;
 color: var(--ink-black);
-line-height: 1.3;
+line-height: 1.25;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
 }
+body.night .mine-vinyl-song {
+color: #FAF9F5;
+}
 .mine-vinyl-sub {
-margin-top: 3px;
 font-size: 12.5px;
 color: var(--ink-gray);
-line-height: 1.25;
+margin-top: 2px;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
@@ -2945,7 +2979,7 @@ display: flex;
 justify-content: center;
 align-items: center;
 gap: 6px;
-margin: 2px 0 8px;
+margin: 0 0 2px;
 }
 .mine-vinyl-dot {
 width: 5px;
@@ -2966,11 +3000,11 @@ background: rgba(255, 255, 255, 0.22);
 body.night .mine-vinyl-dot.active {
 background: #F0EFEC;
 }
-/* 原方案一直铺宣纸极简动作带（零白卡、零圆框、零阴影、零右箭头，极细墨线横向分割压住视觉分量） */
+/* 底部直铺宣纸极简动作带（1:1 复刻原型：无顶线、仅行间极细墨线分割、零白卡零阴影） */
 .mine-open-list {
 display: flex;
 flex-direction: column;
-margin-top: 22px;
+margin-top: -6px;
 border-top: none;
 background: transparent !important;
 box-shadow: none !important;
@@ -2980,7 +3014,7 @@ display: flex;
 align-items: center;
 justify-content: space-between;
 gap: 12px;
-padding: 16px 2px;
+padding: 14.5px 2px;
 border-bottom: 0.5px solid rgba(20, 20, 19, 0.09);
 background: transparent !important;
 cursor: pointer;
@@ -2993,7 +3027,7 @@ border-radius: 0;
 border-bottom: none;
 }
 body.night .mine-open-row {
-border-bottom-color: rgba(255, 255, 255, 0.10);
+border-bottom-color: rgba(255, 255, 255, 0.09);
 }
 .mine-open-row:active {
 transform: none !important;
@@ -3001,15 +3035,15 @@ transform: none !important;
 .mine-open-row-left {
 display: flex;
 align-items: center;
-gap: 13px;
-font-size: 16.5px;
-font-weight: 500;
+gap: 12px;
+font-size: 15.5px;
+font-weight: 600;
 color: var(--ink-black);
 min-width: 0;
 }
 .mine-open-row-left svg {
-width: 21px;
-height: 21px;
+width: 20px;
+height: 20px;
 color: var(--ink-dark, #383835);
 display: block;
 flex-shrink: 0;
@@ -3019,7 +3053,7 @@ body.night .mine-open-row-left svg {
 color: #F0EFEC;
 }
 .mine-open-row-right {
-font-size: 14.5px;
+font-size: 13.5px;
 font-weight: 400;
 color: var(--ink-gray);
 font-variant-numeric: tabular-nums;
@@ -11577,15 +11611,29 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
             </button>
           </div>
 
-          <!-- 2. 实体黑胶唱片架（可左右拖拽与点选，焦点封套抽出黑胶旋转，零白卡零阴影） -->
-          <section class="mine-vinyl-section">
-            <div class="mine-vinyl-label" id="mineVinylShelfLabel">常听唱片</div>
+          <!-- 2. 方案三：宣纸柔焦墨晕 + 机械数字滚轮 + 视差留声胶片横滑带 -->
+          <section class="mine-film-section">
+            <div class="mine-odo-row" onclick="openMineRecentSheet()">
+              <div class="mine-odo-cell">
+                <div class="mine-odo-val"><span id="mineOdoMin">0</span><span class="mine-odo-unit">分钟</span></div>
+                <div class="mine-odo-lbl">本周聆听</div>
+              </div>
+              <div class="mine-odo-cell">
+                <div class="mine-odo-val"><span id="mineOdoPlay">0</span><span class="mine-odo-unit">次</span></div>
+                <div class="mine-odo-lbl">累计播放</div>
+              </div>
+              <div class="mine-odo-cell">
+                <div class="mine-odo-val"><span id="mineOdoTrack">0</span><span class="mine-odo-unit">首</span></div>
+                <div class="mine-odo-lbl">常听留声</div>
+              </div>
+            </div>
+
             <div class="mine-vinyl-stage" id="mineVinylStage"></div>
 
             <div class="mine-vinyl-meta-roll" onclick="playMineVinylFocusedTrack()">
               <div class="mine-vinyl-meta-inner" id="mineVinylMetaInner">
-                <div class="mine-vinyl-song" id="mineVinylSongName">灵犀音乐</div>
-                <div class="mine-vinyl-sub" id="mineVinylSongSub">点击唱片开始聆听</div>
+                <div class="mine-vinyl-song" id="mineVinylSongName">起风了</div>
+                <div class="mine-vinyl-sub" id="mineVinylSongSub">买辣椒也用券 - 点击封套播放</div>
               </div>
             </div>
             <div class="mine-vinyl-dots" id="mineVinylDots"></div>
@@ -26149,12 +26197,12 @@ function getMineFirstCoverUrl(songs) {
 }
 
 const MINE_VINYL_PALETTES = [
-  { bg: 'linear-gradient(145deg, #4A5D6E, #24303B)', disc: '#C6613F' },
-  { bg: 'linear-gradient(145deg, #6E6287, #39324A)', disc: '#B48870' },
-  { bg: 'linear-gradient(145deg, #4E6B56, #283A2D)', disc: '#D4A574' },
-  { bg: 'linear-gradient(145deg, #7C5C4E, #3E2D26)', disc: '#BA3B36' },
-  { bg: 'linear-gradient(145deg, #565B5E, #2A2D2F)', disc: '#C6613F' },
-  { bg: 'linear-gradient(145deg, #5B6B65, #2E3834)', disc: '#B48870' }
+  { bg: 'linear-gradient(145deg, #8B5E4B, #4A3127)', disc: '#C6613F', aura: 'radial-gradient(circle at 30% 18%, rgba(217, 119, 87, 0.22), transparent 72%)', auraNight: 'radial-gradient(circle at 30% 18%, rgba(217, 119, 87, 0.28), transparent 72%)' },
+  { bg: 'linear-gradient(145deg, #7C5C4E, #3E2D26)', disc: '#B48870', aura: 'radial-gradient(circle at 34% 18%, rgba(198, 108, 76, 0.21), transparent 72%)', auraNight: 'radial-gradient(circle at 34% 18%, rgba(198, 108, 76, 0.28), transparent 72%)' },
+  { bg: 'linear-gradient(145deg, #916B55, #4B372C)', disc: '#D4A574', aura: 'radial-gradient(circle at 32% 18%, rgba(204, 134, 96, 0.21), transparent 72%)', auraNight: 'radial-gradient(circle at 32% 18%, rgba(204, 134, 96, 0.27), transparent 72%)' },
+  { bg: 'linear-gradient(145deg, #8A6558, #44312B)', disc: '#BA3B36', aura: 'radial-gradient(circle at 34% 18%, rgba(192, 116, 88, 0.20), transparent 72%)', auraNight: 'radial-gradient(circle at 34% 18%, rgba(192, 116, 88, 0.27), transparent 72%)' },
+  { bg: 'linear-gradient(145deg, #7E6254, #3D2F28)', disc: '#C6613F', aura: 'radial-gradient(circle at 30% 18%, rgba(210, 126, 94, 0.20), transparent 72%)', auraNight: 'radial-gradient(circle at 30% 18%, rgba(210, 126, 94, 0.26), transparent 72%)' },
+  { bg: 'linear-gradient(145deg, #866858, #43332B)', disc: '#B48870', aura: 'radial-gradient(circle at 32% 18%, rgba(196, 122, 92, 0.20), transparent 72%)', auraNight: 'radial-gradient(circle at 32% 18%, rgba(196, 122, 92, 0.26), transparent 72%)' }
 ];
 let mineVinylTracksCache = [];
 let mineVinylActiveIdx = 0;
@@ -26168,7 +26216,7 @@ function animateMineNumber(el, targetVal, duration, fromZero) {
   if (el._numRaf) cancelAnimationFrame(el._numRaf);
   if (startVal === endVal) { el.textContent = String(endVal); return; }
   const t0 = performance.now();
-  const dur = duration || 460;
+  const dur = duration || 480;
   const tick = (now) => {
     const p = Math.min(1, (now - t0) / dur);
     const eased = 1 - Math.pow(1 - p, 3);
@@ -26227,6 +26275,17 @@ function getMineVinylShelfTracks() {
   return result;
 }
 
+function getMineOdometerMetrics() {
+  const hist = getMinePlayHistoryList();
+  const totalSec = typeof getMineListenSeconds === 'function' ? getMineListenSeconds() : 0;
+  const listenMins = Math.max(0, Math.floor(totalSec / 60));
+  const totalPlays = hist.reduce((sum, item) => sum + Math.max(1, Number(item && item.playCount) || 1), 0);
+  const trackCount = hist.length > 0 ? hist.length : mineVinylTracksCache.length;
+  return { listenMins, totalPlays, trackCount };
+}
+
+function updateMineFilmAura() {}
+
 function getMineVinylCircularDiff(i, activeIdx, n, preferDir) {
   if (n <= 1) return 0;
   let diff = i - activeIdx;
@@ -26240,8 +26299,8 @@ function getMineVinylCircularDiff(i, activeIdx, n, preferDir) {
 
 function getMineVinylSlotX(diff) {
   if (diff === 0) return 0;
-  if (diff < 0) return diff * 168;
-  return diff * 178;
+  if (diff < 0) return diff * 158;
+  return diff * 168;
 }
 
 function bindMineVinylSwipe() {
@@ -26344,6 +26403,7 @@ function selectMineVinylIndex(idx, silent, moveDir) {
     : (getMineVinylCircularDiff(safeIdx, prevIdx, n, 1) >= 0 ? 1 : -1);
   mineVinylActiveIdx = safeIdx;
   updateMineVinylPositions(!changed || !!silent, dir);
+  updateMineFilmAura();
 }
 
 function updateMineVinylPositions(skipRollAnim, moveDir) {
@@ -26356,7 +26416,7 @@ function updateMineVinylPositions(skipRollAnim, moveDir) {
     const isWrappingAcross = !skipRollAnim && prevDiff !== null && Math.abs(diff - prevDiff) > 1;
 
     if (isWrappingAcross && Math.abs(diff) === 1) {
-      const entryX = diff > 0 ? 310 : -310;
+      const entryX = diff > 0 ? 300 : -300;
       el.classList.add('is-dragging');
       el.classList.remove('is-center');
       el.style.transform = `translate3d(${entryX}px, 10px, 0) scale(0.72) rotate(${diff * 7}deg)`;
@@ -26377,12 +26437,6 @@ function updateMineVinylPositions(skipRollAnim, moveDir) {
     el.style.pointerEvents = Math.abs(diff) > 1 ? 'none' : 'auto';
   });
   document.querySelectorAll('#mineVinylDots .mine-vinyl-dot').forEach((d, i) => d.classList.toggle('active', i === mineVinylActiveIdx));
-
-  const labelEl = document.getElementById('mineVinylShelfLabel');
-  if (labelEl) {
-    const hasHistory = getMinePlayHistoryList().length > 0;
-    labelEl.textContent = hasHistory ? '最近常听' : '常听唱片';
-  }
 
   const t = mineVinylTracksCache[mineVinylActiveIdx];
   const inner = document.getElementById('mineVinylMetaInner');
@@ -26449,6 +26503,11 @@ function playMineDialIntro() {
       pane.classList.remove('mine-vinyl-tucked');
     });
   });
+  const m = getMineOdometerMetrics();
+  animateMineNumber(document.getElementById('mineOdoMin'), m.listenMins, 600, true);
+  animateMineNumber(document.getElementById('mineOdoPlay'), m.totalPlays, 520, true);
+  animateMineNumber(document.getElementById('mineOdoTrack'), m.trackCount, 460, true);
+  updateMineFilmAura();
 }
 
 function renderMineSpaceContent() {
@@ -26468,13 +26527,15 @@ function renderMineSpaceContent() {
   }
   bindMineVinylSwipe();
   updateMineVinylPositions(true);
+  updateMineFilmAura();
 
-  // 最近播放摘要
-  const hist = getMinePlayHistoryList();
-  const recentSummaryEl = document.getElementById('mineRecentSummaryText');
-  if (recentSummaryEl) {
-    recentSummaryEl.textContent = hist.length > 0 ? `${hist.length}首` : '暂无记录';
-  }
+  const m = getMineOdometerMetrics();
+  const minEl = document.getElementById('mineOdoMin');
+  const playEl = document.getElementById('mineOdoPlay');
+  const trackEl = document.getElementById('mineOdoTrack');
+  if (minEl) minEl.textContent = String(m.listenMins);
+  if (playEl) playEl.textContent = String(m.totalPlays);
+  if (trackEl) trackEl.textContent = String(m.trackCount);
 
   // 定时关闭实时状态
   const timerLbl = document.getElementById('mineSleepTimerSub');
