@@ -3735,7 +3735,7 @@ function getMineVinylShelfTracks() {
   const result = [];
   const seen = new Set();
   const pushTrack = (s, sourceTag) => {
-    if (!s || !(s.title || s.name) || result.length >= 3) return;
+    if (!s || !(s.title || s.name) || result.length >= 5) return;
     const titleStr = String(s.title || s.name || '未知曲目').trim();
     const artistStr = String(s.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' ').trim() || '未知歌手';
     const key = `${titleStr.toLowerCase()}__${artistStr.toLowerCase()}`;
@@ -3772,8 +3772,8 @@ function getMineVinylShelfTracks() {
   if (Array.isArray(ALL_LIBRARY_SONGS)) {
     ALL_LIBRARY_SONGS.forEach(s => pushTrack(s, '曲库'));
   }
-  if (result.length < 3 && typeof DIVERSE_INITIAL_SONG_POOL !== 'undefined' && Array.isArray(DIVERSE_INITIAL_SONG_POOL)) {
-    for (let i = 0; i < DIVERSE_INITIAL_SONG_POOL.length && result.length < 3; i++) {
+  if (result.length < 5 && typeof DIVERSE_INITIAL_SONG_POOL !== 'undefined' && Array.isArray(DIVERSE_INITIAL_SONG_POOL)) {
+    for (let i = 0; i < DIVERSE_INITIAL_SONG_POOL.length && result.length < 5; i++) {
       pushTrack(DIVERSE_INITIAL_SONG_POOL[i], '精选');
     }
   }
@@ -3913,7 +3913,7 @@ function selectMineJournalPeriod(periodKey) {
 function renderMineRecentCoverGrid() {
   const grid = document.getElementById('mineRecentCoverGrid');
   if (!grid) return;
-  grid.innerHTML = mineVinylTracksCache.slice(0, 3).map((t, idx) => {
+  grid.innerHTML = mineVinylTracksCache.slice(0, 5).map((t, idx) => {
     const bg = MINE_JOURNAL_FALLBACK_COLORS[idx % MINE_JOURNAL_FALLBACK_COLORS.length];
     const initial = (t.title || '乐').slice(0, 1);
     const countHtml = t.playCount > 0 ? `<span class="mine-track-plays">${t.playCount}次</span>` : '';
@@ -4246,6 +4246,24 @@ function saveMineProfileBio() {
   renderMinePage();
   hydrateMineProfileSubpage();
   toast('个性签名已保存');
+}
+
+function triggerMineLogout() {
+  const state = getNeteaseAccountState();
+  if (!state || !state.loggedIn) {
+    toast('当前尚未登录账号');
+    return;
+  }
+  const doLogout = () => {
+    saveNeteaseAccountState(getDefaultNeteaseAccountState());
+    hydrateMineProfileSubpage();
+    toast('已退出登录');
+  };
+  if (typeof showUniversalConfirm === 'function') {
+    showUniversalConfirm('退出登录', '确定要退出当前网易云账号吗？你的本地歌单与听歌记录不会受到影响。', doLogout, '退出登录');
+  } else {
+    doLogout();
+  }
 }
 
 function triggerMineProfileReset() {

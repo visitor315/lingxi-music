@@ -3052,7 +3052,8 @@ body.night #viewProfileSubpage .claude-textarea-card {
   font-weight: 500;
   color: var(--ink-gray);
 }
-.claude-delete-row {
+.claude-delete-row,
+.claude-switch-login-row {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -3068,7 +3069,14 @@ body.night #viewProfileSubpage .claude-textarea-card {
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
 }
-.claude-delete-row svg {
+.claude-switch-login-row {
+  color: var(--ink-black);
+}
+body.night .claude-switch-login-row {
+  color: #FAF9F5;
+}
+.claude-delete-row svg,
+.claude-switch-login-row svg {
   width: 19px;
   height: 19px;
   stroke-width: 1.6;
