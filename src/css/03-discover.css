@@ -1,6 +1,35 @@
 /* ================== 灵犀推荐模块样式（极简素雅宣纸水墨风） ================== */
 .discover-feed-body {
-  padding: 4px 0 24px;
+  padding: 0 0 24px;
+}
+
+/* 首页滚动区顶部操作栏（与乐库、歌单广场同节奏）：左播放全部 + 右分类下拉胶囊 */
+.discover-sub-bar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  flex-shrink: 0;
+  padding: 2px 16px 10px;
+  box-sizing: border-box;
+}
+.discover-sub-bar .discover-play-all-btn {
+  flex-shrink: 0;
+  max-width: none;
+}
+.discover-sub-bar .discover-cat-capsule-btn {
+  max-width: calc(100% - 116px);
+  flex-shrink: 1;
+}
+.discover-sub-bar #discoverCategoryMenu.square-nav-menu {
+  top: calc(100% - 4px);
+  right: 16px;
+  left: auto;
+  transform-origin: top right;
 }
 
 .discover-sections-wrap {

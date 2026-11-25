@@ -457,7 +457,7 @@ body.apk-mode.on-mine-view .view-settings-page {
 /* 发现页面自身通顶浅色宣纸背景，顶部留出固定大标题行高度，列表从磨砂标题下穿过 */
 #paneDiscover.home-page-pane {
   background: var(--bg-page) !important;
-  padding-top: calc(var(--safe-top, 38px) + 54px) !important;
+  padding-top: calc(var(--safe-top, 38px) + 56px) !important;
   padding-bottom: calc(122px + var(--safe-bottom, 0px)) !important;
 }
 

@@ -497,7 +497,35 @@ transform: none !important;
 }
 /* ================== 灵犀推荐模块样式（极简素雅宣纸水墨风） ================== */
 .discover-feed-body {
-padding: 4px 0 24px;
+padding: 0 0 24px;
+}
+/* 首页滚动区顶部操作栏（与乐库、歌单广场同节奏）：左播放全部 + 右分类下拉胶囊 */
+.discover-sub-bar {
+position: relative;
+z-index: 20;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+width: 100%;
+min-height: 46px;
+flex-shrink: 0;
+padding: 2px 16px 10px;
+box-sizing: border-box;
+}
+.discover-sub-bar .discover-play-all-btn {
+flex-shrink: 0;
+max-width: none;
+}
+.discover-sub-bar .discover-cat-capsule-btn {
+max-width: calc(100% - 116px);
+flex-shrink: 1;
+}
+.discover-sub-bar #discoverCategoryMenu.square-nav-menu {
+top: calc(100% - 4px);
+right: 16px;
+left: auto;
+transform-origin: top right;
 }
 .discover-sections-wrap {
 display: flex;
@@ -11528,7 +11556,7 @@ padding-top: 0 !important;
 /* 发现页面自身通顶浅色宣纸背景，顶部留出固定大标题行高度，列表从磨砂标题下穿过 */
 #paneDiscover.home-page-pane {
 background: var(--bg-page) !important;
-padding-top: calc(var(--safe-top, 38px) + 54px) !important;
+padding-top: calc(var(--safe-top, 38px) + 56px) !important;
 padding-bottom: calc(122px + var(--safe-bottom, 0px)) !important;
 }
 /* 首页/我的/乐库/歌单广场的顶栏底色统一由文末磨砂玻璃层接管（心选除外，见下） */
@@ -11959,12 +11987,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
       <div class="home-tab-slider" id="homeTabSlider">
 
         <div class="discover-page-header main-pinned-header discover-pinned-header" id="discoverPinnedHeader">
-          <div class="discover-page-title-wrap" onclick="playDiscoverSection(0)">
-            <h1 class="discover-page-title" id="discoverPinnedTitle">每日推荐</h1>
-            <button type="button" class="discover-section-play-pill ripple-btn" onclick="event.stopPropagation(); playDiscoverSection(0)" title="播放全部">
-              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
-            </button>
-          </div>
+          <h1 class="discover-page-title" id="discoverPinnedTitle">每日推荐</h1>
         </div>
 
         <div class="home-tab-track" id="homeTabTrack">
@@ -11983,6 +12006,27 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
                 </span>
                 <span class="pull-refresh-text" id="discoverPullRefreshText">下拉刷新</span>
               </div>
+            </div>
+
+            <!-- 首页操作栏（随列表自然滚动）：左侧复用乐库风格播放全部，右侧复用歌单广场风格分类下拉 -->
+            <div class="discover-sub-bar" id="discoverSubBar">
+              <button type="button" class="library-group-select-btn discover-play-all-btn ripple-btn" id="discoverPlayAllBtn" onclick="playAllDiscoverTracks()" title="播放全部">
+                <span class="library-play-circle-badge" aria-hidden="true">
+                  <svg class="library-group-leading-icon" viewBox="4 4 16 16" width="12" height="12" fill="currentColor" stroke="none">
+                    <path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/>
+                  </svg>
+                </span>
+                <span class="library-group-select-label">播放全部</span>
+              </button>
+
+              <button type="button" class="square-mode-capsule-btn discover-cat-capsule-btn ripple-btn" id="discoverCategoryTrigger" onclick="toggleDiscoverCategoryMenu(event)" title="切换推荐与榜单" aria-haspopup="menu">
+                <span class="library-group-select-label" id="discoverCategoryLabel">个性推荐</span>
+                <svg class="square-mode-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+
+              <div class="square-nav-menu" id="discoverCategoryMenu" onclick="event.stopPropagation()"></div>
             </div>
 
             <!-- 极简首页主体：单行推荐歌单 + 规整单列推荐曲目 -->
@@ -19058,7 +19102,7 @@ const LIBRARY_SWITCH_ITEMS = [
 ];
 
 function closeAllPageMenus() {
-  ['squareModeMenu', 'squareFilterMenu', 'librarySwitchMenu', 'libraryMoreMenu', 'mineSwitchMenu'].forEach(function (id) {
+  ['squareModeMenu', 'squareFilterMenu', 'librarySwitchMenu', 'libraryMoreMenu', 'mineSwitchMenu', 'discoverCategoryMenu'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) el.classList.remove('open');
   });
@@ -19066,6 +19110,8 @@ function closeAllPageMenus() {
   if (switchTrigger) switchTrigger.classList.remove('open');
   const squareTrigger = document.getElementById('squareModeSwitchTrigger');
   if (squareTrigger) squareTrigger.classList.remove('open');
+  const discoverCatTrigger = document.getElementById('discoverCategoryTrigger');
+  if (discoverCatTrigger) discoverCatTrigger.classList.remove('open');
 }
 
 function renderLibrarySwitchMenu() {
@@ -20067,14 +20113,620 @@ function isQualityMusic(song, allowEnglish = true) {
   return true;
 }
 
+/* ================== 首页个性推荐与多渠道真实热歌榜配置（复用歌单广场同款胶囊与浮层） ================== */
+
+/* 渠道清单：buttonLabel 与 label 完全一致，严禁显示无关旧字样、中点、斜杠与 Emoji */
+const DISCOVER_CATEGORY_OPTIONS = [
+  { key: 'personalized', label: '个性推荐', buttonLabel: '个性推荐', type: 'personalized' },
+  { key: 'netease_hot', label: '网易云热歌榜', buttonLabel: '网易云热歌榜', type: 'chart', provider: 'netease', chartId: '3778678' },
+  { key: 'netease_soar', label: '网易云飙升榜', buttonLabel: '网易云飙升榜', type: 'chart', provider: 'netease', chartId: '19723756' },
+  { key: 'netease_new', label: '网易云新歌榜', buttonLabel: '网易云新歌榜', type: 'chart', provider: 'netease', chartId: '3779629' },
+  { key: 'qq_hot', label: 'QQ音乐热歌榜', buttonLabel: 'QQ音乐热歌榜', type: 'chart', provider: 'tencent', chartId: '26' },
+  { key: 'qq_soar', label: 'QQ音乐飙升榜', buttonLabel: 'QQ音乐飙升榜', type: 'chart', provider: 'tencent', chartId: '62' },
+  { key: 'kugou_hot', label: '酷狗热歌榜', buttonLabel: '酷狗热歌榜', type: 'chart', provider: 'kugou', chartId: '8888' },
+  { key: 'kugou_soar', label: '酷狗飙升榜', buttonLabel: '酷狗飙升榜', type: 'chart', provider: 'kugou', chartId: '6666' }
+];
+
+const DISCOVER_DEFAULT_CATEGORY_KEY = 'personalized';
+const DISCOVER_CHART_FIRST_BATCH = 30;
+const DISCOVER_CHART_LOAD_BATCH = 20;
+const DISCOVER_CHART_TIMEOUT = 9000;
+
+window._discoverCategoryKey = DISCOVER_DEFAULT_CATEGORY_KEY;
+const discoverCategoryCache = {};
+
+/* 旧版本缓存里可能残留 all 与 gufeng 这类已下线的 key，一律静默回退到个性推荐 */
+(function restoreDiscoverCategoryKey() {
+  try {
+    const raw = localStorage.getItem('lingxi_discover_category_key');
+    const valid = !!raw && DISCOVER_CATEGORY_OPTIONS.some(function (opt) { return opt.key === raw; });
+    window._discoverCategoryKey = valid ? raw : DISCOVER_DEFAULT_CATEGORY_KEY;
+    if (!valid) {
+      localStorage.setItem('lingxi_discover_category_key', DISCOVER_DEFAULT_CATEGORY_KEY);
+    }
+  } catch (e) {
+    window._discoverCategoryKey = DISCOVER_DEFAULT_CATEGORY_KEY;
+  }
+})();
+
+function getDiscoverCategoryDef(key) {
+  const target = key !== undefined && key !== null
+    ? key
+    : (window._discoverCategoryKey || DISCOVER_DEFAULT_CATEGORY_KEY);
+  const hit = DISCOVER_CATEGORY_OPTIONS.find(function (opt) { return opt.key === target; });
+  if (hit) return hit;
+  return DISCOVER_CATEGORY_OPTIONS.find(function (opt) { return opt.key === DISCOVER_DEFAULT_CATEGORY_KEY; }) || DISCOVER_CATEGORY_OPTIONS[0];
+}
+
+function isDiscoverChartMode(category) {
+  const def = (typeof category === 'string') ? getDiscoverCategoryDef(category) : (category || getDiscoverCategoryDef());
+  return !!(def && def.type === 'chart');
+}
+
+function syncDiscoverCategoryTriggerUI() {
+  const def = getDiscoverCategoryDef();
+  const labelEl = document.getElementById('discoverCategoryLabel');
+  if (labelEl) labelEl.textContent = def.buttonLabel;
+  const triggerEl = document.getElementById('discoverCategoryTrigger');
+  if (triggerEl) {
+    triggerEl.title = isDiscoverChartMode(def) ? ('当前榜单 ' + def.label) : '切换推荐频道';
+  }
+}
+
+function renderDiscoverCategoryMenu() {
+  const menu = document.getElementById('discoverCategoryMenu');
+  if (!menu) return;
+  const curKey = getDiscoverCategoryDef().key;
+  menu.innerHTML = DISCOVER_CATEGORY_OPTIONS.map(function (opt) {
+    const on = (curKey === opt.key);
+    return '<div class="square-nav-option ripple-btn' + (on ? ' active' : '') + '" onclick="selectDiscoverCategory(\'' + opt.key + '\', event)">' +
+      '<span class="square-nav-option-text">' + escapeHtml(opt.label) + '</span>' +
+      '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+      '</div>';
+  }).join('');
+}
+
+function toggleDiscoverCategoryMenu(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('discoverCategoryMenu');
+  if (!menu) return;
+  const willOpen = !menu.classList.contains('open');
+  if (typeof closeAllPageMenus === 'function') closeAllPageMenus();
+  if (willOpen) {
+    renderDiscoverCategoryMenu();
+    menu.classList.add('open');
+    menu.scrollTop = 0;
+    const trigger = document.getElementById('discoverCategoryTrigger');
+    if (trigger) trigger.classList.add('open');
+  }
+}
+
+function selectDiscoverCategory(key, event) {
+  if (event) event.stopPropagation();
+  const def = getDiscoverCategoryDef(key);
+  const changed = def.key !== (window._discoverCategoryKey || DISCOVER_DEFAULT_CATEGORY_KEY);
+  window._discoverCategoryKey = def.key;
+  try { localStorage.setItem('lingxi_discover_category_key', def.key); } catch (e) {}
+  if (typeof closeAllPageMenus === 'function') closeAllPageMenus();
+  syncDiscoverCategoryTriggerUI();
+  if (!changed) return;
+
+  const discoverPane = document.getElementById('paneDiscover');
+  if (discoverPane && discoverPane.scrollTop > 0) {
+    discoverPane.scrollTop = 0;
+  }
+
+  // 抢占序号：让所有在途的旧频道请求（含榜单与个性推荐）立刻失效，旧结果绝不覆盖新频道
+  discoverRefreshSeq++;
+
+  // 清空上一频道的缓冲池与节流状态，避免上滑加载混入其它频道的曲目
+  discoverPrefetchPool = [];
+  discoverPrefetchPromise = null;
+  discoverLoadMoreExhaustedAt = 0;
+  discoverLoadMoreEmptyRounds = 0;
+  isDiscoverLoadingMore = false;
+
+  const cached = discoverCategoryCache[def.key];
+  if (cached && Array.isArray(cached.sections) && cached.sections.length > 0) {
+    isDiscoverLoading = false;
+    currentDiscoverSections = cached.sections.map(function (sec) {
+      return { title: sec.title, songs: (sec.songs || []).slice() };
+    });
+    currentDiscoverSongs = [];
+    currentDiscoverSections.forEach(function (sec, secIdx) {
+      sec.songs.forEach(function (song) {
+        song._globalIdx = currentDiscoverSongs.length;
+        song._secIdx = secIdx;
+        currentDiscoverSongs.push(song);
+      });
+    });
+    // 榜单把剩余曲目一并还原，切回来还能接着上滑；个性推荐沿用原有后台预取
+    discoverPrefetchPool = Array.isArray(cached.prefetchPool) ? cached.prefetchPool.slice() : [];
+
+    discoverRenderSignature = '';
+    renderDiscoverPane();
+
+    if (isDiscoverChartMode(def)) {
+      applyDiscoverChartFooterState();
+    } else if (discoverPrefetchPool.length < 20) {
+      prefetchDiscoverPoolInBackground();
+    }
+    return;
+  }
+
+  refreshRecommendations(false, null, { force: true, categorySwitch: true });
+}
+
+/* ================== 榜单文本清洗与小工具 ================== */
+
+/* 榜单文本统一消毒：中点与斜杠一律替换为单个空格后 trim */
+function cleanChartText(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/[\u00b7\/]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function upgradeChartCover(url) {
+  let u = String(url || '').trim();
+  if (!u) return '';
+  if (/^http:\/\//i.test(u)) u = u.replace(/^http:\/\//i, 'https://');
+  if (u.indexOf('?') === -1) u += '?param=300y300';
+  return u;
+}
+
+function parseChartJsonLoose(text) {
+  if (!text) return null;
+  let raw = String(text).trim();
+  if (!raw) return null;
+  if (raw.charCodeAt(0) === 0xfeff) raw = raw.slice(1);
+  if (raw.charAt(0) === '[' || raw.charAt(0) === '{') {
+    try { return JSON.parse(raw); } catch (e) {}
+  }
+  // 兼容 callback({...}) 与 MusicJsonCallback({...}) 这类 JSONP 包裹
+  const wrapped = raw.match(/^[^(]*\(([\s\S]*)\)\s*;?$/);
+  if (wrapped) {
+    try { return JSON.parse(wrapped[1]); } catch (e) {}
+  }
+  try { return JSON.parse(raw); } catch (e) {}
+  return null;
+}
+
+async function fetchChartJson(url, timeout) {
+  const res = await universalFetch(url, { timeout: timeout || DISCOVER_CHART_TIMEOUT });
+  if (!res || !res.ok) throw new Error('HTTP ' + ((res && res.status) || 0));
+  const text = await res.text();
+  const json = parseChartJsonLoose(text);
+  if (!json) throw new Error('返回数据解析失败');
+  return json;
+}
+
+/* ================== 网易云榜单 ================== */
+
+async function fetchNeteaseChartPrimary(chartIdStr) {
+  const url = 'https://music.163.com/api/v6/playlist/detail?id=' + encodeURIComponent(chartIdStr) + '&n=100&s=0';
+  const json = await fetchChartJson(url, DISCOVER_CHART_TIMEOUT);
+  if (json && json.code !== undefined && Number(json.code) !== 200) return [];
+  const playlist = (json && json.playlist) || (json && json.data && json.data.playlist) || null;
+  const tracks = (playlist && Array.isArray(playlist.tracks)) ? playlist.tracks : [];
+  const out = [];
+  tracks.forEach(function (t) {
+    if (!t || !t.id) return;
+    const tid = String(t.id);
+    const arNames = (t.ar || t.artists || []).map(function (a) { return a && a.name; }).filter(Boolean).join(' ');
+    const cover = upgradeChartCover((t.al && (t.al.picUrl || t.al.pic_url)) || '');
+    const picRaw = (t.al && (t.al.pic_str || t.al.picId)) || t.id;
+    out.push({
+      id: tid,
+      url_id: tid,
+      name: cleanChartText(t.name),
+      title: cleanChartText(t.name),
+      artist: cleanChartText(arNames),
+      album: cleanChartText(t.al && t.al.name),
+      cover: cover,
+      pic_id: String(picRaw),
+      lyric_id: tid,
+      duration: Math.floor((Number(t.dt) || 0) / 1000) || 240,
+      source: 'netease',
+      reason: ''
+    });
+  });
+  return out;
+}
+
+async function fetchNeteaseChartMeting(chartIdStr) {
+  const url = 'https://api.injahow.cn/meting/?server=netease&type=playlist&id=' + encodeURIComponent(chartIdStr);
+  const json = await fetchChartJson(url, DISCOVER_CHART_TIMEOUT);
+  const list = Array.isArray(json) ? json : (json && Array.isArray(json.data) ? json.data : []);
+  const out = [];
+  list.forEach(function (item) {
+    if (!item) return;
+    const matched = String(item.url || '').match(/[?&]id=(\d+)/);
+    const sid = matched ? matched[1] : '';
+    if (!sid) return;
+    out.push({
+      id: sid,
+      url_id: sid,
+      name: cleanChartText(item.name),
+      title: cleanChartText(item.name),
+      artist: cleanChartText(item.artist),
+      album: '',
+      cover: upgradeChartCover(item.pic || ''),
+      pic_id: sid,
+      lyric_id: sid,
+      duration: 240,
+      source: 'netease',
+      reason: ''
+    });
+  });
+  return out;
+}
+
+async function fetchNeteaseChartTracks(chartId) {
+  const cid = String(chartId || '').trim();
+  if (!cid) return [];
+  try {
+    const primary = await fetchNeteaseChartPrimary(cid);
+    if (primary.length > 0) return primary;
+  } catch (err) {
+    console.warn('网易云榜单主接口失败，尝试镜像降级:', err && err.message);
+  }
+  try {
+    return await fetchNeteaseChartMeting(cid);
+  } catch (err) {
+    console.warn('网易云榜单镜像接口失败:', err && err.message);
+    return [];
+  }
+}
+
+/* ================== QQ音乐榜单 ================== */
+
+async function fetchTencentChartTracks(chartId) {
+  const cid = String(chartId || '').trim();
+  if (!cid) return [];
+  const path = 'c.y.qq.com/v8/fcg-bin/fcg_v8_toplist_cp.fcg?topid=' + encodeURIComponent(cid) + '&format=json&song_begin=0&song_num=100';
+  const primaryUrl = (typeof qrcNetUrl === 'function') ? qrcNetUrl(path) : ('https://' + path);
+  let json = null;
+  try {
+    json = await fetchChartJson(primaryUrl, DISCOVER_CHART_TIMEOUT);
+  } catch (err) {
+    // 原生端已走 HttpURLConnection，不再做第二次无谓请求
+    if (window.AndroidBridge) {
+      console.warn('QQ音乐榜单请求失败:', err && err.message);
+      return [];
+    }
+    try {
+      json = await fetchChartJson('https://' + path, DISCOVER_CHART_TIMEOUT);
+    } catch (err2) {
+      console.warn('QQ音乐榜单直连失败:', err2 && err2.message);
+      return [];
+    }
+  }
+  const rows = (json && Array.isArray(json.songlist)) ? json.songlist
+    : ((json && json.data && Array.isArray(json.data.songlist)) ? json.data.songlist : []);
+  const out = [];
+  rows.forEach(function (row) {
+    if (!row) return;
+    const d = row.data || row;
+    const mid = String((d && (d.songmid || d.songid)) || '');
+    if (!mid) return;
+    const singer = (d.singer || []).map(function (s) { return s && s.name; }).filter(Boolean).join(' ');
+    const albumMid = String((d && d.albummid) || '');
+    out.push({
+      id: mid,
+      url_id: mid,
+      name: cleanChartText(d.songname),
+      title: cleanChartText(d.songname),
+      artist: cleanChartText(singer),
+      album: cleanChartText(d.albumname),
+      cover: albumMid ? ('https://y.gtimg.cn/music/photo_new/T002R300x300M000' + albumMid + '.jpg') : '',
+      pic_id: String(albumMid || mid),
+      lyric_id: String((d && (d.songmid || d.songid)) || mid),
+      duration: Number(d.interval) || 240,
+      source: 'tencent',
+      reason: ''
+    });
+  });
+  return out;
+}
+
+/* ================== 酷狗榜单 ================== */
+
+async function fetchKugouChartTracks(chartId) {
+  const cid = String(chartId || '').trim();
+  if (!cid) return [];
+  const path = 'mobilecdn.kugou.com/api/v3/rank/song?rankid=' + encodeURIComponent(cid) + '&page=1&pagesize=100';
+  const primaryUrl = (typeof krcNetUrl === 'function') ? krcNetUrl(path) : ('http://' + path);
+  let json = null;
+  try {
+    json = await fetchChartJson(primaryUrl, DISCOVER_CHART_TIMEOUT);
+  } catch (err) {
+    if (window.AndroidBridge) {
+      console.warn('酷狗榜单请求失败:', err && err.message);
+      return [];
+    }
+    try {
+      json = await fetchChartJson('http://' + path, DISCOVER_CHART_TIMEOUT);
+    } catch (err2) {
+      console.warn('酷狗榜单直连失败:', err2 && err2.message);
+      return [];
+    }
+  }
+  const payload = json && json.data;
+  const list = (payload && Array.isArray(payload.info)) ? payload.info
+    : ((payload && payload.data && Array.isArray(payload.data.info)) ? payload.data.info : []);
+  const out = [];
+  list.forEach(function (item) {
+    if (!item) return;
+    const hash = String(item.hash || item.sqhash || '');
+    if (!hash) return;
+
+    const fileName = String(item.filename || '').trim();
+    let artistFromFile = '';
+    let nameFromFile = '';
+    const dashIdx = fileName.indexOf(' - ');
+    if (dashIdx > 0) {
+      artistFromFile = fileName.slice(0, dashIdx).trim();
+      nameFromFile = fileName.slice(dashIdx + 3).trim();
+    }
+
+    const authors = (item.authors || []).map(function (a) { return a && a.author_name; }).filter(Boolean).join(' ');
+    const artist = authors || artistFromFile;
+
+    let cover = String(
+      item.album_sizable_cover ||
+      (item.authors && item.authors[0] && item.authors[0].sizable_avatar) ||
+      ''
+    );
+    cover = cover.replace(/\{size\}/g, '400').replace(/^http:\/\//i, 'https://');
+
+    const rawName = item.songname || item.song_name || nameFromFile;
+
+    out.push({
+      id: hash,
+      url_id: hash,
+      name: cleanChartText(rawName),
+      title: cleanChartText(rawName),
+      artist: cleanChartText(artist),
+      album: '',
+      cover: cover,
+      pic_id: hash,
+      lyric_id: hash,
+      duration: Number(item.duration) || 240,
+      source: 'kugou',
+      reason: ''
+    });
+  });
+  return out;
+}
+
+/* ================== 榜单统一入口 ================== */
+
+async function fetchDiscoverChartTracks(category) {
+  const def = (typeof category === 'string') ? getDiscoverCategoryDef(category) : (category || getDiscoverCategoryDef());
+  if (!def || def.type !== 'chart') return [];
+
+  let tracks = [];
+  if (def.provider === 'netease') {
+    tracks = await fetchNeteaseChartTracks(def.chartId);
+  } else if (def.provider === 'tencent') {
+    tracks = await fetchTencentChartTracks(def.chartId);
+  } else if (def.provider === 'kugou') {
+    tracks = await fetchKugouChartTracks(def.chartId);
+  } else {
+    return [];
+  }
+
+  // 严格保留官方榜单原排序：只按 id 去重，绝不打乱顺序，也绝不因本地曲库已有而剔除
+  const seen = new Set();
+  const list = [];
+  tracks.forEach(function (song) {
+    if (!song) return;
+    const songKey = String(song.source || '') + '_' + String(song.id || song.url_id || '');
+    if (!song.id || seen.has(songKey)) return;
+    seen.add(songKey);
+    song.reason = def.label;
+    list.push(song);
+  });
+  return list;
+}
+
+/* ================== 榜单视图装载 ================== */
+
+/* 底部状态：缓冲池还有货就保持「上滑加载更多」，吃完则固定为榜单专属文案 */
+function applyDiscoverChartFooterState() {
+  const poolEmpty = !Array.isArray(discoverPrefetchPool) || discoverPrefetchPool.length === 0;
+  if (poolEmpty) {
+    setDiscoverLoadMoreFooterState('exhausted', '已展示全部榜单曲目');
+    return;
+  }
+  setDiscoverLoadMoreFooterState('idle');
+}
+
+/* 榜单会话缓存同步：上滑消费后同步刷新，切走再切回来能接着上次的进度 */
+function syncDiscoverChartCategoryCache(category) {
+  if (!category || category.type !== 'chart') return;
+  currentDiscoverSections = [{ title: category.label, songs: currentDiscoverSongs.slice() }];
+  discoverCategoryCache[category.key] = {
+    type: 'chart',
+    sections: [{ title: category.label, songs: currentDiscoverSongs.slice() }],
+    songs: currentDiscoverSongs.slice(),
+    prefetchPool: discoverPrefetchPool.slice(),
+    fetchedAt: Date.now()
+  };
+}
+
+async function loadDiscoverChartIntoView(activeCategory, mySeq, opts) {
+  const activeCatKey = activeCategory.key;
+  const container = document.getElementById('discoverSectionsContainer');
+  const songListEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
+  if (songListEl) songListEl.classList.add('is-refreshing');
+
+  if (container && (!currentDiscoverSongs || currentDiscoverSongs.length === 0)) {
+    container.innerHTML = `
+      <div style="padding:56px 20px; text-align:center; color:var(--ink-light); font-size:13px; display:flex; flex-direction:column; align-items:center; gap:12px;">
+        <div style="width:26px; height:26px; border:2px solid var(--border-input); border-top-color:var(--ink-dark); border-radius:50%; animation:iconSpin 0.8s linear infinite;"></div>
+        <span>正在载入${escapeHtml(activeCategory.label)}...</span>
+      </div>
+    `;
+  }
+
+  let tracks = [];
+  try {
+    tracks = await fetchDiscoverChartTracks(activeCategory);
+  } catch (err) {
+    console.warn('榜单拉取异常:', err && err.message);
+    tracks = [];
+  }
+
+  // 防竞态：连续快速切换榜单时，旧请求的结果一律丢弃
+  if (mySeq !== discoverRefreshSeq) return;
+
+  if (!tracks || tracks.length === 0) {
+    toast('榜单加载失败，请稍后重试');
+    // 已有旧列表时原样恢复，绝不清空变白
+    if (currentDiscoverSongs && currentDiscoverSongs.length > 0) {
+      discoverRenderSignature = '';
+      renderDiscoverPane();
+      applyDiscoverChartFooterState();
+    } else if (container) {
+      container.innerHTML = `
+        <div style="padding:60px 20px; text-align:center; color:var(--ink-light); font-size:13px; display:flex; flex-direction:column; align-items:center; gap:12px;">
+          <span>榜单暂时没有拉到数据，换个时间再试试</span>
+          <button class="discover-btn-refresh" onclick="refreshRecommendations(true)" style="margin-top:6px;">
+            <span>重新加载</span>
+          </button>
+        </div>
+      `;
+    }
+    return;
+  }
+
+  const firstBatch = tracks.slice(0, DISCOVER_CHART_FIRST_BATCH);
+  const restPool = tracks.slice(DISCOVER_CHART_FIRST_BATCH);
+
+  currentDiscoverSections = [{ title: activeCategory.label, songs: firstBatch }];
+  currentDiscoverSongs = [];
+  firstBatch.forEach(function (song) {
+    song._globalIdx = currentDiscoverSongs.length;
+    song._secIdx = 0;
+    currentDiscoverSongs.push(song);
+  });
+
+  discoverPrefetchPool = restPool.slice();
+  discoverPrefetchPromise = null;
+  discoverLoadMoreExhaustedAt = 0;
+  discoverLoadMoreEmptyRounds = 0;
+  isDiscoverLoadingMore = false;
+
+  discoverCategoryCache[activeCatKey] = {
+    type: 'chart',
+    sections: [{ title: activeCategory.label, songs: firstBatch.slice() }],
+    songs: currentDiscoverSongs.slice(),
+    prefetchPool: restPool.slice(),
+    fetchedAt: Date.now()
+  };
+
+  if (activeCategory.provider === 'netease' && typeof hydrateNeteaseSongCovers === 'function') {
+    hydrateNeteaseSongCovers(firstBatch, { timeout: 3200 }).then(function () {
+      if (mySeq === discoverRefreshSeq) patchDiscoverRenderedCovers(firstBatch);
+    }).catch(function () {});
+  }
+
+  // 顶部黑胶唱片同步成榜单前 10 首，同样保持官方顺序
+  topRecommendedTracks = currentDiscoverSongs.slice(0, 10);
+  activeTopTrackIndex = 0;
+  if (typeof renderVinylDiscs === 'function') renderVinylDiscs();
+  if (typeof scrollVinylToTrack === 'function') {
+    scrollVinylToTrack(0, false);
+  } else if (typeof updateFixedRadioCardUI === 'function') {
+    updateFixedRadioCardUI();
+  }
+
+  if (mySeq !== discoverRefreshSeq) return;
+
+  discoverRenderSignature = '';
+  renderDiscoverPane();
+  applyDiscoverChartFooterState();
+
+  // 刷新后回到顶部，避免用户停在旧内容中间误以为没有切换
+  const discoverPane = document.getElementById('paneDiscover');
+  const discoverVisible = (typeof currentHomeTab === 'undefined') || currentHomeTab === 'discover';
+  if (discoverPane && discoverVisible && discoverPane.scrollTop > 0) {
+    if (typeof discoverPane.scrollTo === 'function') {
+      discoverPane.scrollTo({ top: 0, behavior: 'auto' });
+    } else {
+      discoverPane.scrollTop = 0;
+    }
+  }
+}
+
+async function refreshDiscoverChartMode(activeCategory, showToast, triggerBtn, opts) {
+  const mySeq = ++discoverRefreshSeq;
+  isDiscoverLoading = true;
+  // 看门狗：任何异常挂起都不允许把刷新状态永久锁死
+  const loadingWatchdog = setTimeout(function () {
+    if (mySeq === discoverRefreshSeq) isDiscoverLoading = false;
+  }, 10000);
+
+  const activeBtn = triggerBtn || document.querySelector('#discoverRefreshBatchBtn, #discoverSectionsContainer .discover-refresh-batch-btn');
+  if (showToast && activeBtn) {
+    activeBtn.classList.add('is-loading');
+    const lbl = activeBtn.querySelector('.discover-refresh-label');
+    if (lbl) lbl.textContent = '刷新中';
+  }
+
+  try {
+    await loadDiscoverChartIntoView(activeCategory, mySeq, opts || {});
+  } catch (err) {
+    if (mySeq === discoverRefreshSeq) {
+      console.warn('榜单装载异常:', err && err.message);
+      toast('榜单加载失败，请稍后重试');
+    }
+  } finally {
+    clearTimeout(loadingWatchdog);
+    if (mySeq === discoverRefreshSeq) {
+      isDiscoverLoading = false;
+      document.querySelectorAll('#discoverRefreshBatchBtn.is-loading, #discoverSectionsContainer .discover-refresh-batch-btn.is-loading').forEach(function (btn) {
+        btn.classList.remove('is-loading');
+        const lbl = btn.querySelector('.discover-refresh-label');
+        if (lbl) lbl.textContent = '换一批';
+      });
+      document.querySelectorAll('#discoverSectionsContainer .discover-song-list.is-refreshing').forEach(function (el) {
+        el.classList.remove('is-refreshing');
+      });
+    }
+  }
+}
+
+/* 榜单上滑加载：只消费缓冲池里的剩余榜单曲目，吃完即收工，绝不掺入任何推荐歌 */
+function loadMoreDiscoverChartSongs(activeCategory) {
+  if (!Array.isArray(discoverPrefetchPool) || discoverPrefetchPool.length === 0) {
+    applyDiscoverChartFooterState();
+    return;
+  }
+  const batch = discoverPrefetchPool.splice(0, DISCOVER_CHART_LOAD_BATCH);
+  appendDiscoverBatchToDom(batch);
+  syncDiscoverChartCategoryCache(activeCategory);
+  discoverRenderSignature = buildDiscoverRenderSignature();
+  applyDiscoverChartFooterState();
+}
+
 let discoverRefreshSeq = 0;
 
 async function refreshRecommendations(showToast = false, triggerBtn = null, opts = {}) {
+  // 榜单频道：直接委派给独立榜单引擎，下面三百行个性推荐画像逻辑一行不动
+  const bootCategory = getDiscoverCategoryDef();
+  if (isDiscoverChartMode(bootCategory)) {
+    return refreshDiscoverChartMode(bootCategory, showToast, triggerBtn, opts);
+  }
+
   const isPullRefresh = !!(opts && opts.pull);
-  const force = isPullRefresh || !!(opts && opts.force);
-  // 下拉刷新必须「有响应」：即使上一轮还在跑也立刻抢占重开，
+  const isCategorySwitch = !!(opts && opts.categorySwitch);
+  const force = isPullRefresh || isCategorySwitch || !!(opts && opts.force);
+  // 下拉刷新与分类切换必须「有响应」：即使上一轮还在跑也立刻抢占重开，
   // 否则 isDiscoverLoading 会让函数在第一行就 return，动画瞬间收回、看起来像没生效
   if (!showToast && isDiscoverLoading && !force) return;
+  const activeCategory = getDiscoverCategoryDef();
+  const activeCatKey = activeCategory.key;
   const mySeq = ++discoverRefreshSeq;
   isDiscoverLoading = true;
   // 看门狗：任何未预料的挂起都不允许把刷新状态永久锁死（锁死等于下拉和上滑全部失灵）
@@ -20089,7 +20741,7 @@ async function refreshRecommendations(showToast = false, triggerBtn = null, opts
     const lbl = activeBtn.querySelector('.discover-refresh-label');
     if (lbl) lbl.textContent = '刷新中';
   }
-  if ((showToast || isPullRefresh) && songListEl) {
+  if ((showToast || isPullRefresh || isCategorySwitch) && songListEl) {
     songListEl.classList.add('is-refreshing');
   }
   const container = document.getElementById('discoverSectionsContainer');
@@ -20103,118 +20755,133 @@ async function refreshRecommendations(showToast = false, triggerBtn = null, opts
   }
 
   try {
-    // 0. 检测使用者当前是否收听外文/英文歌曲
-    const userListensEnglish = checkUserListensToEnglish();
+    // 0. 检测使用者当前是否收听外文/英文歌曲（选欧美或轻音乐时自动放行英文曲目）
+    const userListensEnglish = activeCategory.allowEnglish || checkUserListensToEnglish();
+    const selectedSeeds = [];
+    const usedSeedKeys = new Set();
 
-    // 1. 深度聚合使用者的真实多维偏好画像（喜爱歌手、收藏常听、搜索足迹）
-    const artistScores = {};
-    const searchCandidates = [];
-
-    // 统计收藏与曲库歌曲中喜爱的歌手（收藏歌手权重更高）
-    (ALL_LIBRARY_SONGS || []).forEach(s => {
-      const weight = s.isFav ? 5 : 2;
-      if (s.artist && s.artist !== '未知歌手') {
-        const parts = s.artist.split(/[\/,、&]/).map(a => a.trim()).filter(Boolean);
-        parts.forEach(a => {
-          if (userListensEnglish || /[\u4e00-\u9fa5]/.test(a)) {
-            artistScores[a] = (artistScores[a] || 0) + weight;
-          }
-        });
+    if (activeCatKey !== 'all' && Array.isArray(activeCategory.keywords) && activeCategory.keywords.length > 0) {
+      // 指定分类模式：从该分类专属关键词与代表歌手池随机抽取 6 个种子
+      const catPool = activeCategory.keywords.slice().sort(() => 0.5 - Math.random());
+      for (const kw of catPool) {
+        if (selectedSeeds.length >= 6) break;
+        const low = String(kw).toLowerCase().trim();
+        if (low && !usedSeedKeys.has(low)) {
+          usedSeedKeys.add(low);
+          selectedSeeds.push({
+            keyword: kw,
+            reason: activeCategory.label + '精选'
+          });
+        }
       }
-    });
+    } else {
+      // 1. 深度聚合使用者的真实多维偏好画像（喜爱歌手、收藏常听、搜索足迹）
+      const artistScores = {};
+      const searchCandidates = [];
 
-    // 统计自建歌单歌曲
-    (VINYL_ALBUMS || []).forEach(alb => {
-      (alb.songs || []).forEach(s => {
+      // 统计收藏与曲库歌曲中喜爱的歌手（收藏歌手权重更高）
+      (ALL_LIBRARY_SONGS || []).forEach(s => {
+        const weight = s.isFav ? 5 : 2;
         if (s.artist && s.artist !== '未知歌手') {
           const parts = s.artist.split(/[\/,、&]/).map(a => a.trim()).filter(Boolean);
           parts.forEach(a => {
             if (userListensEnglish || /[\u4e00-\u9fa5]/.test(a)) {
-              artistScores[a] = (artistScores[a] || 0) + 2;
+              artistScores[a] = (artistScores[a] || 0) + weight;
             }
           });
         }
       });
-    });
 
-    // 统计搜索历史
-    (searchHistory || []).forEach(kw => {
-      const trimmed = (kw || '').trim();
-      if (trimmed.length >= 2 && trimmed.length <= 20) {
-        if (userListensEnglish || /[\u4e00-\u9fa5]/.test(trimmed)) {
-          searchCandidates.push(trimmed);
-          if (artistScores[trimmed] !== undefined) {
-            artistScores[trimmed] += 4;
+      // 统计自建歌单歌曲
+      (VINYL_ALBUMS || []).forEach(alb => {
+        (alb.songs || []).forEach(s => {
+          if (s.artist && s.artist !== '未知歌手') {
+            const parts = s.artist.split(/[\/,、&]/).map(a => a.trim()).filter(Boolean);
+            parts.forEach(a => {
+              if (userListensEnglish || /[\u4e00-\u9fa5]/.test(a)) {
+                artistScores[a] = (artistScores[a] || 0) + 2;
+              }
+            });
+          }
+        });
+      });
+
+      // 统计搜索历史
+      (searchHistory || []).forEach(kw => {
+        const trimmed = (kw || '').trim();
+        if (trimmed.length >= 2 && trimmed.length <= 20) {
+          if (userListensEnglish || /[\u4e00-\u9fa5]/.test(trimmed)) {
+            searchCandidates.push(trimmed);
+            if (artistScores[trimmed] !== undefined) {
+              artistScores[trimmed] += 4;
+            }
+          }
+        }
+      });
+
+      // 按偏好权重降序排列喜爱歌手
+      const preferredArtists = Object.keys(artistScores).sort((a, b) => artistScores[b] - artistScores[a]);
+
+      // 2. 智能种子生成（严禁单一歌手扎堆，选出 6 个完全不同的种子）
+      // 优先：从用户喜爱的歌手中随机抽取至多 6 位完全不同的歌手（绝不重复）
+      if (preferredArtists.length > 0) {
+        const topPool = preferredArtists.slice(0, 16).sort(() => 0.5 - Math.random());
+        for (const art of topPool) {
+          if (selectedSeeds.length >= 6) break;
+          const low = art.toLowerCase().trim();
+          if (!usedSeedKeys.has(low)) {
+            usedSeedKeys.add(low);
+            selectedSeeds.push({
+              keyword: art,
+              reason: `源自常听 - ${art}`
+            });
           }
         }
       }
-    });
 
-    // 按偏好权重降序排列喜爱歌手
-    const preferredArtists = Object.keys(artistScores).sort((a, b) => artistScores[b] - artistScores[a]);
+      // 补充：检查搜索历史中的关键词
+      if (selectedSeeds.length < 6 && searchCandidates.length > 0) {
+        const shuffledSearch = [...searchCandidates].sort(() => 0.5 - Math.random());
+        for (const kw of shuffledSearch) {
+          if (selectedSeeds.length >= 6) break;
+          const low = kw.toLowerCase().trim();
+          if (!usedSeedKeys.has(low)) {
+            usedSeedKeys.add(low);
+            selectedSeeds.push({
+              keyword: kw,
+              reason: '根据搜索偏好'
+            });
+          }
+        }
+      }
 
-    // 2. 智能种子生成（严禁单一歌手扎堆，选出 6 个完全不同的种子）
-    const selectedSeeds = [];
-    const usedSeedKeys = new Set();
+      // 冷启动兜底：若偏好数据不足 6 个，根据用户是否收听英文歌动态选择对应流派的歌手池
+      const DIVERSE_FALLBACK_ARTISTS = userListensEnglish
+        ? [
+            '周杰伦', 'Taylor Swift', '林俊杰', 'Ed Sheeran', '毛不易',
+            'Coldplay', '陈奕迅', 'Adele', '薛之谦', 'Billie Eilish',
+            '王菲', 'Maroon 5', '许嵩', 'OneRepublic', '李健',
+            'Michael Jackson', '朴树', 'Bruno Mars', '胡夏', 'Post Malone',
+            '双笙', 'Avril Lavigne', '伦桑', 'Katy Perry', '汪苏泷'
+          ]
+        : [
+            '周杰伦', '许嵩', '陈奕迅', '林俊杰', '薛之谦', '毛不易',
+            '王菲', '李健', '朴树', '胡夏', '伦桑', '银临', '双笙',
+            '汪苏泷', '郁可唯', '司南', '房东的猫', '蔡健雅', '郭顶',
+            '梁静茹', '孙燕姿', '张惠妹', '陶喆', '莫文蔚', '赵雷', '许巍'
+          ];
 
-    // 优先：从用户喜爱的歌手中随机抽取至多 6 位完全不同的歌手（绝不重复）
-    if (preferredArtists.length > 0) {
-      const topPool = preferredArtists.slice(0, 16).sort(() => 0.5 - Math.random());
-      for (const art of topPool) {
+      const shuffledFallbacks = [...DIVERSE_FALLBACK_ARTISTS].sort(() => 0.5 - Math.random());
+      for (const fbArt of shuffledFallbacks) {
         if (selectedSeeds.length >= 6) break;
-        const low = art.toLowerCase().trim();
+        const low = fbArt.toLowerCase().trim();
         if (!usedSeedKeys.has(low)) {
           usedSeedKeys.add(low);
           selectedSeeds.push({
-            keyword: art,
-            reason: `源自常听 - ${art}`
+            keyword: fbArt,
+            reason: `精选推荐 - ${fbArt}`
           });
         }
-      }
-    }
-
-    // 补充：检查搜索历史中的关键词
-    if (selectedSeeds.length < 6 && searchCandidates.length > 0) {
-      const shuffledSearch = [...searchCandidates].sort(() => 0.5 - Math.random());
-      for (const kw of shuffledSearch) {
-        if (selectedSeeds.length >= 6) break;
-        const low = kw.toLowerCase().trim();
-        if (!usedSeedKeys.has(low)) {
-          usedSeedKeys.add(low);
-          selectedSeeds.push({
-            keyword: kw,
-            reason: '根据搜索偏好'
-          });
-        }
-      }
-    }
-
-    // 冷启动兜底：若偏好数据不足 6 个，根据用户是否收听英文歌动态选择对应流派的歌手池
-    const DIVERSE_FALLBACK_ARTISTS = userListensEnglish
-      ? [
-          '周杰伦', 'Taylor Swift', '林俊杰', 'Ed Sheeran', '毛不易',
-          'Coldplay', '陈奕迅', 'Adele', '薛之谦', 'Billie Eilish',
-          '王菲', 'Maroon 5', '许嵩', 'OneRepublic', '李健',
-          'Michael Jackson', '朴树', 'Bruno Mars', '胡夏', 'Post Malone',
-          '双笙', 'Avril Lavigne', '伦桑', 'Katy Perry', '汪苏泷'
-        ]
-      : [
-          '周杰伦', '许嵩', '陈奕迅', '林俊杰', '薛之谦', '毛不易',
-          '王菲', '李健', '朴树', '胡夏', '伦桑', '银临', '双笙',
-          '汪苏泷', '郁可唯', '司南', '房东的猫', '蔡健雅', '郭顶',
-          '梁静茹', '孙燕姿', '张惠妹', '陶喆', '莫文蔚', '赵雷', '许巍'
-        ];
-
-    const shuffledFallbacks = [...DIVERSE_FALLBACK_ARTISTS].sort(() => 0.5 - Math.random());
-    for (const fbArt of shuffledFallbacks) {
-      if (selectedSeeds.length >= 6) break;
-      const low = fbArt.toLowerCase().trim();
-      if (!usedSeedKeys.has(low)) {
-        usedSeedKeys.add(low);
-        selectedSeeds.push({
-          keyword: fbArt,
-          reason: `精选推荐 - ${fbArt}`
-        });
       }
     }
 
@@ -20335,6 +21002,12 @@ async function refreshRecommendations(showToast = false, triggerBtn = null, opts
       }
     }
 
+    // 极端离线或网络异常时，若没有任何新歌返回则回退本地初始曲池（避免列表变空）
+    if (merged.length === 0 && Array.isArray(DIVERSE_INITIAL_SONG_POOL) && DIVERSE_INITIAL_SONG_POOL.length > 0) {
+      const localShuffled = [...DIVERSE_INITIAL_SONG_POOL].sort(() => 0.5 - Math.random());
+      merged.push(...localShuffled.slice(0, 18));
+    }
+
     // 5. 构建首屏展示流（前 18 首），剩余优质候选直接存入预取缓冲池供下滑 0ms 无缝追加
     const sec1Songs = merged.slice(0, 6);
     const sec2Songs = merged.slice(6, 12);
@@ -20368,6 +21041,17 @@ async function refreshRecommendations(showToast = false, triggerBtn = null, opts
         currentDiscoverSongs.push(song);
       });
     });
+
+    // 写入会话渠道缓存，同会话切回已加载渠道时可 0ms 瞬切
+    discoverCategoryCache[activeCatKey] = {
+      type: 'personalized',
+      sections: currentDiscoverSections.map(sec => ({
+        title: sec.title,
+        songs: sec.songs.slice()
+      })),
+      songs: currentDiscoverSongs.slice(),
+      prefetchPool: discoverPrefetchPool.slice()
+    };
 
     // 渲染后再补一轮（缓存命中即时返回，未命中的才发请求），确保极端网络下也能回填封面
     hydrateNeteaseSongCovers(currentDiscoverSongs, { timeout: 3200 }).then(() => {
@@ -20588,8 +21272,8 @@ function buildDiscoverSectionHtml(sec, secIdx, curPlayingSong) {
   if (!sec || !sec.songs || sec.songs.length === 0) return '';
   if (secIdx === 0) {
     const pinnedTitle = document.getElementById('discoverPinnedTitle');
-    if (pinnedTitle && sec.title) {
-      pinnedTitle.textContent = sec.title;
+    if (pinnedTitle) {
+      pinnedTitle.textContent = '每日推荐';
     }
     return `
       <div class="discover-section-block">
@@ -20664,6 +21348,11 @@ function patchDiscoverRenderedCovers(songs) {
 /* 追加流种子：优先用真实听歌画像里「还没出现过」的歌手，再补风格词做多样性，
    绝不固定两三个关键词，否则每批追加都是同一位歌手的歌。 */
 function buildDiscoverAppendSeeds(need) {
+  const activeCat = getDiscoverCategoryDef();
+  if (activeCat.key !== 'all' && Array.isArray(activeCat.keywords) && activeCat.keywords.length > 0) {
+    return activeCat.keywords.slice().sort(() => 0.5 - Math.random()).slice(0, Math.max(2, need));
+  }
+
   const userEn = (typeof checkUserListensToEnglish === 'function') ? checkUserListensToEnglish() : false;
   const picked = [];
   const used = new Set();
@@ -20759,14 +21448,18 @@ const DISCOVER_APPEND_BATCH_TARGET = 12;
 const DISCOVER_APPEND_SEED_QUOTA = 3;
 
 async function prefetchDiscoverPoolInBackground() {
+  // 榜单模式是有限集合，任何入口都不允许往榜单缓冲池里灌推荐歌
+  if (isDiscoverChartMode(getDiscoverCategoryDef())) return discoverPrefetchPromise || Promise.resolve();
   // 已有预取在跑时复用同一个 Promise：上滑加载能真正等到结果落地，
   // 而不是拿到一个立刻 resolve 的空任务、池子还是空、屏幕毫无反应
   if (discoverPrefetchPromise) return discoverPrefetchPromise;
   if (discoverPrefetchPool.length >= 36) return;
 
   isDiscoverPrefetching = true;
+  const startCatKey = getDiscoverCategoryDef().key;
+  const startCatDef = getDiscoverCategoryDef(startCatKey);
   discoverPrefetchPromise = (async () => {
-    const userListensEnglish = checkUserListensToEnglish();
+    const userListensEnglish = startCatDef.allowEnglish || checkUserListensToEnglish();
     const artistKeys = discoverArtistKeys;
 
     const seenIds = new Set([
@@ -20825,7 +21518,7 @@ async function prefetchDiscoverPoolInBackground() {
       added.push(...interleaveDiscoverCandidates(perSeed, DISCOVER_BATCH_ARTIST_CAP, batchArtistCount));
     }
 
-    if (added.length > 0) {
+    if (added.length > 0 && getDiscoverCategoryDef().key === startCatKey) {
       discoverPrefetchPool.push(...added);
       batchFillNetEaseCovers(added).catch(() => {});
     }
@@ -20852,12 +21545,22 @@ function appendDiscoverBatchToDom(batch) {
     appendedHtml.push(buildDiscoverSongRowHtml(song, curPlayingSong));
   });
   listEl.insertAdjacentHTML('beforeend', appendedHtml.join(''));
-  hydrateNeteaseSongCovers(batch, { timeout: 3200 }).then(() => patchDiscoverRenderedCovers(batch)).catch(() => {});
+  const neteaseBatch = batch.filter(s => s && (!s.source || s.source === 'netease'));
+  if (neteaseBatch.length > 0 && typeof hydrateNeteaseSongCovers === 'function') {
+    hydrateNeteaseSongCovers(neteaseBatch, { timeout: 3200 }).then(() => patchDiscoverRenderedCovers(neteaseBatch)).catch(() => {});
+  }
 }
 
 async function loadMoreDiscoverSongs() {
   if (isDiscoverLoadingMore || isDiscoverLoading) return;
   if (!currentDiscoverSongs || currentDiscoverSongs.length === 0) return;
+
+  // 榜单模式：只从缓冲池消费榜单剩余曲目，耗尽即到底，绝不触发无限推荐预取
+  const activeCategory = getDiscoverCategoryDef();
+  if (isDiscoverChartMode(activeCategory)) {
+    loadMoreDiscoverChartSongs(activeCategory);
+    return;
+  }
 
   const maxDiscoverLen = 300;
   if (currentDiscoverSongs.length >= maxDiscoverLen) {
@@ -20904,8 +21607,8 @@ async function loadMoreDiscoverSongs() {
   }
 }
 
-/* 底部加载状态文案与动效统一入口：idle=上滑加载更多 / loading=加载中 / exhausted=到底了 */
-function setDiscoverLoadMoreFooterState(state) {
+/* 底部加载状态文案与动效统一入口：idle 上滑加载更多 - loading 加载中 - exhausted 到底了 */
+function setDiscoverLoadMoreFooterState(state, customText) {
   const footer = document.getElementById('discoverLoadMoreFooter');
   if (!footer) return;
   const textEl = footer.querySelector('.discover-load-more-text');
@@ -20913,9 +21616,15 @@ function setDiscoverLoadMoreFooterState(state) {
   footer.classList.toggle('is-loading', nextState === 'loading');
   footer.classList.toggle('is-exhausted', nextState === 'exhausted');
   if (textEl) {
-    textEl.textContent = nextState === 'loading'
-      ? '正在加载更多'
-      : (nextState === 'exhausted' ? '已经到底啦，换个关键词探索' : '上滑加载更多');
+    if (customText) {
+      textEl.textContent = customText;
+    } else if (nextState === 'loading') {
+      textEl.textContent = '正在加载更多';
+    } else if (nextState === 'exhausted') {
+      textEl.textContent = isDiscoverChartMode() ? '已展示全部榜单曲目' : '已经到底啦，换个关键词探索';
+    } else {
+      textEl.textContent = '上滑加载更多';
+    }
   }
 }
 window.setDiscoverLoadMoreFooterState = setDiscoverLoadMoreFooterState;
@@ -21479,16 +22188,20 @@ function buildDiscoverPlaylistShelfHtml() {
 let discoverRenderSignature = '';
 
 function buildDiscoverRenderSignature() {
+  const catKey = getDiscoverCategoryDef().key;
   const secSig = (currentDiscoverSections || [])
     .map(sec => (sec && sec.title ? sec.title : '') + ':' + ((sec && sec.songs && sec.songs.length) || 0))
     .join('|');
   const songSig = (currentDiscoverSongs || [])
     .map(s => String((s && (s.id || s.url_id)) || ''))
     .join(',');
-  return secSig + '#' + songSig;
+  return catKey + '@' + secSig + '#' + songSig;
 }
 
 function renderDiscoverPane() {
+  if (typeof syncDiscoverCategoryTriggerUI === 'function') {
+    syncDiscoverCategoryTriggerUI();
+  }
   const container = document.getElementById('discoverSectionsContainer');
   if (!container) return;
 
@@ -21543,7 +22256,11 @@ function renderDiscoverPane() {
     }, { once: true });
   }
   discoverLoadMoreExhaustedAt = 0;
-  setDiscoverLoadMoreFooterState('idle');
+  if (isDiscoverChartMode() && (!Array.isArray(discoverPrefetchPool) || discoverPrefetchPool.length === 0)) {
+    setDiscoverLoadMoreFooterState('exhausted', '已展示全部榜单曲目');
+  } else {
+    setDiscoverLoadMoreFooterState('idle');
+  }
 }
 
 function updateDiscoverCardPlayingStates() {
@@ -21747,21 +22464,38 @@ function playAllDiscoverTracks() {
     return;
   }
 
-  isDiscoverRecommendationQueue = true;
-  const queue = (topRecommendedTracks || []).map((song, sIdx) => convertSongToQueueTrack(song, sIdx));
+  const activeCat = getDiscoverCategoryDef();
+  const chartMode = isDiscoverChartMode(activeCat);
 
+  isDiscoverRecommendationQueue = true;
+  const queue = [];
+  // 严格按当前展示顺序入队：榜单第 1 名就是播放队列第 1 首
   (currentDiscoverSongs || []).forEach(dSong => {
     if (!queue.some(q => isSameSongIdentifier(q, dSong))) {
       queue.push(convertSongToQueueTrack(dSong, -1));
     }
   });
+  if (queue.length === 0) {
+    toast('暂无可播放的推荐歌曲');
+    return;
+  }
 
   currentPlaybackQueue = queue;
   currentIndex = 0;
   if (typeof maybeAutoOpenPlayerOnSongTap === 'function') maybeAutoOpenPlayerOnSongTap();
   else openPlayerFull();
   playSongAtQueue(0);
-  toast('开始播放灵犀推荐');
+
+  if (chartMode) {
+    toast(`开始播放${activeCat.label}`);
+    return;
+  }
+
+  toast(`开始播放${activeCat.label}`);
+
+  if (currentPlaybackQueue.length <= 3) {
+    ensureMoreRecommendationsSilently();
+  }
 }
 
 function toggleDiscoverSongFav(idx) {

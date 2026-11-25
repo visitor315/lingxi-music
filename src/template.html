@@ -130,12 +130,7 @@
       <div class="home-tab-slider" id="homeTabSlider">
 
         <div class="discover-page-header main-pinned-header discover-pinned-header" id="discoverPinnedHeader">
-          <div class="discover-page-title-wrap" onclick="playDiscoverSection(0)">
-            <h1 class="discover-page-title" id="discoverPinnedTitle">每日推荐</h1>
-            <button type="button" class="discover-section-play-pill ripple-btn" onclick="event.stopPropagation(); playDiscoverSection(0)" title="播放全部">
-              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/></svg>
-            </button>
-          </div>
+          <h1 class="discover-page-title" id="discoverPinnedTitle">每日推荐</h1>
         </div>
 
         <div class="home-tab-track" id="homeTabTrack">
@@ -154,6 +149,27 @@
                 </span>
                 <span class="pull-refresh-text" id="discoverPullRefreshText">下拉刷新</span>
               </div>
+            </div>
+
+            <!-- 首页操作栏（随列表自然滚动）：左侧复用乐库风格播放全部，右侧复用歌单广场风格分类下拉 -->
+            <div class="discover-sub-bar" id="discoverSubBar">
+              <button type="button" class="library-group-select-btn discover-play-all-btn ripple-btn" id="discoverPlayAllBtn" onclick="playAllDiscoverTracks()" title="播放全部">
+                <span class="library-play-circle-badge" aria-hidden="true">
+                  <svg class="library-group-leading-icon" viewBox="4 4 16 16" width="12" height="12" fill="currentColor" stroke="none">
+                    <path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/>
+                  </svg>
+                </span>
+                <span class="library-group-select-label">播放全部</span>
+              </button>
+
+              <button type="button" class="square-mode-capsule-btn discover-cat-capsule-btn ripple-btn" id="discoverCategoryTrigger" onclick="toggleDiscoverCategoryMenu(event)" title="切换推荐与榜单" aria-haspopup="menu">
+                <span class="library-group-select-label" id="discoverCategoryLabel">个性推荐</span>
+                <svg class="square-mode-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+
+              <div class="square-nav-menu" id="discoverCategoryMenu" onclick="event.stopPropagation()"></div>
             </div>
 
             <!-- 极简首页主体：单行推荐歌单 + 规整单列推荐曲目 -->
