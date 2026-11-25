@@ -470,7 +470,7 @@
         </div>
       </nav>
 
-      <button type="button" class="bottom-search-fab ripple-btn" id="bottomSearchBtn" onclick="openSearchView()" title="全网搜歌" aria-label="搜索">
+      <button type="button" class="bottom-search-fab" id="bottomSearchBtn" onclick="openSearchView()" title="全网搜歌" aria-label="搜索">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="10.2" cy="10.2" r="6.7"/>
           <line x1="21.2" y1="21.2" x2="15.0" y2="15.0"/>
@@ -1603,60 +1603,40 @@
 
 
 
-  <!-- 5. 全屏搜索页面（搜索视图） -->
-
+  <!-- 5. 搜索页面（固定底部导航第五视图） -->
   <div class="view-search-full" id="viewSearchFull">
-
     <header class="search-header-nav">
-
-      <button class="search-back-btn ripple-btn" onclick="closeSearchView()" title="返回">
-
-        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-
+      <button type="button" class="search-back-btn ripple-btn" onclick="closeSearchView()" title="返回" aria-label="返回">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="22" y1="12" x2="5" y2="12"/>
-
           <polyline points="11.5 18.5 5 12 11.5 5.5"/>
-
         </svg>
-
       </button>
 
       <div class="search-input-pill">
-
         <div class="search-input-left">
-
-          <svg class="search-input-lens" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.2" cy="10.2" r="6.7"/><line x1="21.2" y1="21.2" x2="15.0" y2="15.0"/></svg>
-
-          <input type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" class="search-real-input" id="searchKeywordInput" placeholder="搜索歌曲、歌手、歌词..." oninput="handleSearchInputChange(this)" onkeydown="if(event.key==='Enter') triggerExecuteSearch()">
-
-          <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearchInput()" title="清空"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-
+          <input type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" class="search-real-input" id="searchKeywordInput" placeholder="搜索歌曲、歌手或歌词" oninput="handleSearchInputChange(this)" onkeydown="if(event.key==='Enter') triggerExecuteSearch()">
+          <button type="button" class="search-clear-btn" id="searchClearBtn" onclick="clearSearchInput()" title="清空" aria-label="清空"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
-
-        <div class="search-input-divider"></div>
-
-        <button type="button" class="search-inner-submit-btn" onclick="triggerExecuteSearch()">搜索</button>
-
       </div>
 
+      <button type="button" class="search-circle-submit-btn ripple-btn" onclick="triggerExecuteSearch()" title="搜索" aria-label="搜索">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10.2" cy="10.2" r="6.7"/>
+          <line x1="21.2" y1="21.2" x2="15.0" y2="15.0"/>
+        </svg>
+      </button>
     </header>
-
-
 
     <div class="search-scroll-content">
 
-      <!-- 发现/推荐与历史区域（未搜索时展示） -->
-
+      <!-- 搜索前引导区：最近搜索轻标签 + 两列素雅热门搜索 -->
       <div id="searchDiscoverSection">
-
         <div class="search-section" id="searchHistorySection" style="display:none;">
-
           <div class="search-section-head">
-
             <span>搜索历史</span>
-
-            <button type="button" class="search-action-icon-btn ripple-btn" onclick="clearSearchHistory()" title="清空搜索历史">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" class="search-action-icon-btn ripple-btn" onclick="clearSearchHistory()" title="清空搜索历史" aria-label="清空搜索历史">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 7h16"/>
                 <path d="M10 11v6"/>
                 <path d="M14 11v6"/>
@@ -1664,51 +1644,32 @@
                 <path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>
               </svg>
             </button>
-
           </div>
-
-          <div class="search-tags-cluster" id="searchHistoryTags"></div>
-
+          <div class="search-history-chips" id="searchHistoryTags"></div>
         </div>
 
-
-
-        <div class="search-section" style="margin-top: 10px;">
-
+        <div class="search-section">
           <div class="search-section-head">
-
-            <span>热门推荐</span>
-
-            <button type="button" class="search-action-icon-btn ripple-btn" onclick="refreshHotSearchKeywords()" title="换一批推荐">
-              <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <span>热门搜索</span>
+            <button type="button" class="search-action-icon-btn ripple-btn" onclick="refreshHotSearchKeywords()" title="换一批推荐" aria-label="换一批推荐">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/>
               </svg>
             </button>
-
           </div>
-
-          <div class="search-tags-cluster" id="hotSearchTagsContainer">
-
-            <span class="search-chip-tag" onclick="quickSearch('周杰伦')">周杰伦</span>
-
-            <span class="search-chip-tag" onclick="quickSearch('起风了')">起风了</span>
-
-            <span class="search-chip-tag" onclick="quickSearch('晴天')">晴天</span>
-
-            <span class="search-chip-tag" onclick="quickSearch('七里香')">七里香</span>
-
-            <span class="search-chip-tag" onclick="quickSearch('陈奕迅')">陈奕迅</span>
-
-            <span class="search-chip-tag" onclick="quickSearch('林俊杰')">林俊杰</span>
-
-            <span class="search-chip-tag" onclick="quickSearch('海阔天空')">海阔天空</span>
-
-            <span class="search-chip-tag" onclick="quickSearch('富士山下')">富士山下</span>
-
+          <div class="search-hot-grid" id="hotSearchTagsContainer">
+            <button type="button" class="search-hot-item" onclick="quickSearch('周杰伦')"><span class="search-hot-num">01</span><span class="search-hot-text">周杰伦</span></button>
+            <button type="button" class="search-hot-item" onclick="quickSearch('起风了')"><span class="search-hot-num">02</span><span class="search-hot-text">起风了</span></button>
+            <button type="button" class="search-hot-item" onclick="quickSearch('晴天')"><span class="search-hot-num">03</span><span class="search-hot-text">晴天</span></button>
+            <button type="button" class="search-hot-item" onclick="quickSearch('七里香')"><span class="search-hot-num">04</span><span class="search-hot-text">七里香</span></button>
+            <button type="button" class="search-hot-item" onclick="quickSearch('陈奕迅')"><span class="search-hot-num">05</span><span class="search-hot-text">陈奕迅</span></button>
+            <button type="button" class="search-hot-item" onclick="quickSearch('林俊杰')"><span class="search-hot-num">06</span><span class="search-hot-text">林俊杰</span></button>
+            <button type="button" class="search-hot-item" onclick="quickSearch('海阔天空')"><span class="search-hot-num">07</span><span class="search-hot-text">海阔天空</span></button>
+            <button type="button" class="search-hot-item" onclick="quickSearch('富士山下')"><span class="search-hot-num">08</span><span class="search-hot-text">富士山下</span></button>
+            <button type="button" class="search-hot-item" onclick="quickSearch('稻香')"><span class="search-hot-num">09</span><span class="search-hot-text">稻香</span></button>
+            <button type="button" class="search-hot-item" onclick="quickSearch('光年之外')"><span class="search-hot-num">10</span><span class="search-hot-text">光年之外</span></button>
           </div>
-
         </div>
-
       </div>
 
 

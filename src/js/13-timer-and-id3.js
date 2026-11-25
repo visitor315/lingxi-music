@@ -733,7 +733,7 @@ function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
     const searchView = document.getElementById('viewSearchFull');
     if (searchView && searchView.classList.contains('active')) {
       dismissedAny = true;
-      if (typeof closeSearchView === 'function') closeSearchView();
+      if (typeof closeSearchView === 'function') closeSearchView(true);
     }
   }
   const detailView = document.getElementById('viewPlaylistDetail');
@@ -801,7 +801,7 @@ function updateBottomNavPill(immediate) {
   const pillWidth = innerWidth / items.length;
   const leftX = padX + activeIdx * pillWidth;
 
-  if (immediate || !_bottomNavPillInited) {
+  if (immediate || !_bottomNavPillInited || !pill.classList.contains('ready')) {
     pill.classList.add('no-anim');
     pill.style.width = `${pillWidth.toFixed(1)}px`;
     pill.style.transform = `translate3d(${leftX.toFixed(1)}px, 0, 0)`;
@@ -953,6 +953,7 @@ function syncBottomNavActiveState(triggerAnim) {
   const btnSquare = document.getElementById('tabBtnSquare');
   const btnLibrary = document.getElementById('tabBtnLibrary');
   const btnSettings = document.getElementById('tabBtnSettings');
+  const btnSearch = document.getElementById('bottomSearchBtn');
 
   const inSettings = paneSettings && paneSettings.classList.contains('active');
   const inLibrary = paneLibrary && paneLibrary.classList.contains('active');
@@ -971,16 +972,15 @@ function syncBottomNavActiveState(triggerAnim) {
   if (btnSquare) btnSquare.classList.toggle('active', isSquareActive);
   if (btnLibrary) btnLibrary.classList.toggle('active', isLibraryActive);
   if (btnSettings) btnSettings.classList.toggle('active', isSettingsActive);
+  if (btnSearch) btnSearch.classList.toggle('active', inSearch);
 
   if (triggerAnim) {
     const activeBtn = isSquareActive ? btnSquare : (isLibraryActive ? btnLibrary : (isSettingsActive ? btnSettings : (isDiscoverActive ? btnDiscover : null)));
     triggerBottomTabFillAnim(activeBtn);
   }
 
-  requestAnimationFrame(() => {
-    updateBottomNavPill(false);
-    syncHeaderLeftTitleByScroll();
-  });
+  updateBottomNavPill(false);
+  syncHeaderLeftTitleByScroll();
 }
 
 function switchBottomTab(tab, targetHomeTab) {

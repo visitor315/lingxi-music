@@ -2,10 +2,14 @@
 let _searchFocusTimer = null;
 
 function openSearchView() {
-  const player = document.getElementById('viewPlayerFull');
-  if (player && player.classList.contains('active')) {
-    if (typeof openedPlayerFromSearch !== 'undefined') openedPlayerFromSearch = false;
-    if (typeof closePlayerFull === 'function') closePlayerFull('to-right');
+  if (typeof dismissSubpagesForBottomNav === 'function') {
+    dismissSubpagesForBottomNav(true, 'to-right');
+  } else {
+    const player = document.getElementById('viewPlayerFull');
+    if (player && player.classList.contains('active')) {
+      if (typeof openedPlayerFromSearch !== 'undefined') openedPlayerFromSearch = false;
+      if (typeof closePlayerFull === 'function') closePlayerFull('to-right');
+    }
   }
   const searchEl = document.getElementById('viewSearchFull');
   const alreadyOpen = Boolean(searchEl && searchEl.classList.contains('active'));
@@ -13,18 +17,19 @@ function openSearchView() {
   document.body.classList.add('in-search-full');
   if (!alreadyOpen) {
     renderSearchHistory();
-    const input = document.getElementById('searchKeywordInput');
-    if (_searchFocusTimer) clearTimeout(_searchFocusTimer);
-    _searchFocusTimer = setTimeout(() => {
-      _searchFocusTimer = null;
-      const sv = document.getElementById('viewSearchFull');
-      if (input && sv && sv.classList.contains('active')) input.focus();
-    }, 150);
+  } else {
+    const scroller = searchEl ? searchEl.querySelector('.search-scroll-content') : null;
+    if (scroller && scroller.scrollTop > 20) {
+      scroller.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      const input = document.getElementById('searchKeywordInput');
+      if (input) input.focus();
+    }
   }
   if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
 }
 
-function closeSearchView() {
+function closeSearchView(skipNavSync) {
   if (_searchFocusTimer) {
     clearTimeout(_searchFocusTimer);
     _searchFocusTimer = null;
@@ -33,16 +38,23 @@ function closeSearchView() {
   if (input && document.activeElement === input) input.blur();
   document.getElementById('viewSearchFull').classList.remove('active');
   document.body.classList.remove('in-search-full');
-  if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();
-  renderSongList();
-  renderVinylDiscs();
-  renderDrawerList();
-  if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
+  if (!skipNavSync && typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
 }
 
 function handleSearchInputChange(el) {
+  const hasValue = !!(el && el.value.trim());
   const clearBtn = document.getElementById('searchClearBtn');
-  if (clearBtn) clearBtn.classList.toggle('visible', !!el.value.trim());
+  if (clearBtn) clearBtn.classList.toggle('visible', hasValue);
+  if (!hasValue) {
+    const resultsBox = document.getElementById('searchResultsBox');
+    const emptyState = document.getElementById('searchEmptyState');
+    const loadingState = document.getElementById('searchLoadingState');
+    const discoverSec = document.getElementById('searchDiscoverSection');
+    if (resultsBox) resultsBox.style.display = 'none';
+    if (emptyState) emptyState.classList.remove('active');
+    if (loadingState) loadingState.classList.remove('active');
+    if (discoverSec) discoverSec.style.display = '';
+  }
 }
 
 function clearSearchInput() {
@@ -55,7 +67,8 @@ function clearSearchInput() {
   if (clearBtn) clearBtn.classList.remove('visible');
   document.getElementById('searchResultsBox').style.display = 'none';
   document.getElementById('searchEmptyState').classList.remove('active');
-  document.getElementById('searchDiscoverSection').style.display = 'block';
+  document.getElementById('searchLoadingState').classList.remove('active');
+  document.getElementById('searchDiscoverSection').style.display = '';
 }
 
 function quickSearch(kw) {
@@ -85,8 +98,8 @@ function renderSearchHistory() {
     return;
   }
   historySec.style.display = 'flex';
-  container.innerHTML = searchHistory.map(kw => `
-    <span class="search-chip-tag" onclick="quickSearch('${escapeHtml(kw)}')">${escapeHtml(kw)}</span>
+  container.innerHTML = searchHistory.slice(0, 8).map(kw => `
+    <button type="button" class="search-history-chip" onclick="quickSearch('${escapeHtml(kw)}')">${escapeHtml(kw)}</button>
   `).join('');
 }
 
@@ -114,7 +127,7 @@ function clearSearchHistory() {
 const HOT_SEARCH_POOL = [
   '周杰伦', '林俊杰', '陈奕迅', '起风了', '晴天', '七里香',
   '陶喆', '王菲', '邓紫棋', '薛之谦', '单车', '稻香',
-  '超燃古风', '牵丝戏', '匆匆那年', '天下有情人', '夜曲', '告白气球',
+  '海阔天空', '牵丝戏', '匆匆那年', '天下有情人', '夜曲', '告白气球',
   '富士山下', '如愿', '花海', '青花瓷', '爱在西元前', '光年之外'
 ];
 
@@ -130,9 +143,9 @@ function refreshHotSearchKeywords() {
     }, 420);
   }
   if (!container) return;
-  const shuffled = [...HOT_SEARCH_POOL].sort(() => 0.5 - Math.random()).slice(0, 7);
-  container.innerHTML = shuffled.map(kw => `
-    <span class="search-chip-tag" onclick="quickSearch('${escapeHtml(kw)}')">${escapeHtml(kw)}</span>
+  const shuffled = [...HOT_SEARCH_POOL].sort(() => 0.5 - Math.random()).slice(0, 10);
+  container.innerHTML = shuffled.map((kw, i) => `
+    <button type="button" class="search-hot-item" onclick="quickSearch('${escapeHtml(kw)}')"><span class="search-hot-num">${String(i + 1).padStart(2, '0')}</span><span class="search-hot-text">${escapeHtml(kw)}</span></button>
   `).join('');
 }
 
@@ -710,10 +723,7 @@ function renderSearchResults() {
         ` : ''}
       </div>
       <div class="song-info">
-        <div class="song-title">
-          ${escapeHtml(song.name)}
-          <span class="search-result-meta-tag ${song.isLocal ? 'local-tag' : ''}">${song.isLocal ? '本地' : '超清'}</span>
-        </div>
+        <div class="song-title">${escapeHtml(song.name)}</div>
         <div class="song-artist">${escapeHtml(song.artist)}${song.album ? ' - ' + escapeHtml(song.album) : ''}</div>
       </div>
       <div class="song-actions-cluster">

@@ -206,7 +206,6 @@ body.in-pip-mode .view-player-full {
   height: 100% !important;
 }
 
-.search-header-nav,
 .full-player-header,
 .playlist-header-nav {
   height: auto !important;
@@ -659,7 +658,7 @@ body:not(.home-on-fav):not(.delay-mini-player) .mini-player-float {
   z-index: 2;
 }
 
-/* ================= 四主页统一顶部固定渐变遮罩大标题行（1:1 对齐 hhznx 渐变羽化，无磨砂） ================= */
+/* ================= 四主页统一顶部固定磨砂玻璃大标题行 ================= */
 .home-tab-slider,
 .view-square-page,
 .view-library-page,
@@ -667,7 +666,7 @@ body:not(.home-on-fav):not(.delay-mini-player) .mini-player-float {
   position: relative;
 }
 
-/* 顶部固定标题行：去掉磨砂，采用宣纸底色由实到柔的顺滑渐变 + 收敛的下缘 10px 羽化遮罩 */
+/* 顶部固定标题行：全站统一半透磨砂玻璃，内容滚动从磨砂层下柔和穿过 */
 .main-pinned-header {
   position: absolute !important;
   top: 0 !important;
@@ -676,32 +675,18 @@ body:not(.home-on-fav):not(.delay-mini-player) .mini-player-float {
   z-index: 36 !important;
   padding: calc(var(--safe-top, 38px) + 14px) 16px 8px !important;
   box-sizing: border-box !important;
-  background: linear-gradient(
-    to bottom,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 1) 0%,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 0.98) 72%,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 0.88) 100%
-  ) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  background: rgba(var(--bg-page-rgb, 245, 245, 242), 0.72) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
   transition: opacity 0.2s ease;
 }
-.main-pinned-header::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 10px;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 0.86) 0%,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 0.34) 55%,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 0) 100%
-  );
+body.night .main-pinned-header {
+  background: rgba(var(--bg-page-rgb, 20, 20, 19), 0.76) !important;
 }
-/* 我的页面顶栏：绝对定位独立于内滚动容器，按住顶栏上滑不会带动下方内容；关闭下缘 10px 羽化遮罩防止压住头像顶部 */
+.main-pinned-header::after {
+  display: none !important;
+}
+/* 我的页面顶栏：绝对定位独立于内滚动容器，按住顶栏上滑不会带动下方内容 */
 .mine-page-header.main-pinned-header {
   position: absolute !important;
   top: 0 !important;
@@ -718,7 +703,7 @@ body.home-multi-select-on #homeNormalHeader.main-pinned-header {
   pointer-events: none !important;
 }
 
-/* 常态下彻底隐藏顶部栏，仅在乐库进入批量多选态时显现并覆盖同一顶部区域（同款渐变遮罩） */
+/* 常态下彻底隐藏顶部栏，仅在乐库进入批量多选态时显现并覆盖同一顶部区域（同款磨砂玻璃） */
 body .listen-header-bar,
 body.apk-mode .listen-header-bar {
   position: absolute !important;
@@ -727,18 +712,17 @@ body.apk-mode .listen-header-bar {
   right: 0 !important;
   z-index: 50 !important;
   box-sizing: border-box !important;
-  background: linear-gradient(
-    to bottom,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 1) 0%,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 0.96) 80%,
-    rgba(var(--bg-page-rgb, 245, 245, 242), 0.88) 100%
-  ) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  background: rgba(var(--bg-page-rgb, 245, 245, 242), 0.76) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
   transition: opacity 0.22s ease, visibility 0s linear 0.22s !important;
+}
+body.night .listen-header-bar,
+body.night.apk-mode .listen-header-bar {
+  background: rgba(var(--bg-page-rgb, 20, 20, 19), 0.78) !important;
 }
 body.home-multi-select-on .listen-header-bar,
 body.apk-mode.home-multi-select-on .listen-header-bar {

@@ -1994,14 +1994,6 @@ body.night .xianyin-bottom-chrome::before {
     rgba(var(--bg-page-rgb, 20, 20, 19), 0.90) 100%
   );
 }
-body.in-search-full .xianyin-bottom-chrome {
-  z-index: 95;
-  padding-bottom: calc(20px + var(--safe-bottom, 14px)) !important;
-}
-body.in-search-full .xianyin-bottom-dock-row,
-body.in-search-full .xianyin-bottom-nav {
-  display: none !important;
-}
 .xianyin-bottom-chrome.multi-hidden {
   opacity: 0;
   transform: translateY(16px);
@@ -2249,6 +2241,26 @@ body.night .xianyin-bottom-nav {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+.bottom-search-fab::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: rgba(20, 20, 19, 0.075);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.bottom-search-fab.active::before {
+  opacity: 1;
+}
+.bottom-search-fab svg {
+  position: relative;
+  z-index: 1;
+}
+.bottom-search-fab.active svg {
+  stroke-width: 2.1;
+}
 .bottom-search-fab:active {
   transform: none !important;
 }
@@ -2256,6 +2268,9 @@ body.night .bottom-search-fab {
   background: rgba(35, 35, 32, 0.82);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36), 0 1px 4px rgba(0, 0, 0, 0.22);
   color: #FAF9F5;
+}
+body.night .bottom-search-fab::before {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 /* 悬浮磨砂胶囊坞内嵌平滑滑块（严格贴合 5px 内边距，零描边、零彩色） */
