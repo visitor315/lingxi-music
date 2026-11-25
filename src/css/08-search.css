@@ -1,14 +1,26 @@
-/* ================== 12. 搜索页面（固定底部导航第五视图，对齐音源接口底色体系） ================== */
+/* ================== 12. 独立全屏搜索页面（侧滑入场，z-index: 80 覆盖底栏，对齐音源接口底色体系） ================== */
 .view-search-full {
   position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-  background: #F5F5F2 !important; z-index: 46; display: none; flex-direction: column;
+  background: #F5F5F2 !important; z-index: 80; display: flex; flex-direction: column;
+  transform: translate3d(100%, 0, 0);
+  visibility: hidden;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.32s;
+  will-change: transform;
   overflow: hidden;
+  pointer-events: none;
 }
 body.night .view-search-full {
   background: var(--settings-bg, #141413) !important;
 }
 .view-search-full.active {
-  display: flex;
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
 .search-header-nav {
@@ -150,7 +162,7 @@ body.night .search-input-pill:focus-within {
 
 .search-scroll-content {
   flex: 1; overflow-y: auto;
-  padding: calc(var(--safe-top, 38px) + 62px) 16px calc(156px + var(--safe-bottom, 0px));
+  padding: calc(var(--safe-top, 38px) + 62px) 16px calc(36px + var(--safe-bottom, 0px));
   display: flex; flex-direction: column; gap: 20px;
   box-sizing: border-box;
 }

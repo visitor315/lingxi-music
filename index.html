@@ -4571,26 +4571,6 @@ cursor: pointer;
 user-select: none;
 -webkit-tap-highlight-color: transparent;
 }
-.bottom-search-fab::before {
-content: "";
-position: absolute;
-inset: 5px;
-border-radius: 50%;
-background: rgba(20, 20, 19, 0.075);
-opacity: 0;
-pointer-events: none;
-transition: opacity 0.2s ease;
-}
-.bottom-search-fab.active::before {
-opacity: 1;
-}
-.bottom-search-fab svg {
-position: relative;
-z-index: 1;
-}
-.bottom-search-fab.active svg {
-stroke-width: 2.1;
-}
 .bottom-search-fab:active {
 transform: none !important;
 }
@@ -4598,9 +4578,6 @@ body.night .bottom-search-fab {
 background: rgba(35, 35, 32, 0.82);
 box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36), 0 1px 4px rgba(0, 0, 0, 0.22);
 color: #FAF9F5;
-}
-body.night .bottom-search-fab::before {
-background: rgba(255, 255, 255, 0.12);
 }
 /* 悬浮磨砂胶囊坞内嵌平滑滑块（严格贴合 5px 内边距，零描边、零彩色） */
 .bottom-nav-pill {
@@ -10687,17 +10664,29 @@ box-sizing: border-box !important;
 #sleepTimerModal .radio-main {
 font-variant-numeric: tabular-nums;
 }
-/* ================== 12. 搜索页面（固定底部导航第五视图，对齐音源接口底色体系） ================== */
+/* ================== 12. 独立全屏搜索页面（侧滑入场，z-index: 80 覆盖底栏，对齐音源接口底色体系） ================== */
 .view-search-full {
 position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-background: #F5F5F2 !important; z-index: 46; display: none; flex-direction: column;
+background: #F5F5F2 !important; z-index: 80; display: flex; flex-direction: column;
+transform: translate3d(100%, 0, 0);
+visibility: hidden;
+transition:
+transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+visibility 0s linear 0.32s;
+will-change: transform;
 overflow: hidden;
+pointer-events: none;
 }
 body.night .view-search-full {
 background: var(--settings-bg, #141413) !important;
 }
 .view-search-full.active {
-display: flex;
+transform: translate3d(0, 0, 0);
+visibility: visible;
+pointer-events: auto;
+transition:
+transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+visibility 0s linear 0s;
 }
 .search-header-nav {
 height: auto !important;
@@ -10834,7 +10823,7 @@ cursor: pointer; flex-shrink: 0; -webkit-tap-highlight-color: transparent;
 .search-clear-btn.visible { display: flex; }
 .search-scroll-content {
 flex: 1; overflow-y: auto;
-padding: calc(var(--safe-top, 38px) + 62px) 16px calc(156px + var(--safe-bottom, 0px));
+padding: calc(var(--safe-top, 38px) + 62px) 16px calc(36px + var(--safe-bottom, 0px));
 display: flex; flex-direction: column; gap: 20px;
 box-sizing: border-box;
 }
@@ -13443,7 +13432,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
 
 
-  <!-- 5. 搜索页面（固定底部导航第五视图） -->
+  <!-- 5. 独立全屏搜索页面 -->
   <div class="view-search-full" id="viewSearchFull">
     <header class="search-header-nav">
       <button type="button" class="search-back-btn ripple-btn" onclick="closeSearchView()" title="返回" aria-label="返回">
@@ -16860,14 +16849,10 @@ function parseLrc(lrcText) {
 let _searchFocusTimer = null;
 
 function openSearchView() {
-  if (typeof dismissSubpagesForBottomNav === 'function') {
-    dismissSubpagesForBottomNav(true, 'to-right');
-  } else {
-    const player = document.getElementById('viewPlayerFull');
-    if (player && player.classList.contains('active')) {
-      if (typeof openedPlayerFromSearch !== 'undefined') openedPlayerFromSearch = false;
-      if (typeof closePlayerFull === 'function') closePlayerFull('to-right');
-    }
+  const player = document.getElementById('viewPlayerFull');
+  if (player && player.classList.contains('active')) {
+    if (typeof openedPlayerFromSearch !== 'undefined') openedPlayerFromSearch = false;
+    if (typeof closePlayerFull === 'function') closePlayerFull('to-right');
   }
   const searchEl = document.getElementById('viewSearchFull');
   const alreadyOpen = Boolean(searchEl && searchEl.classList.contains('active'));
@@ -16879,15 +16864,11 @@ function openSearchView() {
     const scroller = searchEl ? searchEl.querySelector('.search-scroll-content') : null;
     if (scroller && scroller.scrollTop > 20) {
       scroller.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      const input = document.getElementById('searchKeywordInput');
-      if (input) input.focus();
     }
   }
-  if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
 }
 
-function closeSearchView(skipNavSync) {
+function closeSearchView() {
   if (_searchFocusTimer) {
     clearTimeout(_searchFocusTimer);
     _searchFocusTimer = null;
@@ -16896,7 +16877,7 @@ function closeSearchView(skipNavSync) {
   if (input && document.activeElement === input) input.blur();
   document.getElementById('viewSearchFull').classList.remove('active');
   document.body.classList.remove('in-search-full');
-  if (!skipNavSync && typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
+  if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();
 }
 
 function handleSearchInputChange(el) {
@@ -32989,26 +32970,22 @@ function syncBottomNavActiveState(triggerAnim) {
   const btnSquare = document.getElementById('tabBtnSquare');
   const btnLibrary = document.getElementById('tabBtnLibrary');
   const btnSettings = document.getElementById('tabBtnSettings');
-  const btnSearch = document.getElementById('bottomSearchBtn');
 
   const inSettings = paneSettings && paneSettings.classList.contains('active');
   const inLibrary = paneLibrary && paneLibrary.classList.contains('active');
   const inSquare = paneSquare && paneSquare.classList.contains('active');
   const playerEl = document.getElementById('viewPlayerFull');
   const inPlayer = Boolean(playerEl && playerEl.classList.contains('active'));
-  const searchEl = document.getElementById('viewSearchFull');
-  const inSearch = !inPlayer && Boolean(searchEl && searchEl.classList.contains('active'));
 
-  const isDiscoverActive = !inPlayer && !inSearch && !inSettings && !inLibrary && !inSquare;
-  const isSquareActive = !inPlayer && !inSearch && inSquare;
-  const isLibraryActive = !inPlayer && !inSearch && inLibrary;
-  const isSettingsActive = !inPlayer && !inSearch && inSettings;
+  const isDiscoverActive = !inPlayer && !inSettings && !inLibrary && !inSquare;
+  const isSquareActive = !inPlayer && inSquare;
+  const isLibraryActive = !inPlayer && inLibrary;
+  const isSettingsActive = !inPlayer && inSettings;
 
   if (btnDiscover) btnDiscover.classList.toggle('active', isDiscoverActive);
   if (btnSquare) btnSquare.classList.toggle('active', isSquareActive);
   if (btnLibrary) btnLibrary.classList.toggle('active', isLibraryActive);
   if (btnSettings) btnSettings.classList.toggle('active', isSettingsActive);
-  if (btnSearch) btnSearch.classList.toggle('active', inSearch);
 
   if (triggerAnim) {
     const activeBtn = isSquareActive ? btnSquare : (isLibraryActive ? btnLibrary : (isSettingsActive ? btnSettings : (isDiscoverActive ? btnDiscover : null)));

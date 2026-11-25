@@ -2,14 +2,10 @@
 let _searchFocusTimer = null;
 
 function openSearchView() {
-  if (typeof dismissSubpagesForBottomNav === 'function') {
-    dismissSubpagesForBottomNav(true, 'to-right');
-  } else {
-    const player = document.getElementById('viewPlayerFull');
-    if (player && player.classList.contains('active')) {
-      if (typeof openedPlayerFromSearch !== 'undefined') openedPlayerFromSearch = false;
-      if (typeof closePlayerFull === 'function') closePlayerFull('to-right');
-    }
+  const player = document.getElementById('viewPlayerFull');
+  if (player && player.classList.contains('active')) {
+    if (typeof openedPlayerFromSearch !== 'undefined') openedPlayerFromSearch = false;
+    if (typeof closePlayerFull === 'function') closePlayerFull('to-right');
   }
   const searchEl = document.getElementById('viewSearchFull');
   const alreadyOpen = Boolean(searchEl && searchEl.classList.contains('active'));
@@ -21,15 +17,11 @@ function openSearchView() {
     const scroller = searchEl ? searchEl.querySelector('.search-scroll-content') : null;
     if (scroller && scroller.scrollTop > 20) {
       scroller.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      const input = document.getElementById('searchKeywordInput');
-      if (input) input.focus();
     }
   }
-  if (typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
 }
 
-function closeSearchView(skipNavSync) {
+function closeSearchView() {
   if (_searchFocusTimer) {
     clearTimeout(_searchFocusTimer);
     _searchFocusTimer = null;
@@ -38,7 +30,7 @@ function closeSearchView(skipNavSync) {
   if (input && document.activeElement === input) input.blur();
   document.getElementById('viewSearchFull').classList.remove('active');
   document.body.classList.remove('in-search-full');
-  if (!skipNavSync && typeof syncBottomNavActiveState === 'function') syncBottomNavActiveState();
+  if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();
 }
 
 function handleSearchInputChange(el) {

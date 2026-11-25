@@ -953,26 +953,22 @@ function syncBottomNavActiveState(triggerAnim) {
   const btnSquare = document.getElementById('tabBtnSquare');
   const btnLibrary = document.getElementById('tabBtnLibrary');
   const btnSettings = document.getElementById('tabBtnSettings');
-  const btnSearch = document.getElementById('bottomSearchBtn');
 
   const inSettings = paneSettings && paneSettings.classList.contains('active');
   const inLibrary = paneLibrary && paneLibrary.classList.contains('active');
   const inSquare = paneSquare && paneSquare.classList.contains('active');
   const playerEl = document.getElementById('viewPlayerFull');
   const inPlayer = Boolean(playerEl && playerEl.classList.contains('active'));
-  const searchEl = document.getElementById('viewSearchFull');
-  const inSearch = !inPlayer && Boolean(searchEl && searchEl.classList.contains('active'));
 
-  const isDiscoverActive = !inPlayer && !inSearch && !inSettings && !inLibrary && !inSquare;
-  const isSquareActive = !inPlayer && !inSearch && inSquare;
-  const isLibraryActive = !inPlayer && !inSearch && inLibrary;
-  const isSettingsActive = !inPlayer && !inSearch && inSettings;
+  const isDiscoverActive = !inPlayer && !inSettings && !inLibrary && !inSquare;
+  const isSquareActive = !inPlayer && inSquare;
+  const isLibraryActive = !inPlayer && inLibrary;
+  const isSettingsActive = !inPlayer && inSettings;
 
   if (btnDiscover) btnDiscover.classList.toggle('active', isDiscoverActive);
   if (btnSquare) btnSquare.classList.toggle('active', isSquareActive);
   if (btnLibrary) btnLibrary.classList.toggle('active', isLibraryActive);
   if (btnSettings) btnSettings.classList.toggle('active', isSettingsActive);
-  if (btnSearch) btnSearch.classList.toggle('active', inSearch);
 
   if (triggerAnim) {
     const activeBtn = isSquareActive ? btnSquare : (isLibraryActive ? btnLibrary : (isSettingsActive ? btnSettings : (isDiscoverActive ? btnDiscover : null)));
