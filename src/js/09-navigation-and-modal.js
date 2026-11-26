@@ -492,6 +492,10 @@ function toggleSongFav(id, triggerBtn, event) {
   }
 
   syncCurrentLyricToDesktop();
+  /* 本地收藏身份变了，同步推一份到网易云红心，保证两边是同一份「我喜欢的音乐」 */
+  if (typeof syncFavToNeteaseQueued === 'function') {
+    syncFavToNeteaseQueued(target, newFav, { silent: true });
+  }
   toast(newFav ? `已收藏《${target.title}》` : `已取消收藏《${target.title}》`);
 }
 
@@ -695,7 +699,8 @@ function triggerSheetAction(action) {
 
   if (action === 'fav') {
     const favAlb = VINYL_ALBUMS.find(a => a.id === 'alb_fav') || VINYL_ALBUMS[1];
-    if (!ALL_LIBRARY_SONGS.some(item => item.id === s.id)) {
+    const alreadyInLib = ALL_LIBRARY_SONGS.some(item => item.id === s.id);
+    if (!alreadyInLib) {
       s.isFav = true;
       ALL_LIBRARY_SONGS.unshift(s);
       if (favAlb && !favAlb.songs.some(item => item.id === s.id)) {
@@ -707,13 +712,13 @@ function triggerSheetAction(action) {
       updateUI();
       syncCurrentLyricToDesktop();
       toast(`已收藏《${s.title}》`);
+      /* 这条路径没走 toggleSongFav，单独补一次云端同步 */
+      if (typeof syncFavToNeteaseQueued === 'function') {
+        syncFavToNeteaseQueued(s, true, { silent: true });
+      }
     } else {
       toggleSongFav(s.id);
       ensureSongCover(s);
-    }
-    if (typeof syncFavToNetease === 'function') {
-      const likedNow = !!(s.isFav || ALL_LIBRARY_SONGS.some(item => item.id === s.id && item.isFav));
-      syncFavToNetease(s, likedNow);
     }
     return;
   }

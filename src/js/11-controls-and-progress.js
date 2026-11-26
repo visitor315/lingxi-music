@@ -558,6 +558,7 @@ function addSongToSpecificPlaylist(aIdx) {
   const batch = window._batchAddSongs;
   if (batch && batch.length > 0) {
     let addedCount = 0;
+    const favAdded = [];
     if (!alb.songs) alb.songs = [];
 
     batch.forEach(s => {
@@ -568,6 +569,7 @@ function addSongToSpecificPlaylist(aIdx) {
           s.isFav = true;
           const libS = ALL_LIBRARY_SONGS.find(ls => ls.id === s.id);
           if (libS) libS.isFav = true;
+          favAdded.push(s);
         }
       }
     });
@@ -579,6 +581,10 @@ function addSongToSpecificPlaylist(aIdx) {
     if (typeof exitMultiSelectMode === 'function') exitMultiSelectMode();
     if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
     closeChoosePlaylistModalDirect();
+
+    if (typeof syncFavToNeteaseQueued === 'function') {
+      favAdded.forEach(function (s) { syncFavToNeteaseQueued(s, true, { silent: true }); });
+    }
 
     if (addedCount > 0) {
       toast(`已将 ${addedCount} 首歌曲加入「${alb.title}」`);
@@ -608,6 +614,9 @@ function addSongToSpecificPlaylist(aIdx) {
       song.isFav = true;
       const libS = ALL_LIBRARY_SONGS.find(ls => ls.id === song.id);
       if (libS) libS.isFav = true;
+      if (typeof syncFavToNeteaseQueued === 'function') {
+        syncFavToNeteaseQueued(song, true, { silent: true });
+      }
     }
 
     persistData();

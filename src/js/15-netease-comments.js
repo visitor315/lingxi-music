@@ -91,12 +91,24 @@ async function resolveNeteaseSongIdForComment(song) {
 
 async function fetchNeteaseCommentPage(threadId, offset) {
   const url = `https://music.163.com/api/v1/resource/comments/${threadId}?limit=${COMMENT_PAGE_SIZE}&offset=${offset}`;
-  const res = await universalFetch(url, { timeout: 9000 });
-  if (!res || !res.ok) throw new Error('network');
-  const text = await res.text();
-  const data = JSON.parse(text);
-  if (!data || data.code !== 200) throw new Error('api ' + (data ? data.code : 'null'));
-  return data;
+  let lastErr = null;
+  /* 移动网络下网易云偶发超时/405 频控，单次失败不再直接报错，退避后重试一次 */
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await universalFetch(url, { timeout: 12000 });
+      if (!res || !res.ok) {
+        const code = res ? res.status : 0;
+        throw new Error(code === 405 ? '请求过于频繁' : ('网络异常' + (code ? ' ' + code : '')));
+      }
+      const data = JSON.parse(await res.text());
+      if (!data || data.code !== 200) throw new Error('接口返回 ' + (data ? data.code : '空'));
+      return data;
+    } catch (e) {
+      lastErr = e;
+      if (attempt === 0) await new Promise(r => setTimeout(r, 450));
+    }
+  }
+  throw lastErr || new Error('网络异常');
 }
 
 /* 网页端跨域受限时的预览样例（调 UI 用），结构与真实接口一致，走同一渲染管线 */
@@ -565,7 +577,8 @@ async function loadCommentsForCurrentSong(force) {
     }
     setCommentNotice(null, false);
     const box = document.getElementById('commentListContainer');
-    if (box) box.innerHTML = `<div class="comment-state-row">评论加载失败<button class="comment-retry-btn" onclick="loadCommentsForCurrentSong(true)">重试</button></div>`;
+    const reason = (err && err.message) ? String(err.message) : '网络异常';
+    if (box) box.innerHTML = `<div class="comment-state-row">评论加载失败（${escapeCommentHtml(reason)}）<button class="comment-retry-btn" onclick="loadCommentsForCurrentSong(true)">重试</button></div>`;
   }
 }
 

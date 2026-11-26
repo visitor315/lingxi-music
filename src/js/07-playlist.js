@@ -4116,6 +4116,10 @@ function renderMineSpaceContent() {
 }
 
 function openMineFavPlaylist() {
+  /* 进「我喜欢的音乐」前先与网易云红心对齐，保证看到的就是云端同一份 */
+  if (typeof reconcileNeteaseFavorites === 'function') {
+    try { reconcileNeteaseFavorites().catch(function () {}); } catch (e) {}
+  }
   const favIdx = (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).findIndex(a => a && a.id === 'alb_fav');
   if (favIdx !== -1 && typeof openPlaylistDetail === 'function') {
     openPlaylistDetail(favIdx);

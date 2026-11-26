@@ -1418,16 +1418,16 @@ body.night .lx-empty-caption {
 }
 .square-play-count {
   position: absolute;
-  bottom: 7px;
+  top: 7px;
   left: 8px;
   z-index: 2;
   color: #FFFFFF;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
   line-height: 1.2;
   display: inline-flex;
   align-items: center;
-  gap: 3.5px;
+  gap: 3px;
 }
 .square-cover-wrap .square-play-count {
   pointer-events: none;

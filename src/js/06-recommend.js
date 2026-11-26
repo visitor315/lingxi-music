@@ -605,6 +605,9 @@ function toggleFavRecommendHeart() {
       }, 1080);
     }
   }
+  if (typeof syncFavToNeteaseQueued === 'function') {
+    syncFavToNeteaseQueued(favSong, favSong.isFav, { silent: true });
+  }
   toast(favSong.isFav ? '已收藏到心选好歌' : '已取消收藏');
 }
 
@@ -3812,6 +3815,9 @@ function toggleDiscoverSongFav(idx) {
     if (svg) svg.setAttribute('fill', isNowFav ? 'currentColor' : 'none');
   });
 
+  if (typeof syncFavToNeteaseQueued === 'function') {
+    syncFavToNeteaseQueued(targetInLib, isNowFav, { silent: true });
+  }
   toast(isNowFav ? `已收藏《${item.name}》` : `已取消收藏《${item.name}》`);
 }
 

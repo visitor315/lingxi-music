@@ -232,7 +232,7 @@ async function neteaseSetSongLikedRemote(trackId, liked) {
   });
 }
 
-async function syncFavToNetease(song, liked) {
+async function syncFavToNetease(song, liked, opts) {
   if (!isNeteaseWriteSupported() || !isNeteaseAccountLoggedIn()) return;
   const trackId = await resolveNeteaseTrackIdForSong(song);
   if (!trackId) return;
@@ -247,11 +247,162 @@ async function syncFavToNetease(song, liked) {
       }
     } catch (e) {}
     if (typeof bumpPlayerRedCount === 'function') bumpPlayerRedCount(trackId, liked ? 1 : -1);
-    toast(liked ? '已同步收藏到网易云「我喜欢的音乐」' : '已取消网易云收藏');
+    if (!(opts && opts.silent)) {
+      toast(liked ? '已同步收藏到网易云「我喜欢的音乐」' : '已取消网易云收藏');
+    }
     invalidateNeteasePlaylistCache(getNeteaseFavPlaylistId());
     refreshNeteaseCloudPlaylistsSoon();
+    return true;
   } catch (err) {
     toast(neteaseErrorText(err));
+    return false;
+  }
+}
+
+/* 收藏动作可能被快速连点，按歌曲串成队列，保证最后一次操作是最终状态 */
+const favSyncChain = new Map();
+
+function syncFavToNeteaseQueued(song, liked, opts) {
+  const key = String((song && (song.onlineId || song.neteaseId || song.id)) || '');
+  if (!key) return Promise.resolve();
+  const prev = favSyncChain.get(key) || Promise.resolve();
+  const run = prev
+    .then(function () { return syncFavToNetease(song, liked, opts); })
+    .catch(function () {})
+    .then(function () {
+      if (favSyncChain.get(key) === run) favSyncChain.delete(key);
+    });
+  favSyncChain.set(key, run);
+  return run;
+}
+
+/* -------------------- 我喜欢的音乐：本地与网易云双向对齐 -------------------- */
+
+const FAV_RECONCILE_TTL = 4 * 60 * 1000;
+const FAV_RECONCILE_PUSH_LIMIT = 80;
+const FAV_RECONCILE_PUSH_GAP = 620;
+let favReconcilePromise = null;
+let favReconcileAt = 0;
+let favReconcileQuiet = false;
+
+function buildLibrarySongFromNeteaseTrack(t) {
+  if (!t || !t.id) return null;
+  const artists = t.ar || t.artists || [];
+  let cover = (t.al && t.al.picUrl) || (t.album && t.album.picUrl) || '';
+  if (cover.indexOf('http://') === 0) cover = cover.replace('http://', 'https://');
+  return {
+    id: 'online_' + t.id,
+    onlineId: String(t.id),
+    source: 'netease',
+    title: t.name || '未知歌曲',
+    artist: artists.map(function (a) { return a && a.name; }).filter(Boolean).join(' / ') || '未知歌手',
+    album: (t.al && t.al.name) || (t.album && t.album.name) || '',
+    duration: Math.round((Number(t.dt || t.duration) || 0) / 1000),
+    fileUrl: '',
+    urlFetchedAt: 0,
+    cover: cover,
+    pic_id: String(t.id),
+    lyric_id: String(t.id),
+    isFav: true
+  };
+}
+
+/* 拉「我喜欢的音乐」整张歌单，同时拿到 id 列表与完整元数据 */
+async function fetchNeteaseFavSnapshot() {
+  const favId = getNeteaseFavPlaylistId();
+  if (!favId) return null;
+  const data = await neteaseAuthedGet('/api/v6/playlist/detail?id=' + favId + '&n=1000&s=0', 14000);
+  const pl = data && data.playlist;
+  if (!pl) return null;
+  const ids = (pl.trackIds || []).map(function (t) { return String(t && t.id); }).filter(Boolean);
+  return { ids: ids, tracks: Array.isArray(pl.tracks) ? pl.tracks : [] };
+}
+
+/* 打开「我喜欢的音乐」/登录后调用：云端有的补进本地，本地有的推到云端 */
+async function reconcileNeteaseFavorites() {
+  if (!isNeteaseAccountLoggedIn() || !isNeteaseWriteSupported()) return;
+  if (favReconcilePromise) return favReconcilePromise;
+  if (Date.now() - favReconcileAt < FAV_RECONCILE_TTL) return;
+
+  favReconcilePromise = (async function () {
+    let snapshot = null;
+    try {
+      snapshot = await fetchNeteaseFavSnapshot();
+    } catch (e) {
+      return;
+    }
+    if (!snapshot) return;
+    favReconcileAt = Date.now();
+
+    const remoteIds = new Set(snapshot.ids);
+    snapshot.ids.forEach(function (id) { neteaseLikedTrackIds.add(id); });
+
+    /* 1) 云端 → 本地：红心里本地没有的歌补进来，已有的点亮 isFav */
+    const favAlb = (typeof VINYL_ALBUMS !== 'undefined' && Array.isArray(VINYL_ALBUMS))
+      ? (VINYL_ALBUMS.find(function (a) { return a && a.id === 'alb_fav'; }) || VINYL_ALBUMS[1])
+      : null;
+    let added = 0;
+    if (favAlb && typeof ALL_LIBRARY_SONGS !== 'undefined' && Array.isArray(ALL_LIBRARY_SONGS)) {
+      snapshot.tracks.forEach(function (t) {
+        const nid = String(t && t.id);
+        if (!nid) return;
+        let local = ALL_LIBRARY_SONGS.find(function (s) {
+          return s && ((s.onlineId && String(s.onlineId) === nid) || s.id === 'online_' + nid);
+        });
+        if (!local) {
+          local = buildLibrarySongFromNeteaseTrack(t);
+          if (!local) return;
+          ALL_LIBRARY_SONGS.unshift(local);
+          added++;
+        }
+        local.isFav = true;
+        if (favAlb.songs && !favAlb.songs.some(function (s) { return s && s.id === local.id; })) {
+          favAlb.songs.unshift(local);
+        }
+      });
+    }
+
+    /* 2) 本地 → 云端：本地收藏里网易云还没有的，按序补上去（限速，避免写接口风控） */
+    const toPush = (typeof ALL_LIBRARY_SONGS !== 'undefined' && Array.isArray(ALL_LIBRARY_SONGS))
+      ? ALL_LIBRARY_SONGS.filter(function (s) {
+          return s && s.isFav && String(s.source || 'netease') === 'netease' && s.onlineId && !remoteIds.has(String(s.onlineId));
+        }).slice(0, FAV_RECONCILE_PUSH_LIMIT)
+      : [];
+
+    if (added > 0 && typeof persistData === 'function') {
+      try { persistData(); } catch (e) {}
+    }
+    if (toPush.length === 0) return;
+
+    if (!favReconcileQuiet && typeof toast === 'function') {
+      toast('正在把本地收藏同步到网易云（' + toPush.length + ' 首）');
+    }
+    let pushed = 0;
+    for (let i = 0; i < toPush.length; i++) {
+      const song = toPush[i];
+      try {
+        await neteaseSetSongLikedRemote(String(song.onlineId), true);
+        neteaseLikedTrackIds.add(String(song.onlineId));
+        remoteIds.add(String(song.onlineId));
+        pushed++;
+      } catch (e) {}
+      if (i < toPush.length - 1) {
+        await new Promise(function (r) { setTimeout(r, FAV_RECONCILE_PUSH_GAP); });
+      }
+    }
+    if (pushed > 0) {
+      invalidateNeteasePlaylistCache(getNeteaseFavPlaylistId());
+      refreshNeteaseCloudPlaylistsSoon();
+      if (!favReconcileQuiet && typeof toast === 'function') {
+        toast('已把 ' + pushed + ' 首本地收藏同步到网易云');
+      }
+    }
+  })();
+
+  try {
+    await favReconcilePromise;
+  } finally {
+    favReconcilePromise = null;
   }
 }
 
@@ -715,6 +866,9 @@ async function syncProfileToNetease(fields) {
   const seed = function () {
     if (typeof isNeteaseAccountLoggedIn === 'function' && isNeteaseAccountLoggedIn()) {
       seedNeteaseLikedTrackIds();
+      /* 启动时静默对齐一次，避免每次开 App 都弹同步提示 */
+      favReconcileQuiet = true;
+      reconcileNeteaseFavorites().catch(function () {}).then(function () { favReconcileQuiet = false; });
     }
   };
   if (document.readyState === 'complete' || document.readyState === 'interactive') {
