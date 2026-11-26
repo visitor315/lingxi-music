@@ -221,7 +221,7 @@ function init() {
   }, 100);
   const initialSong = currentPlaybackQueue[currentIndex];
   if (initialSong) {
-    const initLrc = initialSong.lrc || getCachedLyric(initialSong.title, initialSong.artist);
+    const initLrc = initialSong.lrc || (initialSong.isLocal ? '' : getCachedLyric(initialSong.title, initialSong.artist));
     if (initLrc) {
       const parsed = parseLrc(initLrc);
       // 仅当缓存拥有词级逐字时间轴（QRC / KRC）时才在上屏直接初始化，避免初始闪现单行长句

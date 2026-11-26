@@ -908,7 +908,7 @@ function appendTracksToTopAndQueue(batch) {
   // 如果抽屉已展开，局部更新抽屉计数和列表
   const drawerEl = document.getElementById('playlistDrawer');
   if (drawerEl && drawerEl.classList.contains('active')) {
-    renderDrawerPlaylist();
+    if (typeof renderDrawerList === 'function') renderDrawerList();
   }
 
   // 异步补齐封面
@@ -5249,6 +5249,8 @@ function updateUI() {
   }
   const heartBtn = document.getElementById('topHeartBtn') || document.getElementById('bottomHeartBtn');
   if (heartBtn) heartBtn.classList.toggle('unfav', !song.isFav);
+  /* 切歌同一帧立即刷新播放页爱心与评论徽标（内部有同曲守卫）：缓存命中当帧直出，杜绝旧数字残留与分两跳 */
+  if (song && typeof refreshPlayerRealStats === 'function') refreshPlayerRealStats(song);
   const bHeart = document.getElementById('bottomHeartBtn');
   if (bHeart) {
     if (bHeart.dataset.animSongId && bHeart.dataset.animSongId !== String(song.id)) {

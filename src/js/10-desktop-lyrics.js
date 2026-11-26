@@ -141,7 +141,7 @@ window.onLocalMusicScanned = function(scannedSongs) {
 
   persistData();
   renderPlaylistDetailSongsOnly();
-  renderVinylHomeList();
+  if (typeof renderVinylDiscs === 'function') renderVinylDiscs();
   const countEl = document.getElementById('heroTrackCount');
   if (countEl && alb) countEl.textContent = '(' + (alb.songs ? alb.songs.length : 0) + '首)';
   toast(`扫描完成，新增 ${addedCount} 首本地歌曲（共 ${alb.songs.length} 首）`);

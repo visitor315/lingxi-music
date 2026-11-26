@@ -1701,44 +1701,62 @@ body.night .color-option-row.selected .pure-theme-name {
 .theme-cur-tag { font-size: 12.5px; font-weight: 500; color: var(--brand-blue, #C6613F) !important; }
 body.night .theme-cur-tag { color: var(--brand-blue, #C6613F) !important; }
 
-/* ================== 播放音质 / 切换音源 / 音源接口：选中态固定蓝色（不随主题色变化） ================== */
+/* ================== 播放音质 / 切换音源 / 音源接口 / 颜色模式 / 字体样式：选中态固定蓝色（对齐 hhznx 颜色模式原版） ================== */
 #audioQualityModal .color-option-row.selected,
 #audioQualityModal .color-option-row.selected .color-option-left,
 #sourceSwitchModal .color-option-row.selected,
 #sourceSwitchModal .color-option-row.selected .color-option-left,
 #apiConfigModal .color-option-row.selected,
-#apiConfigModal .color-option-row.selected .color-option-left {
-  color: #15337C !important;
+#apiConfigModal .color-option-row.selected .color-option-left,
+#color-modal-overlay .color-option-row.selected,
+#color-modal-overlay .color-option-row.selected .color-option-left,
+#font-modal-overlay .color-option-row.selected,
+#font-modal-overlay .color-option-row.selected .color-option-left {
+  color: #184F95 !important;
 }
 #audioQualityModal .color-option-row.selected .color-option-left svg,
 #sourceSwitchModal .color-option-row.selected .color-option-left svg,
 #apiConfigModal .color-option-row.selected .color-option-left svg,
+#color-modal-overlay .color-option-row.selected .color-option-left svg,
+#font-modal-overlay .color-option-row.selected .color-option-left svg {
+  color: #184F95 !important;
+}
 #audioQualityModal svg.color-option-check,
 #sourceSwitchModal svg.color-option-check,
 #apiConfigModal svg.color-option-check,
-#audioQualityModal span.color-option-check,
-#sourceSwitchModal span.color-option-check,
-#apiConfigModal span.color-option-check {
-  color: #256ABF !important;
+#color-modal-overlay span.color-option-check,
+#font-modal-overlay span.color-option-check {
+  color: #184F95 !important;
+}
+#color-modal-overlay .color-option-check svg,
+#font-modal-overlay .color-option-check svg {
+  fill: currentColor;
 }
 body.night #audioQualityModal .color-option-row.selected,
 body.night #audioQualityModal .color-option-row.selected .color-option-left,
 body.night #sourceSwitchModal .color-option-row.selected,
 body.night #sourceSwitchModal .color-option-row.selected .color-option-left,
 body.night #apiConfigModal .color-option-row.selected,
-body.night #apiConfigModal .color-option-row.selected .color-option-left {
-  color: #A0C4FA !important;
+body.night #apiConfigModal .color-option-row.selected .color-option-left,
+body.night #color-modal-overlay .color-option-row.selected,
+body.night #color-modal-overlay .color-option-row.selected .color-option-left,
+body.night #font-modal-overlay .color-option-row.selected,
+body.night #font-modal-overlay .color-option-row.selected .color-option-left {
+  color: #6DA7EC !important;
 }
 body.night #audioQualityModal .color-option-row.selected .color-option-left svg,
 body.night #sourceSwitchModal .color-option-row.selected .color-option-left svg,
 body.night #apiConfigModal .color-option-row.selected .color-option-left svg,
+body.night #color-modal-overlay .color-option-row.selected .color-option-left svg,
+body.night #font-modal-overlay .color-option-row.selected .color-option-left svg {
+  color: #6DA7EC !important;
+}
 body.night #audioQualityModal svg.color-option-check,
 body.night #sourceSwitchModal svg.color-option-check,
 body.night #apiConfigModal svg.color-option-check,
-body.night #audioQualityModal span.color-option-check,
-body.night #sourceSwitchModal span.color-option-check,
-body.night #apiConfigModal span.color-option-check {
-  color: #5598E7 !important;
+body.night #color-modal-overlay span.color-option-check,
+body.night #font-modal-overlay span.color-option-check {
+  color: #6DA7EC !important;
 }
 
 /* 自定义私有接口弹窗：输入框描边与「自定义定时时长」完全一致（走 --modal-input-focus，不单独定色） */

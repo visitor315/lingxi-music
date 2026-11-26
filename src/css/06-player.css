@@ -715,11 +715,12 @@ body.night .view-player-full {
   opacity: 1 !important;
 }
 
-/* 嵌在右上角断口凹槽处的数量文字（内联流式定位，确保多位数绝不互撞溢出） */
+/* 嵌在右上角断口凹槽处的数量文字：绝对定位悬浮，不参与布局，数字长短与有无都不影响按钮位置 */
 .player-action-btn .action-count-badge {
-  position: static;
+  position: absolute;
+  left: 100%;
   margin-left: -7.5px;
-  margin-top: -1px;
+  top: 1px;
   font-size: 9px;
   line-height: 1;
   font-weight: 700;
@@ -734,6 +735,11 @@ body.night .view-player-full {
 }
 .player-action-btn.btn-comment .action-count-badge {
   margin-left: -6.5px;
+}
+
+/* 爱心整体左移：拉开与评论按钮的间距，给悬浮数字留出呼吸空间 */
+.player-action-btn.btn-heart {
+  margin-right: 12px;
 }
 
 .btn-more svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }

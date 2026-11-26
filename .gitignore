@@ -31,3 +31,6 @@ android/.gradle/
 
 # Local agent workspace data
 .workbuddy/
+
+# Zwork platform runtime data
+.zwork/

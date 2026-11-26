@@ -1577,26 +1577,31 @@ function closeLibraryBackupModal(e) {
   }
 }
 
+function buildLibraryBackupJson() {
+  const albumsToSave = (VINYL_ALBUMS || []).filter(alb => alb && (!alb.isOnlineNetease || alb.isCollected === true));
+  const payload = {
+    app: 'lingxi-music',
+    backupVersion: 2,
+    exportedAt: new Date().toISOString(),
+    songs: Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS : [],
+    albums: albumsToSave,
+    playHistory: (typeof getMinePlayHistoryList === 'function') ? getMinePlayHistoryList() : [],
+    downloadHistory: (typeof getMineDownloadHistoryList === 'function') ? getMineDownloadHistoryList() : [],
+    searchHistory: Array.isArray(searchHistory) ? searchHistory : [],
+    listenSeconds: (typeof getMineListenSeconds === 'function') ? getMineListenSeconds() : 0
+  };
+  return JSON.stringify(payload, null, 2);
+}
+
 function exportFullLibraryBackup() {
   closeLibraryBackupModal();
   try {
-    const albumsToSave = (VINYL_ALBUMS || []).filter(alb => alb && (!alb.isOnlineNetease || alb.isCollected === true));
-    const payload = {
-      app: 'lingxi-music',
-      backupVersion: 2,
-      exportedAt: new Date().toISOString(),
-      songs: Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS : [],
-      albums: albumsToSave,
-      playHistory: (typeof getMinePlayHistoryList === 'function') ? getMinePlayHistoryList() : [],
-      downloadHistory: (typeof getMineDownloadHistoryList === 'function') ? getMineDownloadHistoryList() : [],
-      searchHistory: Array.isArray(searchHistory) ? searchHistory : [],
-      listenSeconds: (typeof getMineListenSeconds === 'function') ? getMineListenSeconds() : 0
-    };
-    const jsonStr = JSON.stringify(payload, null, 2);
+    const jsonStr = buildLibraryBackupJson();
+    const songCount = Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS.length : 0;
 
     if (window.AndroidBridge && typeof window.AndroidBridge.backupLibraryToFile === 'function') {
       window.AndroidBridge.backupLibraryToFile(jsonStr);
-      toast(`已导出完整备份至 Music 目录 (${payload.songs.length} 首歌曲)`);
+      toast(`已导出完整备份至下载目录 (${songCount} 首歌曲)`);
       return;
     }
 
@@ -1613,7 +1618,7 @@ function exportFullLibraryBackup() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }, 300);
-    toast(`已导出曲库完整备份 (${payload.songs.length} 首歌曲)`);
+    toast(`已导出曲库完整备份 (${songCount} 首歌曲)`);
   } catch (e) {
     console.warn('Export full backup failed:', e);
     toast('导出备份失败，请稍后重试');
@@ -2137,7 +2142,7 @@ function clearLocalSongs() {
       persistData();
       renderSongList();
       renderDrawerList();
-      renderPlaylistDetail(activeRadioIndex);
+      if (typeof openPlaylistDetail === 'function') openPlaylistDetail(activeRadioIndex);
       toast('已清空本地歌曲列表');
     }
   });
@@ -3858,7 +3863,13 @@ function getMineVinylShelfTracks() {
       raw: rawObj
     });
   };
-  const hist = getMinePlayHistoryList();
+  /* 常听旋律按真实播放次数排序（次数相同再按最近时间），绝不是最近播放列表 */
+  const hist = getMinePlayHistoryList().slice().sort(function (a, b) {
+    const ca = Math.max(1, Number(a && a.playCount) || 1);
+    const cb = Math.max(1, Number(b && b.playCount) || 1);
+    if (cb !== ca) return cb - ca;
+    return (Number(b && b.playedAt) || 0) - (Number(a && a.playedAt) || 0);
+  });
   hist.forEach(s => pushTrack(s, '常听'));
   const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
   const favAlb = albums.find(a => a && a.id === 'alb_fav');

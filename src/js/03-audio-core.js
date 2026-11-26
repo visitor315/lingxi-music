@@ -427,7 +427,15 @@ function playSongAtQueue(idx) {
   }
 
   // 2. 歌词恢复与加载（优质词级逐字优先直接上屏，未完成逐字分词时优雅呈现水墨过场动效）
-  const cachedLrc = song.lrc || getCachedLyric(song.title, song.artist);
+  if (song.isLocal && song.lrc && !song.lrcSource) {
+    // 历史遗留清理：无来源标记的旧歌词（早期按歌名误配的脏数据）一律清除，连带清掉词库缓存，杜绝删歌重导后脏词复活
+    delete song.lrc;
+    delete song.lrcSource;
+    if (typeof removeLyricCacheEntry === 'function') removeLyricCacheEntry(song.title, song.artist);
+    persistData();
+  }
+  // 本地歌曲歌词只认导入时解析出的内嵌词，绝不读按歌名的缓存（同名不同人的歌会串词）
+  const cachedLrc = song.isLocal ? song.lrc : (song.lrc || getCachedLyric(song.title, song.artist));
   const parsed = cachedLrc ? parseLrc(cachedLrc) : null;
   const hasWordLyric = parsed && parsed.length && parsed.some(l => l.words && l.words.length > 0);
   const isUpToDateAnchor = cachedLrc && cachedLrc.includes('[krc-anchor:8]');
@@ -441,12 +449,9 @@ function playSongAtQueue(idx) {
     initLyricsList();
     syncCurrentLyricToDesktop();
   } else if (song.isLocal && !cachedLrc) {
-    // 本地导入歌曲且未内嵌歌词：绝不跟随上一首，立即呈现干净的暂无歌词状态
+    // 本地歌曲无内嵌歌词：先落「暂无歌词」，再按歌名加歌手严格匹配联网歌词（歌手必须命中，杜绝同名不同人串词）
     setNoLyricsState(song, '此歌曲暂无同步歌词');
-    const cleanTitle = (typeof formatCleanTitle === 'function') ? formatCleanTitle(song.title || '') : (song.title || '');
-    if (cleanTitle && cleanTitle !== '未知曲目' && cleanTitle.length >= 2) {
-      loadBestAvailableLyric(song);
-    }
+    loadBestAvailableLyric(song);
   } else {
     // 无缓存曲目：启动优雅过场，一次性统筹定稿，绝不二次刷屏
     showLyricTransitionAnimation(song);

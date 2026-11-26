@@ -1235,7 +1235,7 @@ async function fetchQrcWordLyric(title, artist, durationSec) {
       const sn = norm(s.songname || '');
       const sa = norm((s.singer || []).map(x => x.name).join(''));
       const isTitleMatch = (sn === nt) || (sn.includes(nt)) || (nt.includes(sn));
-      const isArtistMatch = !na || (sa.includes(na)) || (na.includes(sa)) || !sa ||
+      const isArtistMatch = !na || (sa.includes(na)) || (na.includes(sa)) ||
                             (titleHint && (sa.includes(titleHint) || titleHint.includes(sa)));
       return isTitleMatch && isArtistMatch;
     });
@@ -1332,7 +1332,7 @@ async function fetchKrcWordLyric(title, artist, durationSec) {
       const sn = norm(s.songname || '');
       const sa = norm(s.singername || '');
       const isTitleMatch = (sn === nt) || (sn.includes(nt)) || (nt.includes(sn));
-      const isArtistMatch = !na || (sa.includes(na)) || (na.includes(sa)) || !sa ||
+      const isArtistMatch = !na || (sa.includes(na)) || (na.includes(sa)) ||
                             (titleHint && (sa.includes(titleHint) || titleHint.includes(sa)));
       const isNotBadRemix = !/伴奏|dj|remix/i.test(s.songname || '');
       return isTitleMatch && isArtistMatch && isNotBadRemix;
@@ -1455,7 +1455,7 @@ async function loadBestAvailableLyric(song) {
 
   try {
     // 1. 若当前歌曲已经具备有效歌词（例如换源时已有歌词），直接保持，绝不重拉重刷！
-    const existingLrc = currentSongSnapshot.lrc || getCachedLyric(currentSongSnapshot.title, currentSongSnapshot.artist);
+    const existingLrc = currentSongSnapshot.lrc || (currentSongSnapshot.isLocal ? '' : getCachedLyric(currentSongSnapshot.title, currentSongSnapshot.artist));
     if (existingLrc) {
       const parsed = parseLrc(existingLrc);
       if (parsed && parsed.length) {
@@ -1515,11 +1515,67 @@ async function loadBestAvailableLyric(song) {
           displayedPreviewIdx = -1;
           initLyricsList();
           syncCurrentLyricToDesktop();
-          saveLyricToCache(stillActive.title, stillActive.artist, wordLrcText);
-          stillActive.lrc = wordLrcText;
+          if (stillActive.isLocal) {
+            /* 本地歌匹配成功的词只挂在歌曲对象上（带 match 标记），绝不写入全局词库的按名缓存，杜绝同名歌互串 */
+            stillActive.lrc = wordLrcText;
+            stillActive.lrcSource = 'match';
+          } else {
+            saveLyricToCache(stillActive.title, stillActive.artist, wordLrcText);
+            stillActive.lrc = wordLrcText;
+          }
           persistData();
           return;
         }
+      }
+    }
+
+    // 3.5 本地歌曲：按 歌名+歌手 在小芸音乐检索真实曲目，歌手核验通过后直接取其歌词
+    if (currentSongSnapshot.isLocal && typeof requestOnlineSearch === 'function') {
+      try {
+        const rawArtist = String(currentSongSnapshot.artist || '');
+        const knownArtist = rawArtist && rawArtist !== '本地乐曲' && rawArtist !== '未知歌手';
+        let matchTitle = currentSongSnapshot.title;
+        let matchArtist = knownArtist ? formatCleanArtist(rawArtist) : '';
+        /* 文件名是「歌手 - 歌名」格式且没读到真实歌手时，自动拆分（兰音Reine - 囍 这种） */
+        if (!matchArtist) {
+          const dashIdx = matchTitle.indexOf(' - ');
+          if (dashIdx > 0 && dashIdx < matchTitle.length - 3) {
+            matchArtist = formatCleanArtist(matchTitle.slice(0, dashIdx));
+            matchTitle = formatCleanTitle(matchTitle.slice(dashIdx + 3));
+          }
+        }
+        if (matchTitle && matchArtist) {
+          const matches = await requestOnlineSearch(`${matchTitle} ${matchArtist}`.trim(), 8, 1, true, 'netease');
+          const nT = (typeof formatCleanTitle === 'function') ? formatCleanTitle(matchTitle).toLowerCase() : matchTitle.toLowerCase();
+          const nA = matchArtist.toLowerCase();
+          const cand = (matches || []).find(m => {
+            const mn = String(m.name || '').toLowerCase();
+            const ma = String(m.artist || '').toLowerCase();
+            const tOk = mn === nT || mn.includes(nT) || nT.includes(mn);
+            const aOk = ma.includes(nA) || nA.includes(ma);
+            const srcOk = /^(netease)?$/.test(String(m.source || 'netease'));
+            return tOk && aOk && srcOk;
+          });
+          if (cand && cand.id && /^\d+$/.test(String(cand.id).replace(/^online_/, ''))) {
+            const rawLrc = await fetchRawLrcFromNet(String(cand.id).replace(/^online_/, ''), matchTitle, 'netease', matchArtist);
+            const parsed = rawLrc ? parseLrc(rawLrc) : null;
+            if (parsed && parsed.length) {
+              isLyricLoadingTransition = false;
+              LYRICS_DATA = parsed;
+              lastActiveIdx = -1;
+              initLyricsList();
+              currentSongSnapshot.lrc = rawLrc;
+              currentSongSnapshot.lrcSource = 'match';
+              if (isLowResCoverUrl(currentSongSnapshot.cover) && typeof ensureSongCover === 'function') {
+                ensureSongCover(currentSongSnapshot);
+              }
+              persistData();
+              return;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Local lyric netease match failed:', e);
       }
     }
 
@@ -1531,12 +1587,17 @@ async function loadBestAvailableLyric(song) {
     }
   } catch(e) {
     console.warn('loadBestAvailableLyric error:', e);
-    const cur = currentPlaybackQueue[currentIndex] || currentSongSnapshot;
-    setNoLyricsState(cur, '此歌曲暂无同步歌词');
+    // 晚归竞态守卫：仅当当前仍是发起加载的那首歌时才落暂无歌词，防止覆盖切歌后已上屏的新歌词
+    const cur = currentPlaybackQueue[currentIndex];
+    if (!cur || cur.id === currentSongSnapshot.id || cur.title === currentSongSnapshot.title) {
+      setNoLyricsState(cur || currentSongSnapshot, '此歌曲暂无同步歌词');
+    }
   } finally {
     if (isLyricLoadingTransition) {
-      const cur = currentPlaybackQueue[currentIndex] || currentSongSnapshot;
-      setNoLyricsState(cur, '此歌曲暂无同步歌词');
+      const cur = currentPlaybackQueue[currentIndex];
+      if (!cur || cur.id === currentSongSnapshot.id || cur.title === currentSongSnapshot.title) {
+        setNoLyricsState(cur || currentSongSnapshot, '此歌曲暂无同步歌词');
+      }
     }
   }
 }
@@ -1820,6 +1881,12 @@ function markKrcAttempt(song) {
 async function fetchLyricForSong(songId, songTitle, source = 'netease', songArtist = '') {
   const curSong = currentPlaybackQueue[currentIndex];
   const targetSong = curSong || { title: songTitle, artist: songArtist };
+  // 晚归竞态守卫：仅当当前播放的仍是发起请求的那首歌时才允许落暂无歌词，防止覆盖新歌已上屏的歌词
+  const isRequestSongStillCurrent = () => {
+    const nowSong = currentPlaybackQueue[currentIndex];
+    if (!nowSong || !curSong) return nowSong === curSong;
+    return nowSong.id === curSong.id || nowSong.title === curSong.title;
+  };
   try {
     // 严禁逆向降级：若当前歌曲已拥有高质量商业/逐字词轴（QRC / KRC），坚决禁止普通长句覆盖！
     if (curSong && curSong.lrc && curSong.lrc.includes('<') && (curSong.lrc.includes('[krc-anchor:') || (LYRICS_DATA && LYRICS_DATA.some(l => l.words && l.words.length > 0)))) {
@@ -1830,13 +1897,13 @@ async function fetchLyricForSong(songId, songTitle, source = 'netease', songArti
     if (rawLrc) {
       const activeSong = currentPlaybackQueue[currentIndex];
       if (!activeSong) {
-        setNoLyricsState(targetSong, '此歌曲暂无同步歌词');
+        if (isRequestSongStillCurrent()) setNoLyricsState(targetSong, '此歌曲暂无同步歌词');
         return;
       }
       const cleanActiveTitle = (typeof formatCleanTitle === 'function') ? formatCleanTitle(activeSong.title || '') : (activeSong.title || '');
       const cleanReqTitle = (typeof formatCleanTitle === 'function') ? formatCleanTitle(songTitle || '') : (songTitle || '');
       if (cleanReqTitle && cleanActiveTitle && cleanActiveTitle.toLowerCase().trim() !== cleanReqTitle.toLowerCase().trim()) {
-        setNoLyricsState(activeSong, '此歌曲暂无同步歌词');
+        // 歌名对不上说明请求晚归且当前已切歌：直接丢弃本次结果，绝不覆盖当前歌词
         return;
       }
       if (activeSong && activeSong.lrc && activeSong.lrc.includes('<') && activeSong.lrc.includes('[krc-anchor:')) {
@@ -1859,11 +1926,15 @@ async function fetchLyricForSong(songId, songTitle, source = 'netease', songArti
       }
     }
 
-    // 确定性无歌词安全状态：立即呈现“此歌曲暂无同步歌词”
-    setNoLyricsState(targetSong, '此歌曲暂无同步歌词');
+    // 确定性无歌词安全状态：立即呈现“此歌曲暂无同步歌词”（仅当当前仍是发起请求的那首歌）
+    if (isRequestSongStillCurrent()) {
+      setNoLyricsState(targetSong, '此歌曲暂无同步歌词');
+    }
   } catch(err) {
     console.warn("fetchLyricForSong error:", err);
-    setNoLyricsState(targetSong, '此歌曲暂无同步歌词');
+    if (isRequestSongStillCurrent()) {
+      setNoLyricsState(targetSong, '此歌曲暂无同步歌词');
+    }
   } finally {
     isLyricLoadingTransition = false;
   }

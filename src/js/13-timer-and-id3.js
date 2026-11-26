@@ -530,8 +530,8 @@ function handleSystemBack() {
   else if (guideM && guideM.classList.contains('active')) closeBeginnerGuideModal();
   else if (qualityM && qualityM.classList.contains('active')) closeQualityModal();
   else if (sourceM && sourceM.classList.contains('active')) closeSourceSwitchModal();
-  else if (coverM && coverM.classList.contains('active')) closeCoverPreview();
-  else if (uniConfirm && uniConfirm.classList.contains('active')) closeUniversalConfirm();
+  else if (coverM && coverM.classList.contains('active')) closeCoverPreviewModal();
+  else if (uniConfirm && uniConfirm.classList.contains('active')) closeUniversalConfirmModal();
   else if (apiSourceFormM && apiSourceFormM.classList.contains('active')) closeApiSourceFormModal();
   else if (customApiM && customApiM.classList.contains('active')) closeCustomApiModal();
   else if (configM && configM.classList.contains('active')) closeApiConfigModal();
@@ -1580,13 +1580,24 @@ async function handleAudioImport(e) {
     let artist = '本地乐曲';
     let coverUrl = '';
 
+    // meta 必须声明在 try 块之外：块内 const 会让下方 lrc 取值直接抛 ReferenceError，导致本地导入静默失败
+    let meta = null;
     try {
-      const meta = await extractID3CoverAndMetadata(file);
+      meta = await extractID3CoverAndMetadata(file);
       if (meta.title) title = meta.title;
       if (meta.artist) artist = meta.artist;
       if (meta.coverUrl) coverUrl = meta.coverUrl;
     } catch(err) {
       console.warn('Extract ID3 failed for ' + file.name, err);
+    }
+
+    /* 文件名是「歌手 - 歌名」格式且没读到真实歌手时，自动拆出歌手与歌名（兰音Reine - 囍 这种） */
+    if (artist === '本地乐曲' && title === defaultTitle && (!meta || !meta.title)) {
+      const dashIdx = defaultTitle.indexOf(' - ');
+      if (dashIdx > 0 && dashIdx < defaultTitle.length - 3) {
+        artist = defaultTitle.slice(0, dashIdx).trim() || artist;
+        title = defaultTitle.slice(dashIdx + 3).trim() || title;
+      }
     }
 
     const newTrack = {
@@ -1599,6 +1610,7 @@ async function handleAudioImport(e) {
       fileUrl: (pickedUris && pickedUris[i]) ? pickedUris[i] : URL.createObjectURL(file),
       cover: coverUrl,
       lrc: (meta && meta.lrc) ? meta.lrc : '',
+      lrcSource: (meta && meta.lrc) ? 'id3' : '',
       isLocal: true,
       isFav: false
     };

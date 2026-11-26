@@ -16,10 +16,16 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("signing.keystore")
-            storePassword "UhaUkWaHoZjf"
-            keyAlias "my-key-alias"
-            keyPassword "UhaUkWaHoZjf"
+            // 签名密钥支持外部注入：本地用 ~/.gradle/gradle.properties 或 -P 参数，CI 用 ORG_GRADLE_PROJECT_ 环境变量
+            // 未注入时回落到仓库内置旧密钥，现有构建链路不变；换新密钥发布时再统一切换并移除旧密钥
+            def ksPath = (project.findProperty('LINGXI_KEYSTORE') ?: 'signing.keystore').toString()
+            def ksPass = (project.findProperty('LINGXI_KEYSTORE_PASSWORD') ?: 'UhaUkWaHoZjf').toString()
+            def ksAlias = (project.findProperty('LINGXI_KEY_ALIAS') ?: 'my-key-alias').toString()
+            def ksKeyPass = (project.findProperty('LINGXI_KEY_PASSWORD') ?: ksPass).toString()
+            storeFile file(ksPath)
+            storePassword ksPass
+            keyAlias ksAlias
+            keyPassword ksKeyPass
         }
     }
 

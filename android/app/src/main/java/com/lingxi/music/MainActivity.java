@@ -1121,6 +1121,7 @@ public class MainActivity extends Activity {
     }
 
     private File pendingInstallApk = null;
+    private File pendingMigrationApk = null;
     private static final int REQUEST_CODE_INSTALL_PERMISSION = 2001;
 
     public void startAppUpdate(final String downloadUrl) {
@@ -1239,13 +1240,19 @@ public class MainActivity extends Activity {
                 }
 
                 if (downloadSuccess) {
-                    notifyUpdateCompleted();
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            installApk(apkFile);
-                        }
-                    });
+                    // 换签名预检：下载的 APK 与当前已装应用签名不一致时不再直接覆盖安装，改走备份加卸载重装的迁移流程
+                    if (isApkSignatureDifferent(apkFile)) {
+                        pendingMigrationApk = apkFile;
+                        notifyUpdateSignatureChanged();
+                    } else {
+                        notifyUpdateCompleted();
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                installApk(apkFile);
+                            }
+                        });
+                    }
                 } else {
                     notifyUpdateFailed("下载安装包失败: " + lastError);
                 }
@@ -1326,6 +1333,195 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             notifyUpdateFailed("唤起安装程序失败: " + e.getMessage());
         }
+    }
+
+    /* ================== 换签名迁移：安全证书更换时的卸载重装引导 ================== */
+
+    private void notifyUpdateSignatureChanged() {
+        if (webView != null) {
+            webView.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (webView != null) {
+                        webView.evaluateJavascript("if (window.onAppUpdateSignatureChanged) window.onAppUpdateSignatureChanged();", null);
+                    }
+                }
+            });
+        }
+    }
+
+    /* 取包信息首个签名证书：优先 SigningInfo（API 28+），旧系统回退 signatures 数组 */
+    private android.content.pm.Signature firstSignatureOf(PackageInfo info) {
+        try {
+            if (info == null) return null;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && info.signingInfo != null) {
+                android.content.pm.Signature[] sigs = info.signingInfo.hasMultipleSigners()
+                        ? info.signingInfo.getApkContentsSigners()
+                        : info.signingInfo.getSigningCertificateHistory();
+                if (sigs != null && sigs.length > 0) return sigs[0];
+            }
+            if (info.signatures != null && info.signatures.length > 0) return info.signatures[0];
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    /* 本地比对下载的 APK 与当前已装应用签名是否一致；解析失败返回 false 走常规覆盖安装 */
+    private boolean isApkSignatureDifferent(File apkFile) {
+        try {
+            if (apkFile == null || !apkFile.exists()) return false;
+            PackageManager pm = getPackageManager();
+            int flags = PackageManager.GET_SIGNATURES;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                flags |= PackageManager.GET_SIGNING_CERTIFICATES;
+            }
+            PackageInfo curInfo = pm.getPackageInfo(getPackageName(), flags);
+            PackageInfo newInfo = pm.getPackageArchiveInfo(apkFile.getPath(), flags);
+            android.content.pm.Signature current = firstSignatureOf(curInfo);
+            android.content.pm.Signature incoming = firstSignatureOf(newInfo);
+            return current != null && incoming != null && !current.equals(incoming);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /* 在公共下载目录按显示名查找文件（Android 10+ 走 MediaStore 查询，自己贡献的文件重装同包名后仍可取回） */
+    private Uri findPublicDownloadsUri(String displayName) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                Cursor cursor = getContentResolver().query(
+                        MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                        new String[]{MediaStore.MediaColumns._ID},
+                        MediaStore.MediaColumns.DISPLAY_NAME + "=?",
+                        new String[]{displayName}, null);
+                if (cursor != null) {
+                    Uri found = null;
+                    if (cursor.moveToFirst()) {
+                        found = android.content.ContentUris.withAppendedId(
+                                MediaStore.Downloads.EXTERNAL_CONTENT_URI, cursor.getLong(0));
+                    }
+                    cursor.close();
+                    return found;
+                }
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    /* 把数据写入公共下载目录：Android 10+ 用 MediaStore 自有贡献（不需要存储权限），旧系统直接写文件 */
+    private boolean writeBytesToPublicDownloads(String displayName, String mime, byte[] data) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                Uri existing = findPublicDownloadsUri(displayName);
+                if (existing != null) {
+                    try { getContentResolver().delete(existing, null, null); } catch (Exception ignored) {}
+                }
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, displayName);
+                values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) return false;
+                java.io.OutputStream os = getContentResolver().openOutputStream(uri);
+                if (os == null) return false;
+                os.write(data);
+                os.flush();
+                os.close();
+                return true;
+            } else {
+                File dlDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (!dlDir.exists()) dlDir.mkdirs();
+                java.io.FileOutputStream fos = new java.io.FileOutputStream(new File(dlDir, displayName));
+                fos.write(data);
+                fos.flush();
+                fos.close();
+                return true;
+            }
+        } catch (Exception e) {
+            android.util.Log.w("LingXiUpdate", "writeBytesToPublicDownloads failed: " + e);
+            return false;
+        }
+    }
+
+    /* 把已下载的更新安装包复制进公共下载目录，保证应用卸载后安装包仍然可用 */
+    private boolean copyApkToPublicDownloads(File apkFile) {
+        java.io.InputStream in = null;
+        try {
+            if (apkFile == null || !apkFile.exists()) return false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                Uri existing = findPublicDownloadsUri("LingXiMusic_new.apk");
+                if (existing != null) {
+                    try { getContentResolver().delete(existing, null, null); } catch (Exception ignored) {}
+                }
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, "LingXiMusic_new.apk");
+                values.put(MediaStore.MediaColumns.MIME_TYPE, "application/vnd.android.package-archive");
+                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) return false;
+                in = new java.io.FileInputStream(apkFile);
+                java.io.OutputStream os = getContentResolver().openOutputStream(uri);
+                if (os == null) return false;
+                byte[] buffer = new byte[8192];
+                int n;
+                while ((n = in.read(buffer)) != -1) os.write(buffer, 0, n);
+                os.flush();
+                os.close();
+                return true;
+            } else {
+                File dlDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (!dlDir.exists()) dlDir.mkdirs();
+                File target = new File(dlDir, "LingXiMusic_new.apk");
+                in = new java.io.FileInputStream(apkFile);
+                java.io.FileOutputStream fos = new java.io.FileOutputStream(target);
+                byte[] buffer = new byte[8192];
+                int n;
+                while ((n = in.read(buffer)) != -1) fos.write(buffer, 0, n);
+                fos.flush();
+                fos.close();
+                return true;
+            }
+        } catch (Exception e) {
+            android.util.Log.w("LingXiUpdate", "copyApkToPublicDownloads failed: " + e);
+            return false;
+        } finally {
+            try { if (in != null) in.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    /* 迁移执行：备份曲库并转存安装包到下载目录，然后唤起系统卸载确认（用户确认后旧版才被移除） */
+    private void runCleanInstallMigration(final String backupJson) {
+        HTTP_EXECUTOR.execute(new Runnable() {
+            @Override
+            public void run() {
+                boolean backupOk = true;
+                if (backupJson != null && !backupJson.isEmpty()) {
+                    try {
+                        backupOk = writeBytesToPublicDownloads("lingxi_backup.json", "application/json",
+                                backupJson.getBytes("UTF-8"));
+                    } catch (Exception e) {
+                        backupOk = false;
+                    }
+                }
+                final boolean apkOk = copyApkToPublicDownloads(pendingMigrationApk);
+                final boolean backupFinal = backupOk;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!backupFinal || !apkOk) {
+                            notifyUpdateFailed(backupFinal ? "安装包转存下载目录失败，请检查存储空间后重试" : "曲库备份写入下载目录失败，请重试或先在设置中手动导出备份");
+                            return;
+                        }
+                        try {
+                            Intent uninstallIntent = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + getPackageName()));
+                            uninstallIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(uninstallIntent);
+                        } catch (Exception e) {
+                            notifyUpdateFailed("无法唤起卸载程序: " + (e.getMessage() != null ? e.getMessage() : "未知错误"));
+                        }
+                    }
+                });
+            }
+        });
     }
 
     public void toggleDesktopLyrics() {
@@ -2660,30 +2856,74 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void backupLibraryToFile(final String json) {
             if (json == null || json.isEmpty()) return;
+            // Android 10 及以上直接写公共目录会被分区存储拦截并静默失败，必须改走 MediaStore 下载目录
             new Thread(new Runnable() {
                 @Override
                 public void run() {
+                    boolean ok = false;
                     try {
-                        File musicDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC);
-                        if (!musicDir.exists()) musicDir.mkdirs();
-                        File backupFile = new File(musicDir, "lingxi_backup.json");
-                        FileOutputStream fos = new FileOutputStream(backupFile);
-                        fos.write(json.getBytes("UTF-8"));
-                        fos.flush();
-                        fos.close();
-                    } catch (Exception ignored) {}
+                        ok = writeBytesToPublicDownloads("lingxi_backup.json", "application/json",
+                                json.getBytes("UTF-8"));
+                    } catch (Exception e) {
+                        ok = false;
+                    }
+                    if (!ok) {
+                        // 旧系统兑底：直接写公共 Music 目录
+                        try {
+                            File musicDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC);
+                            if (!musicDir.exists()) musicDir.mkdirs();
+                            File backupFile = new File(musicDir, "lingxi_backup.json");
+                            FileOutputStream fos = new FileOutputStream(backupFile);
+                            fos.write(json.getBytes("UTF-8"));
+                            fos.flush();
+                            fos.close();
+                        } catch (Exception ignored) {}
+                    }
                 }
             }).start();
         }
 
         @JavascriptInterface
+        public void performCleanInstallMigration(final String backupJson) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (pendingMigrationApk == null || !pendingMigrationApk.exists()) {
+                        notifyUpdateFailed("迁移安装包已失效，请重新检查更新");
+                        return;
+                    }
+                    MainActivity.this.runCleanInstallMigration(backupJson);
+                }
+            });
+        }
+
+        @JavascriptInterface
         public String restoreLibraryFromFile() {
+            // 优先取公共下载目录里的迁移备份：Android 10+ 走 MediaStore 查询（重装同包名后仍能读回自己贡献的文件）
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    Uri found = findPublicDownloadsUri("lingxi_backup.json");
+                    if (found != null) {
+                        java.io.InputStream is = getContentResolver().openInputStream(found);
+                        if (is != null) {
+                            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                            byte[] buffer = new byte[8192];
+                            int n;
+                            while ((n = is.read(buffer)) != -1) bos.write(buffer, 0, n);
+                            is.close();
+                            String data = new String(bos.toByteArray(), "UTF-8");
+                            if (data.length() > 10) return data;
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
             try {
                 File musicDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC);
                 File backupFile = new File(musicDir, "lingxi_backup.json");
                 if (!backupFile.exists() || backupFile.length() < 10) {
                     File dlDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                    backupFile = new File(dlDir, "guoguo_playlist.json");
+                    File migrated = new File(dlDir, "lingxi_backup.json");
+                    backupFile = (migrated.exists() && migrated.length() > 10) ? migrated : new File(dlDir, "guoguo_playlist.json");
                 }
                 if (backupFile.exists() && backupFile.length() > 10) {
                     FileInputStream fis = new FileInputStream(backupFile);

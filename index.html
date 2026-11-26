@@ -7187,44 +7187,62 @@ font-weight: 400;
 }
 .theme-cur-tag { font-size: 12.5px; font-weight: 500; color: var(--brand-blue, #C6613F) !important; }
 body.night .theme-cur-tag { color: var(--brand-blue, #C6613F) !important; }
-/* ================== 播放音质 / 切换音源 / 音源接口：选中态固定蓝色（不随主题色变化） ================== */
+/* ================== 播放音质 / 切换音源 / 音源接口 / 颜色模式 / 字体样式：选中态固定蓝色（对齐 hhznx 颜色模式原版） ================== */
 #audioQualityModal .color-option-row.selected,
 #audioQualityModal .color-option-row.selected .color-option-left,
 #sourceSwitchModal .color-option-row.selected,
 #sourceSwitchModal .color-option-row.selected .color-option-left,
 #apiConfigModal .color-option-row.selected,
-#apiConfigModal .color-option-row.selected .color-option-left {
-color: #15337C !important;
+#apiConfigModal .color-option-row.selected .color-option-left,
+#color-modal-overlay .color-option-row.selected,
+#color-modal-overlay .color-option-row.selected .color-option-left,
+#font-modal-overlay .color-option-row.selected,
+#font-modal-overlay .color-option-row.selected .color-option-left {
+color: #184F95 !important;
 }
 #audioQualityModal .color-option-row.selected .color-option-left svg,
 #sourceSwitchModal .color-option-row.selected .color-option-left svg,
 #apiConfigModal .color-option-row.selected .color-option-left svg,
+#color-modal-overlay .color-option-row.selected .color-option-left svg,
+#font-modal-overlay .color-option-row.selected .color-option-left svg {
+color: #184F95 !important;
+}
 #audioQualityModal svg.color-option-check,
 #sourceSwitchModal svg.color-option-check,
 #apiConfigModal svg.color-option-check,
-#audioQualityModal span.color-option-check,
-#sourceSwitchModal span.color-option-check,
-#apiConfigModal span.color-option-check {
-color: #256ABF !important;
+#color-modal-overlay span.color-option-check,
+#font-modal-overlay span.color-option-check {
+color: #184F95 !important;
+}
+#color-modal-overlay .color-option-check svg,
+#font-modal-overlay .color-option-check svg {
+fill: currentColor;
 }
 body.night #audioQualityModal .color-option-row.selected,
 body.night #audioQualityModal .color-option-row.selected .color-option-left,
 body.night #sourceSwitchModal .color-option-row.selected,
 body.night #sourceSwitchModal .color-option-row.selected .color-option-left,
 body.night #apiConfigModal .color-option-row.selected,
-body.night #apiConfigModal .color-option-row.selected .color-option-left {
-color: #A0C4FA !important;
+body.night #apiConfigModal .color-option-row.selected .color-option-left,
+body.night #color-modal-overlay .color-option-row.selected,
+body.night #color-modal-overlay .color-option-row.selected .color-option-left,
+body.night #font-modal-overlay .color-option-row.selected,
+body.night #font-modal-overlay .color-option-row.selected .color-option-left {
+color: #6DA7EC !important;
 }
 body.night #audioQualityModal .color-option-row.selected .color-option-left svg,
 body.night #sourceSwitchModal .color-option-row.selected .color-option-left svg,
 body.night #apiConfigModal .color-option-row.selected .color-option-left svg,
+body.night #color-modal-overlay .color-option-row.selected .color-option-left svg,
+body.night #font-modal-overlay .color-option-row.selected .color-option-left svg {
+color: #6DA7EC !important;
+}
 body.night #audioQualityModal svg.color-option-check,
 body.night #sourceSwitchModal svg.color-option-check,
 body.night #apiConfigModal svg.color-option-check,
-body.night #audioQualityModal span.color-option-check,
-body.night #sourceSwitchModal span.color-option-check,
-body.night #apiConfigModal span.color-option-check {
-color: #5598E7 !important;
+body.night #color-modal-overlay span.color-option-check,
+body.night #font-modal-overlay span.color-option-check {
+color: #6DA7EC !important;
 }
 /* 自定义私有接口弹窗：输入框描边与「自定义定时时长」完全一致（走 --modal-input-focus，不单独定色） */
 /* ================== 设置页卡片水墨温润触控（古风典雅、零阴影、无杂色微墨呼吸） ================== */
@@ -7839,11 +7857,12 @@ animation: none !important;
 .player-action-btn.btn-heart.stat-empty.fav-animating .heart-fav-full-path {
 opacity: 1 !important;
 }
-/* 嵌在右上角断口凹槽处的数量文字（内联流式定位，确保多位数绝不互撞溢出） */
+/* 嵌在右上角断口凹槽处的数量文字：绝对定位悬浮，不参与布局，数字长短与有无都不影响按钮位置 */
 .player-action-btn .action-count-badge {
-position: static;
+position: absolute;
+left: 100%;
 margin-left: -7.5px;
-margin-top: -1px;
+top: 1px;
 font-size: 9px;
 line-height: 1;
 font-weight: 700;
@@ -7858,6 +7877,10 @@ color: #FF3340;
 }
 .player-action-btn.btn-comment .action-count-badge {
 margin-left: -6.5px;
+}
+/* 爱心整体左移：拉开与评论按钮的间距，给悬浮数字留出呼吸空间 */
+.player-action-btn.btn-heart {
+margin-right: 12px;
 }
 .btn-more svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
 /* 播控栏三点菜单：与心爱/评论图标同尺寸同墨色，按压绝对静止（严禁缩放与变色） */
@@ -14564,15 +14587,13 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
       <div class="color-modal-title">切换音源</div>
 
-      <div class="color-modal-desc" id="sourceSwitchSongTitle"></div>
-
       <div class="color-option-row ripple-btn" id="sourceOpt_auto" onclick="selectManualSource('auto', this)">
 
         <div class="color-option-left">
 
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2.4"/></svg>
 
-          <span>智能匹配 (自动过滤伴奏)</span>
+          <span>智能匹配</span>
 
         </div>
 
@@ -14586,7 +14607,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
         <div class="color-option-left">
 
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13.046 9.388a3.919 3.919 0 0 0-.66.19c-.809.312-1.447.991-1.666 1.775a2.269 2.269 0 0 0-.074.81c.048.546.333 1.05.764 1.35a1.483 1.483 0 0 0 2.01-.286c.406-.531.355-1.183.24-1.636-.098-.387-.22-.816-.345-1.249a64.76 64.76 0 0 1-.269-.954zm-.82 10.07c-3.984 0-7.224-3.24-7.224-7.223 0-.98.226-3.02 1.884-4.822A7.188 7.188 0 0 1 9.502 5.6a.792.792 0 1 1 .587 1.472 5.619 5.619 0 0 0-2.795 2.462 5.538 5.538 0 0 0-.707 2.7 5.545 5.545 0 0 0 5.638 5.638c1.844 0 3.627-.953 4.542-2.428 1.042-1.68.772-3.931-.627-5.238a3.299 3.299 0 0 0-1.437-.777c.172.589.334 1.18.494 1.772.284 1.12.1 2.181-.519 2.989-.39.51-.956.888-1.592 1.064a3.038 3.038 0 0 1-2.58-.44 3.45 3.45 0 0 1-1.44-2.514c-.04-.467.002-.93.128-1.376.35-1.256 1.356-2.339 2.622-2.826a5.5 5.5 0 0 1 .823-.246l-.134-.505c-.37-1.371.25-2.579 1.547-3.007.329-.109.68-.145 1.025-.105.792.09 1.476.592 1.709 1.023.258.507-.096 1.153-.706 1.153a.788.788 0 0 1-.54-.213c-.088-.08-.163-.174-.259-.247a.825.825 0 0 0-.632-.166.807.807 0 0 0-.634.551c-.056.191-.031.406.02.595.07.256.159.597.217.82 1.11.098 2.162.54 2.97 1.296 1.974 1.844 2.35 4.886.892 7.233-1.197 1.93-3.509 3.177-5.889 3.177zM0 12c0 6.627 5.373 12 12 12s12-5.373 12-12S18.627 0 12 0 0 5.373 0 12Z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
 
           <span>小芸音乐音源</span>
 
@@ -14600,14 +14621,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
       <div class="color-option-row ripple-btn" id="sourceOpt_tencent" onclick="selectManualSource('tencent', this)">
         <div class="color-option-left">
-          <svg viewBox="0 0 169.03 177.05" width="20" height="20">
-            <g transform="translate(-14.69,-35.46)">
-              <g transform="matrix(2.519673,0,0,2.519673,-493.77296,1465.4508)">
-                <circle cx="235.34" cy="-530.80" r="33.54" fill="none" stroke="currentColor" stroke-width="2.5"/>
-                <path d="m 240.45119,-527.94916 c -0.84214,-1.1847 -1.64146,-2.29803 -2.44077,-3.39709 -3.06881,-4.2535 -6.15188,-8.50701 -9.23496,-12.74624 -1.95547,-2.69769 -3.89667,-5.39538 -5.88068,-8.06453 -0.59949,-0.79931 -0.67086,-1.64145 -0.39966,-2.55496 0.55667,-1.89837 1.8841,-3.21153 3.45419,-4.29632 2.86897,-1.98402 6.10906,-2.99744 9.50615,-3.59692 2.95462,-0.51385 5.88068,-1.14188 8.46419,-2.76906 0.6994,-0.44248 1.28461,-1.04197 1.92692,-1.57009 0.17128,-0.14273 0.32829,-0.29974 0.65658,-0.58521 0.2141,1.04197 0.42821,1.91265 0.57094,2.78333 0.42821,2.56923 0.2712,5.0671 -0.88496,7.4365 -1.57008,3.19726 -4.13931,5.19555 -7.50786,6.22324 -2.05538,0.65659 -4.18213,0.81359 -6.33743,0.79932 -0.15701,0 -0.31402,0.0428 -0.58522,0.0714 0.52812,0.92778 0.99915,1.79846 1.51299,2.6406 2.06966,3.38282 4.13932,6.76564 6.19471,10.16273 l 6.76564,11.21897 c 0.58521,0.9706 1.19897,1.9412 1.76991,2.92607 1.32744,2.28376 2.29803,4.66744 2.11248,7.40795 -0.18556,2.68342 -1.15616,5.02427 -2.82616,7.07966 -2.72623,3.35427 -6.26606,5.29547 -10.49102,6.05196 -3.98231,0.6994 -7.77906,0.25693 -11.30461,-1.75564 -3.96804,-2.25521 -6.50872,-6.35171 -5.90923,-11.23324 0.38538,-3.21154 1.98401,-5.86641 4.33914,-8.05026 2.51214,-2.31231 5.4953,-3.72538 8.82103,-4.36769 2.45504,-0.4853 4.91008,-0.45675 7.33658,0.19983 0.0714,0.0143 0.157,-0.0143 0.37111,-0.0143 z" fill="currentColor"/>
-              </g>
-            </g>
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
           <span>小秋 音乐音源</span>
         </div>
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
@@ -14615,9 +14629,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
       <div class="color-option-row ripple-btn" id="sourceOpt_kugou" onclick="selectManualSource('kugou', this)">
         <div class="color-option-left">
-          <svg viewBox="0 0 1024 1024" width="20" height="20" fill="currentColor">
-            <path d="M256 0h512c141.38 0 256 114.62 256 256v512c0 141.38-114.62 256-256 256H256C114.62 1024 0 909.38 0 768V256C0 114.62 114.62 0 256 0zm236.13 85.8c-119.16 4.69-234.7 62.84-309.78 155.38a422.85 422.85 0 0 0-97.02 267.81 422.42 422.42 0 0 0 50 204.02 429.67 429.67 0 0 0 137.38 152.32 424.17 424.17 0 0 0 241.95 73.3 424.94 424.94 0 0 0 224.08-65.11 428.27 428.27 0 0 0 167.45-198.27c33.37-79.7 41.04-169.64 22.74-253.98-23.89-112.29-95.83-213.11-193.78-272.89A425.63 425.63 0 0 0 492.13 85.84zm.43 53.03a373.32 373.32 0 0 1 202.36 47.27 374.72 374.72 0 0 1 170.23 203.56c26.19 74.75 27.05 157.86 3.72 233.41a373.96 373.96 0 0 1-136.96 190.98 371.53 371.53 0 0 1-222.92 71.59 370.33 370.33 0 0 1-210.25-66.72 372.46 372.46 0 0 1-143.74-195.75 376.69 376.69 0 0 1-1.33-218.32 374.6 374.6 0 0 1 138.88-197.42 370.97 370.97 0 0 1 197.2-68.61h.04zM369.13 309.58c-13.95 135.07-26.75 270.28-40.87 405.32 33.28.47 66.52-.13 99.75.34 13.53-135.33 28.93-270.49 42.07-405.83-33.62.68-67.28.39-100.95.17zm218.67 27.39c-35.21 34.82-72.15 67.88-106.58 103.51-18.86 20.73-34.48 48.33-29.95 77.26 1.4 20.35 12.76 37.98 24.19 54.19 33.49 47.18 64.9 95.82 98.13 143.18 42.75-.21 85.5.17 128.25-.17-41.39-52.7-81.58-106.36-121.94-159.87-9.93-13.82-22.39-27.94-23.59-45.69-1.71-15.49 9.3-28.16 19.11-38.66 54.27-53.76 108.88-107.09 162.9-161.1-40.45.51-80.9.21-121.35.04-9.89 8.92-19.4 18.23-29.18 27.31z"/>
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>
           <span>小枸音源</span>
         </div>
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
@@ -14834,7 +14846,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
       <div class="color-option-row ripple-btn" data-mode="system" onclick="selectTheme('system', this)">
         <div class="color-option-left">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.6 2.328Q16.272 2.328 16.836 2.664Q17.4 3 17.736 3.564Q18.072 4.128 18.072 4.8V19.2Q18.072 19.872 17.736 20.436Q17.4 21 16.836 21.336Q16.272 21.672 15.6 21.672H8.4Q7.728 21.672 7.164 21.336Q6.6 21 6.264 20.436Q5.928 19.872 5.928 19.2V4.8Q5.928 4.128 6.264 3.564Q6.6 3 7.164 2.664Q7.728 2.328 8.4 2.328ZM15.6 3.672H8.4Q7.944 3.672 7.608 4.008Q7.272 4.344 7.272 4.8V19.2Q7.272 19.656 7.608 19.992Q7.944 20.328 8.4 20.328H15.6Q16.056 20.328 16.392 19.992Q16.728 19.656 16.728 19.2V4.8Q16.728 4.344 16.392 4.008Q16.056 3.672 15.6 3.672ZM10.2 6.072Q9.912 6.072 9.72 5.88Q9.528 5.688 9.528 5.4Q9.528 5.112 9.72 4.92Q9.912 4.728 10.2 4.728H13.8Q14.088 4.728 14.28 4.92Q14.472 5.112 14.472 5.4Q14.472 5.688 14.28 5.88Q14.088 6.072 13.8 6.072Z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.6 2.328Q16.272 2.328 16.836 2.664Q17.4 3 17.736 3.564Q18.072 4.128 18.072 4.8V19.2Q18.072 19.872 17.736 20.436Q17.4 21 16.836 21.336Q16.272 21.672 15.6 21.672H8.4Q7.728 21.672 7.164 21.336Q6.6 21 6.264 20.436Q5.928 19.872 5.928 19.2V4.8Q5.928 4.128 6.264 3.564Q6.6 3 7.164 2.664Q7.728 2.328 8.4 2.328ZM15.6 3.672H8.4Q7.944 3.672 7.608 4.008Q7.272 4.344 7.272 4.8V19.2Q7.272 19.656 7.608 19.992Q7.944 20.328 8.4 20.328H15.6Q16.056 20.328 16.392 19.992Q16.728 19.656 16.728 19.2V4.8Q16.728 4.344 16.392 4.008Q16.056 3.672 15.6 3.672ZM10.2 6.072Q9.912 6.072 9.72 5.88Q9.528 5.688 9.528 5.4Q9.528 5.112 9.72 4.92Q9.912 4.728 10.2 4.728H13.8Q14.088 4.728 14.28 4.92Q14.472 5.112 14.472 5.4Q14.472 5.688 14.28 5.88Q14.088 6.072 13.8 6.072Z"/></svg>
           <span>跟随系统</span>
         </div>
         <span class="color-option-check" aria-hidden="true">
@@ -14854,7 +14866,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
       <div class="color-option-row ripple-btn" data-mode="dark" onclick="selectTheme('dark', this)">
         <div class="color-option-left">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.112 2.976Q11.4 2.952 11.592 3.108Q11.784 3.264 11.844 3.516Q11.904 3.768 11.76 4.008Q11.184 4.896 10.884 5.928Q10.584 6.96 10.584 8.088Q10.584 9.696 11.184 11.1Q11.784 12.504 12.84 13.56Q13.896 14.616 15.3 15.216Q16.704 15.816 18.312 15.816L19.056 15.792Q19.344 15.768 19.536 15.924Q19.728 16.08 19.788 16.332Q19.848 16.584 19.68 16.824Q18.888 18.096 17.7 19.056Q16.512 20.016 15.06 20.544Q13.608 21.072 12 21.072Q10.128 21.072 8.484 20.364Q6.84 19.656 5.592 18.408Q4.344 17.16 3.636 15.516Q2.928 13.872 2.928 12Q2.928 10.224 3.552 8.664Q4.176 7.104 5.292 5.88Q6.408 4.656 7.896 3.9Q9.384 3.144 11.112 2.976ZM11.256 4.32Q9.792 4.464 8.52 5.112Q7.248 5.76 6.3 6.792Q5.352 7.824 4.812 9.156Q4.272 10.488 4.272 12Q4.272 13.608 4.872 15Q5.472 16.392 6.54 17.46Q7.608 18.528 9 19.128Q10.392 19.728 12 19.728Q13.392 19.728 14.628 19.272Q15.864 18.816 16.86 18Q17.856 17.184 18.552 16.104Q18.408 16.344 18.456 16.584Q18.504 16.824 18.708 16.992Q18.912 17.16 19.176 17.136L18.312 17.184Q16.416 17.184 14.772 16.476Q13.128 15.768 11.88 14.52Q10.632 13.272 9.924 11.628Q9.216 9.984 9.216 8.088Q9.216 6.768 9.588 5.544Q9.96 4.32 10.608 3.288Q10.464 3.528 10.512 3.768Q10.56 4.008 10.764 4.176Q10.968 4.344 11.256 4.32Z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11.112 2.976Q11.4 2.952 11.592 3.108Q11.784 3.264 11.844 3.516Q11.904 3.768 11.76 4.008Q11.184 4.896 10.884 5.928Q10.584 6.96 10.584 8.088Q10.584 9.696 11.184 11.1Q11.784 12.504 12.84 13.56Q13.896 14.616 15.3 15.216Q16.704 15.816 18.312 15.816L19.056 15.792Q19.344 15.768 19.536 15.924Q19.728 16.08 19.788 16.332Q19.848 16.584 19.68 16.824Q18.888 18.096 17.7 19.056Q16.512 20.016 15.06 20.544Q13.608 21.072 12 21.072Q10.128 21.072 8.484 20.364Q6.84 19.656 5.592 18.408Q4.344 17.16 3.636 15.516Q2.928 13.872 2.928 12Q2.928 10.224 3.552 8.664Q4.176 7.104 5.292 5.88Q6.408 4.656 7.896 3.9Q9.384 3.144 11.112 2.976ZM11.256 4.32Q9.792 4.464 8.52 5.112Q7.248 5.76 6.3 6.792Q5.352 7.824 4.812 9.156Q4.272 10.488 4.272 12Q4.272 13.608 4.872 15Q5.472 16.392 6.54 17.46Q7.608 18.528 9 19.128Q10.392 19.728 12 19.728Q13.392 19.728 14.628 19.272Q15.864 18.816 16.86 18Q17.856 17.184 18.552 16.104Q18.408 16.344 18.456 16.584Q18.504 16.824 18.708 16.992Q18.912 17.16 19.176 17.136L18.312 17.184Q16.416 17.184 14.772 16.476Q13.128 15.768 11.88 14.52Q10.632 13.272 9.924 11.628Q9.216 9.984 9.216 8.088Q9.216 6.768 9.588 5.544Q9.96 4.32 10.608 3.288Q10.464 3.528 10.512 3.768Q10.56 4.008 10.764 4.176Q10.968 4.344 11.256 4.32Z"/></svg>
           <span>深色</span>
         </div>
         <span class="color-option-check" aria-hidden="true">
@@ -15691,7 +15703,7 @@ function init() {
   }, 100);
   const initialSong = currentPlaybackQueue[currentIndex];
   if (initialSong) {
-    const initLrc = initialSong.lrc || getCachedLyric(initialSong.title, initialSong.artist);
+    const initLrc = initialSong.lrc || (initialSong.isLocal ? '' : getCachedLyric(initialSong.title, initialSong.artist));
     if (initLrc) {
       const parsed = parseLrc(initLrc);
       // 仅当缓存拥有词级逐字时间轴（QRC / KRC）时才在上屏直接初始化，避免初始闪现单行长句
@@ -16433,7 +16445,15 @@ function playSongAtQueue(idx) {
   }
 
   // 2. 歌词恢复与加载（优质词级逐字优先直接上屏，未完成逐字分词时优雅呈现水墨过场动效）
-  const cachedLrc = song.lrc || getCachedLyric(song.title, song.artist);
+  if (song.isLocal && song.lrc && !song.lrcSource) {
+    // 历史遗留清理：无来源标记的旧歌词（早期按歌名误配的脏数据）一律清除，连带清掉词库缓存，杜绝删歌重导后脏词复活
+    delete song.lrc;
+    delete song.lrcSource;
+    if (typeof removeLyricCacheEntry === 'function') removeLyricCacheEntry(song.title, song.artist);
+    persistData();
+  }
+  // 本地歌曲歌词只认导入时解析出的内嵌词，绝不读按歌名的缓存（同名不同人的歌会串词）
+  const cachedLrc = song.isLocal ? song.lrc : (song.lrc || getCachedLyric(song.title, song.artist));
   const parsed = cachedLrc ? parseLrc(cachedLrc) : null;
   const hasWordLyric = parsed && parsed.length && parsed.some(l => l.words && l.words.length > 0);
   const isUpToDateAnchor = cachedLrc && cachedLrc.includes('[krc-anchor:8]');
@@ -16447,12 +16467,9 @@ function playSongAtQueue(idx) {
     initLyricsList();
     syncCurrentLyricToDesktop();
   } else if (song.isLocal && !cachedLrc) {
-    // 本地导入歌曲且未内嵌歌词：绝不跟随上一首，立即呈现干净的暂无歌词状态
+    // 本地歌曲无内嵌歌词：先落「暂无歌词」，再按歌名加歌手严格匹配联网歌词（歌手必须命中，杜绝同名不同人串词）
     setNoLyricsState(song, '此歌曲暂无同步歌词');
-    const cleanTitle = (typeof formatCleanTitle === 'function') ? formatCleanTitle(song.title || '') : (song.title || '');
-    if (cleanTitle && cleanTitle !== '未知曲目' && cleanTitle.length >= 2) {
-      loadBestAvailableLyric(song);
-    }
+    loadBestAvailableLyric(song);
   } else {
     // 无缓存曲目：启动优雅过场，一次性统筹定稿，绝不二次刷屏
     showLyricTransitionAnimation(song);
@@ -16720,6 +16737,17 @@ function saveLyricToCache(title, artist, lrcText) {
     const key = (title + '_' + (artist || '')).toLowerCase().trim();
     cache[key] = lrcText;
     cache[title.toLowerCase().trim()] = lrcText;
+    localStorage.setItem('yyrc_lyrics_cache', JSON.stringify(cache));
+  } catch(e) {}
+}
+
+/* 清除某首歌在词库缓存里的全部键（含仅按歌名的键），用于本地歌脏词治理 */
+function removeLyricCacheEntry(title, artist) {
+  if (!title) return;
+  try {
+    const cache = JSON.parse(localStorage.getItem('yyrc_lyrics_cache') || '{}');
+    delete cache[(title + '_' + (artist || '')).toLowerCase().trim()];
+    delete cache[title.toLowerCase().trim()];
     localStorage.setItem('yyrc_lyrics_cache', JSON.stringify(cache));
   } catch(e) {}
 }
@@ -18200,7 +18228,7 @@ async function fetchQrcWordLyric(title, artist, durationSec) {
       const sn = norm(s.songname || '');
       const sa = norm((s.singer || []).map(x => x.name).join(''));
       const isTitleMatch = (sn === nt) || (sn.includes(nt)) || (nt.includes(sn));
-      const isArtistMatch = !na || (sa.includes(na)) || (na.includes(sa)) || !sa ||
+      const isArtistMatch = !na || (sa.includes(na)) || (na.includes(sa)) ||
                             (titleHint && (sa.includes(titleHint) || titleHint.includes(sa)));
       return isTitleMatch && isArtistMatch;
     });
@@ -18297,7 +18325,7 @@ async function fetchKrcWordLyric(title, artist, durationSec) {
       const sn = norm(s.songname || '');
       const sa = norm(s.singername || '');
       const isTitleMatch = (sn === nt) || (sn.includes(nt)) || (nt.includes(sn));
-      const isArtistMatch = !na || (sa.includes(na)) || (na.includes(sa)) || !sa ||
+      const isArtistMatch = !na || (sa.includes(na)) || (na.includes(sa)) ||
                             (titleHint && (sa.includes(titleHint) || titleHint.includes(sa)));
       const isNotBadRemix = !/伴奏|dj|remix/i.test(s.songname || '');
       return isTitleMatch && isArtistMatch && isNotBadRemix;
@@ -18420,7 +18448,7 @@ async function loadBestAvailableLyric(song) {
 
   try {
     // 1. 若当前歌曲已经具备有效歌词（例如换源时已有歌词），直接保持，绝不重拉重刷！
-    const existingLrc = currentSongSnapshot.lrc || getCachedLyric(currentSongSnapshot.title, currentSongSnapshot.artist);
+    const existingLrc = currentSongSnapshot.lrc || (currentSongSnapshot.isLocal ? '' : getCachedLyric(currentSongSnapshot.title, currentSongSnapshot.artist));
     if (existingLrc) {
       const parsed = parseLrc(existingLrc);
       if (parsed && parsed.length) {
@@ -18480,11 +18508,67 @@ async function loadBestAvailableLyric(song) {
           displayedPreviewIdx = -1;
           initLyricsList();
           syncCurrentLyricToDesktop();
-          saveLyricToCache(stillActive.title, stillActive.artist, wordLrcText);
-          stillActive.lrc = wordLrcText;
+          if (stillActive.isLocal) {
+            /* 本地歌匹配成功的词只挂在歌曲对象上（带 match 标记），绝不写入全局词库的按名缓存，杜绝同名歌互串 */
+            stillActive.lrc = wordLrcText;
+            stillActive.lrcSource = 'match';
+          } else {
+            saveLyricToCache(stillActive.title, stillActive.artist, wordLrcText);
+            stillActive.lrc = wordLrcText;
+          }
           persistData();
           return;
         }
+      }
+    }
+
+    // 3.5 本地歌曲：按 歌名+歌手 在小芸音乐检索真实曲目，歌手核验通过后直接取其歌词
+    if (currentSongSnapshot.isLocal && typeof requestOnlineSearch === 'function') {
+      try {
+        const rawArtist = String(currentSongSnapshot.artist || '');
+        const knownArtist = rawArtist && rawArtist !== '本地乐曲' && rawArtist !== '未知歌手';
+        let matchTitle = currentSongSnapshot.title;
+        let matchArtist = knownArtist ? formatCleanArtist(rawArtist) : '';
+        /* 文件名是「歌手 - 歌名」格式且没读到真实歌手时，自动拆分（兰音Reine - 囍 这种） */
+        if (!matchArtist) {
+          const dashIdx = matchTitle.indexOf(' - ');
+          if (dashIdx > 0 && dashIdx < matchTitle.length - 3) {
+            matchArtist = formatCleanArtist(matchTitle.slice(0, dashIdx));
+            matchTitle = formatCleanTitle(matchTitle.slice(dashIdx + 3));
+          }
+        }
+        if (matchTitle && matchArtist) {
+          const matches = await requestOnlineSearch(`${matchTitle} ${matchArtist}`.trim(), 8, 1, true, 'netease');
+          const nT = (typeof formatCleanTitle === 'function') ? formatCleanTitle(matchTitle).toLowerCase() : matchTitle.toLowerCase();
+          const nA = matchArtist.toLowerCase();
+          const cand = (matches || []).find(m => {
+            const mn = String(m.name || '').toLowerCase();
+            const ma = String(m.artist || '').toLowerCase();
+            const tOk = mn === nT || mn.includes(nT) || nT.includes(mn);
+            const aOk = ma.includes(nA) || nA.includes(ma);
+            const srcOk = /^(netease)?$/.test(String(m.source || 'netease'));
+            return tOk && aOk && srcOk;
+          });
+          if (cand && cand.id && /^\d+$/.test(String(cand.id).replace(/^online_/, ''))) {
+            const rawLrc = await fetchRawLrcFromNet(String(cand.id).replace(/^online_/, ''), matchTitle, 'netease', matchArtist);
+            const parsed = rawLrc ? parseLrc(rawLrc) : null;
+            if (parsed && parsed.length) {
+              isLyricLoadingTransition = false;
+              LYRICS_DATA = parsed;
+              lastActiveIdx = -1;
+              initLyricsList();
+              currentSongSnapshot.lrc = rawLrc;
+              currentSongSnapshot.lrcSource = 'match';
+              if (isLowResCoverUrl(currentSongSnapshot.cover) && typeof ensureSongCover === 'function') {
+                ensureSongCover(currentSongSnapshot);
+              }
+              persistData();
+              return;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Local lyric netease match failed:', e);
       }
     }
 
@@ -18496,12 +18580,17 @@ async function loadBestAvailableLyric(song) {
     }
   } catch(e) {
     console.warn('loadBestAvailableLyric error:', e);
-    const cur = currentPlaybackQueue[currentIndex] || currentSongSnapshot;
-    setNoLyricsState(cur, '此歌曲暂无同步歌词');
+    // 晚归竞态守卫：仅当当前仍是发起加载的那首歌时才落暂无歌词，防止覆盖切歌后已上屏的新歌词
+    const cur = currentPlaybackQueue[currentIndex];
+    if (!cur || cur.id === currentSongSnapshot.id || cur.title === currentSongSnapshot.title) {
+      setNoLyricsState(cur || currentSongSnapshot, '此歌曲暂无同步歌词');
+    }
   } finally {
     if (isLyricLoadingTransition) {
-      const cur = currentPlaybackQueue[currentIndex] || currentSongSnapshot;
-      setNoLyricsState(cur, '此歌曲暂无同步歌词');
+      const cur = currentPlaybackQueue[currentIndex];
+      if (!cur || cur.id === currentSongSnapshot.id || cur.title === currentSongSnapshot.title) {
+        setNoLyricsState(cur || currentSongSnapshot, '此歌曲暂无同步歌词');
+      }
     }
   }
 }
@@ -18785,6 +18874,12 @@ function markKrcAttempt(song) {
 async function fetchLyricForSong(songId, songTitle, source = 'netease', songArtist = '') {
   const curSong = currentPlaybackQueue[currentIndex];
   const targetSong = curSong || { title: songTitle, artist: songArtist };
+  // 晚归竞态守卫：仅当当前播放的仍是发起请求的那首歌时才允许落暂无歌词，防止覆盖新歌已上屏的歌词
+  const isRequestSongStillCurrent = () => {
+    const nowSong = currentPlaybackQueue[currentIndex];
+    if (!nowSong || !curSong) return nowSong === curSong;
+    return nowSong.id === curSong.id || nowSong.title === curSong.title;
+  };
   try {
     // 严禁逆向降级：若当前歌曲已拥有高质量商业/逐字词轴（QRC / KRC），坚决禁止普通长句覆盖！
     if (curSong && curSong.lrc && curSong.lrc.includes('<') && (curSong.lrc.includes('[krc-anchor:') || (LYRICS_DATA && LYRICS_DATA.some(l => l.words && l.words.length > 0)))) {
@@ -18795,13 +18890,13 @@ async function fetchLyricForSong(songId, songTitle, source = 'netease', songArti
     if (rawLrc) {
       const activeSong = currentPlaybackQueue[currentIndex];
       if (!activeSong) {
-        setNoLyricsState(targetSong, '此歌曲暂无同步歌词');
+        if (isRequestSongStillCurrent()) setNoLyricsState(targetSong, '此歌曲暂无同步歌词');
         return;
       }
       const cleanActiveTitle = (typeof formatCleanTitle === 'function') ? formatCleanTitle(activeSong.title || '') : (activeSong.title || '');
       const cleanReqTitle = (typeof formatCleanTitle === 'function') ? formatCleanTitle(songTitle || '') : (songTitle || '');
       if (cleanReqTitle && cleanActiveTitle && cleanActiveTitle.toLowerCase().trim() !== cleanReqTitle.toLowerCase().trim()) {
-        setNoLyricsState(activeSong, '此歌曲暂无同步歌词');
+        // 歌名对不上说明请求晚归且当前已切歌：直接丢弃本次结果，绝不覆盖当前歌词
         return;
       }
       if (activeSong && activeSong.lrc && activeSong.lrc.includes('<') && activeSong.lrc.includes('[krc-anchor:')) {
@@ -18824,11 +18919,15 @@ async function fetchLyricForSong(songId, songTitle, source = 'netease', songArti
       }
     }
 
-    // 确定性无歌词安全状态：立即呈现“此歌曲暂无同步歌词”
-    setNoLyricsState(targetSong, '此歌曲暂无同步歌词');
+    // 确定性无歌词安全状态：立即呈现“此歌曲暂无同步歌词”（仅当当前仍是发起请求的那首歌）
+    if (isRequestSongStillCurrent()) {
+      setNoLyricsState(targetSong, '此歌曲暂无同步歌词');
+    }
   } catch(err) {
     console.warn("fetchLyricForSong error:", err);
-    setNoLyricsState(targetSong, '此歌曲暂无同步歌词');
+    if (isRequestSongStillCurrent()) {
+      setNoLyricsState(targetSong, '此歌曲暂无同步歌词');
+    }
   } finally {
     isLyricLoadingTransition = false;
   }
@@ -20084,7 +20183,7 @@ function appendTracksToTopAndQueue(batch) {
   // 如果抽屉已展开，局部更新抽屉计数和列表
   const drawerEl = document.getElementById('playlistDrawer');
   if (drawerEl && drawerEl.classList.contains('active')) {
-    renderDrawerPlaylist();
+    if (typeof renderDrawerList === 'function') renderDrawerList();
   }
 
   // 异步补齐封面
@@ -24425,6 +24524,8 @@ function updateUI() {
   }
   const heartBtn = document.getElementById('topHeartBtn') || document.getElementById('bottomHeartBtn');
   if (heartBtn) heartBtn.classList.toggle('unfav', !song.isFav);
+  /* 切歌同一帧立即刷新播放页爱心与评论徽标（内部有同曲守卫）：缓存命中当帧直出，杜绝旧数字残留与分两跳 */
+  if (song && typeof refreshPlayerRealStats === 'function') refreshPlayerRealStats(song);
   const bHeart = document.getElementById('bottomHeartBtn');
   if (bHeart) {
     if (bHeart.dataset.animSongId && bHeart.dataset.animSongId !== String(song.id)) {
@@ -26774,26 +26875,31 @@ function closeLibraryBackupModal(e) {
   }
 }
 
+function buildLibraryBackupJson() {
+  const albumsToSave = (VINYL_ALBUMS || []).filter(alb => alb && (!alb.isOnlineNetease || alb.isCollected === true));
+  const payload = {
+    app: 'lingxi-music',
+    backupVersion: 2,
+    exportedAt: new Date().toISOString(),
+    songs: Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS : [],
+    albums: albumsToSave,
+    playHistory: (typeof getMinePlayHistoryList === 'function') ? getMinePlayHistoryList() : [],
+    downloadHistory: (typeof getMineDownloadHistoryList === 'function') ? getMineDownloadHistoryList() : [],
+    searchHistory: Array.isArray(searchHistory) ? searchHistory : [],
+    listenSeconds: (typeof getMineListenSeconds === 'function') ? getMineListenSeconds() : 0
+  };
+  return JSON.stringify(payload, null, 2);
+}
+
 function exportFullLibraryBackup() {
   closeLibraryBackupModal();
   try {
-    const albumsToSave = (VINYL_ALBUMS || []).filter(alb => alb && (!alb.isOnlineNetease || alb.isCollected === true));
-    const payload = {
-      app: 'lingxi-music',
-      backupVersion: 2,
-      exportedAt: new Date().toISOString(),
-      songs: Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS : [],
-      albums: albumsToSave,
-      playHistory: (typeof getMinePlayHistoryList === 'function') ? getMinePlayHistoryList() : [],
-      downloadHistory: (typeof getMineDownloadHistoryList === 'function') ? getMineDownloadHistoryList() : [],
-      searchHistory: Array.isArray(searchHistory) ? searchHistory : [],
-      listenSeconds: (typeof getMineListenSeconds === 'function') ? getMineListenSeconds() : 0
-    };
-    const jsonStr = JSON.stringify(payload, null, 2);
+    const jsonStr = buildLibraryBackupJson();
+    const songCount = Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS.length : 0;
 
     if (window.AndroidBridge && typeof window.AndroidBridge.backupLibraryToFile === 'function') {
       window.AndroidBridge.backupLibraryToFile(jsonStr);
-      toast(`已导出完整备份至 Music 目录 (${payload.songs.length} 首歌曲)`);
+      toast(`已导出完整备份至下载目录 (${songCount} 首歌曲)`);
       return;
     }
 
@@ -26810,7 +26916,7 @@ function exportFullLibraryBackup() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }, 300);
-    toast(`已导出曲库完整备份 (${payload.songs.length} 首歌曲)`);
+    toast(`已导出曲库完整备份 (${songCount} 首歌曲)`);
   } catch (e) {
     console.warn('Export full backup failed:', e);
     toast('导出备份失败，请稍后重试');
@@ -27334,7 +27440,7 @@ function clearLocalSongs() {
       persistData();
       renderSongList();
       renderDrawerList();
-      renderPlaylistDetail(activeRadioIndex);
+      if (typeof openPlaylistDetail === 'function') openPlaylistDetail(activeRadioIndex);
       toast('已清空本地歌曲列表');
     }
   });
@@ -29055,7 +29161,13 @@ function getMineVinylShelfTracks() {
       raw: rawObj
     });
   };
-  const hist = getMinePlayHistoryList();
+  /* 常听旋律按真实播放次数排序（次数相同再按最近时间），绝不是最近播放列表 */
+  const hist = getMinePlayHistoryList().slice().sort(function (a, b) {
+    const ca = Math.max(1, Number(a && a.playCount) || 1);
+    const cb = Math.max(1, Number(b && b.playCount) || 1);
+    if (cb !== ca) return cb - ca;
+    return (Number(b && b.playedAt) || 0) - (Number(a && a.playedAt) || 0);
+  });
   hist.forEach(s => pushTrack(s, '常听'));
   const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
   const favAlb = albums.find(a => a && a.id === 'alb_fav');
@@ -32727,7 +32839,7 @@ window.onLocalMusicScanned = function(scannedSongs) {
 
   persistData();
   renderPlaylistDetailSongsOnly();
-  renderVinylHomeList();
+  if (typeof renderVinylDiscs === 'function') renderVinylDiscs();
   const countEl = document.getElementById('heroTrackCount');
   if (countEl && alb) countEl.textContent = '(' + (alb.songs ? alb.songs.length : 0) + '首)';
   toast(`扫描完成，新增 ${addedCount} 首本地歌曲（共 ${alb.songs.length} 首）`);
@@ -33485,6 +33597,8 @@ async function ensureSongCover(song) {
 /* ================= 应用内版本检测与自动更新管理 ================= */
 let currentPendingUpdate = null;
 let lastUpdateCheckTime = 0;
+/* 换签名迁移标记：为 true 时升级按钮执行 备份加转存加卸载重装 流程而不是直接覆盖安装 */
+let isCleanInstallMigration = false;
 
 function checkAppUpdateOnResume() {
   const now = Date.now();
@@ -33558,6 +33672,7 @@ async function checkAppUpdate(isManual = false) {
 }
 
 function openAppUpdateModal(data) {
+  isCleanInstallMigration = false;
   const modal = document.getElementById('appUpdateModal');
   const titleEl = document.getElementById('updateVersionTitle');
   const badgeEl = document.getElementById('updateVersionBadge');
@@ -33579,6 +33694,32 @@ function openAppUpdateModal(data) {
 
   if (modal) modal.classList.add('active');
 }
+
+/* 换签名更新：原生端下载完 APK 后比对签名发现与当前安装不一致时回调，弹出卸载重装迁移弹窗 */
+window.onAppUpdateSignatureChanged = function() {
+  isCleanInstallMigration = true;
+  const modal = document.getElementById('appUpdateModal');
+  const titleEl = document.getElementById('updateVersionTitle');
+  const logEl = document.getElementById('updateChangelogBox');
+  const btn = document.getElementById('btnStartAppUpdate');
+  const cancelBtn = document.getElementById('btnCancelAppUpdate');
+  const progressWrap = document.getElementById('updateProgressWrap');
+  const vName = (currentPendingUpdate && currentPendingUpdate.versionName)
+    ? (currentPendingUpdate.versionName.startsWith('v') ? currentPendingUpdate.versionName : 'v' + currentPendingUpdate.versionName)
+    : '';
+  if (titleEl) titleEl.textContent = vName ? `安全证书升级 (${vName})` : '安全证书升级';
+  if (logEl) {
+    logEl.textContent = '为封堵旧签名密钥的泄露风险，本次更新更换了应用签名，Android 要求这类更新必须先卸载再安装。点击下方按钮后会自动备份曲库并把新安装包存入手机下载目录，然后弹出系统卸载确认；卸载完成后请打开文件管理中的下载目录，点击 LingXiMusic_new.apk 完成安装，新版本首次启动会自动恢复歌单。网易云账号登录需要重新登录一次。';
+  }
+  if (btn) {
+    btn.style.display = 'flex';
+    btn.textContent = '备份曲库并开始迁移';
+    btn.disabled = false;
+  }
+  if (cancelBtn) cancelBtn.style.display = 'none';
+  if (progressWrap) progressWrap.style.display = 'none';
+  if (modal) modal.classList.add('active');
+};
 
 function closeAppUpdateModalDirect() {
   const modal = document.getElementById('appUpdateModal');
@@ -33602,6 +33743,26 @@ function executeAppUpdate() {
   const percentEl = document.getElementById('updateProgressPercent');
   const bytesEl = document.getElementById('updateProgressBytes');
   const bar = document.getElementById('updateProgressBar');
+
+  if (isCleanInstallMigration) {
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '正在备份曲库并转存安装包...';
+    }
+    let backupJson = '';
+    try {
+      if (typeof buildLibraryBackupJson === 'function') backupJson = buildLibraryBackupJson();
+    } catch(e) {
+      console.warn('Build migration backup json failed:', e);
+    }
+    if (window.AndroidBridge && window.AndroidBridge.performCleanInstallMigration) {
+      window.AndroidBridge.performCleanInstallMigration(backupJson);
+    } else {
+      if (btn) { btn.disabled = false; btn.textContent = '备份曲库并开始迁移'; }
+      toast('当前环境不支持自动迁移');
+    }
+    return;
+  }
 
   if (btn) btn.style.display = 'none';
   if (cancelBtn) cancelBtn.style.display = 'none';
@@ -34346,8 +34507,8 @@ function handleSystemBack() {
   else if (guideM && guideM.classList.contains('active')) closeBeginnerGuideModal();
   else if (qualityM && qualityM.classList.contains('active')) closeQualityModal();
   else if (sourceM && sourceM.classList.contains('active')) closeSourceSwitchModal();
-  else if (coverM && coverM.classList.contains('active')) closeCoverPreview();
-  else if (uniConfirm && uniConfirm.classList.contains('active')) closeUniversalConfirm();
+  else if (coverM && coverM.classList.contains('active')) closeCoverPreviewModal();
+  else if (uniConfirm && uniConfirm.classList.contains('active')) closeUniversalConfirmModal();
   else if (apiSourceFormM && apiSourceFormM.classList.contains('active')) closeApiSourceFormModal();
   else if (customApiM && customApiM.classList.contains('active')) closeCustomApiModal();
   else if (configM && configM.classList.contains('active')) closeApiConfigModal();
@@ -35396,13 +35557,24 @@ async function handleAudioImport(e) {
     let artist = '本地乐曲';
     let coverUrl = '';
 
+    // meta 必须声明在 try 块之外：块内 const 会让下方 lrc 取值直接抛 ReferenceError，导致本地导入静默失败
+    let meta = null;
     try {
-      const meta = await extractID3CoverAndMetadata(file);
+      meta = await extractID3CoverAndMetadata(file);
       if (meta.title) title = meta.title;
       if (meta.artist) artist = meta.artist;
       if (meta.coverUrl) coverUrl = meta.coverUrl;
     } catch(err) {
       console.warn('Extract ID3 failed for ' + file.name, err);
+    }
+
+    /* 文件名是「歌手 - 歌名」格式且没读到真实歌手时，自动拆出歌手与歌名（兰音Reine - 囍 这种） */
+    if (artist === '本地乐曲' && title === defaultTitle && (!meta || !meta.title)) {
+      const dashIdx = defaultTitle.indexOf(' - ');
+      if (dashIdx > 0 && dashIdx < defaultTitle.length - 3) {
+        artist = defaultTitle.slice(0, dashIdx).trim() || artist;
+        title = defaultTitle.slice(dashIdx + 3).trim() || title;
+      }
     }
 
     const newTrack = {
@@ -35415,6 +35587,7 @@ async function handleAudioImport(e) {
       fileUrl: (pickedUris && pickedUris[i]) ? pickedUris[i] : URL.createObjectURL(file),
       cover: coverUrl,
       lrc: (meta && meta.lrc) ? meta.lrc : '',
+      lrcSource: (meta && meta.lrc) ? 'id3' : '',
       isLocal: true,
       isFav: false
     };
@@ -37310,7 +37483,6 @@ function renderPlayerFavCount(info) {
       el.textContent = '';
       el.style.display = 'none';
       el.title = '';
-      if (btn) btn.classList.add('stat-empty');
       return;
     }
   }
@@ -37323,13 +37495,12 @@ function renderPlayerFavCount(info) {
     el.textContent = '';
     el.style.display = 'none';
     el.title = '';
-    if (btn) btn.classList.add('stat-empty');
     return;
   }
   if (btn) btn.classList.remove('stat-empty');
   el.textContent = desc;
   el.style.display = 'inline';
-  el.title = count > 0 ? '喜欢这首歌的人 · ' + count : '喜欢这首歌的人';
+  el.title = count > 0 ? '喜欢这首歌的人: ' + count : '喜欢这首歌的人';
 }
 
 async function fetchPlayerRedCount(nid) {
@@ -37414,17 +37585,28 @@ async function refreshPlayerRealStats(song) {
   playerStatSongKey = key;
   const token = ++playerStatToken;
 
-  /* 先清掉上一首的收藏数，等这首的真实值回来再填，避免串号。
-     本地歌曲 / 非网易云源拿不到 nid，会在下面直接 return，
-     所以这里先把爱心标成「无数据」（隐藏数字、用补全心形），只有拿到真实红心数才会在 renderPlayerFavCount 里移除 */
   const favEl = document.getElementById('playerFavCount');
   const favBtn = document.getElementById('bottomHeartBtn');
-  if (favEl) {
-    favEl.textContent = '';
-    favEl.style.display = 'none';
-    favEl.title = '';
+
+  /* 本地歌曲原设定原样保留：补全形态爱心（stat-empty）、无数字、评论按钮隐藏，其余状态一律不动 */
+  if (song.isLocal) {
+    if (favEl) {
+      favEl.textContent = '';
+      favEl.style.display = 'none';
+      favEl.title = '';
+    }
+    if (favBtn) favBtn.classList.add('stat-empty');
+    if (cmtEl) {
+      cmtEl.textContent = '';
+      cmtEl.style.display = 'none';
+    }
+    if (cmtBtn) cmtBtn.classList.add('stat-empty');
+    return;
   }
-  if (favBtn) favBtn.classList.add('stat-empty');
+
+  /* 在线歌：爱心与评论按钮固定在原位永不隐藏（本地音乐除外），加载期间保留上一首的数字，数据到齐后一次性直接替换 */
+  if (favBtn) favBtn.classList.remove('stat-empty');
+  if (cmtBtn) cmtBtn.classList.remove('stat-empty');
 
   const applyTotal = function (total) {
     if (token !== playerStatToken) return;
@@ -37433,24 +37615,13 @@ async function refreshPlayerRealStats(song) {
     if (num > 0) {
       cmtEl.textContent = formatPlayerStatCount(num);
       cmtEl.style.display = 'inline';
-      if (cmtBtn) cmtBtn.classList.remove('stat-empty');
     } else {
       cmtEl.textContent = '';
       cmtEl.style.display = 'none';
-      if (cmtBtn) cmtBtn.classList.add('stat-empty');
     }
   };
 
   const cachedTotal = playerStatCache.has(key) ? playerStatCache.get(key) : null;
-  if (cachedTotal !== null) {
-    applyTotal(cachedTotal);
-  } else {
-    if (cmtEl) {
-      cmtEl.textContent = '';
-      cmtEl.style.display = 'none';
-    }
-    if (cmtBtn) cmtBtn.classList.add('stat-empty');
-  }
 
   let nid = '';
   const rawId = String(song.onlineId || song.id || '').replace(/^online_/, '');
@@ -37464,16 +37635,11 @@ async function refreshPlayerRealStats(song) {
   }
   if (!nid || !/^\d+$/.test(nid)) return;
 
-  /* 收藏数是这首歌被多少人喜欢，跟着当前歌曲走，不能复用上一首 */
-  (async function () {
-    const info = await fetchPlayerRedCount(nid);
-    if (token !== playerStatToken) return;
-    renderPlayerFavCount(info);
-  })();
+  /* 收藏数是这首歌被多少人喜欢，跟着当前歌曲走，不能复用上一首；三路并行拉取，到齐后一次性上屏 */
+  const favInfoTask = fetchPlayerRedCount(nid);
 
-  /* 红心状态与评论数并行拉，谁先回来先更新 */
   const likedTask = (async function () {
-    if (!(typeof isNeteaseAccountLoggedIn === 'function' && isNeteaseAccountLoggedIn())) return;
+    if (!(typeof isNeteaseAccountLoggedIn === 'function' && isNeteaseAccountLoggedIn())) return undefined;
     try {
       let liked;
       if (playerLikedCache.has(nid)) {
@@ -37486,25 +37652,39 @@ async function refreshPlayerRealStats(song) {
           playerLikedCache.delete(playerLikedCache.keys().next().value);
         }
       }
-      if (token !== playerStatToken) return;
-      applyNeteaseLikedState(song, liked);
-    } catch (e) {}
+      return liked;
+    } catch (e) {
+      return undefined;
+    }
   })();
 
-  /* 评论数命中缓存就不用再打接口，收藏数和红心状态已经在上面异步跑了 */
-  if (cachedTotal !== null) return;
+  const totalTask = (cachedTotal !== null)
+    ? Promise.resolve(cachedTotal)
+    : (async function () {
+        try {
+          const data = await neteaseAuthedGet('/api/v1/resource/comments/R_SO_4_' + nid + '?limit=1&offset=0', 9000);
+          const total = Number(data && data.total) || 0;
+          playerStatCache.set(key, total);
+          if (playerStatCache.size > 120) {
+            const firstKey = playerStatCache.keys().next().value;
+            playerStatCache.delete(firstKey);
+          }
+          return total;
+        } catch (e) {
+          return null;
+        }
+      })();
 
+  /* 三路结果全部到齐后同一帧一次性直接替换上一首的爱心与评论，加载期间绝不出现中间形态 */
   try {
-    const data = await neteaseAuthedGet('/api/v1/resource/comments/R_SO_4_' + nid + '?limit=1&offset=0', 9000);
-    const total = Number(data && data.total) || 0;
-    playerStatCache.set(key, total);
-    if (playerStatCache.size > 120) {
-      const firstKey = playerStatCache.keys().next().value;
-      playerStatCache.delete(firstKey);
-    }
-    applyTotal(total);
+    const favInfo = await favInfoTask;
+    const liked = await likedTask;
+    const total = await totalTask;
+    if (token !== playerStatToken) return;
+    renderPlayerFavCount(favInfo);
+    if (liked !== undefined) applyNeteaseLikedState(song, liked);
+    if (total !== null && total !== undefined) applyTotal(total);
   } catch (e) {}
-  try { await likedTask; } catch (e) {}
 }
 
 /* -------------------- 登录与退出 -------------------- */

@@ -69,6 +69,17 @@ function saveLyricToCache(title, artist, lrcText) {
   } catch(e) {}
 }
 
+/* 清除某首歌在词库缓存里的全部键（含仅按歌名的键），用于本地歌脏词治理 */
+function removeLyricCacheEntry(title, artist) {
+  if (!title) return;
+  try {
+    const cache = JSON.parse(localStorage.getItem('yyrc_lyrics_cache') || '{}');
+    delete cache[(title + '_' + (artist || '')).toLowerCase().trim()];
+    delete cache[title.toLowerCase().trim()];
+    localStorage.setItem('yyrc_lyrics_cache', JSON.stringify(cache));
+  } catch(e) {}
+}
+
 function extractSingerPrefix(text) {
   if (!text || typeof text !== 'string') return { singerTag: '', cleanText: '' };
   const regex = /^((?:(?:\[|\(|（|【)\s*(?:男|女|合|童|伴|独|合唱|伴唱|主唱|男声|女声|和声|旁白|对白|[A-Za-z\u4e00-\u9fa5\s/&、+]{1,10})\s*(?:\]|\)|）|】)\s*[:：]?|(?:男|女|合|童|伴|独|合唱|伴唱|主唱|男声|女声|和声|旁白|对白|[A-Za-z\u4e00-\u9fa5]{1,8}(?:\s*[\/&、+]\s*[A-Za-z\u4e00-\u9fa5]{1,8})?)\s*[:：]\s*))(.*)$/;

@@ -56,6 +56,8 @@ async function ensureSongCover(song) {
 /* ================= 应用内版本检测与自动更新管理 ================= */
 let currentPendingUpdate = null;
 let lastUpdateCheckTime = 0;
+/* 换签名迁移标记：为 true 时升级按钮执行 备份加转存加卸载重装 流程而不是直接覆盖安装 */
+let isCleanInstallMigration = false;
 
 function checkAppUpdateOnResume() {
   const now = Date.now();
@@ -129,6 +131,7 @@ async function checkAppUpdate(isManual = false) {
 }
 
 function openAppUpdateModal(data) {
+  isCleanInstallMigration = false;
   const modal = document.getElementById('appUpdateModal');
   const titleEl = document.getElementById('updateVersionTitle');
   const badgeEl = document.getElementById('updateVersionBadge');
@@ -150,6 +153,32 @@ function openAppUpdateModal(data) {
 
   if (modal) modal.classList.add('active');
 }
+
+/* 换签名更新：原生端下载完 APK 后比对签名发现与当前安装不一致时回调，弹出卸载重装迁移弹窗 */
+window.onAppUpdateSignatureChanged = function() {
+  isCleanInstallMigration = true;
+  const modal = document.getElementById('appUpdateModal');
+  const titleEl = document.getElementById('updateVersionTitle');
+  const logEl = document.getElementById('updateChangelogBox');
+  const btn = document.getElementById('btnStartAppUpdate');
+  const cancelBtn = document.getElementById('btnCancelAppUpdate');
+  const progressWrap = document.getElementById('updateProgressWrap');
+  const vName = (currentPendingUpdate && currentPendingUpdate.versionName)
+    ? (currentPendingUpdate.versionName.startsWith('v') ? currentPendingUpdate.versionName : 'v' + currentPendingUpdate.versionName)
+    : '';
+  if (titleEl) titleEl.textContent = vName ? `安全证书升级 (${vName})` : '安全证书升级';
+  if (logEl) {
+    logEl.textContent = '为封堵旧签名密钥的泄露风险，本次更新更换了应用签名，Android 要求这类更新必须先卸载再安装。点击下方按钮后会自动备份曲库并把新安装包存入手机下载目录，然后弹出系统卸载确认；卸载完成后请打开文件管理中的下载目录，点击 LingXiMusic_new.apk 完成安装，新版本首次启动会自动恢复歌单。网易云账号登录需要重新登录一次。';
+  }
+  if (btn) {
+    btn.style.display = 'flex';
+    btn.textContent = '备份曲库并开始迁移';
+    btn.disabled = false;
+  }
+  if (cancelBtn) cancelBtn.style.display = 'none';
+  if (progressWrap) progressWrap.style.display = 'none';
+  if (modal) modal.classList.add('active');
+};
 
 function closeAppUpdateModalDirect() {
   const modal = document.getElementById('appUpdateModal');
@@ -173,6 +202,26 @@ function executeAppUpdate() {
   const percentEl = document.getElementById('updateProgressPercent');
   const bytesEl = document.getElementById('updateProgressBytes');
   const bar = document.getElementById('updateProgressBar');
+
+  if (isCleanInstallMigration) {
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '正在备份曲库并转存安装包...';
+    }
+    let backupJson = '';
+    try {
+      if (typeof buildLibraryBackupJson === 'function') backupJson = buildLibraryBackupJson();
+    } catch(e) {
+      console.warn('Build migration backup json failed:', e);
+    }
+    if (window.AndroidBridge && window.AndroidBridge.performCleanInstallMigration) {
+      window.AndroidBridge.performCleanInstallMigration(backupJson);
+    } else {
+      if (btn) { btn.disabled = false; btn.textContent = '备份曲库并开始迁移'; }
+      toast('当前环境不支持自动迁移');
+    }
+    return;
+  }
 
   if (btn) btn.style.display = 'none';
   if (cancelBtn) cancelBtn.style.display = 'none';
