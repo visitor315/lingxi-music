@@ -660,12 +660,15 @@ function updateClock() {
 }
 
 let toastTimer = null;
-function toast(msg) {
+function toast(msg, duration) {
   const el = document.getElementById('toastMsg');
+  if (!el) return;
   el.textContent = msg;
   el.classList.add('show');
   if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
+  /* 报错类文案通常更长，给足阅读时间；普通提示维持原来的轻快节奏 */
+  const hold = Number(duration) > 0 ? Number(duration) : 1400;
+  toastTimer = setTimeout(() => el.classList.remove('show'), hold);
 }
 
 let currentThemeMode = localStorage.getItem('yyrc_theme_mode') || 'auto'; // 'auto' | 'dark' | 'light'

@@ -4221,8 +4221,14 @@ function hydrateMineProfileSubpage() {
   }
   if (nameInput) nameInput.value = profile.nickname || DEFAULT_LINGXI_PROFILE.nickname;
   if (bioInput) bioInput.value = profile.bio || '';
+  const nameHelperEl = document.getElementById('profileNicknameHelper');
+  if (nameHelperEl) {
+    nameHelperEl.textContent = profile.linked
+      ? '将写入你的网易云账号。网易云对昵称修改有频率限制，改不动时会提示具体原因。'
+      : '展示在「我的」主页头像下方。';
+  }
   if (editAvatarBtn) {
-    editAvatarBtn.textContent = profile.linked ? '头像来自网易云' : '修改头像';
+    editAvatarBtn.textContent = profile.linked ? '修改网易云头像' : '修改头像';
     editAvatarBtn.classList.toggle('is-linked', profile.linked);
   }
   if (helperEl) {
@@ -4273,43 +4279,92 @@ function toggleMineProfileGender() {
   toast(nextGender === 'male' ? '性别已切换为男' : '性别已切换为女');
 }
 
-function saveMineProfileName() {
+/* 同步按钮的忙碌态：改网易云昵称要等云端回话，期间不能让用户重复点 */
+function setProfileSaveBusy(btn, busy, idleText, busyText) {
+  if (!btn) return;
+  if (busy) {
+    if (!btn.dataset.idleText) btn.dataset.idleText = idleText || btn.textContent || '';
+    btn.dataset.busy = '1';
+    btn.textContent = busyText || '正在同步...';
+    btn.disabled = true;
+    btn.style.opacity = '0.55';
+  } else {
+    btn.dataset.busy = '';
+    btn.textContent = btn.dataset.idleText || idleText || '';
+    btn.disabled = false;
+    btn.style.opacity = '';
+  }
+}
+
+async function saveMineProfileName() {
   const nameInput = document.getElementById('profileFieldNickname');
   const nickname = nameInput ? nameInput.value.trim() : '';
   if (!nickname) {
     toast('昵称不能为空');
     return;
   }
+  const nameBtn = document.getElementById('btnSaveProfileName');
+  if (nameBtn && nameBtn.dataset.busy === '1') return;
   const displayed = getMineDisplayProfile();
   if (nickname === displayed.nickname) return;
   const profile = getLocalUserProfile();
-  saveLocalUserProfile(Object.assign({}, profile, { nickname }));
-  const bioInput = document.getElementById('profileFieldBio');
+
+  /* 已连接网易云：先让云端点头，再落本地，避免出现「本地显示改了、网易云里没变」 */
   if (displayed.linked && typeof syncProfileToNetease === 'function') {
-    syncProfileToNetease({
-      nickname: nickname,
-      signature: bioInput ? bioInput.value.trim() : displayed.bio
-    });
+    const bioInput = document.getElementById('profileFieldBio');
+    const signature = bioInput ? bioInput.value.trim() : (displayed.bio || '');
+    setProfileSaveBusy(nameBtn, true, '更新昵称', '正在同步...');
+    const res = await syncProfileToNetease({ nickname: nickname, signature: signature }, { quiet: true });
+    setProfileSaveBusy(nameBtn, false, '更新昵称');
+    if (!res || !res.ok) {
+      toast((res && res.message) || '昵称修改失败，请稍后再试', 2800);
+      /* 云端没改成，就把输入框还原成当前真实的网易云昵称 */
+      if (nameInput) nameInput.value = displayed.nickname || '';
+      updateMineProfileBtnStates();
+      return;
+    }
+    saveLocalUserProfile(Object.assign({}, profile, { nickname: nickname, bio: signature }));
+    renderMinePage();
+    hydrateMineProfileSubpage();
+    toast('昵称已更新');
+    return;
   }
+
+  saveLocalUserProfile(Object.assign({}, profile, { nickname }));
   renderMinePage();
   hydrateMineProfileSubpage();
   toast('昵称已更新');
 }
 
-function saveMineProfileBio() {
+async function saveMineProfileBio() {
   const bioInput = document.getElementById('profileFieldBio');
   const bio = (bioInput && bioInput.value.trim()) || '';
+  const bioBtn = document.getElementById('btnSaveProfileBio');
+  if (bioBtn && bioBtn.dataset.busy === '1') return;
   const displayed = getMineDisplayProfile();
   if (bio === displayed.bio) return;
   const profile = getLocalUserProfile();
-  saveLocalUserProfile(Object.assign({}, profile, { bio }));
   const nameInput = document.getElementById('profileFieldNickname');
+  const nickname = (nameInput && nameInput.value.trim()) || displayed.nickname;
+
   if (displayed.linked && typeof syncProfileToNetease === 'function') {
-    syncProfileToNetease({
-      nickname: (nameInput && nameInput.value.trim()) || displayed.nickname,
-      signature: bio
-    });
+    setProfileSaveBusy(bioBtn, true, '保存个性签名', '正在同步...');
+    const res = await syncProfileToNetease({ nickname: nickname, signature: bio }, { quiet: true });
+    setProfileSaveBusy(bioBtn, false, '保存个性签名');
+    if (!res || !res.ok) {
+      toast((res && res.message) || '个性签名保存失败，请稍后再试', 2800);
+      if (bioInput) bioInput.value = displayed.bio || '';
+      updateMineProfileBtnStates();
+      return;
+    }
+    saveLocalUserProfile(Object.assign({}, profile, { bio }));
+    renderMinePage();
+    hydrateMineProfileSubpage();
+    toast('个性签名已保存');
+    return;
   }
+
+  saveLocalUserProfile(Object.assign({}, profile, { bio }));
   renderMinePage();
   hydrateMineProfileSubpage();
   toast('个性签名已保存');
@@ -4370,17 +4425,21 @@ function closeMineAvatarPreviewModal(e) {
 }
 
 function openMineAvatarActionSheet() {
-  const displayed = getMineDisplayProfile();
-  if (displayed.linked) {
-    toast('头像来自网易云，暂不支持在灵犀内修改');
-    return;
-  }
   const overlay = document.getElementById('mineAvatarActionSheet');
   if (!overlay) return;
+  const displayed = getMineDisplayProfile();
   const profile = getLocalUserProfile();
   const resetItem = document.getElementById('mineAvatarResetItem');
   if (resetItem) {
-    resetItem.style.display = profile.avatarUrl ? 'flex' : 'none';
+    /* 头像在网易云上时没有「恢复默认」这一说，避免误以为能一键还原。
+       行本身带 display:flex !important，必须用 important 才能真的藏起来 */
+    const showReset = !displayed.linked && !!profile.avatarUrl;
+    resetItem.style.setProperty('display', showReset ? 'flex' : 'none', 'important');
+  }
+  const hintEl = document.getElementById('mineAvatarSheetHint');
+  if (hintEl) {
+    hintEl.textContent = displayed.linked ? '修改后会同步到你的网易云账号' : '';
+    hintEl.style.display = displayed.linked ? 'block' : 'none';
   }
   overlay.classList.add('active');
 }
@@ -4410,9 +4469,44 @@ function triggerMineAvatarFileUpload() {
   }
 }
 
+let mineAvatarUploading = false;
+
 async function handleMineAvatarFileChange(event) {
   const file = event && event.target && event.target.files && event.target.files[0];
   if (!file) return;
+  if (mineAvatarUploading) return;
+  const displayed = getMineDisplayProfile();
+
+  /* 已连接网易云：图片直接换成云端头像，成功才更新本地展示 */
+  if (displayed.linked && typeof uploadAvatarToNetease === 'function') {
+    mineAvatarUploading = true;
+    try {
+      const compressed = typeof compressImageFile === 'function'
+        ? await compressImageFile(file, 480, 480, 0.9)
+        : null;
+      if (!compressed) {
+        toast('图片读取失败，请换一张图片');
+        return;
+      }
+      toast('正在上传头像到网易云');
+      const res = await uploadAvatarToNetease(compressed, { quiet: true });
+      if (!res || !res.ok) {
+        toast((res && res.message) || '头像修改失败，请稍后再试', 2800);
+        return;
+      }
+      const profile = getLocalUserProfile();
+      saveLocalUserProfile(Object.assign({}, profile, { avatarUrl: res.avatarUrl }));
+      renderMinePage();
+      hydrateMineProfileSubpage();
+      toast('头像已更新到网易云');
+    } catch (e) {
+      toast('头像上传失败，请稍后再试', 2800);
+    } finally {
+      mineAvatarUploading = false;
+    }
+    return;
+  }
+
   try {
     const compressed = typeof compressImageFile === 'function'
       ? await compressImageFile(file, 400, 400, 0.86)

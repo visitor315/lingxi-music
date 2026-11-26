@@ -73,24 +73,43 @@ function neteaseWriteGuard() {
   return true;
 }
 
+/* 网易云错误码里能直接当作人话给用户看的，优先用服务端原文（例如「昵称不符合规范」） */
+function pickServerMessage(source) {
+  const raw = source && (source.message || source.msg || source.error || source.tip);
+  const text = String(raw || '').trim();
+  if (!text) return '';
+  if (text.length > 60) return '';
+  if (!/[\u4e00-\u9fa5]/.test(text)) return '';
+  return text;
+}
+
 function neteaseErrorText(err) {
   const msg = String((err && err.message) || '');
+  const server = pickServerMessage(err) || String((err && err.serverMessage) || '').trim();
   if (msg === 'unsupported') return '当前环境不支持网易云写操作';
   if (msg === 'not_logged_in' || msg === 'http_401' || msg === 'code_301' || msg === 'code_401') {
     return '网易云登录状态已失效，请重新登录';
   }
-  if (msg === 'code_502') return '操作过于频繁，请稍后再试';
   if (msg === 'code_250') return '登录凭证过期，请重新登录';
   if (msg === 'reply_unsupported') return '这条评论暂时无法回复，已撤回避免留下无关评论';
   if (msg === 'comment_not_created') return '评论未成功提交，请稍后再试';
   if (msg === 'timeout') return '网络超时，请稍后再试';
+  /* 服务端给了中文原因就原样转达，这是「七天内只能改一次」「昵称不符合规范」这类提示的唯一可靠来源 */
+  if (server && /[\u4e00-\u9fa5]/.test(server) && server.length <= 60) return server;
+  if (msg === 'code_502') return '操作过于频繁，请稍后再试';
+  if (msg === 'bad_response') return '网易云返回内容异常，请稍后再试';
   return '网易云未确认本次操作，请稍后再试';
 }
 
 async function neteaseWeapiExpectOk(path, data, timeoutMs) {
   const res = await neteaseWeapi(path, data, timeoutMs);
   if (!res || typeof res.code === 'undefined') throw new Error('bad_response');
-  if (res.code !== 200) throw new Error('code_' + res.code);
+  if (res.code !== 200) {
+    const err = new Error('code_' + res.code);
+    err.code = res.code;
+    err.serverMessage = pickServerMessage(res);
+    throw err;
+  }
   return res;
 }
 
@@ -818,13 +837,31 @@ async function syncNeteaseCommentLike(commentId, liked) {
 
 /* -------------------- 个人资料同步 -------------------- */
 
-async function syncProfileToNetease(fields) {
-  if (!isNeteaseWriteSupported() || !isNeteaseAccountLoggedIn()) return false;
+/*
+ * 网易云对昵称有修改频率限制，且重名 / 违规 / 超长都会各自报错。
+ * 所以这里不再「先改本地再后台推」，而是等云端明确回 200 才算成功，
+ * 失败时把服务端原文（例如「昵称30天内只能修改一次」）交给调用方展示。
+ */
+async function syncProfileToNetease(fields, opts) {
+  const quiet = !!(opts && opts.quiet);
+  if (!isNeteaseWriteSupported()) {
+    const message = '当前环境不支持网易云写操作';
+    if (!quiet) toast(message);
+    return { ok: false, message: message, reason: 'unsupported' };
+  }
+  if (typeof isNeteaseAccountLoggedIn === 'function' && !isNeteaseAccountLoggedIn()) {
+    const message = '请先登录网易云账号';
+    if (!quiet) toast(message);
+    return { ok: false, message: message, reason: 'not_logged_in' };
+  }
+
   const payload = {};
   if (fields && fields.nickname) payload.nickname = String(fields.nickname);
   if (fields && fields.signature !== undefined) payload.signature = String(fields.signature || '');
   if (fields && fields.gender !== undefined) payload.gender = Number(fields.gender) || 0;
-  if (!payload.nickname && payload.signature === undefined) return false;
+  if (!payload.nickname && payload.signature === undefined) {
+    return { ok: false, message: '没有需要更新的内容', reason: 'empty' };
+  }
 
   /* 网易云资料接口是整包写：先把未修改的字段原样带上，避免把生日/地区等字段清空 */
   try {
@@ -842,22 +879,125 @@ async function syncProfileToNetease(fields) {
 
   try {
     await neteaseWeapiExpectOk('/user/profile/update', payload);
-    const state = getNeteaseAccountState();
-    saveNeteaseAccountState(Object.assign({}, state, {
-      nickname: payload.nickname || state.nickname,
-      signature: payload.signature !== undefined ? payload.signature : state.signature
-    }));
-    if (typeof refreshNeteaseAccountSurfaces === 'function') {
-      refreshNeteaseAccountSurfaces();
-    } else if (typeof refreshNeteaseLoginModal === 'function') {
-      refreshNeteaseLoginModal();
-    }
-    toast('已同步到网易云个人资料');
-    return true;
   } catch (err) {
-    toast(neteaseErrorText(err));
-    return false;
+    const message = neteaseErrorText(err);
+    if (!quiet) toast(message, 2600);
+    return { ok: false, message: message, code: err && err.code, reason: 'server' };
   }
+
+  const state = getNeteaseAccountState();
+  saveNeteaseAccountState(Object.assign({}, state, {
+    nickname: payload.nickname || state.nickname,
+    signature: payload.signature !== undefined ? payload.signature : state.signature
+  }));
+  if (typeof refreshNeteaseAccountSurfaces === 'function') {
+    refreshNeteaseAccountSurfaces();
+  } else if (typeof refreshNeteaseLoginModal === 'function') {
+    refreshNeteaseLoginModal();
+  }
+  if (!quiet) toast('已同步到网易云个人资料');
+  return {
+    ok: true,
+    message: '',
+    nickname: payload.nickname || state.nickname,
+    signature: payload.signature !== undefined ? payload.signature : state.signature
+  };
+}
+
+/* -------------------- 网易云头像上传 -------------------- */
+
+function isNeteaseAvatarUploadSupported() {
+  return !!(window.AndroidBridge && typeof window.AndroidBridge.neteaseAvatarUploadAsync === 'function');
+}
+
+/* 图片上传走原生通道（申请 NOS 凭证 - 直传 - 绑定头像三步在原生里完成），回调信封与 weapi 一致 */
+function neteaseAvatarUploadRemoteBridge(dataUrl, timeoutMs) {
+  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([\s\S]+)$/.exec(String(dataUrl || ''));
+  if (!match) return Promise.reject(new Error('bad_image'));
+  const mime = match[1] === 'image/png' ? 'image/png' : 'image/jpeg';
+  const base64 = match[2].replace(/\s+/g, '');
+  const t = timeoutMs || 60000;
+  return new Promise(function (resolve, reject) {
+    const callbackId = 'na_' + (++neteaseWeapiSeq) + '_' + Date.now();
+    const timer = setTimeout(function () {
+      if (pendingNeteaseWeapiCallbacks.has(callbackId)) {
+        pendingNeteaseWeapiCallbacks.delete(callbackId);
+        reject(new Error('timeout'));
+      }
+    }, t + 5000);
+    pendingNeteaseWeapiCallbacks.set(callbackId, { resolve: resolve, reject: reject, timer: timer });
+    try {
+      window.AndroidBridge.neteaseAvatarUploadAsync('{}', base64, mime, t, callbackId);
+    } catch (e) {
+      clearTimeout(timer);
+      pendingNeteaseWeapiCallbacks.delete(callbackId);
+      reject(e);
+    }
+  });
+}
+
+/*
+ * 把本地选中的图片直接换成网易云头像。
+ * 服务端回的是 {code:200, data:{url, imgId}}，url 就是新的头像地址。
+ */
+async function uploadAvatarToNetease(dataUrl, opts) {
+  const quiet = !!(opts && opts.quiet);
+  if (!isNeteaseAvatarUploadSupported()) {
+    const message = '当前客户端版本不支持修改网易云头像，请更新应用后再试';
+    if (!quiet) toast(message, 2600);
+    return { ok: false, message: message, reason: 'unsupported' };
+  }
+  if (typeof isNeteaseAccountLoggedIn === 'function' && !isNeteaseAccountLoggedIn()) {
+    const message = '请先登录网易云账号';
+    if (!quiet) toast(message);
+    return { ok: false, message: message, reason: 'not_logged_in' };
+  }
+
+  let res = null;
+  try {
+    res = await neteaseAvatarUploadRemoteBridge(dataUrl);
+  } catch (err) {
+    const message = String((err && err.message) || '') === 'bad_image'
+      ? '图片解析失败，请换一张图片'
+      : neteaseErrorText(err);
+    if (!quiet) toast(message, 2600);
+    return { ok: false, message: message, reason: 'network' };
+  }
+
+  const code = Number(res && res.code);
+  if (code !== 200) {
+    const err = new Error('code_' + (code || 'fail'));
+    err.code = code;
+    err.serverMessage = pickServerMessage(res);
+    const message = neteaseErrorText(err);
+    if (!quiet) toast(message, 2600);
+    return { ok: false, message: message, code: code, reason: 'server' };
+  }
+
+  let avatarUrl = String((res && res.data && (res.data.url || res.data.avatarUrl)) || '');
+  if (avatarUrl.indexOf('http://') === 0) avatarUrl = avatarUrl.replace('http://', 'https://');
+
+  /* 绑定接口不一定回完整地址，直接拉一次账号资料取权威值 */
+  try {
+    const acc = await neteaseAuthedGet('/api/nuser/account/get', 9000);
+    const prof = acc && acc.profile;
+    if (prof && prof.avatarUrl) {
+      avatarUrl = String(prof.avatarUrl);
+      if (avatarUrl.indexOf('http://') === 0) avatarUrl = avatarUrl.replace('http://', 'https://');
+    }
+  } catch (e) {}
+
+  if (!avatarUrl) {
+    const message = '网易云没有返回新头像地址，请稍后再试';
+    if (!quiet) toast(message, 2600);
+    return { ok: false, message: message, reason: 'no_url' };
+  }
+
+  const state = getNeteaseAccountState();
+  saveNeteaseAccountState(Object.assign({}, state, { avatarUrl: avatarUrl }));
+  if (typeof refreshNeteaseAccountSurfaces === 'function') refreshNeteaseAccountSurfaces();
+  if (!quiet) toast('头像已同步到网易云');
+  return { ok: true, message: '', avatarUrl: avatarUrl };
 }
 
 /* -------------------- 登录后初始化喜欢状态 -------------------- */

@@ -2350,6 +2350,44 @@ public class MainActivity extends Activity {
             });
         }
 
+        /**
+         * 网易云头像上传：multipart/form-data 送 imgFile，前端把压缩后的图片转成 base64 传进来。
+         * 回调信封与 neteaseWeapiAsync 完全一致。
+         */
+        @JavascriptInterface
+        public void neteaseAvatarUploadAsync(final String dataJson, final String imageBase64,
+                                             final String mime, final int timeoutMs, final String callbackId) {
+            HTTP_EXECUTOR.execute(new Runnable() {
+                @Override
+                public void run() {
+                    String cookie = cachedNeteaseCookie != null ? cachedNeteaseCookie : "";
+                    if (cookie.indexOf("MUSIC_U=") < 0) {
+                        deliverNeteaseWeapi(callbackId, false, 401, "not_logged_in", "");
+                        return;
+                    }
+                    byte[] image;
+                    try {
+                        image = android.util.Base64.decode(
+                            imageBase64 != null ? imageBase64 : "", android.util.Base64.DEFAULT);
+                    } catch (Exception e) {
+                        deliverNeteaseWeapi(callbackId, false, -1, "bad_image", "");
+                        return;
+                    }
+                    if (image == null || image.length == 0) {
+                        deliverNeteaseWeapi(callbackId, false, -1, "empty_image", "");
+                        return;
+                    }
+                    try {
+                        String body = NeteaseWebApi.uploadAvatar(cookie, image, mime, timeoutMs);
+                        deliverNeteaseWeapi(callbackId, true, 200, "", body);
+                    } catch (Exception e) {
+                        deliverNeteaseWeapi(callbackId, false, -1,
+                            e.getMessage() != null ? e.getMessage() : "network_error", "");
+                    }
+                }
+            });
+        }
+
         private void deliverNeteaseWeapi(final String callbackId, final boolean ok,
                                          final int status, final String error, final String data) {
             runOnUiThread(new Runnable() {

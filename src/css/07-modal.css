@@ -551,6 +551,16 @@ body.night .choose-sheet-confirm-btn {
   padding: 12px 24px !important;
 }
 
+/* 修改头像抽屉：云端托管时的轻提示，一行小字，不抢选项的视觉重心 */
+.avatar-sheet-hint {
+  margin: 0;
+  padding: 0 24px 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-light, #8B8880);
+  letter-spacing: 0.2px;
+}
+
 /* 定时关闭中央弹窗：极简三层结构（标题读数 + 通栏原生分段滑块 + 原生双药丸） */
 .sleep-timer-modal-header {
   display: flex;

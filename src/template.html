@@ -795,6 +795,7 @@
       <div class="claude-field-group">
         <label class="claude-field-title" for="profileFieldNickname">你的昵称</label>
         <input type="text" class="claude-input-card" id="profileFieldNickname" placeholder="输入你的昵称" maxlength="24" autocomplete="off" oninput="updateMineProfileBtnStates()">
+        <p class="claude-field-helper" id="profileNicknameHelper">展示在「我的」主页头像下方。</p>
       </div>
 
       <button type="button" class="claude-action-btn-adaptive ripple-btn" id="btnSaveProfileName" onclick="saveMineProfileName(this)">更新昵称</button>
@@ -857,6 +858,7 @@
         <span class="add-sheet-title">修改头像</span>
         <div class="add-sheet-header-spacer"></div>
       </div>
+      <p class="avatar-sheet-hint" id="mineAvatarSheetHint" style="display:none;"></p>
       <div class="add-clean-list">
         <div class="add-clean-row ripple-btn" onclick="triggerMineAvatarCamera()">
           <div class="add-clean-icon">
