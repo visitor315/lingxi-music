@@ -240,6 +240,12 @@ async function syncFavToNetease(song, liked) {
     await neteaseSetSongLikedRemote(trackId, liked);
     if (liked) neteaseLikedTrackIds.add(String(trackId));
     else neteaseLikedTrackIds.delete(String(trackId));
+    /* 让播放页爱心缓存与真实写入保持一致，避免下次切歌又闪回旧状态 */
+    try {
+      if (typeof playerLikedCache !== 'undefined' && playerLikedCache && typeof playerLikedCache.set === 'function') {
+        playerLikedCache.set(String(trackId), !!liked);
+      }
+    } catch (e) {}
     toast(liked ? '已同步收藏到网易云「我喜欢的音乐」' : '已取消网易云收藏');
     invalidateNeteasePlaylistCache(getNeteaseFavPlaylistId());
     refreshNeteaseCloudPlaylistsSoon();

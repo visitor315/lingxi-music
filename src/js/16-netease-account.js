@@ -179,8 +179,38 @@ function refreshNeteaseAccountSurfaces() {
 let playerStatSongKey = '';
 let playerStatToken = 0;
 const playerStatCache = new Map();
+const playerLikedCache = new Map();
 
-/* 网易云没有公开「歌曲红心总数」接口，宁可留空也不摆假数字；评论数是真实 total */
+/* 把网易云真实红心状态落到播放页爱心：点亮代表这首歌真的在你「我喜欢的音乐」里 */
+function applyNeteaseLikedState(song, liked) {
+  try {
+    if (song) song.isFav = liked;
+    if (typeof currentPlaybackQueue !== 'undefined' && Array.isArray(currentPlaybackQueue) && song) {
+      const q = currentPlaybackQueue.find(function (s) { return s && s.id === song.id; });
+      if (q) q.isFav = liked;
+    }
+    if (typeof ALL_LIBRARY_SONGS !== 'undefined' && Array.isArray(ALL_LIBRARY_SONGS) && song) {
+      const t = ALL_LIBRARY_SONGS.find(function (s) { return s && s.id === song.id; });
+      if (t) t.isFav = liked;
+    }
+    if (typeof VINYL_ALBUMS !== 'undefined' && Array.isArray(VINYL_ALBUMS) && song) {
+      const favAlb = VINYL_ALBUMS.find(function (a) { return a && a.id === 'alb_fav'; });
+      if (favAlb && Array.isArray(favAlb.songs)) {
+        const idx = favAlb.songs.findIndex(function (s) { return s && s.id === song.id; });
+        if (liked && idx === -1) favAlb.songs.unshift(song);
+        if (!liked && idx !== -1) favAlb.songs.splice(idx, 1);
+      }
+    }
+  } catch (e) {}
+  ['topHeartBtn', 'bottomHeartBtn'].forEach(function (id) {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.classList.toggle('unfav', !liked);
+    btn.title = liked ? '已收藏' : '收藏';
+  });
+}
+
+/* 评论数走真实 total；爱心走官方红心检查，点亮状态一定是真的 */
 async function refreshPlayerRealStats(song) {
   const cmtEl = document.getElementById('playerCommentCount');
   if (!song) {
@@ -232,6 +262,26 @@ async function refreshPlayerRealStats(song) {
   }
   if (!nid || !/^\d+$/.test(nid)) return;
 
+  /* 红心状态与评论数并行拉，谁先回来先更新 */
+  const likedTask = (async function () {
+    if (!(typeof isNeteaseAccountLoggedIn === 'function' && isNeteaseAccountLoggedIn())) return;
+    try {
+      let liked;
+      if (playerLikedCache.has(nid)) {
+        liked = playerLikedCache.get(nid);
+      } else {
+        const res = await neteaseWeapi('/song/like/check', { trackIds: '[' + nid + ']' }, 9000);
+        liked = !!(res && Array.isArray(res.ids) && res.ids.some(function (x) { return String(x) === String(nid); }));
+        playerLikedCache.set(nid, liked);
+        if (playerLikedCache.size > 200) {
+          playerLikedCache.delete(playerLikedCache.keys().next().value);
+        }
+      }
+      if (token !== playerStatToken) return;
+      applyNeteaseLikedState(song, liked);
+    } catch (e) {}
+  })();
+
   try {
     const data = await neteaseAuthedGet('/api/v1/resource/comments/R_SO_4_' + nid + '?limit=1&offset=0', 9000);
     const total = Number(data && data.total) || 0;
@@ -242,6 +292,7 @@ async function refreshPlayerRealStats(song) {
     }
     applyTotal(total);
   } catch (e) {}
+  try { await likedTask; } catch (e) {}
 }
 
 /* -------------------- 登录与退出 -------------------- */

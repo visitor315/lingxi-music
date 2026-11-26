@@ -13710,6 +13710,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
               <path class="heart-fav-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.5 3.5 C 9.8 3.5 11.4 5.0 12 6.3 C 12.6 5.0 13.4 4.1 14.3 3.9 A 5.3 5.3 0 0 0 21.3 9.8 C 20.5 14.2 16.0 17.8 12 20.6 Z" fill="#FF2B3A" stroke="none" />
               <path class="heart-fav-full-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.5 3.5 C 9.8 3.5 11.4 5.0 12 6.3 C 12.6 5.0 14.2 3.5 16.5 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z" fill="#FF2B3A" stroke="none" />
             </svg>
+            <span class="action-count-badge" id="playerFavCount" style="display:none;"></span>
           </button>
           <button class="player-action-btn btn-comment" id="playerCommentBtn" onclick="openCommentPreviewDrawer()" title="评论">
             <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -36775,8 +36776,38 @@ function refreshNeteaseAccountSurfaces() {
 let playerStatSongKey = '';
 let playerStatToken = 0;
 const playerStatCache = new Map();
+const playerLikedCache = new Map();
 
-/* 网易云没有公开「歌曲红心总数」接口，宁可留空也不摆假数字；评论数是真实 total */
+/* 把网易云真实红心状态落到播放页爱心：点亮代表这首歌真的在你「我喜欢的音乐」里 */
+function applyNeteaseLikedState(song, liked) {
+  try {
+    if (song) song.isFav = liked;
+    if (typeof currentPlaybackQueue !== 'undefined' && Array.isArray(currentPlaybackQueue) && song) {
+      const q = currentPlaybackQueue.find(function (s) { return s && s.id === song.id; });
+      if (q) q.isFav = liked;
+    }
+    if (typeof ALL_LIBRARY_SONGS !== 'undefined' && Array.isArray(ALL_LIBRARY_SONGS) && song) {
+      const t = ALL_LIBRARY_SONGS.find(function (s) { return s && s.id === song.id; });
+      if (t) t.isFav = liked;
+    }
+    if (typeof VINYL_ALBUMS !== 'undefined' && Array.isArray(VINYL_ALBUMS) && song) {
+      const favAlb = VINYL_ALBUMS.find(function (a) { return a && a.id === 'alb_fav'; });
+      if (favAlb && Array.isArray(favAlb.songs)) {
+        const idx = favAlb.songs.findIndex(function (s) { return s && s.id === song.id; });
+        if (liked && idx === -1) favAlb.songs.unshift(song);
+        if (!liked && idx !== -1) favAlb.songs.splice(idx, 1);
+      }
+    }
+  } catch (e) {}
+  ['topHeartBtn', 'bottomHeartBtn'].forEach(function (id) {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.classList.toggle('unfav', !liked);
+    btn.title = liked ? '已收藏' : '收藏';
+  });
+}
+
+/* 评论数走真实 total；爱心走官方红心检查，点亮状态一定是真的 */
 async function refreshPlayerRealStats(song) {
   const cmtEl = document.getElementById('playerCommentCount');
   if (!song) {
@@ -36828,6 +36859,26 @@ async function refreshPlayerRealStats(song) {
   }
   if (!nid || !/^\d+$/.test(nid)) return;
 
+  /* 红心状态与评论数并行拉，谁先回来先更新 */
+  const likedTask = (async function () {
+    if (!(typeof isNeteaseAccountLoggedIn === 'function' && isNeteaseAccountLoggedIn())) return;
+    try {
+      let liked;
+      if (playerLikedCache.has(nid)) {
+        liked = playerLikedCache.get(nid);
+      } else {
+        const res = await neteaseWeapi('/song/like/check', { trackIds: '[' + nid + ']' }, 9000);
+        liked = !!(res && Array.isArray(res.ids) && res.ids.some(function (x) { return String(x) === String(nid); }));
+        playerLikedCache.set(nid, liked);
+        if (playerLikedCache.size > 200) {
+          playerLikedCache.delete(playerLikedCache.keys().next().value);
+        }
+      }
+      if (token !== playerStatToken) return;
+      applyNeteaseLikedState(song, liked);
+    } catch (e) {}
+  })();
+
   try {
     const data = await neteaseAuthedGet('/api/v1/resource/comments/R_SO_4_' + nid + '?limit=1&offset=0', 9000);
     const total = Number(data && data.total) || 0;
@@ -36838,6 +36889,7 @@ async function refreshPlayerRealStats(song) {
     }
     applyTotal(total);
   } catch (e) {}
+  try { await likedTask; } catch (e) {}
 }
 
 /* -------------------- 登录与退出 -------------------- */
@@ -37247,6 +37299,12 @@ async function syncFavToNetease(song, liked) {
     await neteaseSetSongLikedRemote(trackId, liked);
     if (liked) neteaseLikedTrackIds.add(String(trackId));
     else neteaseLikedTrackIds.delete(String(trackId));
+    /* 让播放页爱心缓存与真实写入保持一致，避免下次切歌又闪回旧状态 */
+    try {
+      if (typeof playerLikedCache !== 'undefined' && playerLikedCache && typeof playerLikedCache.set === 'function') {
+        playerLikedCache.set(String(trackId), !!liked);
+      }
+    } catch (e) {}
     toast(liked ? '已同步收藏到网易云「我喜欢的音乐」' : '已取消网易云收藏');
     invalidateNeteasePlaylistCache(getNeteaseFavPlaylistId());
     refreshNeteaseCloudPlaylistsSoon();
