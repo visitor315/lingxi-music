@@ -4298,6 +4298,7 @@ function triggerMineLogout() {
     return;
   }
   const doLogout = () => {
+    if (typeof clearNeteaseCookieSilently === 'function') clearNeteaseCookieSilently();
     saveNeteaseAccountState(getDefaultNeteaseAccountState());
     hydrateMineProfileSubpage();
     toast('已退出登录');
@@ -4448,12 +4449,16 @@ function handleMineNeteaseEntry() {
 function openNeteaseLoginModal() {
   const modal = document.getElementById('neteaseLoginModal');
   if (!modal) return;
-  const state = getNeteaseAccountState();
-  const statusEl = document.getElementById('neteaseModalStatusText');
-  if (statusEl) {
-    statusEl.textContent = state.loggedIn
-      ? `当前已连接：${state.nickname || state.uid}`
-      : '当前状态：未登录（已预留网易云账号接口）';
+  if (typeof refreshNeteaseLoginModal === 'function') {
+    refreshNeteaseLoginModal();
+  } else {
+    const state = getNeteaseAccountState();
+    const statusEl = document.getElementById('neteaseModalStatusText');
+    if (statusEl) {
+      statusEl.textContent = state.loggedIn
+        ? `当前已连接：${state.nickname || state.uid}`
+        : '当前状态：未登录';
+    }
   }
   modal.classList.add('active');
 }

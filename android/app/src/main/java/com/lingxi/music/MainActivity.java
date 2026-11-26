@@ -137,6 +137,8 @@ public class MainActivity extends Activity {
     }
 
     private WebView webView;
+    private static final int REQ_NETEASE_LOGIN = 8801;
+    private volatile String cachedNeteaseCookie = "";
     private NotificationManager notificationManager;
     private Bitmap defaultCoverBitmap;
 
@@ -394,6 +396,12 @@ public class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new WebAppInterface(), "AndroidBridge");
 
+        // 网易云账号 Cookie 由应用级 CookieManager 统一托管，这里只开权限并预热本地缓存
+        try {
+            android.webkit.CookieManager.getInstance().setAcceptCookie(true);
+        } catch (Exception ignored) {}
+        refreshNeteaseCookieCache();
+
         // 系统下载监听器，支持任何 web 下载
         webView.setDownloadListener(new DownloadListener() {
             @Override
@@ -447,10 +455,71 @@ public class MainActivity extends Activity {
         }
     }
 
+    /* ==================== 网易云音乐账号 Cookie 托管 ==================== */
+
+    private static boolean isNeteaseMusicHost(java.net.URL url) {
+        if (url == null) return false;
+        String host = url.getHost();
+        if (host == null) return false;
+        host = host.toLowerCase();
+        return host.equals("music.163.com") || host.endsWith(".music.163.com");
+    }
+
+    /* 只在 UI 线程读写 CookieManager，网络线程一律读这个缓存快照，避免跨线程崩溃 */
+    private void refreshNeteaseCookieCache() {
+        String cookie = "";
+        try {
+            cookie = android.webkit.CookieManager.getInstance().getCookie("https://music.163.com");
+        } catch (Exception ignored) {}
+        cachedNeteaseCookie = cookie != null ? cookie : "";
+    }
+
+    private void startNeteaseLoginActivity() {
+        try {
+            Intent intent = new Intent(this, NeteaseLoginActivity.class);
+            startActivityForResult(intent, REQ_NETEASE_LOGIN);
+        } catch (Exception e) {
+            try {
+                Toast.makeText(this, "无法打开网易云登录页", Toast.LENGTH_SHORT).show();
+            } catch (Exception ignored) {}
+        }
+    }
+
+    private void clearNeteaseCookieNow() {
+        String current = cachedNeteaseCookie != null ? cachedNeteaseCookie : "";
+        java.util.LinkedHashSet<String> keys = new java.util.LinkedHashSet<String>();
+        keys.add("MUSIC_U");
+        keys.add("__csrf");
+        keys.add("MUSIC_A_T");
+        keys.add("MUSIC_R_T");
+        keys.add("NMTID");
+        keys.add("_ntes_nuid");
+        keys.add("_ntes_nnid");
+        String[] parts = current.split(";");
+        for (int i = 0; i < parts.length; i++) {
+            String item = parts[i].trim();
+            int eq = item.indexOf('=');
+            if (eq > 0) keys.add(item.substring(0, eq));
+        }
+        try {
+            android.webkit.CookieManager cm = android.webkit.CookieManager.getInstance();
+            for (String key : keys) {
+                try {
+                    cm.setCookie("https://music.163.com", key + "=; Max-Age=0; Path=/");
+                    cm.setCookie("https://music.163.com", key + "=; Max-Age=0; Path=/; Domain=.music.163.com");
+                    cm.setCookie("https://music.163.com", key + "=; Max-Age=0; Path=/; Domain=music.163.com");
+                } catch (Exception ignored) {}
+            }
+            cm.flush();
+        } catch (Exception ignored) {}
+        refreshNeteaseCookieCache();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         isActivityForeground = true;
+        refreshNeteaseCookieCache();
         if (floatingHandler != null) {
             floatingHandler.removeCallbacks(updateFloatingStateRunnable);
         }
@@ -2102,6 +2171,9 @@ public class MainActivity extends Activity {
             conn.setReadTimeout(t + 2000);
             conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
             conn.setRequestProperty("Referer", "https://music.163.com/");
+            if (isNeteaseMusicHost(url) && cachedNeteaseCookie != null && cachedNeteaseCookie.length() > 0) {
+                conn.setRequestProperty("Cookie", cachedNeteaseCookie);
+            }
             conn.setInstanceFollowRedirects(true);
 
             int code = conn.getResponseCode();
@@ -2116,6 +2188,9 @@ public class MainActivity extends Activity {
                 conn.setReadTimeout(t + 2000);
                 conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
                 conn.setRequestProperty("Referer", "https://music.163.com/");
+                if (isNeteaseMusicHost(url) && cachedNeteaseCookie != null && cachedNeteaseCookie.length() > 0) {
+                    conn.setRequestProperty("Cookie", cachedNeteaseCookie);
+                }
                 code = conn.getResponseCode();
                 redirects++;
             }
@@ -2221,6 +2296,31 @@ public class MainActivity extends Activity {
                             }
                         }
                     });
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String getNeteaseCookie() {
+            return cachedNeteaseCookie != null ? cachedNeteaseCookie : "";
+        }
+
+        @JavascriptInterface
+        public void openNeteaseLogin() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    startNeteaseLoginActivity();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void clearNeteaseCookie() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    clearNeteaseCookieNow();
                 }
             });
         }
@@ -2516,6 +2616,26 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_NETEASE_LOGIN) {
+            refreshNeteaseCookieCache();
+            final boolean neteaseSuccess = resultCode == RESULT_OK
+                    && cachedNeteaseCookie != null
+                    && cachedNeteaseCookie.contains("MUSIC_U=");
+            if (webView != null) {
+                webView.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (webView != null) {
+                            webView.evaluateJavascript(
+                                "if (window.__onNeteaseLoginState) window.__onNeteaseLoginState(" + (neteaseSuccess ? "true" : "false") + ");",
+                                null
+                            );
+                        }
+                    }
+                });
+            }
+            return;
+        }
         if (requestCode == FILE_CHOOSER_RESULT_CODE) {
             if (uploadMessage == null) return;
             final ValueCallback<Uri[]> callback = uploadMessage;

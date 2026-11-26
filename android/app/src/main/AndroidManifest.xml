@@ -38,6 +38,13 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".NeteaseLoginActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|fontScale|locale|uiMode|density"
+            android:windowSoftInputMode="adjustResize"
+            android:launchMode="singleTop" />
+
         <service
             android:name=".MediaPlaybackService"
             android:foregroundServiceType="mediaPlayback"

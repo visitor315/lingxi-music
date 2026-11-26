@@ -3021,7 +3021,7 @@ async function fetchNeteasePlaylistTracks(playlistId) {
     return result;
   } catch (err) {
     if (!window.AndroidBridge && typeof DIVERSE_INITIAL_SONG_POOL !== 'undefined') {
-      const meta = currentNeteasePlaylists.find(p => p.id === pidStr);
+      const meta = resolveNeteasePlaylistMeta(pidStr);
       const fallbackSongs = DIVERSE_INITIAL_SONG_POOL.slice(0, 8).map(s => ({
         id: 'online_' + (s.id || s.name),
         onlineId: s.id || '',
@@ -3048,10 +3048,18 @@ async function fetchNeteasePlaylistTracks(playlistId) {
   }
 }
 
+function resolveNeteasePlaylistMeta(pidStr) {
+  if (typeof findNeteasePlaylistMetaById === 'function') {
+    const resolved = findNeteasePlaylistMetaById(pidStr);
+    if (resolved) return resolved;
+  }
+  return currentNeteasePlaylists.find(p => p.id === pidStr) || null;
+}
+
 async function openNeteaseOnlinePlaylistDetail(playlistId) {
   const pidStr = String(playlistId);
   let albIdx = VINYL_ALBUMS.findIndex(a => a && a.neteaseId === pidStr);
-  const meta = currentNeteasePlaylists.find(p => p.id === pidStr);
+  const meta = resolveNeteasePlaylistMeta(pidStr);
 
   if (albIdx === -1) {
     const newAlb = {
@@ -3123,7 +3131,7 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
 async function playNeteaseOnlinePlaylistFast(playlistId) {
   const pidStr = String(playlistId);
   let albIdx = VINYL_ALBUMS.findIndex(a => a && a.neteaseId === pidStr);
-  const meta = currentNeteasePlaylists.find(p => p.id === pidStr);
+  const meta = resolveNeteasePlaylistMeta(pidStr);
 
   if (albIdx === -1) {
     const newAlb = {
@@ -5162,6 +5170,7 @@ function getSquareAuthorName(item) {
 
 const SQUARE_VIEW_MODES = [
   { key: 'square', label: '精选歌单' },
+  { key: 'cloud', label: '网易云歌单' },
   { key: 'collected', label: '收藏歌单' },
   { key: 'custom', label: '自建歌单' }
 ];
@@ -5260,6 +5269,17 @@ function renderPlaylistSquareContent() {
     actionsWrap.style.display = 'inline-flex';
     actionsWrap.style.visibility = showAny ? 'visible' : 'hidden';
     actionsWrap.style.pointerEvents = showAny ? 'auto' : 'none';
+  }
+
+  if (viewMode === 'cloud') {
+    if (typeof renderNeteaseCloudPlaylistGrid === 'function') {
+      renderNeteaseCloudPlaylistGrid(container);
+      return;
+    }
+    container.innerHTML = (typeof renderEmptyStateHtml === 'function')
+      ? renderEmptyStateHtml('云端歌单暂不可用')
+      : '<div class="square-empty-state">云端歌单暂不可用</div>';
+    return;
   }
 
   if (viewMode === 'collected' || viewMode === 'custom') {

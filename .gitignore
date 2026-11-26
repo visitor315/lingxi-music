@@ -24,3 +24,10 @@ AGENTS.md
 
 # Python bytecode
 __pycache__/
+
+# Android build outputs
+build/
+android/.gradle/
+
+# Local agent workspace data
+.workbuddy/

@@ -3081,12 +3081,15 @@
   </div>
 
   <div class="modern-dialog-backdrop" id="neteaseLoginModal" onclick="closeNeteaseLoginModal(event)">
-    <div class="modern-dialog-card" onclick="event.stopPropagation()" style="max-width:320px; padding:22px 20px 20px;">
+    <div class="modern-dialog-card" onclick="event.stopPropagation()" style="max-width:320px; padding:22px 20px 18px;">
       <div class="modern-dialog-title" style="margin-bottom:8px; font-size:16px;">网易云音乐账号</div>
-      <div id="neteaseModalStatusText" style="font-size:13px; color:var(--ink-gray); line-height:1.5; margin-bottom:16px;">当前状态：未登录</div>
+      <div id="neteaseModalStatusText" style="font-size:13px; color:var(--ink-gray); line-height:1.5; margin-bottom:8px;">当前状态：未登录</div>
+      <div id="neteaseModalHint" class="netease-modal-hint"></div>
       <div class="modern-dialog-actions" style="gap:10px;">
         <button class="modern-pill-btn modern-pill-cancel" onclick="closeNeteaseLoginModal()">关闭</button>
+        <button type="button" id="neteaseModalPrimaryBtn" class="modern-pill-btn modern-pill-primary" onclick="handleNeteaseModalPrimary()">去登录</button>
       </div>
+      <button type="button" id="neteaseModalLogoutBtn" class="netease-modal-link" style="display:none;" onclick="logoutNeteaseAccount()">退出登录</button>
     </div>
   </div>
 
