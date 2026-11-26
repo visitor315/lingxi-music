@@ -17558,6 +17558,45 @@ async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypas
   // 用户搜索词本身即包含伴奏等字样时，视为主动想听伴奏版本，结果过滤自动放行
   const kwWantsBadVersion = BAD_AUTO_MATCH_KEYWORDS.some(k => keyword.toLowerCase().includes(k.toLowerCase()));
 
+  const filterResults = function (list) {
+    const trialKw = ['试听', '片段', '铃声', '30s', '30秒', '副歌', '高潮版', '截取'];
+    return list.filter(function (s) {
+      if (!s.name || !s.url_id) return false;
+      if (s.duration > 0 && s.duration < 50) return false;
+      const lowName = String(s.name).toLowerCase();
+      if (trialKw.some(k => lowName.includes(k))) return false;
+      if (!kwWantsBadVersion && typeof isBadAutoMatchTitle === 'function' && isBadAutoMatchTitle(s.name)) return false;
+      return true;
+    });
+  };
+
+  const cacheAndReturn = function (list) {
+    if (searchResultCache.size > 50) {
+      const firstKey = searchResultCache.keys().next().value;
+      searchResultCache.delete(firstKey);
+    }
+    searchResultCache.set(cacheKey, list);
+    if (typeof batchFillNetEaseCovers === 'function') batchFillNetEaseCovers(list);
+    return list;
+  };
+
+  /* 官方直连优先：镜像站经常 503 或超额，官方反而最快最稳，先问它 */
+  if (!preferredSource || preferredSource === 'netease') {
+    try {
+      const officialRaw = await requestNeteaseOfficialSearch(keyword, count, page);
+      const official = filterResults(officialRaw);
+      if (official.length > 0) {
+        await Promise.race([
+          hydrateNeteaseSongCovers(official, { timeout: 2000 }).catch(() => {}),
+          new Promise(resolve => setTimeout(resolve, 1500))
+        ]);
+        return cacheAndReturn(official);
+      }
+    } catch (e) {
+      console.warn('Netease official search first-try error:', e);
+    }
+  }
+
   // 用户自建与多音源候选通道（若首选为自定义源则提前优先检索）
   if (typeof getOrderedActiveApiSources === 'function') {
     const customSources = getOrderedActiveApiSources().filter(s => s && !s.builtin && s.url);
@@ -17621,13 +17660,12 @@ async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypas
           source: server
         };
       }).filter(s => {
+        // 自动屏蔽 50 秒以下或带有试听/片段/铃声标签的音源；用户明确搜伴奏时放行
         if (!s.name || !s.url_id) return false;
-        // 自动屏蔽 50 秒以下或带有试听/片段/铃声标签的音源
         if (s.duration > 0 && s.duration < 50) return false;
         const lowName = s.name.toLowerCase();
         const trialKw = ['试听', '片段', '铃声', '30s', '30秒', '副歌', '高潮版', '截取'];
         if (trialKw.some(k => lowName.includes(k))) return false;
-        // 主动拦截伴奏与劣质版本流入自动换源匹配链路（用户明确搜索伴奏时放行）
         if (!kwWantsBadVersion && isBadAutoMatchTitle(s.name)) return false;
         return true;
       });
@@ -17640,44 +17678,18 @@ async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypas
           hydrateNeteaseSongCovers(normalized, { timeout: 2000 }).catch(() => {}),
           new Promise(resolve => setTimeout(resolve, 1500))
         ]);
-        // 后台异步自动补充网易原生高清封面
-        batchFillNetEaseCovers(normalized);
-        if (searchResultCache.size > 50) {
-          const firstKey = searchResultCache.keys().next().value;
-          searchResultCache.delete(firstKey);
-        }
-        searchResultCache.set(cacheKey, normalized);
-        return normalized;
+        return cacheAndReturn(normalized);
       }
     } catch(e) {
       console.warn("Search attempt error:", c.url, e);
     }
   }
 
-  /* 官方直连兜底：第三方镜像全部失效时，直接打网易云官方搜索接口（匿名可用） */
-  if (!preferredSource || preferredSource === 'netease') {
+  /* 镜像全灭时再问一次官方（前面已优先试过，这里兜住 preferedSource 非 netease 的情况） */
+  if (preferredSource && preferredSource !== 'netease') {
     try {
-      const officialRaw = await requestNeteaseOfficialSearch(keyword, count, page);
-      if (officialRaw.length > 0) {
-        const official = officialRaw.filter(s => {
-          if (!s.name || !s.url_id) return false;
-          if (s.duration > 0 && s.duration < 50) return false;
-          const lowName = s.name.toLowerCase();
-          const trialKw = ['试听', '片段', '铃声', '30s', '30秒', '副歌', '高潮版', '截取'];
-          if (trialKw.some(k => lowName.includes(k))) return false;
-          if (!kwWantsBadVersion && typeof isBadAutoMatchTitle === 'function' && isBadAutoMatchTitle(s.name)) return false;
-          return true;
-        });
-        if (official.length > 0) {
-          if (searchResultCache.size > 50) {
-            const firstKey = searchResultCache.keys().next().value;
-            searchResultCache.delete(firstKey);
-          }
-          searchResultCache.set(cacheKey, official);
-          if (typeof batchFillNetEaseCovers === 'function') batchFillNetEaseCovers(official);
-          return official;
-        }
-      }
+      const official = filterResults(await requestNeteaseOfficialSearch(keyword, count, page));
+      if (official.length > 0) return cacheAndReturn(official);
     } catch (e) {
       console.warn('Netease official search fallback error:', e);
     }
@@ -17685,33 +17697,69 @@ async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypas
   return [];
 }
 
-/* 网易云官方搜索（无需登录）：/api/search/get?type=1，结果结构与镜像不同，这里统一成内部歌曲结构 */
+/* 网易云官方搜索（无需登录）：/api/search/get 会对同一出口 IP 直接 405 频控，
+   /api/search/get/web 走的是网页端通道，不触发这套频控；两条都空再退到 weapi 云搜索 */
 async function requestNeteaseOfficialSearch(keyword, count, page) {
   const limit = Math.max(1, Math.min(100, Number(count) || 30));
   const offset = (Math.max(1, Number(page) || 1) - 1) * limit;
-  const url = `https://music.163.com/api/search/get?type=1&s=${encodeURIComponent(keyword)}&limit=${limit}&offset=${offset}`;
-  const res = await universalFetch(url, { timeout: 5000 });
-  if (!res || !res.ok) return [];
-  const data = await res.json();
-  const songs = (data && data.result && Array.isArray(data.result.songs)) ? data.result.songs : [];
-  return songs.map(function (s) {
-    const artist = (s.artists || []).map(function (a) { return a && a.name; }).filter(Boolean).join(' / ') || '未知歌手';
-    const album = (s.album && s.album.name) || '';
-    let cover = (s.album && s.album.picUrl) || '';
-    if (cover.indexOf('http://') === 0) cover = cover.replace('http://', 'https://');
-    return {
-      id: String(s.id),
-      name: s.name || '未知歌曲',
-      artist: artist,
-      album: album,
-      cover: cover,
-      duration: Math.round((Number(s.duration) || 0) / 1000),
-      pic_id: String(s.id),
-      url_id: String(s.id),
-      lyric_id: String(s.id),
-      source: 'netease'
-    };
-  }).filter(s => s.name && s.url_id && s.name !== '未知歌曲');
+  const q = encodeURIComponent(keyword);
+
+  const normalize = function (songs) {
+    return songs.map(function (s) {
+      /* 兼容旧结构 artists/album/duration 与新版 ar/al/dt */
+      const artistList = s.artists || s.ar || [];
+      const artist = artistList.map(function (a) { return a && a.name; }).filter(Boolean).join(' / ') || '未知歌手';
+      const alb = s.album || s.al || {};
+      const album = alb.name || '';
+      let cover = alb.picUrl || '';
+      if (cover.indexOf('http://') === 0) cover = cover.replace('http://', 'https://');
+      const durMs = Number(s.duration || s.dt) || 0;
+      return {
+        id: String(s.id),
+        name: s.name || '未知歌曲',
+        artist: artist,
+        album: album,
+        cover: cover,
+        duration: Math.round(durMs / 1000),
+        pic_id: String(s.id),
+        url_id: String(s.id),
+        lyric_id: String(s.id),
+        source: 'netease'
+      };
+    }).filter(s => s.name && s.url_id && s.name !== '未知歌曲');
+  };
+
+  const urls = [
+    `https://music.163.com/api/search/get/web?csrf_token=&s=${q}&type=1&offset=${offset}&total=true&limit=${limit}`,
+    `https://music.163.com/api/search/get?type=1&s=${q}&limit=${limit}&offset=${offset}`
+  ];
+  for (const url of urls) {
+    try {
+      const res = await universalFetch(url, { timeout: 6000 });
+      if (!res || !res.ok) continue;
+      const data = await res.json();
+      const songs = (data && data.result && Array.isArray(data.result.songs)) ? data.result.songs : [];
+      const list = normalize(songs);
+      if (list.length > 0) return list;
+    } catch (e) {
+      console.warn('Netease official search channel error:', e);
+    }
+  }
+
+  /* 最后一道：加密云搜索，带登录态时最稳 */
+  try {
+    if (typeof neteaseWeapi === 'function') {
+      const data = await neteaseWeapi('/cloudsearch/get/web', {
+        s: keyword, type: '1', limit: String(limit), offset: String(offset), total: 'true'
+      }, 9000);
+      const songs = (data && data.result && Array.isArray(data.result.songs)) ? data.result.songs : [];
+      const list = normalize(songs);
+      if (list.length > 0) return list;
+    }
+  } catch (e) {
+    console.warn('Netease weapi search error:', e);
+  }
+  return [];
 }
 
 function renderSearchResults() {
