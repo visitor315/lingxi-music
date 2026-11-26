@@ -1904,6 +1904,8 @@ body.night .library-album-pill.active {
 .playing-bars { display: none; width: 18px; height: 10px; align-items: flex-end; justify-content: center; gap: 2.5px; position: absolute; inset: 0; margin: auto; z-index: 3; pointer-events: none; }
 .song-row.playing .static-icon { display: none !important; }
 .song-row.playing .song-cover-thumb { opacity: 0.55; }
+/* 首页列表里的正在播放行：和乐库一样把封面压暗，音波才看得清 */
+.discover-card-row.playing .discover-card-cover { opacity: 0.55; }
 .song-row.playing .playing-bars, .discover-card-row.playing .playing-bars { display: flex !important; }
 .bar { width: 2.2px; background: var(--sound-wave-color, #C6613F); border-radius: 1.2px; animation: barPlay 0.8s ease-in-out infinite alternate; }
 .bar:nth-child(1) { height: 4px; animation-delay: 0.1s; }

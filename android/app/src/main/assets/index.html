@@ -2331,6 +2331,8 @@ fill: none !important; margin: 0 !important; display: block !important;
 .playing-bars { display: none; width: 18px; height: 10px; align-items: flex-end; justify-content: center; gap: 2.5px; position: absolute; inset: 0; margin: auto; z-index: 3; pointer-events: none; }
 .song-row.playing .static-icon { display: none !important; }
 .song-row.playing .song-cover-thumb { opacity: 0.55; }
+/* 首页列表里的正在播放行：和乐库一样把封面压暗，音波才看得清 */
+.discover-card-row.playing .discover-card-cover { opacity: 0.55; }
 .song-row.playing .playing-bars, .discover-card-row.playing .playing-bars { display: flex !important; }
 .bar { width: 2.2px; background: var(--sound-wave-color, #C6613F); border-radius: 1.2px; animation: barPlay 0.8s ease-in-out infinite alternate; }
 .bar:nth-child(1) { height: 4px; animation-delay: 0.1s; }
@@ -5540,7 +5542,8 @@ letter-spacing: 0.2px;
 .view-playlist-detail {
 position: absolute; top: 0; left: 0; width: 100%; height: 100%;
 background: var(--bg-page);
-z-index: 45; display: flex; flex-direction: column;
+/* 必须高于底部 dock（48），否则底栏会压在详情页上，看起来像乐库里弹出来的面板 */
+z-index: 52; display: flex; flex-direction: column;
 transform: translate3d(100%, 0, 0);
 visibility: hidden;
 transition:
@@ -5563,14 +5566,32 @@ transition:
 transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
 visibility 0s linear 0s;
 }
-/* 顶栏导航：左返回图标 + 右收藏与更多纯图标组 */
+/* 顶栏不再横占一条：整页像搜索页一样独立，只留左上返回与右上两个圆形按钮浮在内容上 */
 .playlist-header-nav {
+position: absolute;
+top: 0; left: 0; right: 0;
 height: calc(50px + var(--safe-top, 24px));
-padding: var(--safe-top, 24px) 6px 0 6px;
+padding: var(--safe-top, 24px) 8px 0 8px;
 display: flex; align-items: center; justify-content: space-between;
-flex-shrink: 0; z-index: 10; position: relative;
-background: var(--bg-page);
+flex-shrink: 0; z-index: 12;
+background: transparent;
 color: var(--ink-black);
+pointer-events: none;
+transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.playlist-header-nav .playlist-nav-left-group,
+.playlist-header-nav .playlist-nav-actions,
+.playlist-header-nav .playlist-multi-bar,
+.playlist-header-nav button {
+pointer-events: auto;
+}
+/* 内容往上滚到按钮身下时再铺一层同色底，避免标题从按钮里穿过去 */
+.playlist-header-nav.is-scrolled {
+background: var(--bg-page);
+box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05);
+}
+.view-playlist-detail.multi-mode .playlist-header-nav {
+background: var(--bg-page);
 }
 .playlist-nav-left-group {
 display: flex; align-items: center; gap: 0; min-width: 0;
@@ -5596,6 +5617,24 @@ color: var(--ink-black) !important;
 }
 .playlist-nav-actions {
 display: flex; align-items: center; gap: 2px; flex-shrink: 0;
+}
+/* 浮在内容上的圆钮：半透明毛玻璃底，滚起来也不会糊住下面的标题 */
+.playlist-header-nav .playlist-nav-left-group .fine-back,
+.playlist-header-nav .playlist-nav-action-btn {
+background: rgba(255, 255, 255, 0.72) !important;
+-webkit-backdrop-filter: blur(14px);
+backdrop-filter: blur(14px);
+border-radius: 50%;
+}
+body.night .playlist-header-nav .playlist-nav-left-group .fine-back,
+body.night .playlist-header-nav .playlist-nav-action-btn {
+background: rgba(42, 42, 40, 0.62) !important;
+}
+/* 多选态那条栏自己就是实底，返回按钮别再叠一层 */
+.playlist-header-nav .playlist-multi-bar .nav-btn.fine-back {
+background: transparent !important;
+-webkit-backdrop-filter: none;
+backdrop-filter: none;
 }
 .playlist-nav-action-btn {
 width: 38px; height: 38px; border-radius: 50%;
@@ -5671,7 +5710,7 @@ background: var(--bg-page);
 .playlist-page-scroll::-webkit-scrollbar { display: none; }
 /* 精简横排头图（92px 圆角封面 + 右侧标题作者简介，无分享与评论冗余行） */
 .album-hero-presentation {
-padding: 6px 16px 16px;
+padding: calc(var(--safe-top, 24px) + 58px) 16px 16px;
 display: flex;
 flex-direction: column;
 gap: 0;
@@ -19377,7 +19416,7 @@ async function selectNeteaseLibraryPlaylist(pid, event) {
       title: (meta && meta.name) || '网易云歌单',
       author: (meta && meta.creator) || '网易云音乐',
       desc: (meta && meta.desc) || '',
-      customCover: (meta && meta.cover) || '',
+      customCover: (meta && meta.cover) || resolveCloudPlaylistCover(pidStr),
       subscribedCount: 0,
       commentCount: 0,
       shareCount: 0,
@@ -22493,6 +22532,22 @@ function resolveNeteasePlaylistMeta(pidStr) {
   return currentNeteasePlaylists.find(p => p.id === pidStr) || null;
 }
 
+/* 详情页封面兜底：账号列表里的歌单一定带封面，缓存里没元数据时用它 */
+function resolveCloudPlaylistCover(pidStr) {
+  const pid = String(pidStr || '');
+  if (!pid) return '';
+  try {
+    const st = (typeof getNeteaseAccountState === 'function') ? getNeteaseAccountState() : null;
+    const list = (st && Array.isArray(st.playlists)) ? st.playlists : [];
+    const hit = list.find(function (p) { return p && String(p.id) === pid; });
+    if (hit && hit.cover) return String(hit.cover);
+  } catch (e) {}
+  const local = (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).find(function (a) {
+    return a && String(a.neteaseId) === pid && a.customCover;
+  });
+  return local ? String(local.customCover) : '';
+}
+
 async function openNeteaseOnlinePlaylistDetail(playlistId) {
   const pidStr = String(playlistId);
   let albIdx = VINYL_ALBUMS.findIndex(a => a && a.neteaseId === pidStr);
@@ -22505,7 +22560,7 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
       title: meta ? meta.name : '精选歌单',
       author: meta ? meta.creator : '网易云音乐',
       desc: meta ? meta.desc : '',
-      customCover: meta ? meta.cover : '',
+      customCover: (meta && meta.cover) || resolveCloudPlaylistCover(pidStr),
       subscribedCount: (meta && typeof meta.subscribedCount === 'number') ? meta.subscribedCount : 0,
       commentCount: (meta && typeof meta.commentCount === 'number') ? meta.commentCount : 0,
       shareCount: (meta && typeof meta.shareCount === 'number') ? meta.shareCount : 0,
@@ -22518,6 +22573,11 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
   }
 
   const alb = VINYL_ALBUMS[albIdx];
+  /* 早前建的 alb 可能没存封面，进来先用账号列表里的封面补上，别显示成灰底音符 */
+  if (!alb.customCover) {
+    const fallbackCover = (meta && meta.cover) || resolveCloudPlaylistCover(pidStr);
+    if (fallbackCover) alb.customCover = fallbackCover;
+  }
   openPlaylistDetail(albIdx);
 
   if (!alb.songs || alb.songs.length === 0) {
@@ -22553,6 +22613,10 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
           metaStatsEl.textContent = `${meta.playCountText || ''}播放`;
         }
         if (typeof syncPlaylistHeroCounts === 'function') syncPlaylistHeroCounts(alb);
+        /* 曲目接口回来的封面是最新的一手数据，补进头图，避免进来时还是灰底 */
+        if (alb.customCover && typeof refreshCurrentPlaylistCoverDisplay === 'function') {
+          refreshCurrentPlaylistCoverDisplay();
+        }
         renderPlaylistDetailSongsOnly();
       }
     } catch (err) {
@@ -24860,7 +24924,7 @@ function renderSquareMoreMenu() {
   if (linked) {
     html += '<div class="square-nav-divider"></div>' +
       '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); handleSquareNeteaseSync(event)">' +
-        '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="width:21px;height:21px;stroke-width:1.85;"><path d="M5.5 8.6h11.6"/><path d="m14.1 5.6 3 3-3 3"/><path d="M18.5 15.4H6.9"/><path d="m9.9 12.4-3 3 3 3"/></svg>' +
+        '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8.6h11.6"/><path d="m14.1 5.6 3 3-3 3"/><path d="M18.5 15.4H6.9"/><path d="m9.9 12.4-3 3 3 3"/></svg>' +
         '<span class="square-nav-option-text">同步网易云歌单</span>' +
       '</div>';
   }
@@ -25049,18 +25113,19 @@ function buildLibraryPlaylistItems(viewMode) {
 
   // 云端歌单：按真实归属直接并进「自建」与「收藏」，不再单开一个网易云分类
   cloud.forEach(function (pl) {
+    /* 红心歌单就是本地「我喜欢的」，不作为一个收藏歌单重复出现在广场 */
+    if (pl.kind === 'fav') return;
     const want = (viewMode === 'custom') ? (pl.kind === 'created') : (pl.kind !== 'created');
     if (!want) return;
-    const isFav = pl.kind === 'fav';
     list.push({
       albumIdx: -1,
-      title: isFav ? '我喜欢的音乐' : (pl.name || '网易云歌单'),
+      title: pl.name || '网易云歌单',
       cover: pl.cover || '',
       playCount: Number(pl.playCount) || 0,
       playCountText: (Number(pl.playCount) > 0 && typeof formatNeteasePlayCount === 'function')
         ? formatNeteasePlayCount(pl.playCount) : '',
       songCount: Number(pl.trackCount) || 0,
-      author: isFav ? '网易云音乐' : (pl.creator || '网易云音乐'),
+      author: pl.creator || '网易云音乐',
       badge: 'cloud',
       action: function () {
         if (typeof openNeteaseOnlinePlaylistDetail === 'function') openNeteaseOnlinePlaylistDetail(String(pl.id));
@@ -26349,8 +26414,28 @@ function openPlaylistDetail(idx) {
   renderPlaylistDetailSongsOnly();
   const detailScroller = document.getElementById('playlistPageScroll');
   if (detailScroller) detailScroller.scrollTop = 0;
+  bindPlaylistHeaderScroll();
   document.getElementById('viewPlaylistDetail').classList.add('active');
   document.body.classList.add('on-playlist-detail');
+}
+
+/* 顶栏改成悬浮层后，内容上滚时要给它补一层底，否则标题会从按钮中间穿过去 */
+function bindPlaylistHeaderScroll() {
+  const scroller = document.getElementById('playlistPageScroll');
+  const nav = document.querySelector('#viewPlaylistDetail .playlist-header-nav');
+  if (!scroller || !nav) return;
+  if (!nav._lxScrollBound) {
+    nav._lxScrollBound = true;
+    let raf = 0;
+    scroller.addEventListener('scroll', function () {
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        nav.classList.toggle('is-scrolled', scroller.scrollTop > 34);
+      });
+    }, { passive: true });
+  }
+  nav.classList.toggle('is-scrolled', scroller.scrollTop > 34);
 }
 function closePlaylistDetail() {
   exitMultiSelectMode();

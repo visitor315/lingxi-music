@@ -1205,8 +1205,28 @@ function openPlaylistDetail(idx) {
   renderPlaylistDetailSongsOnly();
   const detailScroller = document.getElementById('playlistPageScroll');
   if (detailScroller) detailScroller.scrollTop = 0;
+  bindPlaylistHeaderScroll();
   document.getElementById('viewPlaylistDetail').classList.add('active');
   document.body.classList.add('on-playlist-detail');
+}
+
+/* 顶栏改成悬浮层后，内容上滚时要给它补一层底，否则标题会从按钮中间穿过去 */
+function bindPlaylistHeaderScroll() {
+  const scroller = document.getElementById('playlistPageScroll');
+  const nav = document.querySelector('#viewPlaylistDetail .playlist-header-nav');
+  if (!scroller || !nav) return;
+  if (!nav._lxScrollBound) {
+    nav._lxScrollBound = true;
+    let raf = 0;
+    scroller.addEventListener('scroll', function () {
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        nav.classList.toggle('is-scrolled', scroller.scrollTop > 34);
+      });
+    }, { passive: true });
+  }
+  nav.classList.toggle('is-scrolled', scroller.scrollTop > 34);
 }
 function closePlaylistDetail() {
   exitMultiSelectMode();

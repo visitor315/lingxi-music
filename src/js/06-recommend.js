@@ -219,7 +219,7 @@ async function selectNeteaseLibraryPlaylist(pid, event) {
       title: (meta && meta.name) || '网易云歌单',
       author: (meta && meta.creator) || '网易云音乐',
       desc: (meta && meta.desc) || '',
-      customCover: (meta && meta.cover) || '',
+      customCover: (meta && meta.cover) || resolveCloudPlaylistCover(pidStr),
       subscribedCount: 0,
       commentCount: 0,
       shareCount: 0,
@@ -3335,6 +3335,22 @@ function resolveNeteasePlaylistMeta(pidStr) {
   return currentNeteasePlaylists.find(p => p.id === pidStr) || null;
 }
 
+/* 详情页封面兜底：账号列表里的歌单一定带封面，缓存里没元数据时用它 */
+function resolveCloudPlaylistCover(pidStr) {
+  const pid = String(pidStr || '');
+  if (!pid) return '';
+  try {
+    const st = (typeof getNeteaseAccountState === 'function') ? getNeteaseAccountState() : null;
+    const list = (st && Array.isArray(st.playlists)) ? st.playlists : [];
+    const hit = list.find(function (p) { return p && String(p.id) === pid; });
+    if (hit && hit.cover) return String(hit.cover);
+  } catch (e) {}
+  const local = (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).find(function (a) {
+    return a && String(a.neteaseId) === pid && a.customCover;
+  });
+  return local ? String(local.customCover) : '';
+}
+
 async function openNeteaseOnlinePlaylistDetail(playlistId) {
   const pidStr = String(playlistId);
   let albIdx = VINYL_ALBUMS.findIndex(a => a && a.neteaseId === pidStr);
@@ -3347,7 +3363,7 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
       title: meta ? meta.name : '精选歌单',
       author: meta ? meta.creator : '网易云音乐',
       desc: meta ? meta.desc : '',
-      customCover: meta ? meta.cover : '',
+      customCover: (meta && meta.cover) || resolveCloudPlaylistCover(pidStr),
       subscribedCount: (meta && typeof meta.subscribedCount === 'number') ? meta.subscribedCount : 0,
       commentCount: (meta && typeof meta.commentCount === 'number') ? meta.commentCount : 0,
       shareCount: (meta && typeof meta.shareCount === 'number') ? meta.shareCount : 0,
@@ -3360,6 +3376,11 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
   }
 
   const alb = VINYL_ALBUMS[albIdx];
+  /* 早前建的 alb 可能没存封面，进来先用账号列表里的封面补上，别显示成灰底音符 */
+  if (!alb.customCover) {
+    const fallbackCover = (meta && meta.cover) || resolveCloudPlaylistCover(pidStr);
+    if (fallbackCover) alb.customCover = fallbackCover;
+  }
   openPlaylistDetail(albIdx);
 
   if (!alb.songs || alb.songs.length === 0) {
@@ -3395,6 +3416,10 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
           metaStatsEl.textContent = `${meta.playCountText || ''}播放`;
         }
         if (typeof syncPlaylistHeroCounts === 'function') syncPlaylistHeroCounts(alb);
+        /* 曲目接口回来的封面是最新的一手数据，补进头图，避免进来时还是灰底 */
+        if (alb.customCover && typeof refreshCurrentPlaylistCoverDisplay === 'function') {
+          refreshCurrentPlaylistCoverDisplay();
+        }
         renderPlaylistDetailSongsOnly();
       }
     } catch (err) {
@@ -5702,7 +5727,7 @@ function renderSquareMoreMenu() {
   if (linked) {
     html += '<div class="square-nav-divider"></div>' +
       '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); handleSquareNeteaseSync(event)">' +
-        '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="width:21px;height:21px;stroke-width:1.85;"><path d="M5.5 8.6h11.6"/><path d="m14.1 5.6 3 3-3 3"/><path d="M18.5 15.4H6.9"/><path d="m9.9 12.4-3 3 3 3"/></svg>' +
+        '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8.6h11.6"/><path d="m14.1 5.6 3 3-3 3"/><path d="M18.5 15.4H6.9"/><path d="m9.9 12.4-3 3 3 3"/></svg>' +
         '<span class="square-nav-option-text">同步网易云歌单</span>' +
       '</div>';
   }
@@ -5891,18 +5916,19 @@ function buildLibraryPlaylistItems(viewMode) {
 
   // 云端歌单：按真实归属直接并进「自建」与「收藏」，不再单开一个网易云分类
   cloud.forEach(function (pl) {
+    /* 红心歌单就是本地「我喜欢的」，不作为一个收藏歌单重复出现在广场 */
+    if (pl.kind === 'fav') return;
     const want = (viewMode === 'custom') ? (pl.kind === 'created') : (pl.kind !== 'created');
     if (!want) return;
-    const isFav = pl.kind === 'fav';
     list.push({
       albumIdx: -1,
-      title: isFav ? '我喜欢的音乐' : (pl.name || '网易云歌单'),
+      title: pl.name || '网易云歌单',
       cover: pl.cover || '',
       playCount: Number(pl.playCount) || 0,
       playCountText: (Number(pl.playCount) > 0 && typeof formatNeteasePlayCount === 'function')
         ? formatNeteasePlayCount(pl.playCount) : '',
       songCount: Number(pl.trackCount) || 0,
-      author: isFav ? '网易云音乐' : (pl.creator || '网易云音乐'),
+      author: pl.creator || '网易云音乐',
       badge: 'cloud',
       action: function () {
         if (typeof openNeteaseOnlinePlaylistDetail === 'function') openNeteaseOnlinePlaylistDetail(String(pl.id));
