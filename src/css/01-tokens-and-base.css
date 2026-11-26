@@ -61,6 +61,7 @@
   --settings-bg: #F9F9F7;
   --paper-bg: #F5F5F2;
   --card-bg: #FFFFFF;
+  --paper-card: #FCFBF8;
   --sidebar-bg: #F0EFEC;
   --sidebar-header-bg: #EAE9E4;
   --pinned-bg: #EDEDEB;
@@ -104,6 +105,7 @@ body.night {
   --settings-bg: #141413;
   --paper-bg: #141413;
   --card-bg: #20201F;
+  --paper-card: #1C1C1A;
   --sidebar-bg: #1A1A19;
   --sidebar-header-bg: #21211F;
   --pinned-bg: #1C1C1A;

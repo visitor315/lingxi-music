@@ -425,13 +425,13 @@ body.night .mine-avatar-login-badge {
   flex-direction: column;
   padding: 18px 18px 14px;
   border-radius: 12px;
-  background: #FCFBF8;
+  background: var(--paper-card, #FCFBF8);
   border: none !important;
   box-shadow: none !important;
   flex-shrink: 0;
 }
 body.night .mine-journal-card {
-  background: #1C1C1A;
+  background: var(--paper-card, #1C1C1A);
 }
 .mine-journal-head {
   display: flex;

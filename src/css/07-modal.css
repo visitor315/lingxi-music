@@ -927,6 +927,19 @@ body.night .config-sheet-modal .claude-select-card option {
   font-size: 15px;
   line-height: 1.5;
 }
+/* 编辑歌单弹窗：输入框、多行描述与自定义下拉统一采用原生纯白底色（夜间适配深墨卡片底） */
+#viewEditPlaylist .claude-input-card,
+#viewEditPlaylist .claude-textarea-card,
+#viewEditPlaylist .custom-select-card {
+  background-color: #FFFFFF !important;
+  background: #FFFFFF !important;
+}
+body.night #viewEditPlaylist .claude-input-card,
+body.night #viewEditPlaylist .claude-textarea-card,
+body.night #viewEditPlaylist .custom-select-card {
+  background-color: var(--card-bg, #20201F) !important;
+  background: var(--card-bg, #20201F) !important;
+}
 .config-sheet-modal .claude-input-card::placeholder,
 .config-sheet-modal .claude-textarea-card::placeholder {
   color: var(--ink-light, #9FA2A5);

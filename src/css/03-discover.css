@@ -168,11 +168,73 @@
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  min-height: 32px;
+  height: 40px;
+  min-height: 40px;
   padding: 2px 0 10px;
+  box-sizing: border-box;
 }
-body.home-multi-select-on .library-sub-bar {
-  display: none !important;
+/* 多选态：分组切换与三点仅淡出（物理行高与内边距完全不变），原行内换入「已选数量 + 全选」
+   列表首行因而保持 0px 位移，既不漂移也不会在顶栏下方留出空白 */
+body.home-multi-select-on .library-sub-bar > .library-group-select-btn,
+body.home-multi-select-on .library-sub-bar > .library-sub-actions {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.library-sub-bar > .library-group-select-btn,
+.library-sub-bar > .library-sub-actions {
+  transition: opacity 0.2s ease;
+}
+.library-multi-sub-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+body.home-multi-select-on .library-multi-sub-row {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.2s ease, visibility 0s linear 0s;
+}
+.library-multi-sub-label {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-gray);
+  letter-spacing: 0.2px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.library-multi-selectall-btn {
+  flex-shrink: 0;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 6px 0 6px 12px;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-dark);
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.library-multi-selectall-btn:active {
+  opacity: 0.55;
+  transform: none !important;
 }
 .library-group-select-btn {
   position: relative;
@@ -461,7 +523,8 @@ body.night .square-mode-capsule-btn.open .square-mode-chevron {
   right: auto;
   transform-origin: top left;
 }
-.square-sub-bar #squareFilterMenu.square-nav-menu {
+.square-sub-bar #squareFilterMenu.square-nav-menu,
+.square-sub-bar #squareMoreMenu.square-nav-menu {
   top: calc(100% - 4px);
   right: 16px;
   left: auto;
@@ -478,6 +541,80 @@ body.night .square-mode-capsule-btn.open .square-mode-chevron {
 }
 .square-header-actions .square-filter-pill-btn {
   margin: 0;
+}
+.square-header-actions .square-sub-more-btn.icon-btn {
+  margin: -4px -2px -4px 0;
+}
+
+/* 歌单广场多选管理态：复用乐库多选顶部栏 + 封面右上角方框勾选 */
+#panePlaylistSquare.multi-mode .square-sub-bar {
+  display: none !important;
+}
+#panePlaylistSquare.multi-mode #squareCurrentModeTitle {
+  opacity: 0;
+  pointer-events: none;
+}
+.square-page-header .square-multi-bar {
+  padding: calc(var(--safe-top, 38px) + 12px) 16px 6px;
+  background: transparent;
+}
+#panePlaylistSquare.multi-mode .square-multi-bar {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1),
+              transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+.square-card-check {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  max-width: 18px;
+  min-height: 18px;
+  max-height: 18px;
+  border-radius: 4.5px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1.3px solid rgba(20, 20, 19, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.square-card-check .square-card-check-svg {
+  width: 11px;
+  height: 11px;
+  stroke: #FFFFFF;
+  stroke-width: 2.3;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  display: block;
+}
+body.night .square-card-check {
+  background: rgba(20, 20, 19, 0.68);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+#panePlaylistSquare.multi-mode .square-card-check {
+  opacity: 1;
+  pointer-events: auto;
+}
+.square-card.is-selected .square-card-check,
+.square-card-check.checked {
+  background: var(--modal-input-focus, #C6613F);
+  border-color: var(--modal-input-focus, #C6613F);
+}
+.square-card.is-selected .square-card-check .square-card-check-svg,
+.square-card-check.checked .square-card-check-svg {
+  opacity: 1;
 }
 
 /* 歌单广场加载态：一句克制的墨色提示，不铺色块 */

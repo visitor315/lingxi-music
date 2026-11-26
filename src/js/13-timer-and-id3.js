@@ -512,14 +512,18 @@ function handleSystemBack() {
     if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
     return;
   }
+  if (typeof isSquareMultiSelectActive !== 'undefined' && isSquareMultiSelectActive) {
+    if (typeof exitSquareMultiSelectMode === 'function') exitSquareMultiSelectMode();
+    return;
+  }
   if (typeof isMultiSelectActive !== 'undefined' && isMultiSelectActive) {
     if (typeof exitMultiSelectMode === 'function') exitMultiSelectMode();
     if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
     return;
   }
-  const squareFilterMenu = document.getElementById('squareFilterMenu');
-  if (squareFilterMenu && squareFilterMenu.classList.contains('open')) {
-    if (typeof closeSquareFilterMenu === 'function') closeSquareFilterMenu();
+  const openPageMenu = document.querySelector('#squareFilterMenu.open, #squareMoreMenu.open, #squareModeMenu.open, #discoverCategoryMenu.open, #librarySwitchMenu.open, #libraryMoreMenu.open');
+  if (openPageMenu) {
+    if (typeof closeAllPageMenus === 'function') closeAllPageMenus();
     return;
   }
 
@@ -989,6 +993,7 @@ function switchBottomTab(tab, targetHomeTab) {
   const exitDir = (normalizedTab === 'settings') ? 'to-left' : 'to-right';
   /* 歌单页顶栏右侧只保留筛选按钮 */
   if (typeof closeAllPageMenus === 'function') closeAllPageMenus();
+  if (typeof exitSquareMultiSelectMode === 'function') exitSquareMultiSelectMode();
   const headerSearchBtn = document.getElementById('headerSearchBtn');
   if (headerSearchBtn) headerSearchBtn.style.display = '';
   dismissSubpagesForBottomNav(false, exitDir);

@@ -1,7 +1,7 @@
 /* ================== 12. 独立全屏搜索页面（侧滑入场，z-index: 80 覆盖底栏，对齐音源接口底色体系） ================== */
 .view-search-full {
   position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-  background: #F5F5F2 !important; z-index: 80; display: flex; flex-direction: column;
+  background: var(--bg-page, #F5F5F2) !important; z-index: 80; display: flex; flex-direction: column;
   transform: translate3d(100%, 0, 0);
   visibility: hidden;
   transition:
@@ -12,7 +12,7 @@
   pointer-events: none;
 }
 body.night .view-search-full {
-  background: var(--settings-bg, #141413) !important;
+  background: var(--bg-page, #141413) !important;
 }
 .view-search-full.active {
   transform: translate3d(0, 0, 0);
@@ -30,12 +30,12 @@ body.night .view-search-full {
   flex-shrink: 0 !important; z-index: 50 !important;
   position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important;
   box-sizing: border-box !important;
-  background: rgba(245, 245, 242, 0.78) !important;
+  background: rgba(var(--bg-page-rgb, 245, 245, 242), 0.78) !important;
   -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
   backdrop-filter: blur(20px) saturate(180%) !important;
 }
 body.night .search-header-nav {
-  background: rgba(20, 20, 19, 0.80) !important;
+  background: rgba(var(--bg-page-rgb, 20, 20, 19), 0.82) !important;
 }
 
 /* 左侧返回键：纯净无外框、无底色 */
@@ -86,7 +86,7 @@ body.night .search-back-btn svg {
   margin: 0 !important;
   border-radius: 50% !important;
   border: 1px solid var(--border-input, #E0DFD8) !important;
-  background: #FEFEFC !important;
+  background: var(--paper-card, #FEFEFC) !important;
   box-shadow: none !important;
   color: var(--ink-black) !important;
   display: inline-flex !important;
@@ -108,7 +108,7 @@ body.night .search-back-btn svg {
   display: block;
 }
 body.night .search-circle-submit-btn {
-  background: var(--card-bg, #1C1C1A) !important;
+  background: var(--paper-card, #1C1C1A) !important;
   border-color: rgba(255, 255, 255, 0.13) !important;
   color: #FAF9F5 !important;
 }
@@ -117,7 +117,7 @@ body.night .search-circle-submit-btn svg {
 }
 
 .search-input-pill {
-  flex: 1; min-width: 0; height: 36px; border-radius: 9999px; background: #FEFEFC;
+  flex: 1; min-width: 0; height: 36px; border-radius: 9999px; background: var(--paper-card, #FEFEFC);
   border: 1px solid var(--border-input, #E0DFD8) !important; display: flex; align-items: center;
   padding: 0 10px 0 14px; box-shadow: none; overflow: hidden;
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
@@ -127,7 +127,7 @@ body.night .search-circle-submit-btn svg {
   box-shadow: inset 0 0 0 0.85px var(--modal-input-focus, #C6613F) !important;
 }
 body.night .search-input-pill {
-  background: var(--card-bg, #1C1C1A);
+  background: var(--paper-card, #1C1C1A);
   border-color: rgba(255, 255, 255, 0.13) !important;
 }
 body.night .search-input-pill:focus-within {
@@ -209,7 +209,7 @@ body.night .search-section-head {
   height: 30px;
   padding: 0 11.5px;
   border-radius: 9999px;
-  background: #FEFEFC;
+  background: var(--paper-card, #FEFEFC);
   border: none !important;
   box-shadow: none !important;
   font-size: 14px;
@@ -224,7 +224,7 @@ body.night .search-section-head {
   -webkit-tap-highlight-color: transparent;
 }
 body.night .search-history-chip {
-  background: var(--card-bg, #1C1C1A);
+  background: var(--paper-card, #1C1C1A);
   color: #E2E1DC;
 }
 .search-history-chip:active {
@@ -264,7 +264,7 @@ body.night .search-history-chip {
   font-size: 13.5px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: #6B6E70;
+  color: var(--ink-gray, #6B6E70);
   opacity: 1;
 }
 .search-hot-text {

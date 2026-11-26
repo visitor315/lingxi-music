@@ -444,7 +444,7 @@ function enterHomeMultiSelectMode() {
   const panel = document.querySelector('.song-list-panel');
   if (panel) panel.classList.add('multi-mode');
   /* 列表内标头（全部歌曲 + 播放按钮）在多选态保持可见，不隐藏 */
-  /* 顶部 tab 行整行让位给多选操作栏（由 body class 驱动 CSS） */
+  /* 顶部固定栏原地切换为多选操作栏；行内副栏换成「已选数量 + 全选」，两者均不改变任何栏高 */
   document.body.classList.add('home-multi-select-on');
   updateMultiSelectUI();
   syncMultiSelectRowsUi();
@@ -612,6 +612,13 @@ function updateMultiSelectUI() {
   // 2. 首页私人专属曲目多选顶栏：已选数量 + 操作图标禁用态
   const homeCount = document.getElementById('homeMultiSelectCount');
   if (homeCount) homeCount.textContent = String(count);
+  /* 2.1 曲库行内多选副栏：已选描述 + 全选/取消全选（与常态行高完全一致，列表零位移） */
+  const homeSubLabel = document.getElementById('libraryMultiSubLabel');
+  if (homeSubLabel) {
+    homeSubLabel.textContent = hasSelection ? `已选 ${count} 首` : '点选歌曲';
+  }
+  const homeSubAllBtn = document.getElementById('libraryMultiSelectAllBtn');
+  if (homeSubAllBtn) homeSubAllBtn.textContent = selectBtnLabel;
   const homeNextBtn = document.getElementById('homeMultiDockPlayNextBtn');
   const homeAddBtn = document.getElementById('homeMultiDockAddPlaylistBtn');
   const homeDownloadBtn = document.getElementById('homeMultiDockDownloadBtn');
@@ -1176,11 +1183,6 @@ function openPlaylistDetail(idx) {
   }
 
   renderPlaylistDetailSongsOnly();
-  const sheetCard = document.getElementById('playlistDetailSheetCard');
-  if (sheetCard) {
-    sheetCard.classList.remove('is-dragging');
-    sheetCard.style.transform = '';
-  }
   const detailScroller = document.getElementById('playlistPageScroll');
   if (detailScroller) detailScroller.scrollTop = 0;
   document.getElementById('viewPlaylistDetail').classList.add('active');
@@ -1189,11 +1191,6 @@ function openPlaylistDetail(idx) {
 function closePlaylistDetail() {
   exitMultiSelectMode();
   closePlaylistMenu();
-  const sheetCard = document.getElementById('playlistDetailSheetCard');
-  if (sheetCard) {
-    sheetCard.classList.remove('is-dragging');
-    sheetCard.style.transform = '';
-  }
   document.getElementById('viewPlaylistDetail').classList.remove('active');
   document.body.classList.remove('on-playlist-detail');
   /* 退出歌单详情后把当前索引交还给乐库 tab，杜绝歌单标题与 tab 高亮被歌单索引带偏 */
@@ -1201,83 +1198,6 @@ function closePlaylistDetail() {
   if (typeof renderLibraryAlbumPills === 'function') renderLibraryAlbumPills();
   if (typeof renderSongList === 'function') renderSongList();
 }
-
-/* 歌单详情底抽弹窗原生下滑收起手势（顶部拖拽条、标题栏或列表回顶时顺滑跟手收起） */
-(function initPlaylistDetailSheetDrag() {
-  function bindDrag() {
-    const overlay = document.getElementById('viewPlaylistDetail');
-    const card = document.getElementById('playlistDetailSheetCard');
-    const scroller = document.getElementById('playlistPageScroll');
-    if (!overlay || !card) return;
-
-    let startY = 0;
-    let startX = 0;
-    let startTime = 0;
-    let dragDy = 0;
-    let tracking = false;
-    let dragging = false;
-
-    card.addEventListener('touchstart', function (e) {
-      if (!overlay.classList.contains('active') || !e.touches || e.touches.length !== 1) return;
-      const inHeader = !!(e.target && (e.target.closest('.playlist-sheet-drag-pill') || e.target.closest('.playlist-header-nav')));
-      const atTop = !scroller || scroller.scrollTop <= 1;
-      if (!inHeader && !atTop) {
-        tracking = false;
-        return;
-      }
-      startY = e.touches[0].clientY;
-      startX = e.touches[0].clientX;
-      startTime = Date.now();
-      dragDy = 0;
-      tracking = true;
-      dragging = false;
-    }, { passive: true });
-
-    card.addEventListener('touchmove', function (e) {
-      if (!tracking || !e.touches || e.touches.length !== 1) return;
-      const dy = e.touches[0].clientY - startY;
-      const dx = Math.abs(e.touches[0].clientX - startX);
-      if (!dragging) {
-        if (dy < 6 || (dx > dy && dy < 18)) {
-          if (dy < -4) tracking = false;
-          return;
-        }
-        dragging = true;
-        card.classList.add('is-dragging');
-      }
-      if (dy > 0) {
-        dragDy = dy;
-        card.style.transform = 'translate3d(0, ' + dy + 'px, 0)';
-        if (e.cancelable) e.preventDefault();
-      }
-    }, { passive: false });
-
-    const finishDrag = function () {
-      if (!tracking) return;
-      tracking = false;
-      if (!dragging) return;
-      dragging = false;
-      card.classList.remove('is-dragging');
-      const elapsed = Math.max(1, Date.now() - startTime);
-      const velocity = dragDy / elapsed;
-      if (dragDy > 110 || (dragDy > 48 && velocity > 0.55)) {
-        closePlaylistDetail();
-      } else {
-        card.style.transform = '';
-      }
-      dragDy = 0;
-    };
-
-    card.addEventListener('touchend', finishDrag, { passive: true });
-    card.addEventListener('touchcancel', finishDrag, { passive: true });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bindDrag);
-  } else {
-    bindDrag();
-  }
-})();
 
 function playSongFromAlbum(sIdx) {
   currentPlayingAlbumIndex = activeRadioIndex;
@@ -1364,6 +1284,17 @@ function getThemeAccentLine(hex, alpha) {
   return `rgba(${c.r}, ${c.g}, ${c.b}, ${alpha})`;
 }
 
+/* 由卡片底色与页面底色混合出「温润纸卡」色：让大面积纸卡始终跟随当前皮肤，
+   既不刺眼纯白，也不脱离底色（ratio 为页面底色占比） */
+function mixThemeHex(hexA, hexB, ratio) {
+  const a = parseThemeHex(hexA);
+  const b = parseThemeHex(hexB);
+  const r = Math.round(a.r + (b.r - a.r) * ratio);
+  const g = Math.round(a.g + (b.g - a.g) * ratio);
+  const bl = Math.round(a.b + (b.b - a.b) * ratio);
+  return '#' + [r, g, bl].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
 function applyThemeColorStyles() {
   const isNight = document.body.classList.contains('night');
   const item = PRESET_THEME_COLORS.find(c => c.id === currentThemeColorId) || PRESET_THEME_COLORS[0];
@@ -1372,6 +1303,8 @@ function applyThemeColorStyles() {
   const activeSoft = isNight ? 'rgba(255, 255, 255, 0.12)' : item.light;
   const activeLine = getThemeAccentLine(activeColor, isNight ? 0.52 : 0.42);
   const onAccent = getThemeOnAccent(activeColor);
+  /* 纸卡底色：卡片色向页面底色靠拢 34%，随皮肤整体变化（大卡不再固定纯白） */
+  const paperCard = mixThemeHex(palette.cardBg, palette.bgPage, isNight ? 0.42 : 0.34);
 
   const targets = [document.documentElement, document.body];
   targets.forEach(el => {
@@ -1380,6 +1313,7 @@ function applyThemeColorStyles() {
     el.style.setProperty('--paper-bg', palette.bgPage);
     el.style.setProperty('--settings-bg', palette.settingsBg);
     el.style.setProperty('--card-bg', palette.cardBg);
+    el.style.setProperty('--paper-card', paperCard);
     el.style.setProperty('--sidebar-bg', palette.sidebarBg);
     el.style.setProperty('--sidebar-header-bg', palette.sidebarHeaderBg);
     el.style.setProperty('--claude-pill-bg', palette.pillBg);
@@ -2597,6 +2531,7 @@ function submitCreatePlaylistModal() {
   VINYL_ALBUMS.push(newAlb);
   persistData();
   renderLibraryAlbumPills();
+  if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
   const newIdx = VINYL_ALBUMS.length - 1;
   scrollVinylToAlbum(newIdx, true);
   toast(`已创建歌单「${name}」`);

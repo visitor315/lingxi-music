@@ -195,7 +195,8 @@ body.in-pip-mode .view-player-full {
 
 /* ================= 全屏各子页面消除顶部/底部留白与全面屏完美适配 ================= */
 .view-search-full,
-.view-player-full {
+.view-player-full,
+.view-playlist-detail {
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
@@ -205,7 +206,8 @@ body.in-pip-mode .view-player-full {
   height: 100% !important;
 }
 
-.full-player-header {
+.full-player-header,
+.playlist-header-nav {
   height: auto !important;
   min-height: 52px !important;
   padding-top: calc(var(--safe-top, 38px) + 8px) !important;
@@ -696,12 +698,21 @@ body.night .main-pinned-header {
 .mine-page-header.main-pinned-header::after {
   display: none !important;
 }
+/* 多选态：固定栏本体保留（同款磨砂底与栏高原封不动），只把「乐库」大标题淡出
+   这样多选操作栏与常态标题共用同一条栏，列表起点恒定为 0px 位移，彻底根除歌曲位置漂移 */
 body.home-multi-select-on #homeNormalHeader.main-pinned-header {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+body.home-multi-select-on #homeNormalHeader .discover-page-title {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+#homeNormalHeader .discover-page-title {
+  transition: opacity 0.2s ease;
+}
 
-/* 常态下彻底隐藏顶部栏，仅在乐库进入批量多选态时显现并覆盖同一顶部区域（同款磨砂玻璃） */
+/* 常态下彻底隐藏顶部栏（乐库多选操作栏已迁入固定标题栏，此栏仅保留为空壳兼容旧逻辑） */
 body .listen-header-bar,
 body.apk-mode .listen-header-bar {
   position: absolute !important;
@@ -721,13 +732,6 @@ body.apk-mode .listen-header-bar {
 body.night .listen-header-bar,
 body.night.apk-mode .listen-header-bar {
   background: rgba(var(--bg-page-rgb, 20, 20, 19), 0.78) !important;
-}
-body.home-multi-select-on .listen-header-bar,
-body.apk-mode.home-multi-select-on .listen-header-bar {
-  opacity: 1 !important;
-  visibility: visible !important;
-  pointer-events: auto !important;
-  transition: opacity 0.22s ease, visibility 0s linear 0s !important;
 }
 
 /* 歌单广场与乐库顶部留出固定标题行高度，列表从渐变羽化下方顺滑穿过 */
