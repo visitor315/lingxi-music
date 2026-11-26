@@ -71,8 +71,9 @@ async function prefetchOnlineSongSource(song) {
       const allowTrial = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
       if (typeof resolveAudioUrlViaSources === 'function') {
         audioUrl = await resolveAudioUrlViaSources(targetOnlineId, targetSource, currentAudioQuality, allowTrial);
-      } else {
-        audioUrl = `https://api.injahow.cn/meting/?server=${targetSource}&type=url&id=${targetOnlineId}`;
+      }
+      if (!audioUrl) {
+        audioUrl = buildMetingAudioUrl(targetSource, targetOnlineId);
       }
     } else if (song.title) {
       const query = `${song.title} ${song.artist !== '未知歌手' ? song.artist : ''}`.trim();
@@ -85,7 +86,7 @@ async function prefetchOnlineSongSource(song) {
           song.cover = item.cover;
           applySongCoverToUI(song.cover);
         }
-        audioUrl = `https://api.injahow.cn/meting/?server=${song.source}&type=url&id=${song.onlineId}`;
+        audioUrl = buildMetingAudioUrl(song.source, song.onlineId);
       }
     }
     if (audioUrl) {
@@ -798,13 +799,9 @@ async function confirmSetRingtone(type) {
   if (onlineId) {
     try {
       const source = s.source || 'netease';
-      const urlApi = `${currentApiBase}?types=url&id=${onlineId}&source=${source}&br=${currentAudioQuality}`;
-      const urlRes = await universalFetch(urlApi, { timeout: 3500 });
-      if (urlRes.ok) {
-        const uData = await urlRes.json();
-        if (uData && uData.url) {
-          audioUrl = uData.url;
-        }
+      if (typeof resolveAudioUrlViaSources === 'function') {
+        const resolved = await resolveAudioUrlViaSources(onlineId, source, currentAudioQuality, true);
+        if (resolved) audioUrl = resolved;
       }
     } catch(e) {
       console.warn("Resolve audio URL for ringtone failed, trying fallback", e);
@@ -842,14 +839,15 @@ async function downloadSongFile(song) {
   if (onlineId) {
     try {
       const source = song.source || 'netease';
-      const urlApi = `${currentApiBase}?types=url&id=${onlineId}&source=${source}&br=${currentAudioQuality}`;
-      const urlRes = await universalFetch(urlApi, { timeout: 3500 });
-      if (urlRes.ok) {
-        const uData = await urlRes.json();
-        if (uData && uData.url) {
-          downloadUrl = uData.url;
-        }
+      let resolved = '';
+      /* 下载优先要真实 CDN 直链（官方接口给的就是成品 mp3），拿不到再退回 Meting 302 */
+      if (source === 'netease' && typeof resolveNeteaseOfficialAudioUrl === 'function') {
+        resolved = await resolveNeteaseOfficialAudioUrl(onlineId, currentAudioQuality);
       }
+      if (!resolved && typeof resolveAudioUrlViaSources === 'function') {
+        resolved = await resolveAudioUrlViaSources(onlineId, source, currentAudioQuality, true);
+      }
+      if (resolved) downloadUrl = resolved;
     } catch(e) {
       console.warn("Resolve CDN URL for download failed, trying direct", e);
     }
@@ -1130,32 +1128,14 @@ async function resolveAndPlayOnlineSong(song, isRetry = false, resumeSec = 0) {
     let targetOnlineId = song.onlineId;
     let targetSource = song.source || 'netease';
 
-    // 1. 如果已有 onlineId，优先直接解析
+    // 1. 如果已有 onlineId，统一走多音源容灾解析（与搜索页、预取共用同一套逻辑）
     if (targetOnlineId) {
-      if (currentApiBase.includes('injahow')) {
-        audioUrl = `https://api.injahow.cn/meting/?server=${targetSource}&type=url&id=${targetOnlineId}`;
-      } else {
-        try {
-          const urlApi = `${currentApiBase}?types=url&id=${targetOnlineId}&source=${targetSource}&br=${currentAudioQuality}`;
-          const uRes = await universalFetch(urlApi, { timeout: 4500 });
-          if (uRes.ok) {
-            const uData = await uRes.json();
-            if (uData && uData.url && typeof uData.url === 'string' && uData.url.startsWith('http')) {
-              if (!uData.url.includes('musicrep-ts')) {
-                audioUrl = uData.url;
-              } else {
-                console.warn("Direct URL is trial sample snippet (musicrep-ts), skipping direct url");
-              }
-            }
-          }
-        } catch(e) {
-          console.warn("主接口响应超时或失败，自动切换高可用通道:", e);
-        }
-
-        // 若主接口未能解析（服务器宕机或超时），无缝自动走高可用 Meting 镜像通道
-        if (!audioUrl && !isRetry) {
-          audioUrl = `https://api.injahow.cn/meting/?server=${targetSource}&type=url&id=${targetOnlineId}`;
-        }
+      const allowTrial = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
+      if (typeof resolveAudioUrlViaSources === 'function') {
+        audioUrl = await resolveAudioUrlViaSources(targetOnlineId, targetSource, currentAudioQuality, allowTrial);
+      }
+      if (!audioUrl) {
+        audioUrl = buildMetingAudioUrl(targetSource, targetOnlineId);
       }
     }
 
@@ -1172,22 +1152,14 @@ async function resolveAndPlayOnlineSong(song, isRetry = false, resumeSec = 0) {
           const candId = candidate.url_id || candidate.id;
           const candSource = candidate.source || 'netease';
           let candAudioUrl = '';
-          if (!currentApiBase.includes('injahow')) {
+          const allowTrialCand = (typeof isAutoTrialFallbackEnabled === 'function') ? isAutoTrialFallbackEnabled() : true;
+          if (typeof resolveAudioUrlViaSources === 'function') {
             try {
-              const candUrlApi = `${currentApiBase}?types=url&id=${candId}&source=${candSource}&br=${currentAudioQuality}`;
-              const cRes = await universalFetch(candUrlApi, { timeout: 4000 });
-              if (cRes.ok) {
-                const cData = await cRes.json();
-                if (cData && cData.url && typeof cData.url === 'string' && cData.url.startsWith('http')) {
-                  if (!cData.url.includes('musicrep-ts')) {
-                    candAudioUrl = cData.url;
-                  }
-                }
-              }
+              candAudioUrl = await resolveAudioUrlViaSources(candId, candSource, currentAudioQuality, allowTrialCand);
             } catch(e) {}
           }
           if (!candAudioUrl) {
-            candAudioUrl = `https://api.injahow.cn/meting/?server=${candSource}&type=url&id=${candId}`;
+            candAudioUrl = buildMetingAudioUrl(candSource, candId);
           }
           if (candAudioUrl) {
             audioUrl = candAudioUrl;
@@ -1303,21 +1275,13 @@ async function tryResolveAlternativeFullTrack(song) {
       if (!altId || altId === song.onlineId) continue;
 
       let altAudioUrl = '';
-      if (!currentApiBase.includes('injahow')) {
+      if (typeof resolveAudioUrlViaSources === 'function') {
         try {
-          const candUrlApi = `${currentApiBase}?types=url&id=${altId}&source=${altServer}&br=${currentAudioQuality}`;
-          const cRes = await universalFetch(candUrlApi, { timeout: 3500 });
-          if (cRes.ok) {
-            const cData = await cRes.json();
-            if (cData && cData.url && typeof cData.url === 'string' && cData.url.startsWith('http') && !cData.url.includes('musicrep-ts')) {
-              altAudioUrl = cData.url;
-            }
-          }
+          altAudioUrl = await resolveAudioUrlViaSources(altId, altServer, currentAudioQuality, false);
         } catch(e) {}
       }
-
       if (!altAudioUrl) {
-        altAudioUrl = `https://api.injahow.cn/meting/?server=${altServer}&type=url&id=${altId}`;
+        altAudioUrl = buildMetingAudioUrl(altServer, altId);
       }
 
       song.onlineId = altId;
@@ -1426,22 +1390,13 @@ async function manualSwitchSongSource(sourceKey) {
     const candId = candidate.url_id || candidate.id;
     const candSource = candidate.source || 'netease';
     let candAudioUrl = '';
-    if (!currentApiBase.includes('injahow')) {
+    if (typeof resolveAudioUrlViaSources === 'function') {
       try {
-        const candUrlApi = `${currentApiBase}?types=url&id=${candId}&source=${candSource}&br=${currentAudioQuality}`;
-        const cRes = await universalFetch(candUrlApi, { timeout: 4000 });
-        if (cRes.ok) {
-          const cData = await cRes.json();
-          if (cData && cData.url && typeof cData.url === 'string' && cData.url.startsWith('http')) {
-            if (!cData.url.includes('musicrep-ts')) {
-              candAudioUrl = cData.url;
-            }
-          }
-        }
+        candAudioUrl = await resolveAudioUrlViaSources(candId, candSource, currentAudioQuality, true);
       } catch(e) {}
     }
     if (!candAudioUrl) {
-      candAudioUrl = `https://api.injahow.cn/meting/?server=${candSource}&type=url&id=${candId}`;
+      candAudioUrl = buildMetingAudioUrl(candSource, candId);
     }
 
     // 若新版本总时长短于当前进度，则从头播放，避免 seek 越界异常

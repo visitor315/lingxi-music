@@ -3817,7 +3817,7 @@ function getMineVinylShelfTracks() {
       cover: coverRaw,
       onlineId: onlineId,
       source: s.source || 'netease',
-      fileUrl: s.fileUrl || (onlineId ? `https://api.injahow.cn/meting/?server=netease&type=url&id=${onlineId}` : '')
+      fileUrl: s.fileUrl || (onlineId ? buildMetingAudioUrl(s.source || 'netease', onlineId) : '')
     });
     result.push({
       id: rawObj.id,

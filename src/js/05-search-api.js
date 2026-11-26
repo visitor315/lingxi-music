@@ -604,7 +604,7 @@ async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypas
   };
 
   const injahowCandidate = {
-    url: `https://api.injahow.cn/meting/?server=netease&type=search&id=${encodedKw}`,
+    url: `${METING_AUDIO_BASE}?server=netease&type=search&id=${encodedKw}`,
     defaultSource: 'netease',
     timeout: 3600
   };
@@ -718,7 +718,7 @@ async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypas
         const picId = item.pic_id || songId;
         let cover = normalizeHighResCoverUrl(item.pic || item.cover || '');
         if (!cover && picId && server !== 'netease') {
-          cover = `https://api.injahow.cn/meting/?server=${server}&type=pic&id=${picId}`;
+          cover = `${METING_AUDIO_BASE}?server=${server}&type=pic&id=${picId}`;
         }
         const dur = Number(item.duration || item.interval || item.length) || 0;
         return {
@@ -961,7 +961,7 @@ async function playOnlineTrack(idx) {
     realAudioUrl = await resolveAudioUrlViaSources(item.url_id || item.id, item.source || 'netease', currentAudioQuality, allowTrialFallback);
   }
   if (!realAudioUrl) {
-    realAudioUrl = `https://api.injahow.cn/meting/?server=${item.source || 'netease'}&type=url&id=${item.url_id || item.id}`;
+    realAudioUrl = buildMetingAudioUrl(item.source || 'netease', item.url_id || item.id);
   }
 
   // 3. 异步获取真实高清封面

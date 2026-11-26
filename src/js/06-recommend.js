@@ -895,10 +895,10 @@ async function resolveSongCoverUrl(song) {
     } catch(e) {}
   }
 
-  // 4. Fallback 到 Injahow 直链（仅作最终兜底，网易云会返回 90x90 缩略图）
+  // 4. Fallback 到 Meting 直链（仅作最终兜底，网易云会返回 90x90 缩略图）
   const finalId = picId || cleanSongId;
   if (finalId) {
-    const metingUrl = `https://api.injahow.cn/meting/?server=${source}&type=pic&id=${finalId}`;
+    const metingUrl = `${METING_AUDIO_BASE}?server=${source}&type=pic&id=${finalId}`;
     song.cover = metingUrl;
     return metingUrl;
   }
@@ -1374,7 +1374,7 @@ async function fetchNeteaseChartPrimary(chartIdStr) {
 }
 
 async function fetchNeteaseChartMeting(chartIdStr) {
-  const url = 'https://api.injahow.cn/meting/?server=netease&type=playlist&id=' + encodeURIComponent(chartIdStr);
+  const url = METING_AUDIO_BASE + '?server=netease&type=playlist&id=' + encodeURIComponent(chartIdStr);
   const json = await fetchChartJson(url, DISCOVER_CHART_TIMEOUT);
   const list = Array.isArray(json) ? json : (json && Array.isArray(json.data) ? json.data : []);
   const out = [];
@@ -3877,6 +3877,14 @@ const API_FAILOVER_KEY = 'lingxi_api_failover_enabled';
 
 const BUILTIN_API_SOURCES = [
   {
+    id: 'qijieya',
+    name: 'Qijieya 音源',
+    desc: 'Meting 实时 302 直链，当前实测可用',
+    url: 'https://api.qijieya.cn/meting/',
+    protocol: 'meting',
+    builtin: true
+  },
+  {
     id: 'gdstudio',
     name: 'GDStudio聚合解析',
     desc: '支持网易云、QQ与酷狗搜索及高音质直链',
@@ -3959,7 +3967,32 @@ function getAllApiSources() {
   return [...BUILTIN_API_SOURCES.map(s => Object.assign({}, s)), ...customs];
 }
 
+/* 老版本默认主源是已失效的 gdstudio / injahow，一次性迁到当前可用源，
+   否则每次起播都要先等主源超时再切，播放会一直卡在「网络抖动」重连 */
+const API_PRIMARY_MIGRATED_KEY = 'lingxi_api_primary_migrated_v2';
+
+function migrateDeadPrimaryApiSource() {
+  try {
+    if (localStorage.getItem(API_PRIMARY_MIGRATED_KEY) === '1') return;
+    const storedId = localStorage.getItem(API_PRIMARY_ID_KEY);
+    const deadIds = ['gdstudio', 'injahow'];
+    if (storedId && deadIds.includes(storedId)) {
+      localStorage.setItem(API_PRIMARY_ID_KEY, 'qijieya');
+      currentApiBase = METING_AUDIO_BASE;
+      localStorage.setItem('yyrc_api_base', currentApiBase);
+    } else if (!storedId) {
+      const base = String(currentApiBase || '');
+      if (!base || base.includes('gdstudio') || base.includes('injahow')) {
+        currentApiBase = METING_AUDIO_BASE;
+        localStorage.setItem('yyrc_api_base', currentApiBase);
+      }
+    }
+    localStorage.setItem(API_PRIMARY_MIGRATED_KEY, '1');
+  } catch (e) {}
+}
+
 function getPrimaryApiSourceId() {
+  migrateDeadPrimaryApiSource();
   const all = getAllApiSources();
   const storedId = localStorage.getItem(API_PRIMARY_ID_KEY);
   if (storedId && all.some(s => s.id === storedId)) return storedId;
@@ -3967,7 +4000,7 @@ function getPrimaryApiSourceId() {
   if (base.includes('injahow')) return 'injahow';
   if (base.includes('gdstudio') || !base) return 'gdstudio';
   const matched = all.find(s => s.url === base);
-  return matched ? matched.id : 'gdstudio';
+  return matched ? matched.id : 'qijieya';
 }
 
 function getPrimaryApiSource() {
@@ -4014,6 +4047,31 @@ function buildApiSearchUrl(sourceObj, platform, keyword, count, page) {
   return `${base}${sep}server=${srv}&type=search&id=${kw}`;
 }
 
+/* 官方直连补位：匿名/登录态都能取到完整曲目（免费曲给 320k，版权受限曲直接空）
+   只认完整曲目：带 freeTrialInfo 或码率低于 128k 的试听残片一律拒绝 */
+const NETEASE_QUALITY_BR = { '128': 128000, '192': 192000, '320': 320000 };
+
+async function resolveNeteaseOfficialAudioUrl(songId, quality) {
+  const br = NETEASE_QUALITY_BR[String(quality || '320')] || 320000;
+  const path = '/api/song/enhance/player/url?ids=%5B' + encodeURIComponent(String(songId)) + '%5D&br=' + br;
+  let data = null;
+  try {
+    if (typeof neteaseAuthedGet === 'function') data = await neteaseAuthedGet(path, 6000);
+  } catch (e) {}
+  if (!data) {
+    try {
+      const res = await universalFetch('https://music.163.com' + path, { timeout: 6000 });
+      if (res && res.ok) data = await res.json();
+    } catch (e) {}
+  }
+  const item = data && Array.isArray(data.data) ? data.data[0] : null;
+  if (!item || !item.url || typeof item.url !== 'string' || !item.url.startsWith('http')) return '';
+  if (item.freeTrialInfo) return '';
+  const realBr = Number(item.br) || 0;
+  if (realBr && realBr < 128000) return '';
+  return item.url.replace(/^http:\/\//i, 'https://');
+}
+
 async function resolveAudioUrlViaSources(songId, platform, quality, allowTrialFallback) {
   if (!songId) return '';
   const ordered = getOrderedActiveApiSources();
@@ -4040,11 +4098,19 @@ async function resolveAudioUrlViaSources(songId, platform, quality, allowTrialFa
         }
       } catch (e) {}
     } else {
-      return `${base}${sep}server=${srv}&type=url&id=${songId}`;
+      return `${base}${sep}server=${srv}&type=url&id=${encodeURIComponent(String(songId))}`;
     }
   }
 
-  return `https://api.injahow.cn/meting/?server=${srv}&type=url&id=${songId}`;
+  /* 民间音源全部不可用时，退官方直连（仅网易云） */
+  if (srv === 'netease') {
+    try {
+      const official = await resolveNeteaseOfficialAudioUrl(songId, br);
+      if (official) return official;
+    } catch (e) {}
+  }
+
+  return buildMetingAudioUrl(srv, songId);
 }
 
 function selectPrimaryApiSource(id) {
