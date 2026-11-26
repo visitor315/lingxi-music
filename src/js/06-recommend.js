@@ -154,30 +154,52 @@ function closeAllPageMenus() {
 }
 
 /* 乐库分组下拉里的「网易云歌单」：已加载过的用专辑索引，没加载过的用歌单 id 现取 */
-function buildNeteaseLibraryMenuEntries() {
-  const entries = [];
-  const seen = new Set();
-  if (Array.isArray(VINYL_ALBUMS)) {
-    VINYL_ALBUMS.forEach(function (alb, idx) {
-      if (!alb || !alb.isOnlineNetease || !alb.neteaseId) return;
-      const pid = String(alb.neteaseId);
-      if (seen.has(pid)) return;
-      seen.add(pid);
-      entries.push({ pid: pid, title: alb.title || '网易云歌单', idx: idx });
-    });
-  }
+/* 乐库分组下拉的数据装配：统一按「自建歌单 / 收藏歌单」两类归组，
+   云端歌单按 kind 落进对应组，不再单独占一个「网易云歌单」分类。
+   红心歌单（specialType 5）已由固定项「我喜欢的」承载，这里跳过避免重复。 */
+function buildLibraryMenuGroups() {
+  const custom = [];
+  const collected = [];
+  const seenPid = new Set();
+
+  (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).forEach(function (alb, idx) {
+    if (!alb || alb.id === 'alb_all' || alb.id === 'alb_fav' || alb.id === 'alb_local') return;
+    if (alb.isOnlineNetease) {
+      const pid = String(alb.neteaseId || '');
+      if (!pid || seenPid.has(pid)) return;
+      seenPid.add(pid);
+      (alb.isCollected === true ? collected : custom).push({
+        title: alb.title || '网易云歌单',
+        action: 'selectLibraryAlbum(' + idx + ', event)',
+        idx: idx
+      });
+    } else {
+      custom.push({
+        title: alb.title || '未命名歌单',
+        action: 'selectLibraryAlbum(' + idx + ', event)',
+        idx: idx
+      });
+    }
+  });
+
   try {
     const st = (typeof getNeteaseAccountState === 'function') ? getNeteaseAccountState() : null;
     const playlists = (st && st.loggedIn && Array.isArray(st.playlists)) ? st.playlists : [];
     playlists.forEach(function (p) {
       if (!p || !p.id) return;
+      if (p.kind === 'fav') return;
       const pid = String(p.id);
-      if (seen.has(pid)) return;
-      seen.add(pid);
-      entries.push({ pid: pid, title: p.name || '网易云歌单', idx: -1 });
+      if (seenPid.has(pid)) return;
+      seenPid.add(pid);
+      (p.kind === 'collected' ? collected : custom).push({
+        title: p.name || '网易云歌单',
+        action: 'selectNeteaseLibraryPlaylist(\'' + pid + '\', event)',
+        idx: -1
+      });
     });
   } catch (e) {}
-  return entries;
+
+  return { custom: custom, collected: collected };
 }
 
 /* 在乐库直接把某个网易云歌单当成当前分组来听，曲目按需拉取一次 */
@@ -250,56 +272,26 @@ function renderLibrarySwitchMenu() {
       '</div>';
   }).join('');
 
-  const customItems = [];
-  const collectedItems = [];
-  if (Array.isArray(VINYL_ALBUMS)) {
-    VINYL_ALBUMS.forEach(function (alb, idx) {
-      if (!alb || alb.id === 'alb_all' || alb.id === 'alb_fav' || alb.id === 'alb_local') return;
-      if (alb.isOnlineNetease) {
-        if (alb.isCollected === true) {
-          collectedItems.push({ alb: alb, idx: idx });
-        }
-      } else {
-        customItems.push({ alb: alb, idx: idx });
-      }
-    });
-  }
+  const groups = buildLibraryMenuGroups();
 
-  let customHtml = '';
-  if (customItems.length > 0) {
-    customHtml = '<div class="square-nav-divider"></div>' +
-      customItems.map(function (entry) {
-        const on = (libraryTabIndex === entry.idx);
-        return '<div class="square-nav-option ripple-btn' + (on ? ' active' : '') + '" onclick="selectLibraryAlbum(' + entry.idx + ', event)">' +
-          '<span class="square-nav-option-text">' + escapeHtml(entry.alb.title || '未命名歌单') + '</span>' +
-          '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
-          '</div>';
-      }).join('');
-  }
-
-  /* 网易云歌单统一成一组：已收藏/已打开过的走本地专辑索引，账号里还没拉过曲目的直接用 id 现取，
-     避免同一个歌单在「收藏」和「网易云歌单」里出现两次 */
-  const neteaseMenuEntries = buildNeteaseLibraryMenuEntries();
-
-  let neteaseHtml = '';
-  if (neteaseMenuEntries.length > 0) {
-    neteaseHtml = '<div class="square-nav-divider"></div>' +
+  function buildGroupHtml(label, items) {
+    if (!items || items.length === 0) return '';
+    return '<div class="square-nav-divider"></div>' +
       '<div class="square-nav-option is-group-label" onclick="event.stopPropagation()">' +
-        '<span class="square-nav-option-text">网易云歌单</span>' +
+        '<span class="square-nav-option-text">' + label + '</span>' +
       '</div>' +
-      neteaseMenuEntries.map(function (entry) {
+      items.map(function (entry) {
         const on = (entry.idx >= 0 && libraryTabIndex === entry.idx);
-        const action = entry.idx >= 0
-          ? 'selectLibraryAlbum(' + entry.idx + ', event)'
-          : 'selectNeteaseLibraryPlaylist(\'' + entry.pid + '\', event)';
-        return '<div class="square-nav-option ripple-btn' + (on ? ' active' : '') + '" onclick="' + action + '">' +
-          '<span class="square-nav-option-text">' + escapeHtml(entry.title || '网易云歌单') + '</span>' +
+        return '<div class="square-nav-option ripple-btn' + (on ? ' active' : '') + '" onclick="' + entry.action + '">' +
+          '<span class="square-nav-option-text">' + escapeHtml(entry.title || '未命名歌单') + '</span>' +
           '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
           '</div>';
       }).join('');
   }
 
-  menu.innerHTML = defaultHtml + customHtml + neteaseHtml;
+  menu.innerHTML = defaultHtml
+    + buildGroupHtml('自建歌单', groups.custom)
+    + buildGroupHtml('收藏歌单', groups.collected);
 }
 
 function renderLibraryMoreMenu() {
@@ -5710,7 +5702,7 @@ function renderSquareMoreMenu() {
   if (linked) {
     html += '<div class="square-nav-divider"></div>' +
       '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); handleSquareNeteaseSync(event)">' +
-        '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 11.2a8.4 8.4 0 1 0-2.2 6.1"/><polyline points="20.6 5.6 20.6 11.2 15 11.2"/></svg>' +
+        '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="width:21px;height:21px;stroke-width:1.85;"><path d="M5.5 8.6h11.6"/><path d="m14.1 5.6 3 3-3 3"/><path d="M18.5 15.4H6.9"/><path d="m9.9 12.4-3 3 3 3"/></svg>' +
         '<span class="square-nav-option-text">同步网易云歌单</span>' +
       '</div>';
   }
@@ -5734,25 +5726,6 @@ function renderPlaylistSquare() {
   renderPlaylistSquareContent();
 }
 
-/* 封面左上角热度徽标：小耳机 + 真实播放量 */
-function buildSquarePlayCountBadge(item) {
-  if (!item) return '';
-  const raw = Number(item.playCount) || 0;
-  const text = item.playCountText
-    || (raw > 0 && typeof formatNeteasePlayCount === 'function' ? formatNeteasePlayCount(raw) : '');
-  if (!text) return '';
-  return `
-    <div class="square-play-count">
-      <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 13.6v-1.8a8 8 0 0 1 16 0v1.8"/>
-        <rect x="2.6" y="13.2" width="4.1" height="6.4" rx="2"/>
-        <rect x="17.3" y="13.2" width="4.1" height="6.4" rx="2"/>
-      </svg>
-      <span>${escapeHtml(text)}</span>
-    </div>
-  `;
-}
-
 /* 卡片封面统一走一次「网易云图床放大」：很多老歌单里存的还是当年 200y200 的地址，
    不清参数重取的话换多少次渲染都还是糊的 */
 function upgradeSquareCoverUrl(url) {
@@ -5772,7 +5745,6 @@ function buildSquareCardHtml(item, idx) {
         <div class="square-cover-fallback" style="display:${cover ? 'none' : 'flex'};">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>
         </div>
-        ${buildSquarePlayCountBadge(item)}
       </div>
       <div class="square-card-info">
         <div class="square-card-title">${escapeHtml(item.title || '')}</div>

@@ -3704,6 +3704,9 @@ function renderMinePage() {
   const page = document.getElementById('paneSettings');
   if (!page) return;
 
+  /* 每次进「我的」都顺手对一次云端头像/昵称，外部改过的头像能跟上来（内部 45s 节流） */
+  if (typeof refreshNeteaseProfileQuiet === 'function') refreshNeteaseProfileQuiet();
+
   const localProfile = getLocalUserProfile();
   const neteaseState = getNeteaseAccountState();
   const isLinked = !!(neteaseState && neteaseState.loggedIn);
@@ -4265,6 +4268,7 @@ function updateMineProfileBtnStates() {
 function openMineProfileSubpage() {
   const page = document.getElementById('viewProfileSubpage');
   if (!page) return;
+  if (typeof refreshNeteaseProfileQuiet === 'function') refreshNeteaseProfileQuiet();
   hydrateMineProfileSubpage();
   page.classList.add('active');
 }

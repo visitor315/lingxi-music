@@ -163,6 +163,48 @@ function handleSquareNeteaseSync(event) {
   if (typeof syncNeteaseAccount === 'function') syncNeteaseAccount({ force: true });
 }
 
+/* 只对一次账号资料（头像 / 昵称 / 签名）。
+   用户在网易云 App 里换过头像时，灵犀这边的缓存不会自己知道，
+   进「我的」或资料页时静默拉一次，避免一直显示旧头像。 */
+let neteaseProfileRefreshing = false;
+let neteaseProfileRefreshedAt = 0;
+
+async function refreshNeteaseProfileQuiet() {
+  if (typeof isNeteaseAccountLoggedIn === 'function' && !isNeteaseAccountLoggedIn()) return false;
+  if (neteaseProfileRefreshing) return false;
+  if (Date.now() - neteaseProfileRefreshedAt < 45000) return false;
+  neteaseProfileRefreshing = true;
+  neteaseProfileRefreshedAt = Date.now();
+  try {
+    const acc = await neteaseAuthedGet('/api/nuser/account/get', 9000);
+    const prof = acc && acc.profile;
+    if (!prof || !prof.userId) return false;
+    let avatarUrl = String(prof.avatarUrl || '');
+    if (avatarUrl.indexOf('http://') === 0) avatarUrl = avatarUrl.replace('http://', 'https://');
+    const state = getNeteaseAccountState() || {};
+    const nickname = String(prof.nickname || state.nickname || '网易云用户');
+    const signature = String(prof.signature || '');
+    const changed = (avatarUrl && avatarUrl !== state.avatarUrl)
+      || nickname !== String(state.nickname || '')
+      || signature !== String(state.signature || '');
+    if (!changed) return false;
+    saveNeteaseAccountState(Object.assign({}, state, {
+      loggedIn: true,
+      uid: String(prof.userId),
+      nickname: nickname,
+      avatarUrl: avatarUrl || state.avatarUrl || '',
+      signature: signature,
+      vipType: Number(prof.vipType) || state.vipType || 0
+    }));
+    if (typeof refreshNeteaseAccountSurfaces === 'function') refreshNeteaseAccountSurfaces();
+    return true;
+  } catch (e) {
+    return false;
+  } finally {
+    neteaseProfileRefreshing = false;
+  }
+}
+
 /* 账号数据变化后统一刷新「我的」、资料页、登录弹窗与收藏/自建歌单 */
 function refreshNeteaseAccountSurfaces() {
   if (typeof renderMinePage === 'function') renderMinePage();
