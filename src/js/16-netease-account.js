@@ -181,6 +181,65 @@ let playerStatToken = 0;
 const playerStatCache = new Map();
 const playerLikedCache = new Map();
 
+/* -------------------- 单曲收藏数（网易云播放页爱心旁那个数字） -------------------- */
+
+/* 官方 /api/song/red/count?songId=xxx 返回这首歌被多少人收藏，countDesc 就是 App 上的 44w+ */
+const playerRedCountCache = new Map();
+
+function renderPlayerFavCount(info) {
+  const el = document.getElementById('playerFavCount');
+  if (!el) return;
+  const count = Number(info && info.count) || 0;
+  /* 优先用真实数字换算（与评论数同一套格式），官方 countDesc 只在拿不到 count 时兜底 */
+  let desc = count > 0
+    ? (typeof formatNeteaseCount === 'function' ? formatNeteaseCount(count) : String(count))
+    : (info && info.desc ? String(info.desc) : '');
+  if (!desc || desc === '0') {
+    el.textContent = '';
+    el.style.display = 'none';
+    el.title = '';
+    return;
+  }
+  el.textContent = desc;
+  el.style.display = 'inline';
+  el.title = count > 0 ? '喜欢这首歌的人 · ' + count : '喜欢这首歌的人';
+}
+
+async function fetchPlayerRedCount(nid) {
+  const id = String(nid || '');
+  if (!/^\d+$/.test(id)) return null;
+  if (playerRedCountCache.has(id)) return playerRedCountCache.get(id);
+  try {
+    const res = await neteaseAuthedGet('/api/song/red/count?songId=' + encodeURIComponent(id), 9000);
+    const d = res && res.data;
+    const info = {
+      count: Number(d && d.count) || 0,
+      desc: String((d && d.countDesc) || '')
+    };
+    playerRedCountCache.set(id, info);
+    if (playerRedCountCache.size > 160) {
+      playerRedCountCache.delete(playerRedCountCache.keys().next().value);
+    }
+    return info;
+  } catch (e) {
+    return null;
+  }
+}
+
+/* 收藏 / 取消收藏后本地先 ±1，立刻能看到变化，不必等接口 */
+function bumpPlayerRedCount(nid, delta) {
+  const id = String(nid || '');
+  const info = playerRedCountCache.get(id);
+  if (!info) return;
+  const next = Math.max(0, (Number(info.count) || 0) + (delta > 0 ? 1 : -1));
+  info.count = next;
+  info.desc = typeof formatNeteaseCount === 'function' ? formatNeteaseCount(next) : String(next);
+  /* 播放页已经切到别的歌就只更新缓存，别把数字写到别人头上 */
+  if (typeof playerStatSongKey === 'string' && playerStatSongKey.indexOf(id + '@') !== 0) return;
+  renderPlayerFavCount(info);
+}
+
+
 /* 把网易云真实红心状态落到播放页爱心：点亮代表这首歌真的在你「我喜欢的音乐」里 */
 function applyNeteaseLikedState(song, liked) {
   try {
@@ -227,6 +286,14 @@ async function refreshPlayerRealStats(song) {
   playerStatSongKey = key;
   const token = ++playerStatToken;
 
+  /* 先清掉上一首的收藏数，等这首的真实值回来再填，避免串号 */
+  const favEl = document.getElementById('playerFavCount');
+  if (favEl) {
+    favEl.textContent = '';
+    favEl.style.display = 'none';
+    favEl.title = '';
+  }
+
   const applyTotal = function (total) {
     if (token !== playerStatToken) return;
     if (!cmtEl) return;
@@ -240,12 +307,10 @@ async function refreshPlayerRealStats(song) {
     }
   };
 
-  if (playerStatCache.has(key)) {
-    applyTotal(playerStatCache.get(key));
-    return;
-  }
-
-  if (cmtEl) {
+  const cachedTotal = playerStatCache.has(key) ? playerStatCache.get(key) : null;
+  if (cachedTotal !== null) {
+    applyTotal(cachedTotal);
+  } else if (cmtEl) {
     cmtEl.textContent = '';
     cmtEl.style.display = 'none';
   }
@@ -261,6 +326,13 @@ async function refreshPlayerRealStats(song) {
     } catch (e) {}
   }
   if (!nid || !/^\d+$/.test(nid)) return;
+
+  /* 收藏数是这首歌被多少人喜欢，跟着当前歌曲走，不能复用上一首 */
+  (async function () {
+    const info = await fetchPlayerRedCount(nid);
+    if (token !== playerStatToken) return;
+    renderPlayerFavCount(info);
+  })();
 
   /* 红心状态与评论数并行拉，谁先回来先更新 */
   const likedTask = (async function () {
@@ -281,6 +353,9 @@ async function refreshPlayerRealStats(song) {
       applyNeteaseLikedState(song, liked);
     } catch (e) {}
   })();
+
+  /* 评论数命中缓存就不用再打接口，收藏数和红心状态已经在上面异步跑了 */
+  if (cachedTotal !== null) return;
 
   try {
     const data = await neteaseAuthedGet('/api/v1/resource/comments/R_SO_4_' + nid + '?limit=1&offset=0', 9000);

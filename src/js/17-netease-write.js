@@ -246,6 +246,7 @@ async function syncFavToNetease(song, liked) {
         playerLikedCache.set(String(trackId), !!liked);
       }
     } catch (e) {}
+    if (typeof bumpPlayerRedCount === 'function') bumpPlayerRedCount(trackId, liked ? 1 : -1);
     toast(liked ? '已同步收藏到网易云「我喜欢的音乐」' : '已取消网易云收藏');
     invalidateNeteasePlaylistCache(getNeteaseFavPlaylistId());
     refreshNeteaseCloudPlaylistsSoon();
