@@ -2040,16 +2040,35 @@ function renderPlaylistCornerMenu() {
       </div>
     `;
   } else if (alb.isOnlineNetease) {
+    const cloudMeta = (typeof findNeteaseCloudMetaById === 'function') ? findNeteaseCloudMetaById(alb.neteaseId) : null;
+    const isMine = (typeof isNeteasePlaylistMine === 'function') ? isNeteasePlaylistMine(alb) : false;
+    const isFavAlbum = !!(cloudMeta && cloudMeta.kind === 'fav');
+    const canSubscribe = !isMine && (typeof isNeteaseAccountLoggedIn === 'function') && isNeteaseAccountLoggedIn();
     menu.innerHTML = `
       <div class="square-nav-option has-leading-icon ripple-btn" onclick="closePlaylistMenu(); exportCurrentPlaylistText();">
         <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
         <span class="square-nav-option-text">导出歌单文本</span>
       </div>
-      ${alb.isCollected ? `
+      ${(isMine && !isFavAlbum) ? `
+      <div class="square-nav-option has-leading-icon ripple-btn" onclick="handleNeteasePlaylistEditMenu()">
+        <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+        <span class="square-nav-option-text">编辑歌单信息</span>
+      </div>` : ''}
+      ${canSubscribe ? `
+      <div class="square-nav-option has-leading-icon ripple-btn" onclick="handleNeteaseSubscribeMenu()">
+        <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span class="square-nav-option-text">${alb.isCollected ? '取消收藏此歌单' : '收藏到我的网易云'}</span>
+      </div>` : ''}
+      ${(alb.isCollected && !canSubscribe) ? `
+      <div class="square-nav-option has-leading-icon ripple-btn" onclick="handleDeletePlaylistMenu()">
+        <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span class="square-nav-option-text">取消收藏</span>
+      </div>` : ''}
+      ${isMine ? `
       <div class="square-nav-divider"></div>
-      <div class="square-nav-option has-leading-icon is-danger ripple-btn" onclick="handleDeletePlaylistMenu()">
+      <div class="square-nav-option has-leading-icon is-danger ripple-btn" onclick="handleNeteasePlaylistDeleteMenu()">
         <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-        <span class="square-nav-option-text">移除收藏</span>
+        <span class="square-nav-option-text">删除网易云歌单</span>
       </div>` : ''}
     `;
   } else {
@@ -2062,6 +2081,11 @@ function renderPlaylistCornerMenu() {
         <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
         <span class="square-nav-option-text">导出歌单文本</span>
       </div>
+      ${(typeof isNeteaseAccountLoggedIn === 'function' && isNeteaseAccountLoggedIn()) ? `
+      <div class="square-nav-option has-leading-icon ripple-btn" onclick="uploadCurrentPlaylistToNetease()">
+        <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.3 9.5 4.5 4.5 0 0 0 6.5 19z"/><polyline points="12 12 12 20"/><polyline points="9 15 12 12 15 15"/></svg>
+        <span class="square-nav-option-text">上传到网易云歌单</span>
+      </div>` : ''}
       <div class="square-nav-divider"></div>
       <div class="square-nav-option has-leading-icon is-danger ripple-btn" onclick="handleDeletePlaylistMenu()">
         <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
@@ -4437,6 +4461,11 @@ function saveMineProfileEdit() {
     return;
   }
   saveLocalUserProfile({ nickname, bio, avatarUrl });
+  if (typeof syncProfileToNetease === 'function'
+      && typeof isNeteaseAccountLoggedIn === 'function' && isNeteaseAccountLoggedIn()) {
+    const rawBio = bioInput ? bioInput.value.trim() : '';
+    syncProfileToNetease({ nickname: nickname, signature: rawBio });
+  }
   closeMineProfileEditModal();
   renderMinePage();
   toast('个人资料已更新');

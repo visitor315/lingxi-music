@@ -2325,6 +2325,52 @@ public class MainActivity extends Activity {
             });
         }
 
+        /**
+         * 网易云写操作通道：weapi 加密 POST + 登录 Cookie。
+         * 前端拿到的是 {ok, status, data(原始响应字符串)} 信封，与 fetchHttpAsync 保持一致。
+         */
+        @JavascriptInterface
+        public void neteaseWeapiAsync(final String path, final String dataJson, final int timeoutMs, final String callbackId) {
+            HTTP_EXECUTOR.execute(new Runnable() {
+                @Override
+                public void run() {
+                    String cookie = cachedNeteaseCookie != null ? cachedNeteaseCookie : "";
+                    if (cookie.indexOf("MUSIC_U=") < 0) {
+                        deliverNeteaseWeapi(callbackId, false, 401, "not_logged_in", "");
+                        return;
+                    }
+                    try {
+                        String body = NeteaseWebApi.request(path, dataJson, cookie, timeoutMs);
+                        deliverNeteaseWeapi(callbackId, true, 200, "", body);
+                    } catch (Exception e) {
+                        deliverNeteaseWeapi(callbackId, false, -1,
+                            e.getMessage() != null ? e.getMessage() : "network_error", "");
+                    }
+                }
+            });
+        }
+
+        private void deliverNeteaseWeapi(final String callbackId, final boolean ok,
+                                         final int status, final String error, final String data) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (webView == null) return;
+                    try {
+                        org.json.JSONObject payload = new org.json.JSONObject();
+                        payload.put("ok", ok);
+                        payload.put("status", status);
+                        if (error != null && !error.isEmpty()) payload.put("error", error);
+                        if (data != null && !data.isEmpty()) payload.put("data", data);
+                        String js = "if (window.__onNeteaseWeapiCallback) { window.__onNeteaseWeapiCallback("
+                            + org.json.JSONObject.quote(callbackId != null ? callbackId : "") + ", "
+                            + payload.toString() + "); }";
+                        webView.evaluateJavascript(js, null);
+                    } catch (Exception ignored) {}
+                }
+            });
+        }
+
         @JavascriptInterface
         public String getAppVersion() {
             try {

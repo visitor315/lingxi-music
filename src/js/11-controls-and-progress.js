@@ -546,7 +546,9 @@ function renderChoosePlaylistItems() {
     </div>
   `;
 
-  itemsBox.innerHTML = playlistRowsHtml + createRowHtml;
+  const neteaseRowsHtml = (typeof buildNeteasePickerRowsHtml === 'function') ? buildNeteasePickerRowsHtml() : '';
+
+  itemsBox.innerHTML = playlistRowsHtml + createRowHtml + neteaseRowsHtml;
 }
 
 function addSongToSpecificPlaylist(aIdx) {

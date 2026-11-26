@@ -2141,6 +2141,16 @@
           <span class="add-clean-label">切换音源</span>
         </div>
 
+        <div class="add-clean-row ripple-btn" id="sheetNeteaseRemoveRow" style="display:none;" onclick="removeCurrentSongFromCloudPlaylist()">
+          <div class="add-clean-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+          </div>
+          <span class="add-clean-label">从网易云歌单移除</span>
+        </div>
+
         <div class="add-clean-row ripple-btn claude-delete-row" onclick="triggerSheetAction('delete')">
           <div class="add-clean-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -3090,6 +3100,25 @@
         <button type="button" id="neteaseModalPrimaryBtn" class="modern-pill-btn modern-pill-primary" onclick="handleNeteaseModalPrimary()">去登录</button>
       </div>
       <button type="button" id="neteaseModalLogoutBtn" class="netease-modal-link" style="display:none;" onclick="logoutNeteaseAccount()">退出登录</button>
+    </div>
+  </div>
+
+  <!-- 8.16 网易云歌单新建 / 编辑（写回网易云账号） -->
+  <div class="voice-central-modal-overlay" id="neteasePlaylistModal" onclick="closeNeteasePlaylistModal(event)">
+    <div class="voice-central-modal-card" onclick="event.stopPropagation()">
+      <div class="voice-modal-title" id="neteasePlaylistModalTitle">新建网易云歌单</div>
+      <div class="voice-modal-input-wrap" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="voice-input-card-box">
+          <input type="text" class="voice-modal-input no-eye" id="neteasePlaylistNameInput" placeholder="歌单名称..." maxlength="40" autocomplete="off">
+        </div>
+        <div class="voice-input-card-box">
+          <input type="text" class="voice-modal-input no-eye" id="neteasePlaylistDescInput" placeholder="简介（可留空）..." maxlength="80" autocomplete="off">
+        </div>
+      </div>
+      <div class="voice-modal-actions">
+        <button type="button" class="voice-modal-btn ripple-btn" onclick="closeNeteasePlaylistModal(event)">取消</button>
+        <button type="button" class="voice-modal-btn voice-modal-btn-primary ripple-btn" onclick="submitNeteasePlaylistModal()">保存</button>
+      </div>
     </div>
   </div>
 

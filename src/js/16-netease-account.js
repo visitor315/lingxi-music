@@ -335,7 +335,18 @@ function renderNeteaseCloudPlaylistGrid(container) {
     };
   });
 
-  container.innerHTML = playlists.map(function (pl, idx) {
+  container.innerHTML = `
+    <div class="netease-cloud-toolbar">
+      <button type="button" class="netease-cloud-tool-btn ripple-btn" onclick="openNeteaseCreatePlaylistModal()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>新建歌单</span>
+      </button>
+      <button type="button" class="netease-cloud-tool-btn ripple-btn" onclick="syncNeteaseAccount({ force: true })">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 4 21 9 16 9"/></svg>
+        <span>同步</span>
+      </button>
+    </div>
+  ` + playlists.map(function (pl, idx) {
     const subLine = (pl.kind === 'collected' && pl.creator)
       ? (pl.trackCount + '首 - ' + pl.creator)
       : (pl.trackCount + '首');

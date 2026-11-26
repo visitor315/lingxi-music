@@ -3235,3 +3235,30 @@ body.night .claude-switch-login-row {
 .netease-cloud-login-btn:active {
   opacity: 0.7;
 }
+
+/* 曲库 网易云歌单视图顶部工具条 */
+.netease-cloud-toolbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 2px 0 0;
+}
+
+.netease-cloud-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-input);
+  background: transparent;
+  color: var(--ink-gray);
+  font-size: 12.5px;
+  line-height: 1;
+}
+
+.netease-cloud-tool-btn:active {
+  opacity: 0.65;
+}

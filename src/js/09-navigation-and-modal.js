@@ -533,6 +533,7 @@ function openSongMenu(e, idx) {
   const isSpecificSubAlbum = (activeRadioIndex > 0 && activeAlb && activeAlb.id !== 'alb_all');
   const deleteTextEl = document.getElementById('sheetDeleteText');
   if (deleteTextEl) deleteTextEl.textContent = isSpecificSubAlbum ? '移出此歌曲' : '删除此歌曲';
+  if (typeof syncNeteaseSongMenuRow === 'function') syncNeteaseSongMenuRow();
   document.getElementById('songMenuOverlay').classList.add('active');
 }
 
@@ -708,6 +709,10 @@ function triggerSheetAction(action) {
     } else {
       toggleSongFav(s.id);
       ensureSongCover(s);
+    }
+    if (typeof syncFavToNetease === 'function') {
+      const likedNow = !!(s.isFav || ALL_LIBRARY_SONGS.some(item => item.id === s.id && item.isFav));
+      syncFavToNetease(s, likedNow);
     }
     return;
   }
