@@ -512,10 +512,6 @@ function handleSystemBack() {
     if (typeof exitFavMultiSelectMode === 'function') exitFavMultiSelectMode();
     return;
   }
-  if (typeof isSquareMultiSelectActive !== 'undefined' && isSquareMultiSelectActive) {
-    if (typeof exitSquareMultiSelectMode === 'function') exitSquareMultiSelectMode();
-    return;
-  }
   if (typeof isMultiSelectActive !== 'undefined' && isMultiSelectActive) {
     if (typeof exitMultiSelectMode === 'function') exitMultiSelectMode();
     if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
@@ -993,7 +989,6 @@ function switchBottomTab(tab, targetHomeTab) {
   const exitDir = (normalizedTab === 'settings') ? 'to-left' : 'to-right';
   /* 歌单页顶栏右侧只保留筛选按钮 */
   if (typeof closeAllPageMenus === 'function') closeAllPageMenus();
-  if (typeof exitSquareMultiSelectMode === 'function') exitSquareMultiSelectMode();
   const headerSearchBtn = document.getElementById('headerSearchBtn');
   if (headerSearchBtn) headerSearchBtn.style.display = '';
   dismissSubpagesForBottomNav(false, exitDir);

@@ -741,9 +741,11 @@ body.on-mine-view #panePlaylistSquare .square-grid-scroll {
 }
 
 /* 乐库顶部与歌单广场同为单行固定大标题，下方分组操作行随歌曲列表自然滚动 */
-#paneLibrary .song-list-panel,
-body.home-multi-select-on #paneLibrary .song-list-panel {
+#paneLibrary .song-list-panel {
   padding-top: calc(var(--safe-top, 38px) + 56px) !important;
+}
+body.home-multi-select-on #paneLibrary .song-list-panel {
+  padding-top: calc(var(--safe-top, 38px) + 60px) !important;
 }
 
 /* ================= 顶层物理隔离动态点赞特效（对齐 hhznx 动态点赞引擎，零重绘白闪） ================= */

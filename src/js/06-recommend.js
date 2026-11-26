@@ -4097,6 +4097,9 @@ function toggleCustomSelect(selectId, ev) {
   menu.classList.toggle('open-upward', spaceBelow < 165);
   menu.classList.add('open');
   trigger.classList.add('active');
+  if (selectId === 'editPlaylistVisibilitySelect' && typeof setEditPlaylistActiveField === 'function') {
+    setEditPlaylistActiveField(trigger);
+  }
 }
 
 function selectCustomSelectOption(selectId, val, displayLabel) {
@@ -5200,7 +5203,6 @@ function toggleSquareModeMenu(event) {
 function switchSquareViewMode(mode, event) {
   if (event) event.stopPropagation();
   const valid = SQUARE_VIEW_MODES.some(function (m) { return m.key === mode; });
-  if (typeof exitSquareMultiSelectMode === 'function') exitSquareMultiSelectMode();
   window._squareViewMode = valid ? mode : 'square';
   closeAllPageMenus();
   const scroller = document.querySelector('.square-grid-scroll');
@@ -5208,19 +5210,11 @@ function switchSquareViewMode(mode, event) {
   renderPlaylistSquareContent();
 }
 
-/* ================== 歌单广场三点菜单与批量多选管理（1:1 对齐乐库） ================== */
-let isSquareMultiSelectActive = false;
-const selectedSquareAlbumIndices = new Set();
-
+/* ================== 歌单广场三点菜单（新建歌单、导入歌单） ================== */
 function renderSquareMoreMenu() {
   const menu = document.getElementById('squareMoreMenu');
   if (!menu) return;
   menu.innerHTML = '' +
-    '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); enterSquareMultiSelectMode()">' +
-      '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' +
-      '<span class="square-nav-option-text">多选歌单</span>' +
-    '</div>' +
-    '<div class="square-nav-divider"></div>' +
     '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); openCreatePlaylistPrompt(event)">' +
       '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3.5" x2="12" y2="20.5"/><line x1="3.5" y1="12" x2="20.5" y2="12"/></svg>' +
       '<span class="square-nav-option-text">新建歌单</span>' +
@@ -5241,138 +5235,6 @@ function toggleSquareMoreMenu(event) {
     renderSquareMoreMenu();
     menu.classList.add('open');
   }
-}
-
-function updateSquareMultiSelectUI() {
-  const count = selectedSquareAlbumIndices.size;
-  const countEl = document.getElementById('squareMultiSelectCount');
-  if (countEl) countEl.textContent = String(count);
-
-  const deleteBtn = document.getElementById('squareMultiDeleteBtn');
-  if (deleteBtn) {
-    deleteBtn.classList.toggle('disabled', count === 0);
-    deleteBtn.title = (window._squareViewMode === 'collected') ? '移除收藏' : '删除歌单';
-  }
-
-  const totalCount = Array.isArray(window._squareItemsCache) ? window._squareItemsCache.length : 0;
-  const allBtn = document.getElementById('squareMultiSelectAllBtn');
-  if (allBtn) {
-    allBtn.title = (totalCount > 0 && count >= totalCount) ? '取消全选' : '全选';
-  }
-}
-
-function syncSquareMultiSelectCardsUI() {
-  const container = document.getElementById('squareGridContainer');
-  if (!container) return;
-  container.querySelectorAll('.square-card[data-album-idx]').forEach(function (card) {
-    const albIdx = Number(card.getAttribute('data-album-idx'));
-    const checked = selectedSquareAlbumIndices.has(albIdx);
-    card.classList.toggle('is-selected', checked);
-    const box = card.querySelector('.square-card-check');
-    if (box) box.classList.toggle('checked', checked);
-  });
-}
-
-function enterSquareMultiSelectMode() {
-  const viewMode = window._squareViewMode || 'square';
-  if (viewMode !== 'custom' && viewMode !== 'collected') return;
-  const items = Array.isArray(window._squareItemsCache) ? window._squareItemsCache : [];
-  if (items.length === 0) {
-    toast(viewMode === 'collected' ? '暂无收藏歌单可供多选' : '暂无自建歌单可供多选');
-    return;
-  }
-  isSquareMultiSelectActive = true;
-  selectedSquareAlbumIndices.clear();
-  const pane = document.getElementById('panePlaylistSquare');
-  if (pane) pane.classList.add('multi-mode');
-  updateSquareMultiSelectUI();
-  syncSquareMultiSelectCardsUI();
-}
-
-function exitSquareMultiSelectMode() {
-  if (!isSquareMultiSelectActive && selectedSquareAlbumIndices.size === 0) return;
-  isSquareMultiSelectActive = false;
-  selectedSquareAlbumIndices.clear();
-  const pane = document.getElementById('panePlaylistSquare');
-  if (pane) pane.classList.remove('multi-mode');
-  updateSquareMultiSelectUI();
-  syncSquareMultiSelectCardsUI();
-}
-
-function toggleSquareCardSelection(idx) {
-  const item = window._squareItemsCache && window._squareItemsCache[idx];
-  if (!item || typeof item.albumIdx !== 'number') return;
-  if (selectedSquareAlbumIndices.has(item.albumIdx)) {
-    selectedSquareAlbumIndices.delete(item.albumIdx);
-  } else {
-    selectedSquareAlbumIndices.add(item.albumIdx);
-  }
-  updateSquareMultiSelectUI();
-  syncSquareMultiSelectCardsUI();
-}
-
-function toggleSquareSelectAll() {
-  const items = Array.isArray(window._squareItemsCache) ? window._squareItemsCache : [];
-  const validIndices = items
-    .map(function (item) { return item && typeof item.albumIdx === 'number' ? item.albumIdx : -1; })
-    .filter(function (n) { return n >= 0; });
-  if (validIndices.length === 0) return;
-  if (selectedSquareAlbumIndices.size >= validIndices.length) {
-    selectedSquareAlbumIndices.clear();
-  } else {
-    validIndices.forEach(function (n) { selectedSquareAlbumIndices.add(n); });
-  }
-  updateSquareMultiSelectUI();
-  syncSquareMultiSelectCardsUI();
-}
-
-function executeSquareBatchDelete() {
-  const indices = Array.from(selectedSquareAlbumIndices).filter(function (n) {
-    return typeof n === 'number' && n >= 0 && Array.isArray(VINYL_ALBUMS) && VINYL_ALBUMS[n];
-  });
-  if (indices.length === 0) return;
-  const isCollectedMode = (window._squareViewMode === 'collected');
-  const count = indices.length;
-
-  openUniversalConfirm({
-    title: isCollectedMode ? '移除收藏歌单' : '删除自建歌单',
-    desc: isCollectedMode
-      ? `确定移除选中的${count}个收藏歌单吗？`
-      : `确定删除选中的${count}个自建歌单吗？其中的歌曲仍将保留在全部歌曲中。`,
-    confirmText: isCollectedMode ? '移除收藏' : '删除歌单',
-    isDanger: true,
-    onConfirm: function () {
-      if (isCollectedMode) {
-        indices.forEach(function (albIdx) {
-          const alb = VINYL_ALBUMS[albIdx];
-          if (alb && alb.isOnlineNetease) {
-            alb.isCollected = false;
-            if (libraryTabIndex === albIdx) libraryTabIndex = 0;
-            if (activeRadioIndex === albIdx) activeRadioIndex = 0;
-          }
-        });
-      } else {
-        const sortedDesc = indices.slice().sort(function (a, b) { return b - a; });
-        sortedDesc.forEach(function (albIdx) {
-          const alb = VINYL_ALBUMS[albIdx];
-          if (!alb || alb.id === 'alb_all' || alb.id === 'alb_fav' || alb.id === 'alb_local' || alb.isOnlineNetease) return;
-          VINYL_ALBUMS.splice(albIdx, 1);
-          if (libraryTabIndex === albIdx) libraryTabIndex = 0;
-          else if (libraryTabIndex > albIdx) libraryTabIndex--;
-          if (activeRadioIndex === albIdx) activeRadioIndex = 0;
-          else if (activeRadioIndex > albIdx) activeRadioIndex--;
-        });
-      }
-      exitSquareMultiSelectMode();
-      if (typeof persistData === 'function') persistData();
-      if (typeof renderLibraryAlbumPills === 'function') renderLibraryAlbumPills();
-      if (typeof renderVinylDiscs === 'function') renderVinylDiscs();
-      if (typeof renderSongList === 'function') renderSongList();
-      if (typeof renderMinePage === 'function') renderMinePage();
-      renderPlaylistSquareContent();
-      toast(isCollectedMode ? `已移除${count}个收藏歌单` : `已删除${count}个歌单`);
-    }
-  });
 }
 
 function renderPlaylistSquare() {
@@ -5446,16 +5308,12 @@ function renderPlaylistSquareContent() {
 
     container.innerHTML = list.map((item, idx) => {
       const subLine = `${item.songCount}首`;
-      const isChecked = isSquareMultiSelectActive && selectedSquareAlbumIndices.has(item.albumIdx);
       return `
-        <div class="square-card ripple-btn${isChecked ? ' is-selected' : ''}" data-album-idx="${item.albumIdx}" onclick="handleSquareCardClick(${idx})">
+        <div class="square-card" onclick="handleSquareCardClick(${idx})">
           <div class="square-cover-wrap">
             ${item.cover ? `<img src="${escapeHtml(item.cover)}" class="square-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
             <div class="square-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>
-            </div>
-            <div class="square-card-check${isChecked ? ' checked' : ''}" aria-hidden="true">
-              <svg class="square-card-check-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
             </div>
           </div>
           <div class="square-card-info">
@@ -5511,7 +5369,7 @@ function renderPlaylistSquareContent() {
     const subLine = item.songCount ? `${author}  ${item.songCount}首` : author;
 
     return `
-      <div class="square-card ripple-btn" onclick="handleSquareCardClick(${idx})">
+      <div class="square-card" onclick="handleSquareCardClick(${idx})">
         <div class="square-cover-wrap">
           ${item.cover ? `<img src="${item.cover}" class="square-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
           <div class="square-cover-fallback" style="display:${item.cover ? 'none' : 'flex'};">
@@ -5528,10 +5386,6 @@ function renderPlaylistSquareContent() {
 }
 
 function handleSquareCardClick(idx) {
-  if (isSquareMultiSelectActive) {
-    toggleSquareCardSelection(idx);
-    return;
-  }
   const item = window._squareItemsCache && window._squareItemsCache[idx];
   if (item && typeof item.action === 'function') {
     item.action();

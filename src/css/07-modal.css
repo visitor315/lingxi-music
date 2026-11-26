@@ -740,7 +740,7 @@ body.night .sheet-header-title {
   min-height: 52px;
   padding: 14px 16px;
   background: transparent !important;
-  border: 1px solid #D5D5D0 !important;
+  border: 1.2px solid #D5D5D0 !important;
   border-radius: 11.5px !important;
   color: var(--ink-black, #141413) !important;
   font-size: 16px !important;
@@ -750,7 +750,8 @@ body.night .sheet-header-title {
   position: relative;
   overflow: hidden;
   -webkit-tap-highlight-color: transparent !important;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: inset 0 0 0 0 transparent !important;
+  transition: border-color 0.42s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.42s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 body.night .custom-select-card {
   border-color: #444440 !important;
@@ -758,10 +759,14 @@ body.night .custom-select-card {
 }
 .custom-select-card:focus,
 .custom-select-card.active,
-.custom-select-card.is-active-field {
+.custom-select-card.is-active-field,
+body.night .custom-select-card:focus,
+body.night .custom-select-card.active,
+body.night .custom-select-card.is-active-field {
   border-color: var(--modal-input-focus, #C6613F) !important;
   box-shadow: inset 0 0 0 0.85px var(--modal-input-focus, #C6613F) !important;
   outline: none !important;
+  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 .custom-select-label {
   font-size: 16px;
@@ -887,7 +892,8 @@ body.night .config-sheet-modal .claude-select-card {
   color: #FAF9F5;
 }
 .config-sheet-modal .claude-input-card,
-.config-sheet-modal .claude-select-card {
+.config-sheet-modal .claude-select-card,
+.config-sheet-modal .custom-select-card {
   min-height: 56px !important;
   padding: 16px 16px !important;
   font-size: 16.5px;
@@ -947,9 +953,21 @@ body.night #viewEditPlaylist .custom-select-card {
 .config-sheet-modal .claude-input-card:focus,
 .config-sheet-modal .claude-textarea-card:focus,
 .config-sheet-modal .claude-select-card:focus,
+.config-sheet-modal .custom-select-card:focus,
+.config-sheet-modal .custom-select-card.active,
 .config-sheet-modal .claude-input-card.is-active-field,
 .config-sheet-modal .claude-textarea-card.is-active-field,
-.config-sheet-modal .claude-select-card.is-active-field {
+.config-sheet-modal .claude-select-card.is-active-field,
+.config-sheet-modal .custom-select-card.is-active-field,
+body.night .config-sheet-modal .claude-input-card:focus,
+body.night .config-sheet-modal .claude-textarea-card:focus,
+body.night .config-sheet-modal .claude-select-card:focus,
+body.night .config-sheet-modal .custom-select-card:focus,
+body.night .config-sheet-modal .custom-select-card.active,
+body.night .config-sheet-modal .claude-input-card.is-active-field,
+body.night .config-sheet-modal .claude-textarea-card.is-active-field,
+body.night .config-sheet-modal .claude-select-card.is-active-field,
+body.night .config-sheet-modal .custom-select-card.is-active-field {
   border-color: var(--modal-input-focus, #C6613F) !important;
   box-shadow: inset 0 0 0 0.85px var(--modal-input-focus, #C6613F) !important;
   outline: none !important;

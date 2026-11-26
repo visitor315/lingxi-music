@@ -620,7 +620,7 @@ window.addEventListener('load', () => {
   document.addEventListener('pointerup', finishRipple, { passive: true });
   document.addEventListener('pointercancel', cancelPending, { passive: true });
   document.addEventListener('contextmenu', (e) => {
-    if (e.target.closest('.ripple-btn')) e.preventDefault();
+    if (e.target.closest('.ripple-btn, .square-card')) e.preventDefault();
   });
 
   // 点击开关行任意区域（文字/图标/留白）自动联动触发其开关切换，手感顺滑自然 (1:1 复刻自 hhznx)

@@ -495,12 +495,29 @@ body.home-multi-select-on .header-multi-bar {
               transform 0.35s cubic-bezier(0.2, 0, 0, 1),
               visibility 0s linear 0s;
 }
-/* 乐库多选操作栏：与「乐库」大标题共用同一条固定栏（栏高完全一致，磨砂底由父栏提供）
-   内边距与固定标题栏逐像素对齐，返回键与批量图标的中轴正好落在原大标题中轴上 */
+/* 乐库多选操作栏：与「乐库」大标题共用同一条固定栏（单行精简，返回键与 5 枚批量图标中轴齐平） */
 #homeMultiHeader {
   padding: calc(var(--safe-top, 38px) + 14px) 16px 8px;
   background: transparent;
   box-shadow: none;
+}
+#homeMultiHeader .header-multi-actions {
+  gap: 2px;
+  margin-right: -7px;
+}
+#homeMultiHeader .header-multi-icon {
+  width: 36px;
+  height: 36px;
+}
+#homeMultiSelectAllBtn svg {
+  width: 20.5px;
+  height: 20.5px;
+}
+#homeMultiSelectAllBtn.is-all-selected {
+  color: var(--modal-input-focus, #C6613F);
+}
+body.night #homeMultiSelectAllBtn.is-all-selected {
+  color: var(--modal-input-focus, #C6613F);
 }
 /* 多选时顶部原有的菜单、tab、搜索按钮整行淡出（保持占位，避免 header 高度跳动） */
 .listen-header-bar .header-menu-btn,
@@ -530,6 +547,7 @@ body.home-multi-select-on #homeMultiSelectBtn {
   color: var(--ink-dark, #5C5F62);
   line-height: 1;
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 .header-multi-actions {
   display: inline-flex;

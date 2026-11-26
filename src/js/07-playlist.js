@@ -432,6 +432,8 @@ function exitMultiSelectMode() {
   syncMultiSelectRowsUi();
 }
 
+let _homeMultiScrollComp = 0;
+
 function enterHomeMultiSelectMode() {
   activeRadioIndex = (VINYL_ALBUMS[libraryTabIndex] ? libraryTabIndex : 0);
   const alb = VINYL_ALBUMS[activeRadioIndex];
@@ -439,13 +441,21 @@ function enterHomeMultiSelectMode() {
     toast('当前曲目库暂无歌曲可供多选');
     return;
   }
+  const panel = document.querySelector('#paneLibrary .song-list-panel');
+  const subBar = document.getElementById('librarySubBar');
+  const subBarH = subBar ? subBar.offsetHeight : 0;
+  const prevScrollTop = panel ? panel.scrollTop : 0;
   isMultiSelectActive = true;
   selectedSongIndices.clear();
-  const panel = document.querySelector('.song-list-panel');
   if (panel) panel.classList.add('multi-mode');
-  /* 列表内标头（全部歌曲 + 播放按钮）在多选态保持可见，不隐藏 */
-  /* 顶部固定栏原地切换为多选操作栏；行内副栏换成「已选数量 + 全选」，两者均不改变任何栏高 */
+  /* 单行顶栏替换「乐库」大标题，同步隐藏副栏并在已滚动时补偿位移 */
   document.body.classList.add('home-multi-select-on');
+  if (panel && subBarH > 0 && prevScrollTop > 0) {
+    _homeMultiScrollComp = Math.min(prevScrollTop, subBarH);
+    panel.scrollTop = Math.max(0, prevScrollTop - _homeMultiScrollComp);
+  } else {
+    _homeMultiScrollComp = 0;
+  }
   updateMultiSelectUI();
   syncMultiSelectRowsUi();
 }
@@ -454,9 +464,14 @@ function exitHomeMultiSelectMode() {
   isMultiSelectActive = false;
   selectedSongIndices.clear();
   window._batchAddSongs = null;
-  const panel = document.querySelector('.song-list-panel');
+  const panel = document.querySelector('#paneLibrary .song-list-panel');
+  const comp = _homeMultiScrollComp;
+  _homeMultiScrollComp = 0;
   if (panel) panel.classList.remove('multi-mode');
   document.body.classList.remove('home-multi-select-on');
+  if (panel && comp > 0 && panel.scrollTop > 0) {
+    panel.scrollTop += comp;
+  }
   syncMultiSelectRowsUi();
 }
 
@@ -506,17 +521,17 @@ function toggleSelectAllSongs() {
       // 态 2 -> 全选全部歌曲
       selectedSongIndices.clear();
       alb.songs.forEach((_, idx) => selectedSongIndices.add(idx));
-      toast(`已全选 ${alb.songs.length} 首歌曲`);
+      toast(`已全选${alb.songs.length}首歌曲`);
     } else {
       // 态 1 -> 优先全选未整理歌曲
       if (unorganizedIndices.length > 0) {
         selectedSongIndices.clear();
         unorganizedIndices.forEach(idx => selectedSongIndices.add(idx));
-        toast(`已勾选 ${unorganizedIndices.length} 首未整理歌曲`);
+        toast(`已勾选${unorganizedIndices.length}首未整理歌曲`);
       } else {
         selectedSongIndices.clear();
         alb.songs.forEach((_, idx) => selectedSongIndices.add(idx));
-        toast(`已全选 ${alb.songs.length} 首歌曲`);
+        toast(`已全选${alb.songs.length}首歌曲`);
       }
     }
   } else {
@@ -609,16 +624,15 @@ function updateMultiSelectUI() {
   if (downloadBtn) downloadBtn.classList.toggle('disabled', !hasSelection);
   if (removeBtn) removeBtn.classList.toggle('disabled', !hasSelection);
 
-  // 2. 首页私人专属曲目多选顶栏：已选数量 + 操作图标禁用态
+  // 2. 首页私人专属曲目多选顶栏：已选数量 + 全选态 + 操作图标禁用态
   const homeCount = document.getElementById('homeMultiSelectCount');
   if (homeCount) homeCount.textContent = String(count);
-  /* 2.1 曲库行内多选副栏：已选描述 + 全选/取消全选（与常态行高完全一致，列表零位移） */
-  const homeSubLabel = document.getElementById('libraryMultiSubLabel');
-  if (homeSubLabel) {
-    homeSubLabel.textContent = hasSelection ? `已选 ${count} 首` : '点选歌曲';
+  const homeSelectAllBtn = document.getElementById('homeMultiSelectAllBtn');
+  if (homeSelectAllBtn) {
+    homeSelectAllBtn.title = selectBtnLabel;
+    homeSelectAllBtn.setAttribute('aria-label', selectBtnLabel);
+    homeSelectAllBtn.classList.toggle('is-all-selected', !!isAllSelected);
   }
-  const homeSubAllBtn = document.getElementById('libraryMultiSelectAllBtn');
-  if (homeSubAllBtn) homeSubAllBtn.textContent = selectBtnLabel;
   const homeNextBtn = document.getElementById('homeMultiDockPlayNextBtn');
   const homeAddBtn = document.getElementById('homeMultiDockAddPlaylistBtn');
   const homeDownloadBtn = document.getElementById('homeMultiDockDownloadBtn');
