@@ -351,6 +351,10 @@ function renderSongList() {
   }
 
   if (songs.length === 0) {
+    if (activeAlb && activeAlb._songsLoading) {
+      container.innerHTML = renderEmptyStateHtml('正在载入网易云歌单...');
+      return;
+    }
     let emptyCaption = '曲库暂无曲目';
     if (activeAlb && activeAlb.id === 'alb_fav') emptyCaption = '暂无红心收藏曲目';
     else if (activeAlb && activeAlb.id === 'alb_local') emptyCaption = '暂无本地曲目';

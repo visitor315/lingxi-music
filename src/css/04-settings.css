@@ -3188,9 +3188,13 @@ body.night .claude-switch-login-row {
   opacity: 0.65;
 }
 
-/* 资料页：头像由网易云托管时依然可以修改，点击后同步写入云端 */
+/* 资料页：头像由网易云托管时依然可以修改，点击后同步写入云端。
+   入口文字与未连接时保持同一墨色，只靠文案区分，不做置灰处理 */
 .profile-avatar-edit-btn.is-linked {
-  color: var(--ink-gray);
+  color: var(--ink-black);
+}
+body.night .profile-avatar-edit-btn.is-linked {
+  color: #FAF9F5;
 }
 .sub-replies-empty-hint {
   padding: 26px 20px 30px;

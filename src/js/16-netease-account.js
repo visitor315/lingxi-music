@@ -58,7 +58,7 @@ function normalizeNeteaseCloudPlaylist(raw, uid) {
   if (!raw || !raw.id || !raw.name) return null;
   let cover = String(raw.coverImgUrl || raw.cover || '');
   if (cover.indexOf('http://') === 0) cover = cover.replace('http://', 'https://');
-  if (cover) cover = cover.split('?')[0] + '?param=200y200';
+  if (cover) cover = cover.split('?')[0] + '?param=500y500';
   const specialType = Number(raw.specialType) || 0;
   const creatorId = (raw.creator && raw.creator.userId) ? String(raw.creator.userId) : '';
   let kind = 'created';

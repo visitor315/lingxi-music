@@ -1725,6 +1725,24 @@ border-top: 1px solid rgba(0, 0, 0, 0.085);
 background: transparent;
 box-sizing: border-box;
 }
+/* 下拉菜单里的分组小标题（例如「网易云歌单」），不可点击、不参与选中态 */
+.square-nav-option.is-group-label {
+height: 30px;
+padding-top: 6px;
+font-size: 12px;
+font-weight: 600;
+letter-spacing: 0.4px;
+color: var(--ink-light, #8B8880);
+cursor: default;
+pointer-events: none;
+}
+.square-nav-option.is-group-label .square-nav-option-text {
+flex: 1;
+min-width: 0;
+}
+body.night .square-nav-option.is-group-label {
+color: #9A968D;
+}
 body.night .square-nav-divider {
 border-top-color: rgba(255, 255, 255, 0.11);
 }
@@ -2417,10 +2435,6 @@ fill: currentColor;
 #squareGridContainer .square-load-more-footer {
 grid-column: 1 / -1;
 padding: 6px 0 18px;
-}
-/* 歌单广场同步按钮：与三点按钮同尺寸的纯图标 */
-.square-header-actions .square-sync-btn.icon-btn {
-margin: -4px 2px -4px 0;
 }
 ﻿/* ================== 6. 我的主页 (水墨宣纸沉浸个人中心) ================== */
 /* 我的页面顶栏定位与磨砂样式由 09-effects-and-adapt.css 统一接管，此处不再单独声明底色 */
@@ -5530,9 +5544,13 @@ line-height: 1;
 .netease-cloud-tool-btn:active {
 opacity: 0.65;
 }
-/* 资料页：头像由网易云托管时依然可以修改，点击后同步写入云端 */
+/* 资料页：头像由网易云托管时依然可以修改，点击后同步写入云端。
+入口文字与未连接时保持同一墨色，只靠文案区分，不做置灰处理 */
 .profile-avatar-edit-btn.is-linked {
-color: var(--ink-gray);
+color: var(--ink-black);
+}
+body.night .profile-avatar-edit-btn.is-linked {
+color: #FAF9F5;
 }
 .sub-replies-empty-hint {
 padding: 26px 20px 30px;
@@ -12083,15 +12101,9 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
                 </span>
               </button>
 
-              <!-- 已连接网易云时：纯图标同步按钮，沿用原有线性 SVG 语言 -->
-              <button type="button" class="icon-btn library-sub-more-btn square-sub-more-btn square-sync-btn ripple-btn" id="squareNeteaseSyncBtn" onclick="handleSquareNeteaseSync(event)" title="同步网易云歌单" aria-label="同步网易云歌单" style="display:none;">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20.4 11.2a8.4 8.4 0 1 0-2.2 6.1"/>
-                  <polyline points="20.6 5.6 20.6 11.2 15 11.2"/>
-                </svg>
-              </button>
+              <!-- 已连接网易云时：同步入口收在三点菜单内，顶栏不再单独占一个图标位 -->
 
-              <!-- 自建与收藏歌单态右侧：三点菜单按钮（新建歌单、导入歌单） -->
+              <!-- 自建与收藏歌单态右侧：三点菜单按钮（新建歌单、导入歌单、同步网易云歌单） -->
               <button type="button" class="icon-btn library-sub-more-btn square-sub-more-btn ripple-btn" id="squareMoreActionBtn" onclick="toggleSquareMoreMenu(event)" title="更多选项" aria-label="更多选项" style="display:none;">
                 <svg class="playlist-more-dots-svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">
                   <circle cx="12" cy="5" r="1.75"/>
@@ -12765,7 +12777,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
         <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeMineAvatarActionSheet()" title="关闭">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
-        <span class="add-sheet-title">修改头像</span>
+        <span class="add-sheet-title" id="mineAvatarSheetTitle">修改头像</span>
         <div class="add-sheet-header-spacer"></div>
       </div>
       <p class="avatar-sheet-hint" id="mineAvatarSheetHint" style="display:none;"></p>
@@ -15814,6 +15826,10 @@ function renderSongList() {
   }
 
   if (songs.length === 0) {
+    if (activeAlb && activeAlb._songsLoading) {
+      container.innerHTML = renderEmptyStateHtml('正在载入网易云歌单...');
+      return;
+    }
     let emptyCaption = '曲库暂无曲目';
     if (activeAlb && activeAlb.id === 'alb_fav') emptyCaption = '暂无红心收藏曲目';
     else if (activeAlb && activeAlb.id === 'alb_local') emptyCaption = '暂无本地曲目';
@@ -19318,6 +19334,91 @@ function closeAllPageMenus() {
   if (discoverCatTrigger) discoverCatTrigger.classList.remove('open');
 }
 
+/* 乐库分组下拉里的「网易云歌单」：已加载过的用专辑索引，没加载过的用歌单 id 现取 */
+function buildNeteaseLibraryMenuEntries() {
+  const entries = [];
+  const seen = new Set();
+  if (Array.isArray(VINYL_ALBUMS)) {
+    VINYL_ALBUMS.forEach(function (alb, idx) {
+      if (!alb || !alb.isOnlineNetease || !alb.neteaseId) return;
+      const pid = String(alb.neteaseId);
+      if (seen.has(pid)) return;
+      seen.add(pid);
+      entries.push({ pid: pid, title: alb.title || '网易云歌单', idx: idx });
+    });
+  }
+  try {
+    const st = (typeof getNeteaseAccountState === 'function') ? getNeteaseAccountState() : null;
+    const playlists = (st && st.loggedIn && Array.isArray(st.playlists)) ? st.playlists : [];
+    playlists.forEach(function (p) {
+      if (!p || !p.id) return;
+      const pid = String(p.id);
+      if (seen.has(pid)) return;
+      seen.add(pid);
+      entries.push({ pid: pid, title: p.name || '网易云歌单', idx: -1 });
+    });
+  } catch (e) {}
+  return entries;
+}
+
+/* 在乐库直接把某个网易云歌单当成当前分组来听，曲目按需拉取一次 */
+async function selectNeteaseLibraryPlaylist(pid, event) {
+  if (event) event.stopPropagation();
+  closeAllPageMenus();
+  if (typeof exitHomeMultiSelectMode === 'function') exitHomeMultiSelectMode();
+  const pidStr = String(pid || '');
+  if (!pidStr) return;
+
+  let albIdx = VINYL_ALBUMS.findIndex(function (a) { return a && String(a.neteaseId) === pidStr; });
+  if (albIdx === -1) {
+    const meta = (typeof resolveNeteasePlaylistMeta === 'function') ? resolveNeteasePlaylistMeta(pidStr) : null;
+    VINYL_ALBUMS.push({
+      id: 'netease_pl_' + pidStr,
+      neteaseId: pidStr,
+      title: (meta && meta.name) || '网易云歌单',
+      author: (meta && meta.creator) || '网易云音乐',
+      desc: (meta && meta.desc) || '',
+      customCover: (meta && meta.cover) || '',
+      subscribedCount: 0,
+      commentCount: 0,
+      shareCount: 0,
+      songs: [],
+      isOnlineNetease: true,
+      isCollected: false
+    });
+    albIdx = VINYL_ALBUMS.length - 1;
+  }
+
+  libraryTabIndex = albIdx;
+  activeRadioIndex = albIdx;
+  const alb = VINYL_ALBUMS[albIdx];
+  if (alb && (!alb.songs || alb.songs.length === 0)) alb._songsLoading = true;
+  renderLibraryAlbumPills();
+  renderSongList();
+
+  if (!alb || (alb.songs && alb.songs.length > 0)) return;
+
+  try {
+    const result = await fetchNeteasePlaylistTracks(pidStr);
+    const pl = result && result.playlist;
+    alb.songs = (result && Array.isArray(result.songs)) ? result.songs : [];
+    if (pl) {
+      if (pl.name) alb.title = String(pl.name).replace(/[\u00b7\/]/g, ' ').trim();
+      if (pl.creator && pl.creator.nickname) alb.author = String(pl.creator.nickname).replace(/[\u00b7\/]/g, ' ').trim();
+      if (pl.coverImgUrl) alb.customCover = pl.coverImgUrl;
+      if (pl.description) alb.desc = String(pl.description).replace(/[\u00b7\/]/g, ' ').trim();
+    }
+  } catch (e) {
+    if (libraryTabIndex === albIdx) toast('网易云歌单载入失败，请稍后再试');
+  }
+  delete alb._songsLoading;
+  if (libraryTabIndex === albIdx) {
+    renderLibraryAlbumPills();
+    renderSongList();
+  }
+}
+window.selectNeteaseLibraryPlaylist = selectNeteaseLibraryPlaylist;
+
 function renderLibrarySwitchMenu() {
   const menu = document.getElementById('librarySwitchMenu');
   if (!menu) return;
@@ -19357,19 +19458,29 @@ function renderLibrarySwitchMenu() {
       }).join('');
   }
 
-  let collectedHtml = '';
-  if (collectedItems.length > 0) {
-    collectedHtml = '<div class="square-nav-divider"></div>' +
-      collectedItems.map(function (entry) {
-        const on = (libraryTabIndex === entry.idx);
-        return '<div class="square-nav-option ripple-btn' + (on ? ' active' : '') + '" onclick="selectLibraryAlbum(' + entry.idx + ', event)">' +
-          '<span class="square-nav-option-text">' + escapeHtml(entry.alb.title || '收藏歌单') + '</span>' +
+  /* 网易云歌单统一成一组：已收藏/已打开过的走本地专辑索引，账号里还没拉过曲目的直接用 id 现取，
+     避免同一个歌单在「收藏」和「网易云歌单」里出现两次 */
+  const neteaseMenuEntries = buildNeteaseLibraryMenuEntries();
+
+  let neteaseHtml = '';
+  if (neteaseMenuEntries.length > 0) {
+    neteaseHtml = '<div class="square-nav-divider"></div>' +
+      '<div class="square-nav-option is-group-label" onclick="event.stopPropagation()">' +
+        '<span class="square-nav-option-text">网易云歌单</span>' +
+      '</div>' +
+      neteaseMenuEntries.map(function (entry) {
+        const on = (entry.idx >= 0 && libraryTabIndex === entry.idx);
+        const action = entry.idx >= 0
+          ? 'selectLibraryAlbum(' + entry.idx + ', event)'
+          : 'selectNeteaseLibraryPlaylist(\'' + entry.pid + '\', event)';
+        return '<div class="square-nav-option ripple-btn' + (on ? ' active' : '') + '" onclick="' + action + '">' +
+          '<span class="square-nav-option-text">' + escapeHtml(entry.title || '网易云歌单') + '</span>' +
           '<svg class="square-nav-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
           '</div>';
       }).join('');
   }
 
-  menu.innerHTML = defaultHtml + customHtml + collectedHtml;
+  menu.innerHTML = defaultHtml + customHtml + neteaseHtml;
 }
 
 function renderLibraryMoreMenu() {
@@ -21921,7 +22032,9 @@ function normalizeSquareCover(url) {
   if (cover.startsWith('http://')) cover = cover.replace('http://', 'https://');
   // 分类榜返回的封面自带 imageView/thumbnail 一长串参数，先清干净再统一加尺寸，避免出现两个问号
   if (cover.includes('?')) cover = cover.split('?')[0];
-  if (cover) cover += '?param=200y200';
+  /* 广场一行三张卡在 3 倍屏上要 320px 左右，原来只要 200y200 看着发虚，
+     这里按 500 取，详情页头图也用同一张，不至于放大了糊 */
+  if (cover) cover += '?param=500y500';
   return cover;
 }
 
@@ -24763,7 +24876,7 @@ function switchSquareViewMode(mode, event) {
 function renderSquareMoreMenu() {
   const menu = document.getElementById('squareMoreMenu');
   if (!menu) return;
-  menu.innerHTML = '' +
+  let html = '' +
     '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); openCreatePlaylistPrompt(event)">' +
       '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3.5" x2="12" y2="20.5"/><line x1="3.5" y1="12" x2="20.5" y2="12"/></svg>' +
       '<span class="square-nav-option-text">新建歌单</span>' +
@@ -24772,6 +24885,18 @@ function renderSquareMoreMenu() {
       '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>' +
       '<span class="square-nav-option-text">导入歌单</span>' +
     '</div>';
+
+  /* 已连接网易云时，把同步入口放进这里，顶栏少一个图标位 */
+  const linked = (typeof isNeteaseAccountLoggedIn === 'function') && isNeteaseAccountLoggedIn();
+  if (linked) {
+    html += '<div class="square-nav-divider"></div>' +
+      '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); handleSquareNeteaseSync(event)">' +
+        '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 11.2a8.4 8.4 0 1 0-2.2 6.1"/><polyline points="20.6 5.6 20.6 11.2 15 11.2"/></svg>' +
+        '<span class="square-nav-option-text">同步网易云歌单</span>' +
+      '</div>';
+  }
+
+  menu.innerHTML = html;
 }
 
 function toggleSquareMoreMenu(event) {
@@ -24809,9 +24934,18 @@ function buildSquarePlayCountBadge(item) {
   `;
 }
 
+/* 卡片封面统一走一次「网易云图床放大」：很多老歌单里存的还是当年 200y200 的地址，
+   不清参数重取的话换多少次渲染都还是糊的 */
+function upgradeSquareCoverUrl(url) {
+  const u = String(url || '');
+  if (!u) return '';
+  if (!/music\.126\.net/.test(u)) return u;
+  return u.split('?')[0] + '?param=500y500';
+}
+
 function buildSquareCardHtml(item, idx) {
   if (!item) return '';
-  const cover = String(item.cover || '');
+  const cover = upgradeSquareCoverUrl(item.cover);
   return `
     <div class="square-card" onclick="handleSquareCardClick(${idx})">
       <div class="square-cover-wrap">
@@ -25020,17 +25154,14 @@ function renderPlaylistSquareContent() {
   const actionsWrap = document.getElementById('squareHeaderActions');
   const filterBtn = document.getElementById('squareSortFilterTrigger');
   const moreBtn = document.getElementById('squareMoreActionBtn');
-  const syncBtn = document.getElementById('squareNeteaseSyncBtn');
   const isLibraryMode = (viewMode === 'custom' || viewMode === 'collected');
-  const linked = (typeof isNeteaseAccountLoggedIn === 'function') && isNeteaseAccountLoggedIn();
   if (actionsWrap) {
     const showFilter = (viewMode === 'square');
     const showMore = isLibraryMode;
-    const showSync = isLibraryMode && linked;
-    const showAny = showFilter || showMore || showSync;
+    /* 同步入口已并入三点菜单，顶栏不再单独占一个图标位 */
+    const showAny = showFilter || showMore;
     if (filterBtn) filterBtn.style.display = showFilter ? 'inline-flex' : 'none';
     if (moreBtn) moreBtn.style.display = showMore ? 'inline-flex' : 'none';
-    if (syncBtn) syncBtn.style.display = showSync ? 'inline-flex' : 'none';
     actionsWrap.style.display = 'inline-flex';
     actionsWrap.style.visibility = showAny ? 'visible' : 'hidden';
     actionsWrap.style.pointerEvents = showAny ? 'auto' : 'none';
@@ -25065,13 +25196,19 @@ function handleSquarePlayClick(idx) {
 /* ================== 光碟与歌单交互 ================== */
 function getAlbumCover(alb) {
   if (!alb) return '';
-  if (alb.customCover && /^(https?:|data:image\/)/i.test(String(alb.customCover))) return String(alb.customCover);
-  if (alb.cover && /^(https?:|data:image\/)/i.test(String(alb.cover))) return String(alb.cover);
+  /* 老歌单里存的可能是多年前的 200y200 地址，取的时候统一抬一次分辨率，
+     否则详情页头图铺满整屏会明显发虚 */
+  const upgrade = function (url) {
+    const s = String(url);
+    return (typeof upgradeSquareCoverUrl === 'function') ? upgradeSquareCoverUrl(s) : s;
+  };
+  if (alb.customCover && /^(https?:|data:image\/)/i.test(String(alb.customCover))) return upgrade(alb.customCover);
+  if (alb.cover && /^(https?:|data:image\/)/i.test(String(alb.cover))) return upgrade(alb.cover);
   if (Array.isArray(alb.songs) && alb.songs.length > 0) {
     for (let i = alb.songs.length - 1; i >= 0; i--) {
       const s = alb.songs[i];
       if (s && s.cover && /^(https?:|data:image\/)/i.test(String(s.cover))) {
-        return String(s.cover);
+        return upgrade(s.cover);
       }
     }
   }
@@ -29292,8 +29429,9 @@ function hydrateMineProfileSubpage() {
       : '展示在「我的」主页头像下方。';
   }
   if (editAvatarBtn) {
+    /* 两种状态都是可点的入口，文字保持同一层级的中性墨色，不做置灰 */
     editAvatarBtn.textContent = profile.linked ? '修改网易云头像' : '修改头像';
-    editAvatarBtn.classList.toggle('is-linked', profile.linked);
+    editAvatarBtn.classList.remove('is-linked');
   }
   if (helperEl) {
     helperEl.textContent = profile.linked
@@ -29502,8 +29640,16 @@ function openMineAvatarActionSheet() {
   }
   const hintEl = document.getElementById('mineAvatarSheetHint');
   if (hintEl) {
-    hintEl.textContent = displayed.linked ? '修改后会同步到你的网易云账号' : '';
-    hintEl.style.display = displayed.linked ? 'block' : 'none';
+    /* 文案跟登录态走：已连接才是「会同步到网易云」，没连接就老老实实说只存本机 */
+    const hintText = displayed.linked
+      ? '修改后会同步到你的网易云账号'
+      : '当前未连接网易云账号，头像只会保存在本机';
+    hintEl.textContent = hintText;
+    hintEl.style.display = 'block';
+  }
+  const titleEl = document.getElementById('mineAvatarSheetTitle');
+  if (titleEl) {
+    titleEl.textContent = displayed.linked ? '修改网易云头像' : '修改头像';
   }
   overlay.classList.add('active');
 }
@@ -36164,7 +36310,7 @@ function renderYtReplyBubbleSvg() {
   return `<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>`;
 }
 
-function renderYtInlineReplyNodeHtml(r, isLast) {
+function renderYtInlineReplyNodeHtml(r, isLast, parentCommentId) {
   const nick = (r.user && r.user.nickname) ? String(r.user.nickname) : '云村村民';
   const seed = r.replyId || nick;
   const fallbackAvatar = getHhznxAvatarUrl(seed);
@@ -36179,7 +36325,7 @@ function renderYtInlineReplyNodeHtml(r, isLast) {
 
   return `
     <div class="yt-reply-node ${isLast ? 'is-last-node' : ''}">
-      <div class="yt-comment-row" onclick="openCommentReplyTo('${c.commentId}', '${escapeCommentHtml(nick)}')">
+      <div class="yt-comment-row" onclick="openCommentReplyTo('${escapeCommentHtml(parentCommentId)}', '${escapeCommentHtml(nick)}')">
         <div class="yt-avatar-col">
           <div class="yt-avatar-box">
             <img class="comment-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.src='${fallbackAvatar}'" referrerpolicy="no-referrer" loading="lazy" alt="">
@@ -36196,7 +36342,7 @@ function renderYtInlineReplyNodeHtml(r, isLast) {
               ${renderYtThumbSvg()}
               <span class="like-count" data-raw-count="${rawLikedCount}">${likedText}</span>
             </button>
-            <button type="button" class="yt-action-btn" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); openCommentReplyTo('${c.commentId}', '${escapeCommentHtml(nick)}')" title="回复">
+            <button type="button" class="yt-action-btn" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); openCommentReplyTo('${escapeCommentHtml(parentCommentId)}', '${escapeCommentHtml(nick)}')" title="回复">
               ${renderYtReplyBubbleSvg()}
             </button>
           </div>
@@ -36219,7 +36365,7 @@ function renderYtRepliesTreeHtml(c) {
 
   const nodesHtml = visibleReplies.map((r, idx) => {
     const isLast = !showMoreBtn && (idx === visibleReplies.length - 1);
-    return renderYtInlineReplyNodeHtml(r, isLast);
+    return renderYtInlineReplyNodeHtml(r, isLast, cId);
   }).join('');
 
   const moreBtnHtml = showMoreBtn ? `
@@ -36302,6 +36448,17 @@ function setCommentNotice(text, visible) {
   if (txt && text !== null && text !== undefined) txt.textContent = text;
 }
 
+/* 单条评论渲染兜底：网易云偶尔返回字段残缺的数据，
+   不能让一条脏数据把整页评论一起拖挂（历史上就这样整页报过错） */
+function safeRenderCommentCard(c) {
+  try {
+    return renderCommentCardHtml(c);
+  } catch (e) {
+    console.warn('单条评论渲染失败，已跳过:', e);
+    return '';
+  }
+}
+
 function renderSortedCommentList() {
   const box = document.getElementById('commentListContainer');
   if (!box) return;
@@ -36313,7 +36470,7 @@ function renderSortedCommentList() {
     box.innerHTML = `<div class="comment-state-row">暂无评论，来写下第一条听歌感受吧</div>`;
     return;
   }
-  box.innerHTML = ordered.map(renderCommentCardHtml).join('');
+  box.innerHTML = ordered.map(safeRenderCommentCard).join('');
 
   if (commentState.more) {
     box.insertAdjacentHTML('beforeend', appendLoadMoreBtnHtml());
@@ -36346,10 +36503,10 @@ function buildCommentListHtml(data) {
 
   let html = '';
   if (hot.length > 0) {
-    html += hot.map(renderCommentCardHtml).join('');
+    html += hot.map(safeRenderCommentCard).join('');
   }
   if (latestDeduped.length > 0) {
-    html += latestDeduped.map(renderCommentCardHtml).join('');
+    html += latestDeduped.map(safeRenderCommentCard).join('');
   }
   return { html, hot, latestDeduped };
 }
@@ -36402,7 +36559,7 @@ function applyCommentData(data, append) {
 
   const moreBtn = document.getElementById('commentLoadMoreBtn');
   if (moreBtn) moreBtn.remove();
-  box.insertAdjacentHTML('beforeend', built.latestDeduped.map(renderCommentCardHtml).join(''));
+  box.insertAdjacentHTML('beforeend', built.latestDeduped.map(safeRenderCommentCard).join(''));
 
   if (commentState.more) {
     box.insertAdjacentHTML('beforeend', appendLoadMoreBtnHtml());
@@ -36923,7 +37080,7 @@ function normalizeNeteaseCloudPlaylist(raw, uid) {
   if (!raw || !raw.id || !raw.name) return null;
   let cover = String(raw.coverImgUrl || raw.cover || '');
   if (cover.indexOf('http://') === 0) cover = cover.replace('http://', 'https://');
-  if (cover) cover = cover.split('?')[0] + '?param=200y200';
+  if (cover) cover = cover.split('?')[0] + '?param=500y500';
   const specialType = Number(raw.specialType) || 0;
   const creatorId = (raw.creator && raw.creator.userId) ? String(raw.creator.userId) : '';
   let kind = 'created';

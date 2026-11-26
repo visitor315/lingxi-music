@@ -1262,6 +1262,25 @@ body.night .square-nav-menu {
   box-sizing: border-box;
 }
 
+/* 下拉菜单里的分组小标题（例如「网易云歌单」），不可点击、不参与选中态 */
+.square-nav-option.is-group-label {
+  height: 30px;
+  padding-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--ink-light, #8B8880);
+  cursor: default;
+  pointer-events: none;
+}
+.square-nav-option.is-group-label .square-nav-option-text {
+  flex: 1;
+  min-width: 0;
+}
+body.night .square-nav-option.is-group-label {
+  color: #9A968D;
+}
+
 body.night .square-nav-divider {
   border-top-color: rgba(255, 255, 255, 0.11);
 }
@@ -1995,9 +2014,4 @@ body.night .more-dots-btn svg {
 #squareGridContainer .square-load-more-footer {
   grid-column: 1 / -1;
   padding: 6px 0 18px;
-}
-
-/* 歌单广场同步按钮：与三点按钮同尺寸的纯图标 */
-.square-header-actions .square-sync-btn.icon-btn {
-  margin: -4px 2px -4px 0;
 }

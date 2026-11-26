@@ -1,13 +1,19 @@
 /* ================== 光碟与歌单交互 ================== */
 function getAlbumCover(alb) {
   if (!alb) return '';
-  if (alb.customCover && /^(https?:|data:image\/)/i.test(String(alb.customCover))) return String(alb.customCover);
-  if (alb.cover && /^(https?:|data:image\/)/i.test(String(alb.cover))) return String(alb.cover);
+  /* 老歌单里存的可能是多年前的 200y200 地址，取的时候统一抬一次分辨率，
+     否则详情页头图铺满整屏会明显发虚 */
+  const upgrade = function (url) {
+    const s = String(url);
+    return (typeof upgradeSquareCoverUrl === 'function') ? upgradeSquareCoverUrl(s) : s;
+  };
+  if (alb.customCover && /^(https?:|data:image\/)/i.test(String(alb.customCover))) return upgrade(alb.customCover);
+  if (alb.cover && /^(https?:|data:image\/)/i.test(String(alb.cover))) return upgrade(alb.cover);
   if (Array.isArray(alb.songs) && alb.songs.length > 0) {
     for (let i = alb.songs.length - 1; i >= 0; i--) {
       const s = alb.songs[i];
       if (s && s.cover && /^(https?:|data:image\/)/i.test(String(s.cover))) {
-        return String(s.cover);
+        return upgrade(s.cover);
       }
     }
   }
@@ -4228,8 +4234,9 @@ function hydrateMineProfileSubpage() {
       : '展示在「我的」主页头像下方。';
   }
   if (editAvatarBtn) {
+    /* 两种状态都是可点的入口，文字保持同一层级的中性墨色，不做置灰 */
     editAvatarBtn.textContent = profile.linked ? '修改网易云头像' : '修改头像';
-    editAvatarBtn.classList.toggle('is-linked', profile.linked);
+    editAvatarBtn.classList.remove('is-linked');
   }
   if (helperEl) {
     helperEl.textContent = profile.linked
@@ -4438,8 +4445,16 @@ function openMineAvatarActionSheet() {
   }
   const hintEl = document.getElementById('mineAvatarSheetHint');
   if (hintEl) {
-    hintEl.textContent = displayed.linked ? '修改后会同步到你的网易云账号' : '';
-    hintEl.style.display = displayed.linked ? 'block' : 'none';
+    /* 文案跟登录态走：已连接才是「会同步到网易云」，没连接就老老实实说只存本机 */
+    const hintText = displayed.linked
+      ? '修改后会同步到你的网易云账号'
+      : '当前未连接网易云账号，头像只会保存在本机';
+    hintEl.textContent = hintText;
+    hintEl.style.display = 'block';
+  }
+  const titleEl = document.getElementById('mineAvatarSheetTitle');
+  if (titleEl) {
+    titleEl.textContent = displayed.linked ? '修改网易云头像' : '修改头像';
   }
   overlay.classList.add('active');
 }

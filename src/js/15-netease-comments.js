@@ -250,7 +250,7 @@ function renderYtReplyBubbleSvg() {
   return `<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>`;
 }
 
-function renderYtInlineReplyNodeHtml(r, isLast) {
+function renderYtInlineReplyNodeHtml(r, isLast, parentCommentId) {
   const nick = (r.user && r.user.nickname) ? String(r.user.nickname) : '云村村民';
   const seed = r.replyId || nick;
   const fallbackAvatar = getHhznxAvatarUrl(seed);
@@ -265,7 +265,7 @@ function renderYtInlineReplyNodeHtml(r, isLast) {
 
   return `
     <div class="yt-reply-node ${isLast ? 'is-last-node' : ''}">
-      <div class="yt-comment-row" onclick="openCommentReplyTo('${c.commentId}', '${escapeCommentHtml(nick)}')">
+      <div class="yt-comment-row" onclick="openCommentReplyTo('${escapeCommentHtml(parentCommentId)}', '${escapeCommentHtml(nick)}')">
         <div class="yt-avatar-col">
           <div class="yt-avatar-box">
             <img class="comment-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.src='${fallbackAvatar}'" referrerpolicy="no-referrer" loading="lazy" alt="">
@@ -282,7 +282,7 @@ function renderYtInlineReplyNodeHtml(r, isLast) {
               ${renderYtThumbSvg()}
               <span class="like-count" data-raw-count="${rawLikedCount}">${likedText}</span>
             </button>
-            <button type="button" class="yt-action-btn" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); openCommentReplyTo('${c.commentId}', '${escapeCommentHtml(nick)}')" title="回复">
+            <button type="button" class="yt-action-btn" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); openCommentReplyTo('${escapeCommentHtml(parentCommentId)}', '${escapeCommentHtml(nick)}')" title="回复">
               ${renderYtReplyBubbleSvg()}
             </button>
           </div>
@@ -305,7 +305,7 @@ function renderYtRepliesTreeHtml(c) {
 
   const nodesHtml = visibleReplies.map((r, idx) => {
     const isLast = !showMoreBtn && (idx === visibleReplies.length - 1);
-    return renderYtInlineReplyNodeHtml(r, isLast);
+    return renderYtInlineReplyNodeHtml(r, isLast, cId);
   }).join('');
 
   const moreBtnHtml = showMoreBtn ? `
@@ -388,6 +388,17 @@ function setCommentNotice(text, visible) {
   if (txt && text !== null && text !== undefined) txt.textContent = text;
 }
 
+/* 单条评论渲染兜底：网易云偶尔返回字段残缺的数据，
+   不能让一条脏数据把整页评论一起拖挂（历史上就这样整页报过错） */
+function safeRenderCommentCard(c) {
+  try {
+    return renderCommentCardHtml(c);
+  } catch (e) {
+    console.warn('单条评论渲染失败，已跳过:', e);
+    return '';
+  }
+}
+
 function renderSortedCommentList() {
   const box = document.getElementById('commentListContainer');
   if (!box) return;
@@ -399,7 +410,7 @@ function renderSortedCommentList() {
     box.innerHTML = `<div class="comment-state-row">暂无评论，来写下第一条听歌感受吧</div>`;
     return;
   }
-  box.innerHTML = ordered.map(renderCommentCardHtml).join('');
+  box.innerHTML = ordered.map(safeRenderCommentCard).join('');
 
   if (commentState.more) {
     box.insertAdjacentHTML('beforeend', appendLoadMoreBtnHtml());
@@ -432,10 +443,10 @@ function buildCommentListHtml(data) {
 
   let html = '';
   if (hot.length > 0) {
-    html += hot.map(renderCommentCardHtml).join('');
+    html += hot.map(safeRenderCommentCard).join('');
   }
   if (latestDeduped.length > 0) {
-    html += latestDeduped.map(renderCommentCardHtml).join('');
+    html += latestDeduped.map(safeRenderCommentCard).join('');
   }
   return { html, hot, latestDeduped };
 }
@@ -488,7 +499,7 @@ function applyCommentData(data, append) {
 
   const moreBtn = document.getElementById('commentLoadMoreBtn');
   if (moreBtn) moreBtn.remove();
-  box.insertAdjacentHTML('beforeend', built.latestDeduped.map(renderCommentCardHtml).join(''));
+  box.insertAdjacentHTML('beforeend', built.latestDeduped.map(safeRenderCommentCard).join(''));
 
   if (commentState.more) {
     box.insertAdjacentHTML('beforeend', appendLoadMoreBtnHtml());
