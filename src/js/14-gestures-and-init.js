@@ -422,6 +422,16 @@ window.addEventListener('load', () => {
 
     scrollEl.addEventListener('touchend', finishPull, { passive: true });
     scrollEl.addEventListener('touchcancel', finishPull, { passive: true });
+
+    // 上滑接近底部时，按真实 offset 继续拉取最热 / 最新 / 分类歌单
+    let lastSquareLoadAt = 0;
+    scrollEl.addEventListener('scroll', () => {
+      if ((window._squareViewMode || 'square') !== 'square') return;
+      if (scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight >= 700) return;
+      if (Date.now() - lastSquareLoadAt < 480) return;
+      lastSquareLoadAt = Date.now();
+      if (typeof loadMoreSquarePlaylists === 'function') loadMoreSquarePlaylists();
+    }, { passive: true });
   }
 
   if (document.readyState === 'loading') {

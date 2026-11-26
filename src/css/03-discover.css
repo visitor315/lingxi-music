@@ -1428,9 +1428,24 @@ body.night .lx-empty-caption {
   display: inline-flex;
   align-items: center;
   gap: 3.5px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.42);
+}
+.square-cover-wrap .square-play-count {
+  pointer-events: none;
+}
+.square-play-count::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: -8px;
+  right: -10px;
+  bottom: -6px;
+  border-radius: 12px;
+  background: linear-gradient(120deg, rgba(0, 0, 0, 0.30), rgba(0, 0, 0, 0));
+  z-index: -1;
 }
 #panePlaylistSquare .square-play-count {
-  display: none;
+  display: inline-flex;
 }
 .square-play-count svg {
   display: block;
@@ -1987,3 +2002,27 @@ body.night .more-dots-btn svg {
   fill: currentColor;
 }
 
+
+/* 歌单广场上滑加载更多：跨满三列网格 */
+#squareGridContainer .square-load-more-footer {
+  grid-column: 1 / -1;
+  padding: 6px 0 18px;
+}
+
+/* 歌单广场同步按钮：与三点按钮同尺寸的纯图标 */
+.square-header-actions .square-sync-btn.icon-btn {
+  margin: -4px 2px -4px 0;
+}
+
+/* 个性推荐上滑途中插入的推荐歌单区块 */
+.discover-shelf-insert {
+  padding: 16px 0 6px;
+  animation: discoverListEnter 0.28s cubic-bezier(0.22, 0.9, 0.24, 1) both;
+}
+.discover-shelf-insert .discover-playlists-grid {
+  padding: 2px 0 4px;
+  gap: 12px 10px;
+}
+.discover-shelf-insert .square-card-title {
+  font-size: 12.5px;
+}

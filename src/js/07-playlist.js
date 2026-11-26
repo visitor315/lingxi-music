@@ -4216,13 +4216,37 @@ function getProfileGenderSvg(gender) {
   return '<svg class="gender-female" viewBox="0 0 24 24" fill="none"><g class="gender-stroke-bg"><circle cx="12" cy="9" r="5"/><line x1="12" y1="14" x2="12" y2="21"/><line x1="9" y1="18" x2="15" y2="18"/></g><g class="gender-stroke-fg"><circle cx="12" cy="9" r="5"/><line x1="12" y1="14" x2="12" y2="21"/><line x1="9" y1="18" x2="15" y2="18"/></g></svg>';
 }
 
+function getMineDisplayProfile() {
+  const local = getLocalUserProfile();
+  const ne = (typeof getNeteaseAccountState === 'function') ? getNeteaseAccountState() : null;
+  const linked = !!(ne && ne.loggedIn);
+  if (!linked) {
+    return {
+      linked: false,
+      nickname: local.nickname,
+      avatarUrl: local.avatarUrl,
+      bio: local.bio,
+      gender: local.gender
+    };
+  }
+  return {
+    linked: true,
+    nickname: ne.nickname || local.nickname,
+    avatarUrl: ne.avatarUrl || local.avatarUrl,
+    bio: ne.signature || '',
+    gender: local.gender
+  };
+}
+
 function hydrateMineProfileSubpage() {
-  const profile = getLocalUserProfile();
+  const profile = getMineDisplayProfile();
   const avatarEl = document.getElementById('profileUserAvatarDisplay');
   const genderBadge = document.getElementById('profileGenderBadge');
   const genderIcon = document.getElementById('profileGenderIcon');
   const nameInput = document.getElementById('profileFieldNickname');
   const bioInput = document.getElementById('profileFieldBio');
+  const editAvatarBtn = document.querySelector('.profile-avatar-edit-btn');
+  const helperEl = document.querySelector('.profile-bio-group .claude-field-helper');
 
   const hasImg = !!(profile.avatarUrl && /^(https?:|data:image\/)/i.test(profile.avatarUrl));
   if (avatarEl) {
@@ -4245,12 +4269,21 @@ function hydrateMineProfileSubpage() {
     genderIcon.innerHTML = getProfileGenderSvg(g);
   }
   if (nameInput) nameInput.value = profile.nickname || DEFAULT_LINGXI_PROFILE.nickname;
-  if (bioInput) bioInput.value = profile.bio || DEFAULT_LINGXI_PROFILE.bio;
+  if (bioInput) bioInput.value = profile.bio || '';
+  if (editAvatarBtn) {
+    editAvatarBtn.textContent = profile.linked ? '头像来自网易云' : '修改头像';
+    editAvatarBtn.classList.toggle('is-linked', profile.linked);
+  }
+  if (helperEl) {
+    helperEl.textContent = profile.linked
+      ? '这里的昵称与签名会同步写入你的网易云账号。'
+      : '展示在「我的」主页头像下方，记录此刻听歌心境。';
+  }
   updateMineProfileBtnStates();
 }
 
 function updateMineProfileBtnStates() {
-  const profile = getLocalUserProfile();
+  const profile = getMineDisplayProfile();
   const nameInput = document.getElementById('profileFieldNickname');
   const bioInput = document.getElementById('profileFieldBio');
   const nameBtn = document.getElementById('btnSaveProfileName');
@@ -4296,9 +4329,17 @@ function saveMineProfileName() {
     toast('昵称不能为空');
     return;
   }
+  const displayed = getMineDisplayProfile();
+  if (nickname === displayed.nickname) return;
   const profile = getLocalUserProfile();
-  if (nickname === profile.nickname) return;
   saveLocalUserProfile(Object.assign({}, profile, { nickname }));
+  const bioInput = document.getElementById('profileFieldBio');
+  if (displayed.linked && typeof syncProfileToNetease === 'function') {
+    syncProfileToNetease({
+      nickname: nickname,
+      signature: bioInput ? bioInput.value.trim() : displayed.bio
+    });
+  }
   renderMinePage();
   hydrateMineProfileSubpage();
   toast('昵称已更新');
@@ -4306,10 +4347,18 @@ function saveMineProfileName() {
 
 function saveMineProfileBio() {
   const bioInput = document.getElementById('profileFieldBio');
-  const bio = (bioInput && bioInput.value.trim()) || DEFAULT_LINGXI_PROFILE.bio;
+  const bio = (bioInput && bioInput.value.trim()) || '';
+  const displayed = getMineDisplayProfile();
+  if (bio === displayed.bio) return;
   const profile = getLocalUserProfile();
-  if (bio === profile.bio) return;
   saveLocalUserProfile(Object.assign({}, profile, { bio }));
+  const nameInput = document.getElementById('profileFieldNickname');
+  if (displayed.linked && typeof syncProfileToNetease === 'function') {
+    syncProfileToNetease({
+      nickname: (nameInput && nameInput.value.trim()) || displayed.nickname,
+      signature: bio
+    });
+  }
   renderMinePage();
   hydrateMineProfileSubpage();
   toast('个性签名已保存');
@@ -4352,7 +4401,7 @@ function openMineAvatarPreviewModal() {
   const overlay = document.getElementById('mineAvatarPreviewModal');
   const display = document.getElementById('mineAvatarPreviewDisplay');
   if (!overlay || !display) return;
-  const profile = getLocalUserProfile();
+  const profile = getMineDisplayProfile();
   const hasImg = !!(profile.avatarUrl && /^(https?:|data:image\/)/i.test(profile.avatarUrl));
   if (hasImg) {
     display.innerHTML = `<img src="${escapeHtml(profile.avatarUrl)}" alt="">`;
@@ -4370,6 +4419,11 @@ function closeMineAvatarPreviewModal(e) {
 }
 
 function openMineAvatarActionSheet() {
+  const displayed = getMineDisplayProfile();
+  if (displayed.linked) {
+    toast('头像来自网易云，暂不支持在灵犀内修改');
+    return;
+  }
   const overlay = document.getElementById('mineAvatarActionSheet');
   if (!overlay) return;
   const profile = getLocalUserProfile();

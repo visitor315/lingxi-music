@@ -253,7 +253,7 @@ function renderYtInlineReplyNodeHtml(r, isLast) {
 
   return `
     <div class="yt-reply-node ${isLast ? 'is-last-node' : ''}">
-      <div class="yt-comment-row" onclick="openCommentActiveSheet('@${escapeCommentHtml(nick)}')">
+      <div class="yt-comment-row" onclick="openCommentReplyTo('${c.commentId}', '${escapeCommentHtml(nick)}')">
         <div class="yt-avatar-col">
           <div class="yt-avatar-box">
             <img class="comment-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.src='${fallbackAvatar}'" referrerpolicy="no-referrer" loading="lazy" alt="">
@@ -270,7 +270,7 @@ function renderYtInlineReplyNodeHtml(r, isLast) {
               ${renderYtThumbSvg()}
               <span class="like-count" data-raw-count="${rawLikedCount}">${likedText}</span>
             </button>
-            <button type="button" class="yt-action-btn" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); openCommentActiveSheet('@${escapeCommentHtml(nick)}')" title="回复">
+            <button type="button" class="yt-action-btn" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); openCommentReplyTo('${c.commentId}', '${escapeCommentHtml(nick)}')" title="回复">
               ${renderYtReplyBubbleSvg()}
             </button>
           </div>
@@ -662,43 +662,21 @@ let currentReplyCommentId = null;
 function getSubRepliesForComment(c) {
   const replies = [];
   const cId = String(c ? c.commentId : '');
-  const mainNick = (c && c.user && c.user.nickname) ? c.user.nickname : '楼主';
-
-  if (c && Array.isArray(c.beReplied) && c.beReplied.length > 0) {
+  if (c && Array.isArray(c.beReplied)) {
     c.beReplied.forEach((r, idx) => {
+      if (!r || !r.content) return;
       replies.push({
-        replyId: `rep_${cId}_${idx}`,
-        user: { nickname: (r.user && r.user.nickname) ? r.user.nickname : '云村村民' },
+        replyId: String((r.commentId !== undefined && r.commentId !== null) ? r.commentId : ('rep_' + cId + '_' + idx)),
+        user: {
+          nickname: (r.user && r.user.nickname) ? r.user.nickname : '云村村民',
+          avatarUrl: (r.user && r.user.avatarUrl) ? r.user.avatarUrl : ''
+        },
         content: r.content || '',
-        timeStr: '昨天 21:40',
-        location: '浙江',
-        likedCount: 44,
+        timeStr: '',
+        location: '',
+        likedCount: Number(r.likedCount) || 0,
         replyTo: null
       });
-    });
-  }
-
-  const sampleReplies = [
-    { nick: 'Always.', content: '旋律响起的那一秒，所有回忆涌上心头。', time: '5-1', loc: '辽宁', likes: 44, replyTo: null },
-    { nick: 'heng', content: '好听的旋律，配用心的听众。', time: '7-21', loc: '四川', likes: 22, replyTo: null },
-    { nick: '海绵崽', content: '深有同感，单曲循环整整一下午了。', time: '7-21', loc: '陕西', likes: 17, replyTo: 'heng' },
-    { nick: '憾宝', content: '每次听前奏都有一种莫名的感动，时光走得太快了。', time: '7-22', loc: '浙江', likes: 9, replyTo: 'heng' },
-    { nick: '萌萌的我', content: '加1，编曲太有灵性了。', time: '7-23', loc: '广东', likes: 5, replyTo: 'heng' },
-    { nick: '拾光慢旅', content: '有些歌听的是旋律，有些歌听的是曾经的自己。', time: '7-25', loc: '江苏', likes: 15, replyTo: 'Always.' },
-    { nick: '浅夏微凉', content: '词曲俱佳，越听越有味道。', time: '8-02', loc: '湖北', likes: 8, replyTo: null },
-    { nick: '云间客', content: '经典永远不会过时，这才是好音乐的魅力。', time: '8-10', loc: '北京', likes: 3, replyTo: '萌萌的我' }
-  ];
-
-  for (const s of sampleReplies) {
-    if (replies.length >= 8) break;
-    replies.push({
-      replyId: `rep_${cId}_${replies.length}`,
-      user: { nickname: s.nick },
-      content: s.content,
-      timeStr: s.time,
-      location: s.loc,
-      likedCount: s.likes,
-      replyTo: s.replyTo
     });
   }
   return replies;
@@ -715,7 +693,7 @@ function renderSubRepliesMainCardHtml(c) {
   const isLiked = userLikedCommentIds.has(String(c.commentId));
 
   return `
-    <div class="comment-card ripple-btn" onclick="openCommentActiveSheet('@${escapeCommentHtml(nick)}')">
+    <div class="comment-card ripple-btn" onclick="openCommentReplyTo('${c.commentId}', '${escapeCommentHtml(nick)}')">
       <div class="comment-avatar-box">
         <img class="comment-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.src='${fallbackAvatar}'" referrerpolicy="no-referrer" loading="lazy" alt="">
       </div>
@@ -752,7 +730,7 @@ function renderSubReplyItemHtml(r, mainC) {
     : '';
 
   return `
-    <div class="sub-reply-item ripple-btn" onclick="openCommentActiveSheet('@${escapeCommentHtml(nick)}')">
+    <div class="sub-reply-item ripple-btn" onclick="openCommentReplyTo('${currentReplyCommentId || ''}', '${escapeCommentHtml(nick)}')">
       <div class="sub-reply-avatar-box">
         <img class="sub-reply-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.src='${fallbackAvatar}'" referrerpolicy="no-referrer" loading="lazy" alt="">
       </div>
@@ -786,14 +764,16 @@ function openCommentSubRepliesView(commentId) {
   const subReplies = getSubRepliesForComment(c);
 
   const titleEl = document.getElementById('subRepliesNavTitle');
-  if (titleEl) titleEl.textContent = `${subReplies.length} 条回复`;
+  if (titleEl) titleEl.textContent = subReplies.length ? `${subReplies.length} 条回复` : '回复';
 
   const mainCardEl = document.getElementById('subRepliesMainCard');
   if (mainCardEl) mainCardEl.innerHTML = renderSubRepliesMainCardHtml(c);
 
   const listEl = document.getElementById('subRepliesList');
   if (listEl) {
-    listEl.innerHTML = subReplies.map(r => renderSubReplyItemHtml(r, c)).join('');
+    listEl.innerHTML = subReplies.length
+      ? subReplies.map(r => renderSubReplyItemHtml(r, c)).join('')
+      : '<div class="sub-replies-empty-hint">还没有回复，来说第一句</div>';
   }
 
   const inputEl = document.getElementById('commentInlineInput');
@@ -892,6 +872,15 @@ function syncCommentSelfAvatar() {
     }
   } catch (e) {}
 }
+
+/* 明确指定回复对象：点某条评论后，发出的内容会挂到这条评论下面 */
+function openCommentReplyTo(commentId, nick) {
+  const cid = String(commentId || '');
+  currentReplyCommentId = /^\d+$/.test(cid) ? cid : null;
+  currentSubReplyTargetNick = nick ? String(nick) : null;
+  openCommentActiveSheet(nick ? ('@' + nick) : '');
+}
+window.openCommentReplyTo = openCommentReplyTo;
 
 function focusCommentComposer(prefix) {
   openCommentActiveSheet(prefix);

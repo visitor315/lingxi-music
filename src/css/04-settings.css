@@ -3262,3 +3262,16 @@ body.night .claude-switch-login-row {
 .netease-cloud-tool-btn:active {
   opacity: 0.65;
 }
+
+/* 资料页：头像由网易云托管时的轻提示态 */
+.profile-avatar-edit-btn.is-linked {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.sub-replies-empty-hint {
+  padding: 26px 20px 30px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ink-light);
+  letter-spacing: 0.2px;
+}

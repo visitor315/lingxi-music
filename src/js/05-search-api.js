@@ -552,7 +552,42 @@ async function hydrateNeteaseSongCovers(songList, opts = {}) {
 }
 
 // 多源高可用全网音乐检索服务（智能级联：用户自建API -> Meting官方云源 -> 多平台备用源，全异步无阻塞）
+/* 搜索并发闸门：网易云与镜像都会对并发突发限流（8 路并发直接返回空），
+   这里限制同时最多 3 个搜索在飞，其余排队，保证结果稳定拿得到 */
+const SEARCH_MAX_CONCURRENCY = 3;
+let searchActiveCount = 0;
+const searchWaitQueue = [];
+
+function acquireSearchSlot() {
+  return new Promise(function (resolve) {
+    const tryRun = function () {
+      if (searchActiveCount < SEARCH_MAX_CONCURRENCY) {
+        searchActiveCount++;
+        resolve();
+      } else {
+        searchWaitQueue.push(tryRun);
+      }
+    };
+    tryRun();
+  });
+}
+
+function releaseSearchSlot() {
+  searchActiveCount = Math.max(0, searchActiveCount - 1);
+  const next = searchWaitQueue.shift();
+  if (next) next();
+}
+
 async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = false, preferredSource = '') {
+  await acquireSearchSlot();
+  try {
+    return await requestOnlineSearchThrottled(keyword, count, page, bypassCache, preferredSource);
+  } finally {
+    releaseSearchSlot();
+  }
+}
+
+async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypassCache = false, preferredSource = '') {
   const cacheKey = `${keyword.toLowerCase().trim()}_p${page}_${preferredSource}`;
   if (!bypassCache && searchResultCache.has(cacheKey)) {
     const cached = searchResultCache.get(cacheKey);
@@ -692,7 +727,65 @@ async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = 
       console.warn("Search attempt error:", c.url, e);
     }
   }
+
+  /* 官方直连兜底：第三方镜像全部失效时，直接打网易云官方搜索接口（匿名可用） */
+  if (!preferredSource || preferredSource === 'netease') {
+    try {
+      const officialRaw = await requestNeteaseOfficialSearch(keyword, count, page);
+      if (officialRaw.length > 0) {
+        const official = officialRaw.filter(s => {
+          if (!s.name || !s.url_id) return false;
+          if (s.duration > 0 && s.duration < 50) return false;
+          const lowName = s.name.toLowerCase();
+          const trialKw = ['试听', '片段', '铃声', '30s', '30秒', '副歌', '高潮版', '截取'];
+          if (trialKw.some(k => lowName.includes(k))) return false;
+          if (!kwWantsBadVersion && typeof isBadAutoMatchTitle === 'function' && isBadAutoMatchTitle(s.name)) return false;
+          return true;
+        });
+        if (official.length > 0) {
+          if (searchResultCache.size > 50) {
+            const firstKey = searchResultCache.keys().next().value;
+            searchResultCache.delete(firstKey);
+          }
+          searchResultCache.set(cacheKey, official);
+          if (typeof batchFillNetEaseCovers === 'function') batchFillNetEaseCovers(official);
+          return official;
+        }
+      }
+    } catch (e) {
+      console.warn('Netease official search fallback error:', e);
+    }
+  }
   return [];
+}
+
+/* 网易云官方搜索（无需登录）：/api/search/get?type=1，结果结构与镜像不同，这里统一成内部歌曲结构 */
+async function requestNeteaseOfficialSearch(keyword, count, page) {
+  const limit = Math.max(1, Math.min(100, Number(count) || 30));
+  const offset = (Math.max(1, Number(page) || 1) - 1) * limit;
+  const url = `https://music.163.com/api/search/get?type=1&s=${encodeURIComponent(keyword)}&limit=${limit}&offset=${offset}`;
+  const res = await universalFetch(url, { timeout: 5000 });
+  if (!res || !res.ok) return [];
+  const data = await res.json();
+  const songs = (data && data.result && Array.isArray(data.result.songs)) ? data.result.songs : [];
+  return songs.map(function (s) {
+    const artist = (s.artists || []).map(function (a) { return a && a.name; }).filter(Boolean).join(' / ') || '未知歌手';
+    const album = (s.album && s.album.name) || '';
+    let cover = (s.album && s.album.picUrl) || '';
+    if (cover.indexOf('http://') === 0) cover = cover.replace('http://', 'https://');
+    return {
+      id: String(s.id),
+      name: s.name || '未知歌曲',
+      artist: artist,
+      album: album,
+      cover: cover,
+      duration: Math.round((Number(s.duration) || 0) / 1000),
+      pic_id: String(s.id),
+      url_id: String(s.id),
+      lyric_id: String(s.id),
+      source: 'netease'
+    };
+  }).filter(s => s.name && s.url_id && s.name !== '未知歌曲');
 }
 
 function renderSearchResults() {

@@ -132,10 +132,7 @@ async function syncNeteaseAccount(options) {
         syncedAt: Date.now()
       });
 
-      if (typeof refreshNeteaseLoginModal === 'function') refreshNeteaseLoginModal();
-      if (window._squareViewMode === 'cloud' && typeof renderPlaylistSquareContent === 'function') {
-        renderPlaylistSquareContent();
-      }
+      refreshNeteaseAccountSurfaces();
       if (!silent) toast('已同步 ' + playlists.length + ' 个网易云歌单');
       return true;
     } catch (err) {
@@ -150,6 +147,106 @@ async function syncNeteaseAccount(options) {
   })();
 
   return neteaseAccountSyncPromise;
+}
+
+/* 歌单广场右下角的纯图标同步入口 */
+function handleSquareNeteaseSync(event) {
+  if (event) {
+    event.stopPropagation();
+    if (typeof event.preventDefault === 'function') event.preventDefault();
+  }
+  if (!isNeteaseAccountLoggedIn()) {
+    toast('请先登录网易云账号');
+    return;
+  }
+  toast('正在同步网易云歌单');
+  if (typeof syncNeteaseAccount === 'function') syncNeteaseAccount({ force: true });
+}
+
+/* 账号数据变化后统一刷新「我的」、资料页、登录弹窗与收藏/自建歌单 */
+function refreshNeteaseAccountSurfaces() {
+  if (typeof renderMinePage === 'function') renderMinePage();
+  if (typeof hydrateMineProfileSubpage === 'function') hydrateMineProfileSubpage();
+  if (typeof refreshNeteaseLoginModal === 'function') refreshNeteaseLoginModal();
+  if (typeof renderPlaylistSquareContent === 'function'
+      && (window._squareViewMode === 'collected' || window._squareViewMode === 'custom')) {
+    renderPlaylistSquareContent();
+  }
+}
+
+/* -------------------- 全屏播放页：真实统计 -------------------- */
+
+let playerStatSongKey = '';
+let playerStatToken = 0;
+const playerStatCache = new Map();
+
+/* 网易云没有公开「歌曲红心总数」接口，宁可留空也不摆假数字；评论数是真实 total */
+async function refreshPlayerRealStats(song) {
+  const cmtEl = document.getElementById('playerCommentCount');
+  const favEl = document.getElementById('playerFavCount');
+  if (favEl) {
+    favEl.textContent = '';
+    favEl.style.display = 'none';
+  }
+  if (!song) {
+    if (cmtEl) {
+      cmtEl.textContent = '';
+      cmtEl.style.display = 'none';
+    }
+    playerStatSongKey = '';
+    return;
+  }
+
+  const key = String(song.onlineId || song.id || '') + '@' + String(song.title || '') + '|' + String(song.artist || '');
+  if (key === playerStatSongKey) return;
+  playerStatSongKey = key;
+  const token = ++playerStatToken;
+
+  const applyTotal = function (total) {
+    if (token !== playerStatToken) return;
+    if (!cmtEl) return;
+    const num = Number(total) || 0;
+    if (num > 0 && typeof formatNeteaseCount === 'function') {
+      cmtEl.textContent = formatNeteaseCount(num);
+      cmtEl.style.display = 'inline';
+    } else {
+      cmtEl.textContent = '';
+      cmtEl.style.display = 'none';
+    }
+  };
+
+  if (playerStatCache.has(key)) {
+    applyTotal(playerStatCache.get(key));
+    return;
+  }
+
+  if (cmtEl) {
+    cmtEl.textContent = '';
+    cmtEl.style.display = 'none';
+  }
+
+  let nid = '';
+  const rawId = String(song.onlineId || song.id || '').replace(/^online_/, '');
+  const src = String(song.source || 'netease').toLowerCase();
+  if ((src === 'netease' || src === '') && /^\d+$/.test(rawId)) nid = rawId;
+  if (!nid && typeof resolveNeteaseSongIdForComment === 'function') {
+    try {
+      const resolved = await resolveNeteaseSongIdForComment(song);
+      if (resolved) nid = String(resolved);
+    } catch (e) {}
+  }
+  if (!nid || !/^\d+$/.test(nid)) return;
+
+  try {
+    const data = await neteaseAuthedGet('/api/v1/resource/comments/R_SO_4_' + nid + '?limit=1&offset=0', 9000);
+    const total = Number(data && data.total) || 0;
+    playerStatCache.set(key, total);
+    if (playerStatCache.size > 120) {
+      const firstKey = playerStatCache.keys().next().value;
+      playerStatCache.delete(firstKey);
+    }
+    applyTotal(total);
+  } catch (e) {}
 }
 
 /* -------------------- 登录与退出 -------------------- */
@@ -180,11 +277,7 @@ function logoutNeteaseAccount() {
   const doLogout = function () {
     clearNeteaseCookieSilently();
     saveNeteaseAccountState(getDefaultNeteaseAccountState());
-    if (typeof hydrateMineProfileSubpage === 'function') hydrateMineProfileSubpage();
-    refreshNeteaseLoginModal();
-    if (window._squareViewMode === 'cloud' && typeof renderPlaylistSquareContent === 'function') {
-      renderPlaylistSquareContent();
-    }
+    refreshNeteaseAccountSurfaces();
     toast('已退出网易云账号');
   };
   if (typeof showUniversalConfirm === 'function') {
@@ -218,7 +311,7 @@ function refreshNeteaseLoginModal() {
       hintEl.textContent = '网易云登录需在 Android 客户端内完成，网页版仅支持浏览公开歌单。';
     } else if (loggedIn) {
       hintEl.textContent = state.playlists && state.playlists.length
-        ? '已同步 ' + state.playlists.length + ' 个云端歌单，可在曲库的网易云歌单中查看。'
+        ? '已同步 ' + state.playlists.length + ' 个云端歌单，可在歌单广场的收藏与自建歌单中查看。'
         : '登录完成，点按同步即可拉取云端歌单。';
     } else {
       hintEl.textContent = '在应用内完成网易云网页登录后，可同步云端歌单与我喜欢的音乐。';
@@ -297,74 +390,6 @@ function openNeteaseCloudPlaylist(playlistId) {
 function getNeteaseCloudPlaylists() {
   const state = getNeteaseAccountState();
   return (state && Array.isArray(state.playlists)) ? state.playlists : [];
-}
-
-function renderNeteaseCloudPlaylistGrid(container) {
-  if (!container) return;
-  const loggedIn = isNeteaseAccountLoggedIn();
-  const playlists = getNeteaseCloudPlaylists();
-
-  if (!loggedIn) {
-    window._squareItemsCache = [];
-    container.innerHTML = (typeof renderEmptyStateHtml === 'function')
-      ? renderEmptyStateHtml('登录网易云后可同步云端歌单')
-      : '<div class="square-empty-state">登录网易云后可同步云端歌单</div>';
-    const wrap = document.createElement('div');
-    wrap.className = 'netease-cloud-login-wrap';
-    wrap.innerHTML = '<button type="button" class="netease-cloud-login-btn ripple-btn" onclick="startNeteaseLogin()">登录网易云</button>';
-    container.appendChild(wrap);
-    return;
-  }
-
-  if (playlists.length === 0) {
-    window._squareItemsCache = [];
-    container.innerHTML = (typeof renderEmptyStateHtml === 'function')
-      ? renderEmptyStateHtml(neteaseAccountSyncPromise ? '正在同步云端歌单' : '暂未获取到云端歌单')
-      : '<div class="square-empty-state">暂未获取到云端歌单</div>';
-    const wrap = document.createElement('div');
-    wrap.className = 'netease-cloud-login-wrap';
-    wrap.innerHTML = '<button type="button" class="netease-cloud-login-btn ripple-btn" onclick="syncNeteaseAccount({ force: true })">重新同步</button>';
-    container.appendChild(wrap);
-    if (!neteaseAccountSyncPromise) syncNeteaseAccount({ silent: true });
-    return;
-  }
-
-  window._squareItemsCache = playlists.map(function (pl) {
-    return {
-      action: function () { openNeteaseCloudPlaylist(pl.id); }
-    };
-  });
-
-  container.innerHTML = `
-    <div class="netease-cloud-toolbar">
-      <button type="button" class="netease-cloud-tool-btn ripple-btn" onclick="openNeteaseCreatePlaylistModal()">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>新建歌单</span>
-      </button>
-      <button type="button" class="netease-cloud-tool-btn ripple-btn" onclick="syncNeteaseAccount({ force: true })">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 4 21 9 16 9"/></svg>
-        <span>同步</span>
-      </button>
-    </div>
-  ` + playlists.map(function (pl, idx) {
-    const subLine = (pl.kind === 'collected' && pl.creator)
-      ? (pl.trackCount + '首 - ' + pl.creator)
-      : (pl.trackCount + '首');
-    return `
-      <div class="square-card" onclick="handleSquareCardClick(${idx})">
-        <div class="square-cover-wrap">
-          ${pl.cover ? `<img src="${escapeHtml(pl.cover)}" class="square-cover" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">` : ''}
-          <div class="square-cover-fallback" style="display:${pl.cover ? 'none' : 'flex'};">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>
-          </div>
-        </div>
-        <div class="square-card-info">
-          <div class="square-card-title">${escapeHtml(pl.name)}</div>
-          <div class="square-card-author">${escapeHtml(subLine)}</div>
-        </div>
-      </div>
-    `;
-  }).join('');
 }
 
 /* -------------------- 启动时静默同步 -------------------- */

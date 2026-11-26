@@ -81,6 +81,7 @@ function neteaseErrorText(err) {
   }
   if (msg === 'code_502') return '操作过于频繁，请稍后再试';
   if (msg === 'code_250') return '登录凭证过期，请重新登录';
+  if (msg === 'reply_unsupported') return '这条评论暂时无法回复，已撤回避免留下无关评论';
   if (msg === 'comment_not_created') return '评论未成功提交，请稍后再试';
   if (msg === 'timeout') return '网络超时，请稍后再试';
   return '网易云未确认本次操作，请稍后再试';
@@ -338,9 +339,6 @@ async function submitNeteasePlaylistModal() {
     }
     toast('已在网易云创建歌单「' + name + '」');
     await syncNeteaseAccount({ silent: true, force: true });
-    if (typeof window !== 'undefined' && window._squareViewMode === 'cloud' && typeof renderPlaylistSquareContent === 'function') {
-      renderPlaylistSquareContent();
-    }
     const budget = window._pendingNeteasePlaylistSongs;
     window._pendingNeteasePlaylistSongs = null;
     if (budget && budget.length) {
@@ -495,9 +493,7 @@ function handleNeteasePlaylistDeleteMenu() {
         saveNeteaseAccountState(Object.assign({}, state, {
           playlists: (state.playlists || []).filter(function (p) { return String(p.id) !== pid; })
         }));
-        if (window._squareViewMode === 'cloud' && typeof renderPlaylistSquareContent === 'function') {
-          renderPlaylistSquareContent();
-        }
+        if (typeof refreshNeteaseAccountSurfaces === 'function') refreshNeteaseAccountSurfaces();
         refreshNeteaseCloudPlaylistsSoon();
       } catch (err) {
         toast(neteaseErrorText(err));
@@ -566,9 +562,6 @@ async function uploadCurrentPlaylistToNetease() {
     if (ids.length) handled = await neteaseManipulateTracks(pid, 'add', ids);
     toast('已上传「' + name + '」，共 ' + handled + ' 首');
     await syncNeteaseAccount({ silent: true, force: true });
-    if (window._squareViewMode === 'cloud' && typeof renderPlaylistSquareContent === 'function') {
-      renderPlaylistSquareContent();
-    }
   } catch (err) {
     toast(neteaseErrorText(err));
   }
@@ -576,19 +569,34 @@ async function uploadCurrentPlaylistToNetease() {
 
 /* -------------------- 评论发布与点赞 -------------------- */
 
-async function postNeteaseCommentRemote(threadId, content, replyToId) {
-  const payload = { threadId: String(threadId), content: String(content) };
-  if (replyToId) payload.commentId = String(replyToId);
-  const res = await neteaseWeapiExpectOk('/resource/comments/add', payload, 15000);
-  if (!res.comment || !res.comment.commentId) {
-    /* 回复态偶尔走独立通道，主通道没落地时再试一次 */
-    if (replyToId) {
-      const replyPath = '/v1/resource/comments/reply/' + threadId;
-      const retry = await neteaseWeapiExpectOk(replyPath, payload, 15000);
-      if (retry.comment && retry.comment.commentId) return retry;
+/* 网易云已关闭楼中楼通道（实测：weapi /resource/comments/reply* 全部 404，
+   /resource/comments/add 会忽略 commentId、beRepliedUser 恒为 null，eapi 在该域名不开放）。
+   所以回复统一走「@昵称 引用式」发布：对方仍会收到 @ 提醒，但绝不假装成楼层回复。 */
+async function postNeteaseCommentRemote(threadId, content, replyToId, replyToNick) {
+  const thread = String(threadId);
+  const text = String(content);
+  const nick = String(replyToNick || '').trim();
+
+  if (!replyToId) {
+    const res = await neteaseWeapiExpectOk('/resource/comments/add', { threadId: thread, content: text }, 15000);
+    if (res.comment && res.comment.commentId) {
+      res.mode = 'plain';
+      return res;
     }
     throw new Error('comment_not_created');
   }
+
+  const alreadyMentioned = nick && text.indexOf('@' + nick) === 0;
+  const body = (nick && !alreadyMentioned) ? ('@' + nick + ' ' + text) : text;
+  const res = await neteaseWeapiExpectOk('/resource/comments/add', {
+    threadId: thread,
+    content: body,
+    commentId: String(replyToId)
+  }, 15000);
+  const created = res && res.comment;
+  if (!created || !created.commentId) throw new Error('comment_not_created');
+  const nested = (Array.isArray(created.beReplied) && created.beReplied.length > 0) || !!created.beRepliedUser;
+  res.mode = nested ? 'nested' : 'mention';
   return res;
 }
 
@@ -602,14 +610,25 @@ async function submitNeteaseComment(content, replyToId, inputEl) {
     return;
   }
   try {
-    await postNeteaseCommentRemote(threadId, text, replyToId);
+    const replyNick = (typeof currentSubReplyTargetNick !== 'undefined' && currentSubReplyTargetNick)
+      ? String(currentSubReplyTargetNick) : '';
+    const res = await postNeteaseCommentRemote(threadId, text, replyToId, replyNick);
     if (inputEl) {
       inputEl.value = '';
+      inputEl.placeholder = '说点什么...';
       if (typeof handleInlineCommentInput === 'function') handleInlineCommentInput(inputEl);
       if (typeof handleCommentInputChanged === 'function') handleCommentInputChanged(inputEl);
       try { inputEl.blur(); } catch (e) {}
     }
-    toast('评论已发布到网易云');
+    if (typeof currentReplyCommentId !== 'undefined') currentReplyCommentId = null;
+    if (typeof currentSubReplyTargetNick !== 'undefined') currentSubReplyTargetNick = null;
+    if (replyToId) {
+      if (res && res.mode === 'nested') toast('回复已发到网易云');
+      else if (replyNick) toast('已 @ ' + replyNick + ' 回应，网易云不再开放楼层回复');
+      else toast('已作为引用回复发布');
+    } else {
+      toast('评论已发布到网易云');
+    }
     if (typeof loadCommentsForCurrentSong === 'function') loadCommentsForCurrentSong(true);
   } catch (err) {
     toast(neteaseErrorText(err));
@@ -670,7 +689,11 @@ async function syncProfileToNetease(fields) {
       nickname: payload.nickname || state.nickname,
       signature: payload.signature !== undefined ? payload.signature : state.signature
     }));
-    if (typeof refreshNeteaseLoginModal === 'function') refreshNeteaseLoginModal();
+    if (typeof refreshNeteaseAccountSurfaces === 'function') {
+      refreshNeteaseAccountSurfaces();
+    } else if (typeof refreshNeteaseLoginModal === 'function') {
+      refreshNeteaseLoginModal();
+    }
     toast('已同步到网易云个人资料');
     return true;
   } catch (err) {
