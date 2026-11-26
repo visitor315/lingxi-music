@@ -164,7 +164,7 @@ function isBadAutoMatchTitle(name) {
 }
 
 /* 音源平台展示名映射（严禁使用间隔号，一律使用半角减号） */
-const SOURCE_DISPLAY_NAMES = { netease: '网易云', tencent: 'QQ音乐', kugou: '酷狗', auto: '智能' };
+const SOURCE_DISPLAY_NAMES = { netease: '小芸音乐', tencent: '小秋音乐', kugou: '小枸音乐', auto: '智能' };
 
 /* 从多源检索结果中挑选最优候选：
    1. 严格过滤伴奏与劣质版本标题（allowBadVersion 为 true 时放行，用于用户主动聆听伴奏等场景）；
@@ -260,7 +260,7 @@ async function executeSearch(keyword) {
   }
 }
 
-// 网易云原生高速批量高清封面获取服务（批量接口直达官方最新图床，自动升级小尺寸参数并支持 GDStudio 800px 补全）
+// 小芸音乐原生高速批量高清封面获取服务（批量接口直达官方最新图床，自动升级小尺寸参数并支持 GDStudio 800px 补全）
 async function batchFillNetEaseCovers(songList) {
   if (!Array.isArray(songList) || songList.length === 0) return;
   songList.forEach(s => {
@@ -341,7 +341,7 @@ async function batchFillNetEaseCovers(songList) {
   }
 }
 
-// 网易封面数据层补全：搜索接口只回 pic_id 不回图片地址，必须在渲染前批量换取真实封面，
+// 小芸封面数据层补全：搜索接口只回 pic_id 不回图片地址，必须在渲染前批量换取真实封面，
 // 否则发现页首屏会出现大片无图（这也是此前只有前几张有封面的根本原因）
 function getSongNeteaseId(song) {
   if (!song) return '';
@@ -552,7 +552,7 @@ async function hydrateNeteaseSongCovers(songList, opts = {}) {
 }
 
 // 多源高可用全网音乐检索服务（智能级联：用户自建API -> Meting官方云源 -> 多平台备用源，全异步无阻塞）
-/* 搜索并发闸门：网易云与镜像都会对并发突发限流（8 路并发直接返回空），
+/* 搜索并发闸门：小芸音乐与镜像都会对并发突发限流（8 路并发直接返回空），
    这里限制同时最多 3 个搜索在飞，其余排队，保证结果稳定拿得到 */
 const SEARCH_MAX_CONCURRENCY = 3;
 let searchActiveCount = 0;
@@ -771,7 +771,7 @@ async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypas
   return [];
 }
 
-/* 网易云官方搜索（无需登录）：/api/search/get 会对同一出口 IP 直接 405 频控，
+/* 小芸音乐官方搜索（无需登录）：/api/search/get 会对同一出口 IP 直接 405 频控，
    /api/search/get/web 走的是网页端通道，不触发这套频控；两条都空再退到 weapi 云搜索 */
 async function requestNeteaseOfficialSearch(keyword, count, page) {
   const limit = Math.max(1, Math.min(100, Number(count) || 30));
@@ -999,7 +999,7 @@ async function playOnlineTrack(idx) {
   playSongAtQueue(0);
 }
 
-/* ============ QQ 音乐 QRC 商业级逐字歌词引擎（免签直连 + 3DES 解密） ============ */
+/* ============ 小秋 音乐 QRC 商业级逐字歌词引擎（免签直连 + 3DES 解密） ============ */
 const QRC_DES_BLOCK_SIZE = 8;
 const QRC_KEY_1 = new TextEncoder().encode("!@#)(*$%");
 const QRC_KEY_2 = new TextEncoder().encode("123ZXC!@");
@@ -1189,7 +1189,7 @@ function convertQrcToKrcFormat(qrcText) {
   return out.join('\n');
 }
 
-/* 原生直连 / 浏览器代理 QQ 音乐 API 路径统一封装 */
+/* 原生直连 / 浏览器代理 小秋 音乐 API 路径统一封装 */
 function qrcNetUrl(hostAndPath) {
   if (window.AndroidBridge && window.AndroidBridge.fetchHttpAsync) {
     return `https://${hostAndPath}`;
@@ -1197,7 +1197,7 @@ function qrcNetUrl(hostAndPath) {
   return `/krcp/${hostAndPath}`;
 }
 
-/* 官方免签 QQ 音乐商业逐字歌词拉取全链路 */
+/* 官方免签 小秋 音乐商业逐字歌词拉取全链路 */
 async function fetchQrcWordLyric(title, artist, durationSec) {
   try {
     const cleanTitle = (typeof formatCleanTitle === 'function') ? formatCleanTitle(title || '') : (title || '');
@@ -1280,10 +1280,10 @@ async function fetchQrcWordLyric(title, artist, durationSec) {
   }
 }
 
-/* ============ 酷狗 KRC 词级逐字歌词引擎（毫秒级词时间轴，公开接口免鉴权） ============ */
+/* ============ 小枸 KRC 词级逐字歌词引擎（毫秒级词时间轴，公开接口免鉴权） ============ */
 const KRC_XOR_KEY = [0x40, 0x47, 0x61, 0x77, 0x5E, 0x32, 0x74, 0x47, 0x51, 0x36, 0x31, 0x2D, 0xCE, 0xD2, 0x6E, 0x69];
 
-// 原生桥直连酷狗（无 CORS 限制）；纯浏览器环境走本地开发服务器的 /krcp 代理规避跨域
+// 原生桥直连小枸（无 CORS 限制）；纯浏览器环境走本地开发服务器的 /krcp 代理规避跨域
 function krcNetUrl(hostAndPath) {
   if (window.AndroidBridge && window.AndroidBridge.fetchHttpAsync) {
     return `http://${hostAndPath}`;
@@ -1324,7 +1324,7 @@ async function fetchKrcWordLyric(title, artist, durationSec) {
     const allInfo = (searchData.data || {}).info || [];
     if (!allInfo.length) return '';
 
-    // 强规则过滤：歌名与歌手归一化双重核验，彻底拦截酷狗把《演员》等无关热门推荐当做歌词源！
+    // 强规则过滤：歌名与歌手归一化双重核验，彻底拦截小枸把《演员》等无关热门推荐当做歌词源！
     const titleHintMatch = String(title || '').match(/[\(（]([^\)）]{2,8})[\)）]/);
     const titleHint = titleHintMatch ? norm(titleHintMatch[1]) : '';
 
@@ -1368,7 +1368,7 @@ async function fetchKrcWordLyric(title, artist, durationSec) {
   }
 }
 
-/* 存量普通 LRC 后台升级：拉取商业/词级逐字歌词（QRC 优先，KRC 备选），与网易云锚点逐行对齐后无缝替换当前歌词与缓存 */
+/* 存量普通 LRC 后台升级：拉取商业/词级逐字歌词（QRC 优先，KRC 备选），与小芸音乐锚点逐行对齐后无缝替换当前歌词与缓存 */
 async function upgradeLyricToWordLevel(song, anchorRawHint) {
   if (!song || !song.title) return;
   if (isKrcRecentlyAttempted(song)) {
@@ -1388,9 +1388,9 @@ async function upgradeLyricToWordLevel(song, anchorRawHint) {
     return;
   }
 
-  // 1. 优先尝试 QQ 音乐商业级 QRC 歌词（真发声轴，含小节发音留白，彻底杜绝首字冒头）
+  // 1. 优先尝试 小秋 音乐商业级 QRC 歌词（真发声轴，含小节发音留白，彻底杜绝首字冒头）
   let wordLrcText = await fetchQrcWordLyric(song.title, song.artist, song.duration || 0);
-  // 2. 备选尝试酷狗 KRC 词级逐字歌词
+  // 2. 备选尝试小枸 KRC 词级逐字歌词
   if (!wordLrcText) {
     wordLrcText = await fetchKrcWordLyric(song.title, song.artist, song.duration || 0);
   }
@@ -1469,7 +1469,7 @@ async function loadBestAvailableLyric(song) {
       }
     }
 
-    // 2. 优先拉取直源歌词（在线曲目具备 onlineId，网易云直查仅需 200-300ms）
+    // 2. 优先拉取直源歌词（在线曲目具备 onlineId，小芸音乐直查仅需 200-300ms）
     let directLrc = '';
     if (currentSongSnapshot.onlineId) {
       try {
@@ -1499,7 +1499,7 @@ async function loadBestAvailableLyric(song) {
       }
     }
 
-    // 3. 若直源无歌词，尝试快速检索 QQ 音乐 / 酷狗商业逐字词轴
+    // 3. 若直源无歌词，尝试快速检索 小秋 音乐 / 小枸商业逐字词轴
     if (currentSongSnapshot.title && !isKrcRecentlyAttempted(currentSongSnapshot)) {
       let wordLrcText = await fetchQrcWordLyric(currentSongSnapshot.title, currentSongSnapshot.artist, currentSongSnapshot.duration || 0);
       if (!wordLrcText) {
@@ -1523,7 +1523,7 @@ async function loadBestAvailableLyric(song) {
       }
     }
 
-    // 4. 兜底全网反查（例如歌名反查网易云）
+    // 4. 兜底全网反查（例如歌名反查小芸音乐）
     if (currentSongSnapshot.title) {
       await fetchLyricForSong(currentSongSnapshot.onlineId || '', currentSongSnapshot.title, currentSongSnapshot.source || 'netease', currentSongSnapshot.artist);
     } else {
@@ -1541,7 +1541,7 @@ async function loadBestAvailableLyric(song) {
   }
 }
 
-/* 纯净抓取网易云系普通 LRC 原文（短超时、防阻塞），同步保留外语中文译文 tlyric */
+/* 纯净抓取小芸音乐系普通 LRC 原文（短超时、防阻塞），同步保留外语中文译文 tlyric */
 async function fetchRawLrcFromNet(songId, songTitle, source = 'netease', artistName = '') {
   const combineMainAndTrans = (mainLrc, transLrc) => {
     if (!mainLrc || typeof mainLrc !== 'string' || !mainLrc.includes('[')) return '';
@@ -1578,7 +1578,7 @@ async function fetchRawLrcFromNet(songId, songTitle, source = 'netease', artistN
     }
   }
 
-  // 关键兜底：如果直查无果（或 songId 缺失/失效/小众翻唱源），按歌名与歌手全网反查网易云对应歌词！
+  // 关键兜底：如果直查无果（或 songId 缺失/失效/小众翻唱源），按歌名与歌手全网反查小芸音乐对应歌词！
   if (!rawLrc && songTitle) {
     try {
       const cleanTitle = (typeof formatCleanTitle === 'function') ? formatCleanTitle(songTitle) : songTitle;
@@ -1640,7 +1640,7 @@ async function fetchRawLrcFromNet(songId, songTitle, source = 'netease', artistN
   return rawLrc;
 }
 
-/* 获取对齐锚点歌词：优先曲目自带网易云 id，缺失时按标题歌手反查网易云曲目 id */
+/* 获取对齐锚点歌词：优先曲目自带小芸音乐 id，缺失时按标题歌手反查小芸音乐曲目 id */
 async function fetchAnchorRawLrc(song) {
   if (!song) return '';
   if (song.onlineId) {

@@ -262,7 +262,7 @@ body.night .playlist-title {
   pointer-events: none !important;
 }
 
-/* 歌曲操作弹窗头部（对齐网易云现代音乐卡片：左封面右双行标题歌手） */
+/* 歌曲操作弹窗头部（对齐小芸音乐现代音乐卡片：左封面右双行标题歌手） */
 .song-sheet-header {
   display: flex !important;
   align-items: center !important;
@@ -549,16 +549,6 @@ body.night .choose-sheet-confirm-btn {
 #playlistCoverSheetModal .add-clean-row,
 #mineAvatarActionSheet .add-clean-row {
   padding: 12px 24px !important;
-}
-
-/* 修改头像抽屉：云端托管时的轻提示，一行小字，不抢选项的视觉重心 */
-.avatar-sheet-hint {
-  margin: 0;
-  padding: 0 24px 8px;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--ink-light, #8B8880);
-  letter-spacing: 0.2px;
 }
 
 /* 定时关闭中央弹窗：极简三层结构（标题读数 + 通栏原生分段滑块 + 原生双药丸） */

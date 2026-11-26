@@ -352,7 +352,7 @@ function renderSongList() {
 
   if (songs.length === 0) {
     if (activeAlb && activeAlb._songsLoading) {
-      container.innerHTML = renderEmptyStateHtml('正在载入网易云歌单...');
+      container.innerHTML = renderEmptyStateHtml('正在载入小芸音乐歌单...');
       return;
     }
     let emptyCaption = '曲库暂无曲目';

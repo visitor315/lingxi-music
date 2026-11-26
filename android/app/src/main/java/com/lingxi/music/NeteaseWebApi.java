@@ -16,9 +16,9 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * 网易云 weapi 加密通道。
+ * 小芸音乐 weapi 加密通道。
  *
- * 只做一件事：把业务参数按网易云网页端的 weapi 方案加密后 POST 过去，并带上登录 Cookie。
+ * 只做一件事：把业务参数按小芸音乐网页端的 weapi 方案加密后 POST 过去，并带上登录 Cookie。
  * 所有写操作（建歌单、改歌单、加/删曲、收藏、评论、点赞、改资料）都走这里，
  * 读操作仍然沿用 MainActivity 原有的匿名 GET 通道，互不影响。
  */
@@ -121,7 +121,7 @@ final class NeteaseWebApi {
     }
 
     /**
-     * 头像上传。网易云现在不是一步直传，而是三步：
+     * 头像上传。小芸音乐现在不是一步直传，而是三步：
      * 1. weapi /nos/token/alloc 申请对象存储位置，拿到 objectKey / token / docId
      * 2. 把图片二进制 POST 到 nosup 对象存储，带上 x-nos-token
      * 3. weapi /user/avatar/upload/v1 用 docId 把它绑定成账号头像

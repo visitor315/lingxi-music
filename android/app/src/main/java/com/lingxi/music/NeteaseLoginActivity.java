@@ -21,7 +21,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * 网易云音乐账号登录页。
+ * 小芸音乐账号登录页。
  *
  * 采用官方网页登录通道：在独立的 WebView 中打开 music.163.com 登录页，
  * 用户可用手机号验证码或扫码完成登录，登录成功后 Cookie 落在应用级 CookieManager。
@@ -94,7 +94,7 @@ public class NeteaseLoginActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         titleView = new TextView(this);
-        titleView.setText("网易云音乐登录");
+        titleView.setText("小芸音乐登录");
         titleView.setTextSize(15);
         titleView.setTextColor(Color.parseColor("#2B2B2B"));
         titleView.setTypeface(Typeface.DEFAULT);
@@ -151,10 +151,12 @@ public class NeteaseLoginActivity extends Activity {
                 super.onPageFinished(view, url);
                 if (titleView != null && view != null && view.getTitle() != null) {
                     String t = view.getTitle();
+                    // 这里必须比对真实平台名：网易云登录页的 WebView 标题就是它，
+                    // 改成界面别名会导致标题识别失效（别名只用于用户可见文案）。
                     if (t.length() > 0 && t.length() < 24 && !"网易云音乐".equals(t)) {
                         titleView.setText(t);
                     } else {
-                        titleView.setText("网易云音乐登录");
+                        titleView.setText("小芸音乐登录");
                     }
                 }
                 checkCookieOnce();

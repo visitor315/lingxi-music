@@ -153,9 +153,9 @@ function closeAllPageMenus() {
   if (discoverCatTrigger) discoverCatTrigger.classList.remove('open');
 }
 
-/* 乐库分组下拉里的「网易云歌单」：已加载过的用专辑索引，没加载过的用歌单 id 现取 */
+/* 乐库分组下拉里的「小芸音乐歌单」：已加载过的用专辑索引，没加载过的用歌单 id 现取 */
 /* 乐库分组下拉的数据装配：统一按「自建歌单 / 收藏歌单」两类归组，
-   云端歌单按 kind 落进对应组，不再单独占一个「网易云歌单」分类。
+   云端歌单按 kind 落进对应组，不再单独占一个「小芸音乐歌单」分类。
    红心歌单（specialType 5）已由固定项「我喜欢的」承载，这里跳过避免重复。 */
 function buildLibraryMenuGroups() {
   const custom = [];
@@ -169,7 +169,7 @@ function buildLibraryMenuGroups() {
       if (!pid || seenPid.has(pid)) return;
       seenPid.add(pid);
       (alb.isCollected === true ? collected : custom).push({
-        title: alb.title || '网易云歌单',
+        title: alb.title || '小芸音乐歌单',
         action: 'selectLibraryAlbum(' + idx + ', event)',
         idx: idx
       });
@@ -192,7 +192,7 @@ function buildLibraryMenuGroups() {
       if (seenPid.has(pid)) return;
       seenPid.add(pid);
       (p.kind === 'collected' ? collected : custom).push({
-        title: p.name || '网易云歌单',
+        title: p.name || '小芸音乐歌单',
         action: 'selectNeteaseLibraryPlaylist(\'' + pid + '\', event)',
         idx: -1
       });
@@ -202,7 +202,7 @@ function buildLibraryMenuGroups() {
   return { custom: custom, collected: collected };
 }
 
-/* 在乐库直接把某个网易云歌单当成当前分组来听，曲目按需拉取一次 */
+/* 在乐库直接把某个小芸音乐歌单当成当前分组来听，曲目按需拉取一次 */
 async function selectNeteaseLibraryPlaylist(pid, event) {
   if (event) event.stopPropagation();
   closeAllPageMenus();
@@ -216,8 +216,8 @@ async function selectNeteaseLibraryPlaylist(pid, event) {
     VINYL_ALBUMS.push({
       id: 'netease_pl_' + pidStr,
       neteaseId: pidStr,
-      title: (meta && meta.name) || '网易云歌单',
-      author: (meta && meta.creator) || '网易云音乐',
+      title: (meta && meta.name) || '小芸音乐歌单',
+      author: (meta && meta.creator) || '小芸音乐',
       desc: (meta && meta.desc) || '',
       customCover: (meta && meta.cover) || resolveCloudPlaylistCover(pidStr),
       subscribedCount: 0,
@@ -250,7 +250,7 @@ async function selectNeteaseLibraryPlaylist(pid, event) {
       if (pl.description) alb.desc = String(pl.description).replace(/[\u00b7\/]/g, ' ').trim();
     }
   } catch (e) {
-    if (libraryTabIndex === albIdx) toast('网易云歌单载入失败，请稍后再试');
+    if (libraryTabIndex === albIdx) toast('小芸音乐歌单载入失败，请稍后再试');
   }
   delete alb._songsLoading;
   if (libraryTabIndex === albIdx) {
@@ -562,7 +562,7 @@ function renderFavTurntableUI() {
   const favSrcLbl = document.getElementById('favPlayerSourceLabel');
   if (favSrcTag) {
     favSrcTag.style.display = 'inline-flex';
-    if (favSrcLbl) favSrcLbl.textContent = '网易云';
+    if (favSrcLbl) favSrcLbl.textContent = '小芸音乐';
   }
 
   const favCenterEl = document.getElementById('favTurntableCenter');
@@ -682,6 +682,15 @@ function toggleFavRecommendHeart() {
       favHeart._favAnimTimer = null;
     }
     favHeart.classList.remove('fav-animating');
+    /* 取消收藏时先锁定 transform 再切换，避免弹跳动画 forwards 中间帧跳变放大 */
+    const favSvg = favHeart.querySelector('.action-svg');
+    if (favSvg) {
+      favSvg.style.transition = 'none';
+      favSvg.style.transform = 'scale(1)';
+      void favSvg.offsetWidth;
+      favSvg.style.transition = '';
+      favSvg.style.transform = '';
+    }
     favHeart.classList.toggle('unfav', !favSong.isFav);
     if (favSong.isFav) {
       void favHeart.offsetWidth;
@@ -935,7 +944,7 @@ async function resolveSongCoverUrl(song) {
   const cleanSongId = (rawSongId && /^\d+$/.test(String(rawSongId))) ? String(rawSongId) : '';
   const picId = song.pic_id ? String(song.pic_id).replace('online_', '') : '';
 
-  // 1. 对于网易云音乐，直接通过官方歌曲详情接口拉取真实专辑高清大图
+  // 1. 对于小芸音乐，直接通过官方歌曲详情接口拉取真实专辑高清大图
   if ((!source || source === 'netease') && cleanSongId) {
     try {
       const detailRes = await universalFetch(`https://music.163.com/api/song/detail/?ids=%5B${cleanSongId}%5D`, { timeout: 2500 });
@@ -985,7 +994,7 @@ async function resolveSongCoverUrl(song) {
     } catch(e) {}
   }
 
-  // 4. Fallback 到 Meting 直链（仅作最终兜底，网易云会返回 90x90 缩略图）
+  // 4. Fallback 到 Meting 直链（仅作最终兜底，小芸音乐会返回 90x90 缩略图）
   const finalId = picId || cleanSongId;
   if (finalId) {
     const metingUrl = `${METING_AUDIO_BASE}?server=${source}&type=pic&id=${finalId}`;
@@ -1247,13 +1256,13 @@ function isQualityMusic(song, allowEnglish = true) {
 /* 渠道清单：buttonLabel 与 label 完全一致，严禁显示无关旧字样、中点、斜杠与 Emoji */
 const DISCOVER_CATEGORY_OPTIONS = [
   { key: 'personalized', label: '个性推荐', buttonLabel: '个性推荐', type: 'personalized' },
-  { key: 'netease_hot', label: '网易云热歌榜', buttonLabel: '网易云热歌榜', type: 'chart', provider: 'netease', chartId: '3778678' },
-  { key: 'netease_soar', label: '网易云飙升榜', buttonLabel: '网易云飙升榜', type: 'chart', provider: 'netease', chartId: '19723756' },
-  { key: 'netease_new', label: '网易云新歌榜', buttonLabel: '网易云新歌榜', type: 'chart', provider: 'netease', chartId: '3779629' },
-  { key: 'qq_hot', label: 'QQ音乐热歌榜', buttonLabel: 'QQ音乐热歌榜', type: 'chart', provider: 'tencent', chartId: '26' },
-  { key: 'qq_soar', label: 'QQ音乐飙升榜', buttonLabel: 'QQ音乐飙升榜', type: 'chart', provider: 'tencent', chartId: '62' },
-  { key: 'kugou_hot', label: '酷狗热歌榜', buttonLabel: '酷狗热歌榜', type: 'chart', provider: 'kugou', chartId: '8888' },
-  { key: 'kugou_soar', label: '酷狗飙升榜', buttonLabel: '酷狗飙升榜', type: 'chart', provider: 'kugou', chartId: '6666' }
+  { key: 'netease_hot', label: '小芸音乐热歌榜', buttonLabel: '小芸音乐热歌榜', type: 'chart', provider: 'netease', chartId: '3778678' },
+  { key: 'netease_soar', label: '小芸音乐飙升榜', buttonLabel: '小芸音乐飙升榜', type: 'chart', provider: 'netease', chartId: '19723756' },
+  { key: 'netease_new', label: '小芸音乐新歌榜', buttonLabel: '小芸音乐新歌榜', type: 'chart', provider: 'netease', chartId: '3779629' },
+  { key: 'qq_hot', label: '小秋音乐热歌榜', buttonLabel: '小秋音乐热歌榜', type: 'chart', provider: 'tencent', chartId: '26' },
+  { key: 'qq_soar', label: '小秋音乐飙升榜', buttonLabel: '小秋音乐飙升榜', type: 'chart', provider: 'tencent', chartId: '62' },
+  { key: 'kugou_hot', label: '小枸音乐热歌榜', buttonLabel: '小枸音乐热歌榜', type: 'chart', provider: 'kugou', chartId: '8888' },
+  { key: 'kugou_soar', label: '小枸音乐飙升榜', buttonLabel: '小枸音乐飙升榜', type: 'chart', provider: 'kugou', chartId: '6666' }
 ];
 
 const DISCOVER_DEFAULT_CATEGORY_KEY = 'personalized';
@@ -1430,7 +1439,7 @@ async function fetchChartJson(url, timeout) {
   return json;
 }
 
-/* ================== 网易云榜单 ================== */
+/* ================== 小芸音乐榜单 ================== */
 
 async function fetchNeteaseChartPrimary(chartIdStr) {
   const url = 'https://music.163.com/api/v6/playlist/detail?id=' + encodeURIComponent(chartIdStr) + '&n=100&s=0';
@@ -1498,17 +1507,17 @@ async function fetchNeteaseChartTracks(chartId) {
     const primary = await fetchNeteaseChartPrimary(cid);
     if (primary.length > 0) return primary;
   } catch (err) {
-    console.warn('网易云榜单主接口失败，尝试镜像降级:', err && err.message);
+    console.warn('小芸音乐榜单主接口失败，尝试镜像降级:', err && err.message);
   }
   try {
     return await fetchNeteaseChartMeting(cid);
   } catch (err) {
-    console.warn('网易云榜单镜像接口失败:', err && err.message);
+    console.warn('小芸音乐榜单镜像接口失败:', err && err.message);
     return [];
   }
 }
 
-/* ================== QQ音乐榜单 ================== */
+/* ================== 小秋音乐榜单 ================== */
 
 async function fetchTencentChartTracks(chartId) {
   const cid = String(chartId || '').trim();
@@ -1521,13 +1530,13 @@ async function fetchTencentChartTracks(chartId) {
   } catch (err) {
     // 原生端已走 HttpURLConnection，不再做第二次无谓请求
     if (window.AndroidBridge) {
-      console.warn('QQ音乐榜单请求失败:', err && err.message);
+      console.warn('小秋音乐榜单请求失败:', err && err.message);
       return [];
     }
     try {
       json = await fetchChartJson('https://' + path, DISCOVER_CHART_TIMEOUT);
     } catch (err2) {
-      console.warn('QQ音乐榜单直连失败:', err2 && err2.message);
+      console.warn('小秋音乐榜单直连失败:', err2 && err2.message);
       return [];
     }
   }
@@ -1559,7 +1568,7 @@ async function fetchTencentChartTracks(chartId) {
   return out;
 }
 
-/* ================== 酷狗榜单 ================== */
+/* ================== 小枸音乐榜单 ================== */
 
 async function fetchKugouChartTracks(chartId) {
   const cid = String(chartId || '').trim();
@@ -1571,13 +1580,13 @@ async function fetchKugouChartTracks(chartId) {
     json = await fetchChartJson(primaryUrl, DISCOVER_CHART_TIMEOUT);
   } catch (err) {
     if (window.AndroidBridge) {
-      console.warn('酷狗榜单请求失败:', err && err.message);
+      console.warn('小枸音乐榜单请求失败:', err && err.message);
       return [];
     }
     try {
       json = await fetchChartJson('http://' + path, DISCOVER_CHART_TIMEOUT);
     } catch (err2) {
-      console.warn('酷狗榜单直连失败:', err2 && err2.message);
+      console.warn('小枸音乐榜单直连失败:', err2 && err2.message);
       return [];
     }
   }
@@ -2853,7 +2862,7 @@ function mapNeteasePlaylistItem(p, seed) {
   if (!p || !p.id) return null;
   const name = cleanSquareText(p.name);
   if (!name) return null;
-  const creator = cleanSquareText((p.creator && p.creator.nickname) || p.creatorName || '网易云音乐') || '网易云音乐';
+  const creator = cleanSquareText((p.creator && p.creator.nickname) || p.creatorName || '小芸音乐') || '小芸音乐';
   const tagRaw = Array.isArray(p.tags) ? p.tags.join(' ') : (p.tag || '');
   return {
     id: String(p.id),
@@ -3111,7 +3120,7 @@ function getSquareExploreKey(spec) {
   return 'list:' + spec.cat + ':' + spec.order;
 }
 
-/* 精品歌单：官方 highquality 流，按更新时间倒序、before 游标翻页（order=new 已被网易云下线） */
+/* 精品歌单：官方 highquality 流，按更新时间倒序、before 游标翻页（order=new 已被小芸音乐下线） */
 async function requestSquareHighQualityPlaylists(cat, before, limit) {
   const pageSize = Math.max(1, Math.min(50, Number(limit) || 30));
   const targetCat = String(cat || '全部') || '全部';
@@ -3315,9 +3324,9 @@ async function fetchNeteasePlaylistTracks(playlistId) {
       }));
       return {
         playlist: {
-          name: meta ? meta.name : '网易云精选歌单',
+          name: meta ? meta.name : '小芸音乐精选歌单',
           description: meta ? meta.desc : '',
-          creator: { nickname: meta ? meta.creator : '网易云音乐' },
+          creator: { nickname: meta ? meta.creator : '小芸音乐' },
           coverImgUrl: meta ? meta.cover : ''
         },
         songs: fallbackSongs
@@ -3361,7 +3370,7 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
       id: 'netease_pl_' + pidStr,
       neteaseId: pidStr,
       title: meta ? meta.name : '精选歌单',
-      author: meta ? meta.creator : '网易云音乐',
+      author: meta ? meta.creator : '小芸音乐',
       desc: meta ? meta.desc : '',
       customCover: (meta && meta.cover) || resolveCloudPlaylistCover(pidStr),
       subscribedCount: (meta && typeof meta.subscribedCount === 'number') ? meta.subscribedCount : 0,
@@ -3389,7 +3398,7 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
       pSongsBox.innerHTML = `
         <div style="padding: 48px 20px; text-align: center; color: var(--ink-light); display:flex; flex-direction:column; align-items:center; gap:12px;">
           <div style="width:24px; height:24px; border:2px solid var(--border-input); border-top-color:var(--ink-dark); border-radius:50%; animation:iconSpin 0.8s linear infinite;"></div>
-          <span style="font-size:13px;">正在载入网易云歌单曲目...</span>
+          <span style="font-size:13px;">正在载入小芸音乐歌单曲目...</span>
         </div>
       `;
     }
@@ -3423,7 +3432,7 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
         renderPlaylistDetailSongsOnly();
       }
     } catch (err) {
-      console.warn('获取网易云歌单曲目失败:', err);
+      console.warn('获取小芸音乐歌单曲目失败:', err);
       if (activeRadioIndex === albIdx) {
         toast('网络连接较慢，歌单加载失败');
         renderPlaylistDetailSongsOnly();
@@ -3442,7 +3451,7 @@ async function playNeteaseOnlinePlaylistFast(playlistId) {
       id: 'netease_pl_' + pidStr,
       neteaseId: pidStr,
       title: meta ? meta.name : '精选歌单',
-      author: meta ? meta.creator : '网易云音乐',
+      author: meta ? meta.creator : '小芸音乐',
       desc: meta ? meta.desc : '',
       customCover: meta ? meta.cover : '',
       subscribedCount: (meta && typeof meta.subscribedCount === 'number') ? meta.subscribedCount : 0,
@@ -3468,7 +3477,7 @@ async function playNeteaseOnlinePlaylistFast(playlistId) {
     return;
   }
 
-  toast('正在解析网易云歌单曲目...');
+  toast('正在解析小芸音乐歌单曲目...');
   try {
     const { playlist: pl, songs } = await fetchNeteasePlaylistTracks(pidStr);
     alb.songs = songs;
@@ -4007,7 +4016,7 @@ const BUILTIN_API_SOURCES = [
   {
     id: 'gdstudio',
     name: 'GDStudio聚合解析',
-    desc: '支持网易云、QQ与酷狗搜索及高音质直链',
+    desc: '支持小芸音乐、小秋与小枸音乐搜索及高音质直链',
     url: 'https://music-api.gdstudio.xyz/api.php',
     protocol: 'gdstudio',
     builtin: true
@@ -4259,7 +4268,7 @@ async function resolveAudioUrlViaSources(songId, platform, quality, allowTrialFa
     }
   }
 
-  /* 民间音源全部不可用时，退官方直连（仅网易云） */
+  /* 民间音源全部不可用时，退官方直连（仅小芸音乐） */
   if (srv === 'netease') {
     try {
       const official = await resolveNeteaseOfficialAudioUrl(songId, br);
@@ -5216,7 +5225,7 @@ function updateUI() {
     if (favSrcTag) {
       if (!song.isLocal && song.title) {
         favSrcTag.style.display = 'inline-flex';
-        const srcTxt = (typeof SOURCE_DISPLAY_NAMES !== 'undefined' && SOURCE_DISPLAY_NAMES[song.source]) ? SOURCE_DISPLAY_NAMES[song.source] : '网易云';
+        const srcTxt = (typeof SOURCE_DISPLAY_NAMES !== 'undefined' && SOURCE_DISPLAY_NAMES[song.source]) ? SOURCE_DISPLAY_NAMES[song.source] : '小芸音乐';
         if (favSrcLbl) favSrcLbl.textContent = srcTxt;
         else favSrcTag.textContent = srcTxt;
       } else {
@@ -5256,7 +5265,7 @@ function updateUI() {
   if (pSrcTag) {
     if (song && !song.isLocal && song.title) {
       pSrcTag.style.display = 'inline-flex';
-      const srcTxt = (typeof SOURCE_DISPLAY_NAMES !== 'undefined' && SOURCE_DISPLAY_NAMES[song.source]) ? SOURCE_DISPLAY_NAMES[song.source] : '网易云';
+      const srcTxt = (typeof SOURCE_DISPLAY_NAMES !== 'undefined' && SOURCE_DISPLAY_NAMES[song.source]) ? SOURCE_DISPLAY_NAMES[song.source] : '小芸音乐';
       if (pSrcLbl) pSrcLbl.textContent = srcTxt;
       else pSrcTag.textContent = srcTxt;
     } else {
@@ -5350,9 +5359,9 @@ function mapSquareRecommendPool(start, count) {
     out.push({
       id: `sq_netease_${item.id}`,
       neteaseId: String(item.id),
-      title: item.name || '网易云歌单',
-      author: item.creator || '网易云音乐',
-      sub: `${item.creator || '网易云音乐'} - 为你推荐`,
+      title: item.name || '小芸音乐歌单',
+      author: item.creator || '小芸音乐',
+      sub: `${item.creator || '小芸音乐'} - 为你推荐`,
       category: inferSquareCategory(item),
       playCount: rawPlay,
       playCountText: item.playCountText
@@ -5722,13 +5731,13 @@ function renderSquareMoreMenu() {
       '<span class="square-nav-option-text">导入歌单</span>' +
     '</div>';
 
-  /* 已连接网易云时，把同步入口放进这里，顶栏少一个图标位 */
+  /* 已连接小芸音乐时，把同步入口放进这里，顶栏少一个图标位 */
   const linked = (typeof isNeteaseAccountLoggedIn === 'function') && isNeteaseAccountLoggedIn();
   if (linked) {
     html += '<div class="square-nav-divider"></div>' +
       '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); handleSquareNeteaseSync(event)">' +
         '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8.6h11.6"/><path d="m14.1 5.6 3 3-3 3"/><path d="M18.5 15.4H6.9"/><path d="m9.9 12.4-3 3 3 3"/></svg>' +
-        '<span class="square-nav-option-text">同步网易云歌单</span>' +
+        '<span class="square-nav-option-text">同步小芸音乐歌单</span>' +
       '</div>';
   }
 
@@ -5751,7 +5760,7 @@ function renderPlaylistSquare() {
   renderPlaylistSquareContent();
 }
 
-/* 卡片封面统一走一次「网易云图床放大」：很多老歌单里存的还是当年 200y200 的地址，
+/* 卡片封面统一走一次「小芸音乐图床放大」：很多老歌单里存的还是当年 200y200 的地址，
    不清参数重取的话换多少次渲染都还是糊的 */
 function upgradeSquareCoverUrl(url) {
   const u = String(url || '');
@@ -5860,7 +5869,7 @@ function renderSquareExploreGrid(container) {
 
   const items = cache.items.map(function (item) {
     return Object.assign({}, item, {
-      title: item.name || item.title || '网易云歌单',
+      title: item.name || item.title || '小芸音乐歌单',
       action: item.action || function () { openNeteaseOnlinePlaylistDetail(item.id); },
       subLine: `${getSquareAuthorName(item)}  ${item.trackCount || 0}首`
     });
@@ -5871,7 +5880,7 @@ function renderSquareExploreGrid(container) {
   container.innerHTML = items.map(buildSquareCardHtml).join('') + buildSquareLoadMoreFooter(footerState);
 }
 
-/* 收藏 / 自建：本地歌单与网易云云端歌单合并展示 */
+/* 收藏 / 自建：本地歌单与小芸音乐云端歌单合并展示 */
 function buildLibraryPlaylistItems(viewMode) {
   const list = [];
   const albums = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : [];
@@ -5914,7 +5923,7 @@ function buildLibraryPlaylistItems(viewMode) {
     }
   });
 
-  // 云端歌单：按真实归属直接并进「自建」与「收藏」，不再单开一个网易云分类
+  // 云端歌单：按真实归属直接并进「自建」与「收藏」，不再单开一个小芸音乐分类
   cloud.forEach(function (pl) {
     /* 红心歌单就是本地「我喜欢的」，不作为一个收藏歌单重复出现在广场 */
     if (pl.kind === 'fav') return;
@@ -5922,13 +5931,13 @@ function buildLibraryPlaylistItems(viewMode) {
     if (!want) return;
     list.push({
       albumIdx: -1,
-      title: pl.name || '网易云歌单',
+      title: pl.name || '小芸音乐歌单',
       cover: pl.cover || '',
       playCount: Number(pl.playCount) || 0,
       playCountText: (Number(pl.playCount) > 0 && typeof formatNeteasePlayCount === 'function')
         ? formatNeteasePlayCount(pl.playCount) : '',
       songCount: Number(pl.trackCount) || 0,
-      author: pl.creator || '网易云音乐',
+      author: pl.creator || '小芸音乐',
       badge: 'cloud',
       action: function () {
         if (typeof openNeteaseOnlinePlaylistDetail === 'function') openNeteaseOnlinePlaylistDetail(String(pl.id));

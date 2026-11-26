@@ -396,7 +396,7 @@ public class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new WebAppInterface(), "AndroidBridge");
 
-        // 网易云账号 Cookie 由应用级 CookieManager 统一托管，这里只开权限并预热本地缓存
+        // 小芸音乐账号 Cookie 由应用级 CookieManager 统一托管，这里只开权限并预热本地缓存
         try {
             android.webkit.CookieManager.getInstance().setAcceptCookie(true);
         } catch (Exception ignored) {}
@@ -455,7 +455,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /* ==================== 网易云音乐账号 Cookie 托管 ==================== */
+    /* ==================== 小芸音乐账号 Cookie 托管 ==================== */
 
     private static boolean isNeteaseMusicHost(java.net.URL url) {
         if (url == null) return false;
@@ -480,7 +480,7 @@ public class MainActivity extends Activity {
             startActivityForResult(intent, REQ_NETEASE_LOGIN);
         } catch (Exception e) {
             try {
-                Toast.makeText(this, "无法打开网易云登录页", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "无法打开小芸音乐登录页", Toast.LENGTH_SHORT).show();
             } catch (Exception ignored) {}
         }
     }
@@ -2326,7 +2326,7 @@ public class MainActivity extends Activity {
         }
 
         /**
-         * 网易云写操作通道：weapi 加密 POST + 登录 Cookie。
+         * 小芸音乐写操作通道：weapi 加密 POST + 登录 Cookie。
          * 前端拿到的是 {ok, status, data(原始响应字符串)} 信封，与 fetchHttpAsync 保持一致。
          */
         @JavascriptInterface
@@ -2351,7 +2351,7 @@ public class MainActivity extends Activity {
         }
 
         /**
-         * 网易云头像上传：multipart/form-data 送 imgFile，前端把压缩后的图片转成 base64 传进来。
+         * 小芸音乐头像上传：multipart/form-data 送 imgFile，前端把压缩后的图片转成 base64 传进来。
          * 回调信封与 neteaseWeapiAsync 完全一致。
          */
         @JavascriptInterface

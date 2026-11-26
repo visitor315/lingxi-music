@@ -563,7 +563,7 @@ public class MediaPlaybackService extends Service {
 
                 final String finalPlayUrl = targetStreamUrl;
 
-                // 核心防御：如果重定向解析后的真实音频流包含网易云 VIP 试听残片标识 (musicrep-ts)，直接拦截并触发跨平台全曲切换
+                // 核心防御：如果重定向解析后的真实音频流包含小芸音乐 VIP 试听残片标识 (musicrep-ts)，直接拦截并触发跨平台全曲切换
                 if (finalPlayUrl != null && finalPlayUrl.contains("musicrep-ts")) {
                     android.util.Log.w("LingXiAudio", "VIP trial snippet stream detected and rejected: " + finalPlayUrl);
                     mainHandler.post(new Runnable() {

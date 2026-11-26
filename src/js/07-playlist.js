@@ -990,7 +990,7 @@ function syncPlaylistHeroCollectBtn() {
 function handlePlaylistCommentAction() {
   const alb = VINYL_ALBUMS[activeRadioIndex];
   if (alb && alb.isOnlineNetease) {
-    toast('歌单评论将在接入网易云账号后开放');
+    toast('歌单评论将在接入小芸音乐账号后开放');
   } else {
     handleEditPlaylistMenu();
   }
@@ -2083,7 +2083,7 @@ function renderPlaylistCornerMenu() {
       ${canSubscribe ? `
       <div class="square-nav-option has-leading-icon ripple-btn" onclick="handleNeteaseSubscribeMenu()">
         <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-        <span class="square-nav-option-text">${alb.isCollected ? '取消收藏此歌单' : '收藏到我的网易云'}</span>
+        <span class="square-nav-option-text">${alb.isCollected ? '取消收藏此歌单' : '收藏到我的小芸音乐'}</span>
       </div>` : ''}
       ${(alb.isCollected && !canSubscribe) ? `
       <div class="square-nav-option has-leading-icon ripple-btn" onclick="handleDeletePlaylistMenu()">
@@ -2094,7 +2094,7 @@ function renderPlaylistCornerMenu() {
       <div class="square-nav-divider"></div>
       <div class="square-nav-option has-leading-icon is-danger ripple-btn" onclick="handleNeteasePlaylistDeleteMenu()">
         <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-        <span class="square-nav-option-text">删除网易云歌单</span>
+        <span class="square-nav-option-text">删除小芸音乐歌单</span>
       </div>` : ''}
     `;
   } else {
@@ -2110,7 +2110,7 @@ function renderPlaylistCornerMenu() {
       ${(typeof isNeteaseAccountLoggedIn === 'function' && isNeteaseAccountLoggedIn()) ? `
       <div class="square-nav-option has-leading-icon ripple-btn" onclick="uploadCurrentPlaylistToNetease()">
         <svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.3 9.5 4.5 4.5 0 0 0 6.5 19z"/><polyline points="12 12 12 20"/><polyline points="9 15 12 12 15 15"/></svg>
-        <span class="square-nav-option-text">上传到网易云歌单</span>
+        <span class="square-nav-option-text">上传到小芸音乐歌单</span>
       </div>` : ''}
       <div class="square-nav-divider"></div>
       <div class="square-nav-option has-leading-icon is-danger ripple-btn" onclick="handleDeletePlaylistMenu()">
@@ -3121,7 +3121,7 @@ function renderMinePlaylists() {
 
   const rows = [];
 
-  // 1. 置顶「我喜欢的」（对接网易云后对应我喜欢的音乐）
+  // 1. 置顶「我喜欢的」（对接小芸音乐后对应我喜欢的音乐）
   rows.push(`
     <div class="mine-list-row ripple-btn" onclick="${favIdx !== -1 ? `openPlaylistDetail(${favIdx})` : 'playMineFavoriteSongs()'}">
       <div class="mine-row-thumb mine-row-thumb-fav">
@@ -3747,7 +3747,7 @@ function renderMinePage() {
 
   const badgeEl = document.getElementById('mineAccountBadge');
   if (badgeEl) {
-    badgeEl.textContent = isLinked ? `已连接网易云 - ${neteaseState.playlists.length} 个云端歌单` : '网易云 待登录';
+    badgeEl.textContent = isLinked ? `已连接小芸音乐 - ${neteaseState.playlists.length} 个云端歌单` : '小芸音乐 待登录';
     badgeEl.classList.toggle('linked', isLinked);
   }
 
@@ -4145,7 +4145,7 @@ function renderMineSpaceContent() {
 }
 
 function openMineFavPlaylist() {
-  /* 进「我喜欢的音乐」前先与网易云红心对齐，保证看到的就是云端同一份 */
+  /* 进「我喜欢的音乐」前先与小芸音乐红心对齐，保证看到的就是云端同一份 */
   if (typeof reconcileNeteaseFavorites === 'function') {
     try { reconcileNeteaseFavorites().catch(function () {}); } catch (e) {}
   }
@@ -4253,17 +4253,17 @@ function hydrateMineProfileSubpage() {
   const nameHelperEl = document.getElementById('profileNicknameHelper');
   if (nameHelperEl) {
     nameHelperEl.textContent = profile.linked
-      ? '将写入你的网易云账号。网易云对昵称修改有频率限制，改不动时会提示具体原因。'
+      ? '将写入你的小芸音乐账号。小芸音乐对昵称修改有频率限制，改不动时会提示具体原因。'
       : '展示在「我的」主页头像下方。';
   }
   if (editAvatarBtn) {
     /* 两种状态都是可点的入口，文字保持同一层级的中性墨色，不做置灰 */
-    editAvatarBtn.textContent = profile.linked ? '修改网易云头像' : '修改头像';
+    editAvatarBtn.textContent = profile.linked ? '修改小芸音乐头像' : '修改头像';
     editAvatarBtn.classList.remove('is-linked');
   }
   if (helperEl) {
     helperEl.textContent = profile.linked
-      ? '这里的昵称与签名会同步写入你的网易云账号。'
+      ? '这里的昵称与签名会同步写入你的小芸音乐账号。'
       : '展示在「我的」主页头像下方，记录此刻听歌心境。';
   }
   updateMineProfileBtnStates();
@@ -4310,7 +4310,7 @@ function toggleMineProfileGender() {
   toast(nextGender === 'male' ? '性别已切换为男' : '性别已切换为女');
 }
 
-/* 同步按钮的忙碌态：改网易云昵称要等云端回话，期间不能让用户重复点 */
+/* 同步按钮的忙碌态：改小芸音乐昵称要等云端回话，期间不能让用户重复点 */
 function setProfileSaveBusy(btn, busy, idleText, busyText) {
   if (!btn) return;
   if (busy) {
@@ -4340,7 +4340,7 @@ async function saveMineProfileName() {
   if (nickname === displayed.nickname) return;
   const profile = getLocalUserProfile();
 
-  /* 已连接网易云：先让云端点头，再落本地，避免出现「本地显示改了、网易云里没变」 */
+  /* 已连接小芸音乐：先让云端点头，再落本地，避免出现「本地显示改了、小芸音乐里没变」 */
   if (displayed.linked && typeof syncProfileToNetease === 'function') {
     const bioInput = document.getElementById('profileFieldBio');
     const signature = bioInput ? bioInput.value.trim() : (displayed.bio || '');
@@ -4349,7 +4349,7 @@ async function saveMineProfileName() {
     setProfileSaveBusy(nameBtn, false, '更新昵称');
     if (!res || !res.ok) {
       toast((res && res.message) || '昵称修改失败，请稍后再试', 2800);
-      /* 云端没改成，就把输入框还原成当前真实的网易云昵称 */
+      /* 云端没改成，就把输入框还原成当前真实的小芸音乐昵称 */
       if (nameInput) nameInput.value = displayed.nickname || '';
       updateMineProfileBtnStates();
       return;
@@ -4414,7 +4414,7 @@ function triggerMineLogout() {
     toast('已退出登录');
   };
   if (typeof showUniversalConfirm === 'function') {
-    showUniversalConfirm('退出登录', '确定要退出当前网易云账号吗？你的本地歌单与听歌记录不会受到影响。', doLogout, '退出登录');
+    showUniversalConfirm('退出登录', '确定要退出当前小芸音乐账号吗？你的本地歌单与听歌记录不会受到影响。', doLogout, '退出登录');
   } else {
     doLogout();
   }
@@ -4462,23 +4462,14 @@ function openMineAvatarActionSheet() {
   const profile = getLocalUserProfile();
   const resetItem = document.getElementById('mineAvatarResetItem');
   if (resetItem) {
-    /* 头像在网易云上时没有「恢复默认」这一说，避免误以为能一键还原。
+    /* 头像在小芸音乐上时没有「恢复默认」这一说，避免误以为能一键还原。
        行本身带 display:flex !important，必须用 important 才能真的藏起来 */
     const showReset = !displayed.linked && !!profile.avatarUrl;
     resetItem.style.setProperty('display', showReset ? 'flex' : 'none', 'important');
   }
-  const hintEl = document.getElementById('mineAvatarSheetHint');
-  if (hintEl) {
-    /* 文案跟登录态走：已连接才是「会同步到网易云」，没连接就老老实实说只存本机 */
-    const hintText = displayed.linked
-      ? '修改后会同步到你的网易云账号'
-      : '当前未连接网易云账号，头像只会保存在本机';
-    hintEl.textContent = hintText;
-    hintEl.style.display = 'block';
-  }
   const titleEl = document.getElementById('mineAvatarSheetTitle');
   if (titleEl) {
-    titleEl.textContent = displayed.linked ? '修改网易云头像' : '修改头像';
+    titleEl.textContent = displayed.linked ? '修改小芸音乐头像' : '修改头像';
   }
   overlay.classList.add('active');
 }
@@ -4516,7 +4507,7 @@ async function handleMineAvatarFileChange(event) {
   if (mineAvatarUploading) return;
   const displayed = getMineDisplayProfile();
 
-  /* 已连接网易云：图片直接换成云端头像，成功才更新本地展示 */
+  /* 已连接小芸音乐：图片直接换成云端头像，成功才更新本地展示 */
   if (displayed.linked && typeof uploadAvatarToNetease === 'function') {
     mineAvatarUploading = true;
     try {
@@ -4527,7 +4518,7 @@ async function handleMineAvatarFileChange(event) {
         toast('图片读取失败，请换一张图片');
         return;
       }
-      toast('正在上传头像到网易云');
+      toast('正在上传头像到小芸音乐');
       const res = await uploadAvatarToNetease(compressed, { quiet: true });
       if (!res || !res.ok) {
         toast((res && res.message) || '头像修改失败，请稍后再试', 2800);
@@ -4537,7 +4528,7 @@ async function handleMineAvatarFileChange(event) {
       saveLocalUserProfile(Object.assign({}, profile, { avatarUrl: res.avatarUrl }));
       renderMinePage();
       hydrateMineProfileSubpage();
-      toast('头像已更新到网易云');
+      toast('头像已更新到小芸音乐');
     } catch (e) {
       toast('头像上传失败，请稍后再试', 2800);
     } finally {
@@ -4620,11 +4611,11 @@ function openNeteaseLoginModal() {
     refreshNeteaseLoginModal();
   } else {
     const state = getNeteaseAccountState();
-    const statusEl = document.getElementById('neteaseModalStatusText');
-    if (statusEl) {
-      statusEl.textContent = state.loggedIn
-        ? `当前已连接：${state.nickname || state.uid}`
-        : '当前状态：未登录';
+    const descEl = document.getElementById('neteaseModalDesc');
+    if (descEl) {
+      descEl.textContent = state.loggedIn
+        ? `当前已登录「${state.nickname || state.uid}」。`
+        : '登录后可同步云端歌单与喜欢列表。';
     }
   }
   modal.classList.add('active');
@@ -4633,7 +4624,7 @@ function openNeteaseLoginModal() {
 function closeNeteaseLoginModal(e) {
   const modal = document.getElementById('neteaseLoginModal');
   if (!modal) return;
-  if (e && e.target !== modal && !e.target.closest('.modern-pill-cancel')) return;
+  if (e && e.target !== modal) return;
   modal.classList.remove('active');
 }
 

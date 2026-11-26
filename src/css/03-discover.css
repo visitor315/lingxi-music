@@ -1262,7 +1262,7 @@ body.night .square-nav-menu {
   box-sizing: border-box;
 }
 
-/* 下拉菜单里的分组小标题（例如「网易云歌单」），不可点击、不参与选中态 */
+/* 下拉菜单里的分组小标题（例如「小芸音乐歌单」），不可点击、不参与选中态 */
 .square-nav-option.is-group-label {
   height: 30px;
   padding-top: 6px;

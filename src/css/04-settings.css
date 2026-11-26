@@ -3115,29 +3115,13 @@ body.night .claude-switch-login-row {
   cursor: pointer;
 }
 
-/* 网易云账号弹窗与云端歌单视图（宣纸水墨素雅风） */
-.netease-modal-hint {
-  font-size: 12.5px;
-  color: var(--ink-light);
-  line-height: 1.6;
-  margin-bottom: 16px;
+/* 小芸音乐账号弹窗（复用全站 .modern-dialog-card，圆角对齐播放音质弹窗 12px，局部保持水波纹按钮物理静止） */
+#neteaseLoginModal .modern-dialog-card {
+  border-radius: 12px;
 }
-
-.netease-modal-link {
-  display: block;
-  width: 100%;
-  margin-top: 12px;
-  padding: 4px 0;
-  background: transparent;
-  border: none;
-  outline: none;
-  font-size: 13px;
-  color: var(--ink-light);
-  text-align: center;
-}
-
-.netease-modal-link:active {
-  opacity: 0.7;
+#neteaseLoginModal .modern-pill-btn:active {
+  transform: none;
+  opacity: 1;
 }
 
 .netease-cloud-login-wrap {
@@ -3161,7 +3145,7 @@ body.night .claude-switch-login-row {
   opacity: 0.7;
 }
 
-/* 曲库 网易云歌单视图顶部工具条 */
+/* 曲库 小芸音乐歌单视图顶部工具条 */
 .netease-cloud-toolbar {
   grid-column: 1 / -1;
   display: flex;
@@ -3188,7 +3172,7 @@ body.night .claude-switch-login-row {
   opacity: 0.65;
 }
 
-/* 资料页：头像由网易云托管时依然可以修改，点击后同步写入云端。
+/* 资料页：头像由小芸音乐托管时依然可以修改，点击后同步写入云端。
    入口文字与未连接时保持同一墨色，只靠文案区分，不做置灰处理 */
 .profile-avatar-edit-btn.is-linked {
   color: var(--ink-black);

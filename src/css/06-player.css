@@ -650,6 +650,20 @@ body.night .view-player-full {
 .player-action-btn:active .action-svg {
   transform: scale(0.85);
 }
+/* 爱心用弹跳动画做反馈，按住不再叠加缩放，避免取消收藏时与动画争 transform 出现放大跳变 */
+.player-action-btn.btn-heart:active .action-svg { transform: none; }
+
+/* 无数据时：爱心用完整闭合描边心（保留按钮、不填充、不显示计数）；评论按钮整个隐藏 */
+.heart-full-outline-path { display: none; }
+.player-action-btn.btn-heart.stat-empty .action-count-badge { display: none !important; }
+/* 未收藏且无数据：显示完整描边心，替代带缺口的空心心 */
+.player-action-btn.btn-heart.stat-empty.unfav .heart-unfav-path { display: none !important; }
+.player-action-btn.btn-heart.stat-empty.unfav .heart-full-outline-path { display: block !important; }
+/* 已收藏且无数据：显示完整红心，替代带缺口的红心 */
+.player-action-btn.btn-heart.stat-empty:not(.unfav) .heart-fav-path { display: none !important; }
+.player-action-btn.btn-heart.stat-empty:not(.unfav) .heart-fav-full-path { display: block !important; }
+/* 评论检测不到数据时，整个按钮不显示 */
+.player-action-btn.btn-comment.stat-empty { display: none !important; }
 
 /* 纯原生断口爱心状态切换（无 mask 零隐患） */
 .player-action-btn.btn-heart.unfav .heart-fav-path,
@@ -689,6 +703,16 @@ body.night .view-player-full {
   54%     { opacity: 0; visibility: visible; transform: scale(0.84); }
   86%     { opacity: 1; visibility: visible; transform: scale(1.04); }
   100%    { opacity: 1; visibility: visible; transform: scale(1); }
+}
+
+/* 无数据的补全版爱心：保留点击弹跳（favHeartBounce），
+   只去掉「完整心渐隐→缺口心 + 数字弹出」那套过渡，避免看起来隐藏一下又显示 */
+.player-action-btn.btn-heart.stat-empty.fav-animating .heart-fav-full-path,
+.player-action-btn.btn-heart.stat-empty.fav-animating .action-count-badge {
+  animation: none !important;
+}
+.player-action-btn.btn-heart.stat-empty.fav-animating .heart-fav-full-path {
+  opacity: 1 !important;
 }
 
 /* 嵌在右上角断口凹槽处的数量文字（内联流式定位，确保多位数绝不互撞溢出） */

@@ -1,9 +1,9 @@
-/* ==================== 网易云双向同步（歌单 / 收藏 / 评论 / 资料） ==================== */
+/* ==================== 小芸音乐双向同步（歌单 / 收藏 / 评论 / 资料） ==================== */
 
 /*
  * 读走 16-netease-account.js 的匿名 GET 通道；
  * 写统一走原生 weapi 加密通道（AndroidBridge.neteaseWeapiAsync），
- * 因此这里的每一次调用都会真实落到网易云账号上。
+ * 因此这里的每一次调用都会真实落到小芸音乐账号上。
  */
 
 const NETEASE_WRITE_TIMEOUT = 12000;
@@ -63,17 +63,17 @@ function neteaseWeapi(path, data, timeoutMs) {
 
 function neteaseWriteGuard() {
   if (!isNeteaseWriteSupported()) {
-    toast('网页版暂不支持网易云写操作，请在客户端使用');
+    toast('网页版暂不支持小芸音乐写操作，请在客户端使用');
     return false;
   }
   if (typeof isNeteaseAccountLoggedIn === 'function' && !isNeteaseAccountLoggedIn()) {
-    toast('请先登录网易云账号');
+    toast('请先登录小芸音乐账号');
     return false;
   }
   return true;
 }
 
-/* 网易云错误码里能直接当作人话给用户看的，优先用服务端原文（例如「昵称不符合规范」） */
+/* 小芸音乐错误码里能直接当作人话给用户看的，优先用服务端原文（例如「昵称不符合规范」） */
 function pickServerMessage(source) {
   const raw = source && (source.message || source.msg || source.error || source.tip);
   const text = String(raw || '').trim();
@@ -86,9 +86,9 @@ function pickServerMessage(source) {
 function neteaseErrorText(err) {
   const msg = String((err && err.message) || '');
   const server = pickServerMessage(err) || String((err && err.serverMessage) || '').trim();
-  if (msg === 'unsupported') return '当前环境不支持网易云写操作';
+  if (msg === 'unsupported') return '当前环境不支持小芸音乐写操作';
   if (msg === 'not_logged_in' || msg === 'http_401' || msg === 'code_301' || msg === 'code_401') {
-    return '网易云登录状态已失效，请重新登录';
+    return '小芸音乐登录状态已失效，请重新登录';
   }
   if (msg === 'code_250') return '登录凭证过期，请重新登录';
   if (msg === 'reply_unsupported') return '这条评论暂时无法回复，已撤回避免留下无关评论';
@@ -97,8 +97,8 @@ function neteaseErrorText(err) {
   /* 服务端给了中文原因就原样转达，这是「七天内只能改一次」「昵称不符合规范」这类提示的唯一可靠来源 */
   if (server && /[\u4e00-\u9fa5]/.test(server) && server.length <= 60) return server;
   if (msg === 'code_502') return '操作过于频繁，请稍后再试';
-  if (msg === 'bad_response') return '网易云返回内容异常，请稍后再试';
-  return '网易云未确认本次操作，请稍后再试';
+  if (msg === 'bad_response') return '小芸音乐返回内容异常，请稍后再试';
+  return '小芸音乐未确认本次操作，请稍后再试';
 }
 
 async function neteaseWeapiExpectOk(path, data, timeoutMs) {
@@ -265,9 +265,9 @@ async function syncFavToNetease(song, liked, opts) {
         playerLikedCache.set(String(trackId), !!liked);
       }
     } catch (e) {}
-    if (typeof bumpPlayerRedCount === 'function') bumpPlayerRedCount(trackId, liked ? 1 : -1);
+    /* 点击爱心只切换红心状态，不本地改动收藏数显示（数字以服务端为准） */
     if (!(opts && opts.silent)) {
-      toast(liked ? '已同步收藏到网易云「我喜欢的音乐」' : '已取消网易云收藏');
+      toast(liked ? '已同步收藏到小芸音乐「我喜欢的音乐」' : '已取消小芸音乐收藏');
     }
     invalidateNeteasePlaylistCache(getNeteaseFavPlaylistId());
     refreshNeteaseCloudPlaylistsSoon();
@@ -295,7 +295,7 @@ function syncFavToNeteaseQueued(song, liked, opts) {
   return run;
 }
 
-/* -------------------- 我喜欢的音乐：本地与网易云双向对齐 -------------------- */
+/* -------------------- 我喜欢的音乐：本地与小芸音乐双向对齐 -------------------- */
 
 const FAV_RECONCILE_TTL = 4 * 60 * 1000;
 const FAV_RECONCILE_PUSH_LIMIT = 80;
@@ -381,7 +381,7 @@ async function reconcileNeteaseFavorites() {
       });
     }
 
-    /* 2) 本地 → 云端：本地收藏里网易云还没有的，按序补上去（限速，避免写接口风控） */
+    /* 2) 本地 → 云端：本地收藏里小芸音乐还没有的，按序补上去（限速，避免写接口风控） */
     const toPush = (typeof ALL_LIBRARY_SONGS !== 'undefined' && Array.isArray(ALL_LIBRARY_SONGS))
       ? ALL_LIBRARY_SONGS.filter(function (s) {
           return s && s.isFav && String(s.source || 'netease') === 'netease' && s.onlineId && !remoteIds.has(String(s.onlineId));
@@ -394,7 +394,7 @@ async function reconcileNeteaseFavorites() {
     if (toPush.length === 0) return;
 
     if (!favReconcileQuiet && typeof toast === 'function') {
-      toast('正在把本地收藏同步到网易云（' + toPush.length + ' 首）');
+      toast('正在把本地收藏同步到小芸音乐（' + toPush.length + ' 首）');
     }
     let pushed = 0;
     for (let i = 0; i < toPush.length; i++) {
@@ -413,7 +413,7 @@ async function reconcileNeteaseFavorites() {
       invalidateNeteasePlaylistCache(getNeteaseFavPlaylistId());
       refreshNeteaseCloudPlaylistsSoon();
       if (!favReconcileQuiet && typeof toast === 'function') {
-        toast('已把 ' + pushed + ' 首本地收藏同步到网易云');
+        toast('已把 ' + pushed + ' 首本地收藏同步到小芸音乐');
       }
     }
   })();
@@ -442,7 +442,7 @@ function openNeteaseCreatePlaylistModal() {
   const titleEl = document.getElementById('neteasePlaylistModalTitle');
   const nameEl = document.getElementById('neteasePlaylistNameInput');
   const descEl = document.getElementById('neteasePlaylistDescInput');
-  if (titleEl) titleEl.textContent = '新建网易云歌单';
+  if (titleEl) titleEl.textContent = '新建小芸音乐歌单';
   if (nameEl) nameEl.value = '';
   if (descEl) { descEl.value = ''; descEl.style.display = ''; }
   const modal = document.getElementById('neteasePlaylistModal');
@@ -502,7 +502,7 @@ async function submitNeteasePlaylistModal() {
       }
       invalidateNeteasePlaylistCache(state.pid);
       refreshNeteaseCloudPlaylistsSoon();
-      toast('已同步修改到网易云');
+      toast('已同步修改到小芸音乐');
     } catch (err) {
       toast(neteaseErrorText(err));
     }
@@ -514,7 +514,7 @@ async function submitNeteasePlaylistModal() {
     if (desc) {
       try { await neteaseUpdatePlaylistDescRemote(pid, desc); } catch (e) {}
     }
-    toast('已在网易云创建歌单「' + name + '」');
+    toast('已在小芸音乐创建歌单「' + name + '」');
     await syncNeteaseAccount({ silent: true, force: true });
     const budget = window._pendingNeteasePlaylistSongs;
     window._pendingNeteasePlaylistSongs = null;
@@ -535,7 +535,7 @@ async function submitNeteasePlaylistModal() {
   }
 }
 
-/* -------------------- 加入网易云歌单 -------------------- */
+/* -------------------- 加入小芸音乐歌单 -------------------- */
 
 function addBatchToNeteasePlaylist(pid) {
   let batch = window._batchAddSongs;
@@ -554,13 +554,13 @@ function addBatchToNeteasePlaylist(pid) {
   const run = async function () {
     const ids = await resolveNeteaseTrackIdsForSongs(batch);
     if (!ids.length) {
-      toast('这批歌曲没有对应的网易云曲目');
+      toast('这批歌曲没有对应的小芸音乐曲目');
       return;
     }
     try {
       const handled = await neteaseManipulateTracks(pid, 'add', ids);
       invalidateNeteasePlaylistCache(pid);
-      toast('已加入 ' + handled + ' 首歌曲到网易云歌单');
+      toast('已加入 ' + handled + ' 首歌曲到小芸音乐歌单');
       const alb = (typeof VINYL_ALBUMS !== 'undefined') ? VINYL_ALBUMS.find(function (a) { return a && String(a.neteaseId) === String(pid); }) : null;
       if (alb && Array.isArray(alb.songs)) {
         batch.forEach(function (s) {
@@ -572,7 +572,7 @@ function addBatchToNeteasePlaylist(pid) {
       toast(neteaseErrorText(err));
     }
   };
-  toast('正在同步到网易云...');
+  toast('正在同步到小芸音乐...');
   run();
 }
 
@@ -600,17 +600,17 @@ function buildNeteasePickerRowsHtml() {
   const rows = list.map(function (pl) {
     return `
       <div class="add-clean-row ripple-btn" onclick="addBatchToNeteasePlaylist('${escapeHtml(pl.id)}')">
-        <span class="add-clean-label">网易云 · ${escapeHtml(pl.name)}</span>
+        <span class="add-clean-label">小芸音乐 · ${escapeHtml(pl.name)}</span>
       </div>
     `;
   }).join('');
   return `
     <div class="add-clean-row" style="pointer-events:none;">
-      <span class="add-clean-label" style="font-size:11.5px; opacity:.5; letter-spacing:.04em;">网易云歌单</span>
+      <span class="add-clean-label" style="font-size:11.5px; opacity:.5; letter-spacing:.04em;">小芸音乐歌单</span>
     </div>
     ${rows}
     <div class="add-clean-row ripple-btn" onclick="openNeteaseCreatePlaylistFromPicker()">
-      <span class="add-clean-label">新建网易云歌单</span>
+      <span class="add-clean-label">新建小芸音乐歌单</span>
     </div>
   `;
 }
@@ -641,7 +641,7 @@ async function handleNeteaseSubscribeMenu() {
   try {
     await neteaseSubscribePlaylistRemote(pid, subscribe);
     alb.isCollected = subscribe;
-    toast(subscribe ? '已收藏到你的网易云账号' : '已取消收藏');
+    toast(subscribe ? '已收藏到你的小芸音乐账号' : '已取消收藏');
     invalidateNeteasePlaylistCache(pid);
     refreshNeteaseCloudPlaylistsSoon();
   } catch (err) {
@@ -656,15 +656,15 @@ function handleNeteasePlaylistDeleteMenu() {
   const pid = String(alb.neteaseId);
   if (!neteaseWriteGuard()) return;
   openUniversalConfirm({
-    title: '删除网易云歌单',
-    desc: '将同时在网易云账号中删除「' + alb.title + '」，删除后无法恢复。',
+    title: '删除小芸音乐歌单',
+    desc: '将同时在小芸音乐账号中删除「' + alb.title + '」，删除后无法恢复。',
     confirmText: '删除',
     isDanger: true,
     onConfirm: async function () {
       try {
         await neteaseDeletePlaylistRemote(pid);
         invalidateNeteasePlaylistCache(pid);
-        toast('已在网易云删除该歌单');
+        toast('已在小芸音乐删除该歌单');
         if (typeof closePlaylistDetail === 'function') closePlaylistDetail();
         const state = getNeteaseAccountState();
         saveNeteaseAccountState(Object.assign({}, state, {
@@ -699,7 +699,7 @@ async function removeCurrentSongFromCloudPlaylist() {
   const pid = String(alb.neteaseId);
   const trackId = await resolveNeteaseTrackIdForSong(song);
   if (!trackId) {
-    toast('未能识别该曲目的网易云 ID');
+    toast('未能识别该曲目的小芸音乐 ID');
     return;
   }
   try {
@@ -712,14 +712,14 @@ async function removeCurrentSongFromCloudPlaylist() {
     const totalEl = document.getElementById('playlistTotalCountLabel');
     if (totalEl && Array.isArray(alb.songs)) totalEl.textContent = '' + alb.songs.length;
     invalidateNeteasePlaylistCache(pid);
-    toast('已从网易云歌单移出《' + (song.title || song.name || '') + '》');
+    toast('已从小芸音乐歌单移出《' + (song.title || song.name || '') + '》');
     refreshNeteaseCloudPlaylistsSoon();
   } catch (err) {
     toast(neteaseErrorText(err));
   }
 }
 
-/* -------------------- 本地歌单 → 上传到网易云 -------------------- */
+/* -------------------- 本地歌单 → 上传到小芸音乐 -------------------- */
 
 async function uploadCurrentPlaylistToNetease() {
   if (typeof closePlaylistMenu === 'function') closePlaylistMenu();
@@ -731,7 +731,7 @@ async function uploadCurrentPlaylistToNetease() {
     return;
   }
   const name = alb.title || '灵犀歌单';
-  toast('正在上传到网易云...');
+  toast('正在上传到小芸音乐...');
   try {
     const pid = await neteaseCreatePlaylistRemote(name);
     const ids = await resolveNeteaseTrackIdsForSongs(alb.songs);
@@ -746,7 +746,7 @@ async function uploadCurrentPlaylistToNetease() {
 
 /* -------------------- 评论发布与点赞 -------------------- */
 
-/* 网易云已关闭楼中楼通道（实测：weapi /resource/comments/reply* 全部 404，
+/* 小芸音乐已关闭楼中楼通道（实测：weapi /resource/comments/reply* 全部 404，
    /resource/comments/add 会忽略 commentId、beRepliedUser 恒为 null，eapi 在该域名不开放）。
    所以回复统一走「@昵称 引用式」发布：对方仍会收到 @ 提醒，但绝不假装成楼层回复。 */
 async function postNeteaseCommentRemote(threadId, content, replyToId, replyToNick) {
@@ -800,11 +800,11 @@ async function submitNeteaseComment(content, replyToId, inputEl) {
     if (typeof currentReplyCommentId !== 'undefined') currentReplyCommentId = null;
     if (typeof currentSubReplyTargetNick !== 'undefined') currentSubReplyTargetNick = null;
     if (replyToId) {
-      if (res && res.mode === 'nested') toast('回复已发到网易云');
-      else if (replyNick) toast('已 @ ' + replyNick + ' 回应，网易云不再开放楼层回复');
+      if (res && res.mode === 'nested') toast('回复已发到小芸音乐');
+      else if (replyNick) toast('已 @ ' + replyNick + ' 回应，小芸音乐不再开放楼层回复');
       else toast('已作为引用回复发布');
     } else {
-      toast('评论已发布到网易云');
+      toast('评论已发布到小芸音乐');
     }
     if (typeof loadCommentsForCurrentSong === 'function') loadCommentsForCurrentSong(true);
   } catch (err) {
@@ -838,19 +838,19 @@ async function syncNeteaseCommentLike(commentId, liked) {
 /* -------------------- 个人资料同步 -------------------- */
 
 /*
- * 网易云对昵称有修改频率限制，且重名 / 违规 / 超长都会各自报错。
+ * 小芸音乐对昵称有修改频率限制，且重名 / 违规 / 超长都会各自报错。
  * 所以这里不再「先改本地再后台推」，而是等云端明确回 200 才算成功，
  * 失败时把服务端原文（例如「昵称30天内只能修改一次」）交给调用方展示。
  */
 async function syncProfileToNetease(fields, opts) {
   const quiet = !!(opts && opts.quiet);
   if (!isNeteaseWriteSupported()) {
-    const message = '当前环境不支持网易云写操作';
+    const message = '当前环境不支持小芸音乐写操作';
     if (!quiet) toast(message);
     return { ok: false, message: message, reason: 'unsupported' };
   }
   if (typeof isNeteaseAccountLoggedIn === 'function' && !isNeteaseAccountLoggedIn()) {
-    const message = '请先登录网易云账号';
+    const message = '请先登录小芸音乐账号';
     if (!quiet) toast(message);
     return { ok: false, message: message, reason: 'not_logged_in' };
   }
@@ -863,7 +863,7 @@ async function syncProfileToNetease(fields, opts) {
     return { ok: false, message: '没有需要更新的内容', reason: 'empty' };
   }
 
-  /* 网易云资料接口是整包写：先把未修改的字段原样带上，避免把生日/地区等字段清空 */
+  /* 小芸音乐资料接口是整包写：先把未修改的字段原样带上，避免把生日/地区等字段清空 */
   try {
     const acc = await neteaseAuthedGet('/api/nuser/account/get', 9000);
     const prof = acc && acc.profile;
@@ -895,7 +895,7 @@ async function syncProfileToNetease(fields, opts) {
   } else if (typeof refreshNeteaseLoginModal === 'function') {
     refreshNeteaseLoginModal();
   }
-  if (!quiet) toast('已同步到网易云个人资料');
+  if (!quiet) toast('已同步到小芸音乐个人资料');
   return {
     ok: true,
     message: '',
@@ -904,7 +904,7 @@ async function syncProfileToNetease(fields, opts) {
   };
 }
 
-/* -------------------- 网易云头像上传 -------------------- */
+/* -------------------- 小芸音乐头像上传 -------------------- */
 
 function isNeteaseAvatarUploadSupported() {
   return !!(window.AndroidBridge && typeof window.AndroidBridge.neteaseAvatarUploadAsync === 'function');
@@ -937,18 +937,18 @@ function neteaseAvatarUploadRemoteBridge(dataUrl, timeoutMs) {
 }
 
 /*
- * 把本地选中的图片直接换成网易云头像。
+ * 把本地选中的图片直接换成小芸音乐头像。
  * 服务端回的是 {code:200, data:{url, imgId}}，url 就是新的头像地址。
  */
 async function uploadAvatarToNetease(dataUrl, opts) {
   const quiet = !!(opts && opts.quiet);
   if (!isNeteaseAvatarUploadSupported()) {
-    const message = '当前客户端版本不支持修改网易云头像，请更新应用后再试';
+    const message = '当前客户端版本不支持修改小芸音乐头像，请更新应用后再试';
     if (!quiet) toast(message, 2600);
     return { ok: false, message: message, reason: 'unsupported' };
   }
   if (typeof isNeteaseAccountLoggedIn === 'function' && !isNeteaseAccountLoggedIn()) {
-    const message = '请先登录网易云账号';
+    const message = '请先登录小芸音乐账号';
     if (!quiet) toast(message);
     return { ok: false, message: message, reason: 'not_logged_in' };
   }
@@ -988,7 +988,7 @@ async function uploadAvatarToNetease(dataUrl, opts) {
   } catch (e) {}
 
   if (!avatarUrl) {
-    const message = '网易云没有返回新头像地址，请稍后再试';
+    const message = '小芸音乐没有返回新头像地址，请稍后再试';
     if (!quiet) toast(message, 2600);
     return { ok: false, message: message, reason: 'no_url' };
   }
@@ -996,7 +996,7 @@ async function uploadAvatarToNetease(dataUrl, opts) {
   const state = getNeteaseAccountState();
   saveNeteaseAccountState(Object.assign({}, state, { avatarUrl: avatarUrl }));
   if (typeof refreshNeteaseAccountSurfaces === 'function') refreshNeteaseAccountSurfaces();
-  if (!quiet) toast('头像已同步到网易云');
+  if (!quiet) toast('头像已同步到小芸音乐');
   return { ok: true, message: '', avatarUrl: avatarUrl };
 }
 

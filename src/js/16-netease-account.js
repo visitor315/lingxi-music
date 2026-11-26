@@ -1,4 +1,4 @@
-/* ==================== 网易云账号与云端歌单（登录 / 资料 / 云端歌单同步） ==================== */
+/* ==================== 小芸音乐账号与云端歌单（登录 / 资料 / 云端歌单同步） ==================== */
 
 const NETEASE_API_ORIGIN = 'https://music.163.com';
 const NETEASE_ACCOUNT_SYNC_TTL_MS = 8 * 60 * 1000;
@@ -77,7 +77,7 @@ function normalizeNeteaseCloudPlaylist(raw, uid) {
     playCount: Number(raw.playCount) || 0,
     specialType: specialType,
     kind: kind,
-    creator: (raw.creator && raw.creator.nickname) ? String(raw.creator.nickname) : '网易云音乐',
+    creator: (raw.creator && raw.creator.nickname) ? String(raw.creator.nickname) : '小芸音乐',
     updateTime: Number(raw.updateTime) || 0
   };
 }
@@ -88,11 +88,11 @@ async function syncNeteaseAccount(options) {
   const opts = options || {};
   const silent = !!opts.silent;
   if (!isNeteaseLoginSupported()) {
-    if (!silent) toast('网易云账号登录仅支持 Android 客户端');
+    if (!silent) toast('小芸音乐账号登录仅支持 Android 客户端');
     return false;
   }
   if (!hasNeteaseLoginCookie()) {
-    if (!silent) toast('请先登录网易云账号');
+    if (!silent) toast('请先登录小芸音乐账号');
     return false;
   }
   if (neteaseAccountSyncPromise) return neteaseAccountSyncPromise;
@@ -124,7 +124,7 @@ async function syncNeteaseAccount(options) {
       saveNeteaseAccountState({
         loggedIn: true,
         uid: uid,
-        nickname: String(profile.nickname || '网易云用户'),
+        nickname: String(profile.nickname || '小芸音乐用户'),
         avatarUrl: avatarUrl,
         signature: String(profile.signature || ''),
         vipType: Number(profile.vipType) || 0,
@@ -133,12 +133,12 @@ async function syncNeteaseAccount(options) {
       });
 
       refreshNeteaseAccountSurfaces();
-      if (!silent) toast('已同步 ' + playlists.length + ' 个网易云歌单');
+      if (!silent) toast('已同步 ' + playlists.length + ' 个小芸音乐歌单');
       return true;
     } catch (err) {
       const reason = err && err.message;
       if (!silent) {
-        toast(reason === 'not_logged_in' ? '登录状态已失效，请重新登录' : '网易云数据同步失败，请稍后再试');
+        toast(reason === 'not_logged_in' ? '登录状态已失效，请重新登录' : '小芸音乐数据同步失败，请稍后再试');
       }
       return false;
     } finally {
@@ -156,15 +156,15 @@ function handleSquareNeteaseSync(event) {
     if (typeof event.preventDefault === 'function') event.preventDefault();
   }
   if (!isNeteaseAccountLoggedIn()) {
-    toast('请先登录网易云账号');
+    toast('请先登录小芸音乐账号');
     return;
   }
-  toast('正在同步网易云歌单');
+  toast('正在同步小芸音乐歌单');
   if (typeof syncNeteaseAccount === 'function') syncNeteaseAccount({ force: true });
 }
 
 /* 只对一次账号资料（头像 / 昵称 / 签名）。
-   用户在网易云 App 里换过头像时，灵犀这边的缓存不会自己知道，
+   用户在小芸音乐 App 里换过头像时，灵犀这边的缓存不会自己知道，
    进「我的」或资料页时静默拉一次，避免一直显示旧头像。 */
 let neteaseProfileRefreshing = false;
 let neteaseProfileRefreshedAt = 0;
@@ -182,7 +182,7 @@ async function refreshNeteaseProfileQuiet() {
     let avatarUrl = String(prof.avatarUrl || '');
     if (avatarUrl.indexOf('http://') === 0) avatarUrl = avatarUrl.replace('http://', 'https://');
     const state = getNeteaseAccountState() || {};
-    const nickname = String(prof.nickname || state.nickname || '网易云用户');
+    const nickname = String(prof.nickname || state.nickname || '小芸音乐用户');
     const signature = String(prof.signature || '');
     const changed = (avatarUrl && avatarUrl !== state.avatarUrl)
       || nickname !== String(state.nickname || '')
@@ -223,25 +223,60 @@ let playerStatToken = 0;
 const playerStatCache = new Map();
 const playerLikedCache = new Map();
 
-/* -------------------- 单曲收藏数（网易云播放页爱心旁那个数字） -------------------- */
+/* -------------------- 单曲收藏数（小芸音乐播放页爱心旁那个数字） -------------------- */
 
 /* 官方 /api/song/red/count?songId=xxx 返回这首歌被多少人收藏，countDesc 就是 App 上的 44w+ */
 const playerRedCountCache = new Map();
 
+/* 播放页徽标专用：万以上取整并显示 w+，不带小数点（区别于评论列表的 formatNeteaseCount） */
+function formatPlayerStatCount(n) {
+  const num = Number(n) || 0;
+  if (num >= 100000000) return Math.floor(num / 100000000) + '亿+';
+  if (num >= 10000) return Math.floor(num / 10000) + 'w+';
+  return String(num);
+}
+
+/* 官方 countDesc 兜底文案可能带小数（如 12.3w/12.3万），统一压成整数 + 后缀 */
+function normalizePlayerStatDesc(desc) {
+  const s = String(desc || '').trim();
+  return s.replace(/(\d+)\.\d+\s*([w万])(\+?)/gi, function (_m, whole, unit) {
+    return whole + unit + '+';
+  });
+}
+
 function renderPlayerFavCount(info) {
   const el = document.getElementById('playerFavCount');
   if (!el) return;
+  const btn = document.getElementById('bottomHeartBtn');
+  /* 硬保险：本地歌曲 / 非网易云源永远不显示红心数。
+     点击收藏会触发上一首的异步红心数回调，这里必须挡住，否则会把别人的数字串到本地歌上 */
+  const cur = (typeof currentPlaybackQueue !== 'undefined' && Array.isArray(currentPlaybackQueue))
+    ? currentPlaybackQueue[currentIndex] : null;
+  if (cur) {
+    const rawId = String(cur.onlineId || cur.id || '').replace(/^online_/, '');
+    const src = String(cur.source || 'netease').toLowerCase();
+    const isCloudTrack = (src === 'netease' || src === '') && /^\d+$/.test(rawId);
+    if (!isCloudTrack) {
+      el.textContent = '';
+      el.style.display = 'none';
+      el.title = '';
+      if (btn) btn.classList.add('stat-empty');
+      return;
+    }
+  }
   const count = Number(info && info.count) || 0;
-  /* 优先用真实数字换算（与评论数同一套格式），官方 countDesc 只在拿不到 count 时兜底 */
+  /* 优先用真实数字换算（播放页统一格式），官方 countDesc 只在拿不到 count 时兜底 */
   let desc = count > 0
-    ? (typeof formatNeteaseCount === 'function' ? formatNeteaseCount(count) : String(count))
-    : (info && info.desc ? String(info.desc) : '');
+    ? formatPlayerStatCount(count)
+    : normalizePlayerStatDesc(info && info.desc);
   if (!desc || desc === '0') {
     el.textContent = '';
     el.style.display = 'none';
     el.title = '';
+    if (btn) btn.classList.add('stat-empty');
     return;
   }
+  if (btn) btn.classList.remove('stat-empty');
   el.textContent = desc;
   el.style.display = 'inline';
   el.title = count > 0 ? '喜欢这首歌的人 · ' + count : '喜欢这首歌的人';
@@ -275,14 +310,14 @@ function bumpPlayerRedCount(nid, delta) {
   if (!info) return;
   const next = Math.max(0, (Number(info.count) || 0) + (delta > 0 ? 1 : -1));
   info.count = next;
-  info.desc = typeof formatNeteaseCount === 'function' ? formatNeteaseCount(next) : String(next);
+  info.desc = formatPlayerStatCount(next);
   /* 播放页已经切到别的歌就只更新缓存，别把数字写到别人头上 */
   if (typeof playerStatSongKey === 'string' && playerStatSongKey.indexOf(id + '@') !== 0) return;
   renderPlayerFavCount(info);
 }
 
 
-/* 把网易云真实红心状态落到播放页爱心：点亮代表这首歌真的在你「我喜欢的音乐」里 */
+/* 把小芸音乐真实红心状态落到播放页爱心：点亮代表这首歌真的在你「我喜欢的音乐」里 */
 function applyNeteaseLikedState(song, liked) {
   try {
     if (song) song.isFav = liked;
@@ -314,11 +349,13 @@ function applyNeteaseLikedState(song, liked) {
 /* 评论数走真实 total；爱心走官方红心检查，点亮状态一定是真的 */
 async function refreshPlayerRealStats(song) {
   const cmtEl = document.getElementById('playerCommentCount');
+  const cmtBtn = document.getElementById('playerCommentBtn');
   if (!song) {
     if (cmtEl) {
       cmtEl.textContent = '';
       cmtEl.style.display = 'none';
     }
+    if (cmtBtn) cmtBtn.classList.add('stat-empty');
     playerStatSongKey = '';
     return;
   }
@@ -328,33 +365,42 @@ async function refreshPlayerRealStats(song) {
   playerStatSongKey = key;
   const token = ++playerStatToken;
 
-  /* 先清掉上一首的收藏数，等这首的真实值回来再填，避免串号 */
+  /* 先清掉上一首的收藏数，等这首的真实值回来再填，避免串号。
+     本地歌曲 / 非网易云源拿不到 nid，会在下面直接 return，
+     所以这里先把爱心标成「无数据」（隐藏数字、用补全心形），只有拿到真实红心数才会在 renderPlayerFavCount 里移除 */
   const favEl = document.getElementById('playerFavCount');
+  const favBtn = document.getElementById('bottomHeartBtn');
   if (favEl) {
     favEl.textContent = '';
     favEl.style.display = 'none';
     favEl.title = '';
   }
+  if (favBtn) favBtn.classList.add('stat-empty');
 
   const applyTotal = function (total) {
     if (token !== playerStatToken) return;
     if (!cmtEl) return;
     const num = Number(total) || 0;
-    if (num > 0 && typeof formatNeteaseCount === 'function') {
-      cmtEl.textContent = formatNeteaseCount(num);
+    if (num > 0) {
+      cmtEl.textContent = formatPlayerStatCount(num);
       cmtEl.style.display = 'inline';
+      if (cmtBtn) cmtBtn.classList.remove('stat-empty');
     } else {
       cmtEl.textContent = '';
       cmtEl.style.display = 'none';
+      if (cmtBtn) cmtBtn.classList.add('stat-empty');
     }
   };
 
   const cachedTotal = playerStatCache.has(key) ? playerStatCache.get(key) : null;
   if (cachedTotal !== null) {
     applyTotal(cachedTotal);
-  } else if (cmtEl) {
-    cmtEl.textContent = '';
-    cmtEl.style.display = 'none';
+  } else {
+    if (cmtEl) {
+      cmtEl.textContent = '';
+      cmtEl.style.display = 'none';
+    }
+    if (cmtBtn) cmtBtn.classList.add('stat-empty');
   }
 
   let nid = '';
@@ -416,13 +462,13 @@ async function refreshPlayerRealStats(song) {
 
 function startNeteaseLogin() {
   if (!isNeteaseLoginSupported()) {
-    toast('网页版暂不支持网易云登录，请在 Android 客户端使用');
+    toast('网页版暂不支持小芸音乐登录，请在 Android 客户端使用');
     return;
   }
   try {
     window.AndroidBridge.openNeteaseLogin();
   } catch (e) {
-    toast('无法打开网易云登录页');
+    toast('无法打开小芸音乐登录页');
   }
 }
 
@@ -432,7 +478,7 @@ window.__onNeteaseLoginState = function (success) {
     toast('尚未完成登录');
     return;
   }
-  toast('登录成功，正在同步网易云歌单');
+  toast('登录成功，正在同步小芸音乐歌单');
   syncNeteaseAccount({ force: true });
 };
 
@@ -441,10 +487,10 @@ function logoutNeteaseAccount() {
     clearNeteaseCookieSilently();
     saveNeteaseAccountState(getDefaultNeteaseAccountState());
     refreshNeteaseAccountSurfaces();
-    toast('已退出网易云账号');
+    toast('已退出小芸音乐账号');
   };
   if (typeof showUniversalConfirm === 'function') {
-    showUniversalConfirm('退出网易云账号', '退出后云端歌单将不再显示，本地歌单与听歌记录不受影响。', doLogout, '退出登录');
+    showUniversalConfirm('退出小芸音乐账号', '退出后云端歌单将不再显示，本地歌单与听歌记录不受影响。', doLogout, '退出登录');
   } else {
     doLogout();
   }
@@ -453,56 +499,64 @@ function logoutNeteaseAccount() {
 /* -------------------- 登录弹窗状态 -------------------- */
 
 function refreshNeteaseLoginModal() {
-  const statusEl = document.getElementById('neteaseModalStatusText');
-  const hintEl = document.getElementById('neteaseModalHint');
+  const descEl = document.getElementById('neteaseModalDesc');
+  const secondaryBtn = document.getElementById('neteaseModalSecondaryBtn');
   const primaryBtn = document.getElementById('neteaseModalPrimaryBtn');
-  const logoutBtn = document.getElementById('neteaseModalLogoutBtn');
   const state = getNeteaseAccountState();
   const loggedIn = isNeteaseAccountLoggedIn();
+  const supported = isNeteaseLoginSupported();
 
-  if (statusEl) {
-    if (loggedIn && state.loggedIn) {
-      statusEl.textContent = '当前已连接：' + (state.nickname || state.uid);
+  if (descEl) {
+    if (!supported) {
+      descEl.textContent = '登录功能仅支持在Android客户端使用。';
+    } else if (loggedIn && state.loggedIn) {
+      const name = state.nickname || state.uid;
+      const count = Array.isArray(state.playlists) ? state.playlists.length : 0;
+      descEl.textContent = count > 0
+        ? '当前已登录「' + name + '」，共' + count + '个云端歌单。'
+        : '当前已登录「' + name + '」，可随时同步云端歌单。';
     } else if (loggedIn) {
-      statusEl.textContent = '当前状态：登录凭证已存在，正在同步资料';
+      descEl.textContent = '账号已连接，正在同步个人资料。';
     } else {
-      statusEl.textContent = '当前状态：未登录';
+      descEl.textContent = '登录后可同步云端歌单与喜欢列表。';
     }
   }
-  if (hintEl) {
-    if (!isNeteaseLoginSupported()) {
-      hintEl.textContent = '网易云登录需在 Android 客户端内完成，网页版仅支持浏览公开歌单。';
-    } else if (loggedIn) {
-      hintEl.textContent = state.playlists && state.playlists.length
-        ? '已同步 ' + state.playlists.length + ' 个云端歌单，可在歌单广场的收藏与自建歌单中查看。'
-        : '登录完成，点按同步即可拉取云端歌单。';
+
+  if (secondaryBtn) {
+    if (!supported) {
+      secondaryBtn.style.display = 'none';
     } else {
-      hintEl.textContent = '在应用内完成网易云网页登录后，可同步云端歌单与我喜欢的音乐。';
+      secondaryBtn.style.display = 'flex';
+      secondaryBtn.textContent = loggedIn ? '退出登录' : '取消';
     }
   }
+
   if (primaryBtn) {
-    if (!isNeteaseLoginSupported()) {
-      primaryBtn.textContent = '仅客户端可用';
-      primaryBtn.classList.remove('modern-pill-primary');
+    primaryBtn.classList.add('modern-pill-primary');
+    if (!supported) {
+      primaryBtn.textContent = '知道了';
     } else if (loggedIn) {
       primaryBtn.textContent = '同步歌单';
-      primaryBtn.classList.add('modern-pill-primary');
     } else {
       primaryBtn.textContent = '去登录';
-      primaryBtn.classList.add('modern-pill-primary');
     }
   }
-  if (logoutBtn) {
-    logoutBtn.style.display = loggedIn ? 'flex' : 'none';
+}
+
+function handleNeteaseModalSecondary() {
+  if (typeof closeNeteaseLoginModal === 'function') closeNeteaseLoginModal();
+  if (isNeteaseLoginSupported() && isNeteaseAccountLoggedIn()) {
+    logoutNeteaseAccount();
   }
 }
 
 function handleNeteaseModalPrimary() {
   if (!isNeteaseLoginSupported()) {
-    toast('网页版暂不支持网易云登录，请在 Android 客户端使用');
+    if (typeof closeNeteaseLoginModal === 'function') closeNeteaseLoginModal();
     return;
   }
   if (isNeteaseAccountLoggedIn()) {
+    if (typeof closeNeteaseLoginModal === 'function') closeNeteaseLoginModal();
     syncNeteaseAccount({ force: true });
   } else {
     startNeteaseLogin();
@@ -548,7 +602,7 @@ function openNeteaseCloudPlaylist(playlistId) {
   openNeteaseOnlinePlaylistDetail(String(playlistId));
 }
 
-/* -------------------- 曲库 网易云歌单 视图 -------------------- */
+/* -------------------- 曲库 小芸音乐歌单 视图 -------------------- */
 
 function getNeteaseCloudPlaylists() {
   const state = getNeteaseAccountState();

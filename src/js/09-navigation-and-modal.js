@@ -467,6 +467,16 @@ function toggleSongFav(id, triggerBtn, event) {
         clearTimeout(heartBtn._favAnimTimer);
         heartBtn._favAnimTimer = null;
       }
+      /* 先把 svg 的 transform 锁定在 scale(1)，再移除动画类：
+         否则取消收藏时动画 forwards 的中间帧会瞬间跳回基础值，看起来像爱心放大一下 */
+      const heartSvg = heartBtn.querySelector('.action-svg');
+      if (heartSvg) {
+        heartSvg.style.transition = 'none';
+        heartSvg.style.transform = 'scale(1)';
+        void heartSvg.offsetWidth;
+        heartSvg.style.transition = '';
+        heartSvg.style.transform = '';
+      }
       heartBtn.classList.toggle('unfav', !newFav);
       if (newFav) {
         heartBtn.dataset.animSongId = String(id);
@@ -492,7 +502,7 @@ function toggleSongFav(id, triggerBtn, event) {
   }
 
   syncCurrentLyricToDesktop();
-  /* 本地收藏身份变了，同步推一份到网易云红心，保证两边是同一份「我喜欢的音乐」 */
+  /* 本地收藏身份变了，同步推一份到小芸音乐红心，保证两边是同一份「我喜欢的音乐」 */
   if (typeof syncFavToNeteaseQueued === 'function') {
     syncFavToNeteaseQueued(target, newFav, { silent: true });
   }
@@ -1026,7 +1036,8 @@ function executeTextPlaylistImport() {
     // 剥离行内包含的 URL 链接
     line = line.replace(/https?:\/\/\S+/gi, '').trim();
 
-    // 剥离酷狗概念版/网易云/QQ音乐常见分享套话
+    // 剥离各音乐平台常见分享套话。正则必须保留各平台的真实名称，
+    // 因为这里匹配的是用户从对应 App 复制出来的原文（改成别名会导致导入失效）。
     line = line.replace(/(?:来自@?酷狗概念版|来自@?酷狗音乐|来自@?网易云音乐|来自@?QQ音乐|【来自酷狗音乐】|复制整段话打开酷狗[^）\)]*|完整版点击链接试听[:：]?|分享单曲[:：]?|分享歌单[:：]?|网页链接[:：]?|点击链接[^)]*|链接[:：]?)/gi, '').trim();
     line = line.replace(/[（\(][^）\)]*来自@[^）\)]*[）\)]/gi, '').trim();
     line = line.replace(/[（\(]@?[酷网Q][^）\)]*[）\)]/gi, '').trim();
@@ -1144,7 +1155,7 @@ async function resolveAndPlayOnlineSong(song, isRetry = false, resumeSec = 0) {
       }
     }
 
-    // 2. 仅当直连解析彻底失败时，才执行多源全网检索匹配（QQ/网易/酷狗跨平台互备）。
+    // 2. 仅当直连解析彻底失败时，才执行多源全网检索匹配（小秋/小芸/小枸跨平台互备）。
     //    关键修复：绝不因网络抖动重试就盲目跨源换候选！候选必须通过伴奏黑名单与时长对齐双重校验，
     //    否则宁可继续使用原曲直连地址，坚决拒绝随机匹配到伴奏版并永久污染曲库元数据。
     if (!audioUrl) {
@@ -1197,7 +1208,7 @@ async function resolveAndPlayOnlineSong(song, isRetry = false, resumeSec = 0) {
     song.urlFetchedAt = Date.now();
     persistData();
 
-    // 4. 封面联动补全（歌词统一由 loadBestAvailableLyric 全权调度，严禁此处偷跑网易云长句覆盖 QRC）
+    // 4. 封面联动补全（歌词统一由 loadBestAvailableLyric 全权调度，严禁此处偷跑小芸音乐长句覆盖 QRC）
     if (isLowResCoverUrl(song.cover) && typeof ensureSongCover === 'function') {
       ensureSongCover(song);
     }
@@ -1255,7 +1266,7 @@ async function resolveAndPlayOnlineSong(song, isRetry = false, resumeSec = 0) {
   }
 }
 
-// 自动拦截试听片段并跨平台检索全长无损版本（QQ音乐/酷狗备用源）
+// 自动拦截试听片段并跨平台检索全长无损版本（小秋音乐/小枸备用源）
 async function tryResolveAlternativeFullTrack(song) {
   if (!song || song.isLocal) return;
   toast(`检测到《${song.title}》为试听片段，正在跨平台匹配全长完整版...`);
@@ -1347,7 +1358,7 @@ function openSourceSwitchModal() {
     if (row) row.classList.toggle('selected', key === curSource);
   });
   const songTitleEl = document.getElementById('sourceSwitchSongTitle');
-  if (songTitleEl) songTitleEl.textContent = `《${song.title}》当前音源：${SOURCE_DISPLAY_NAMES[curSource] || '网易云'}`;
+  if (songTitleEl) songTitleEl.textContent = `《${song.title}》当前音源：${SOURCE_DISPLAY_NAMES[curSource] || '小芸音乐'}`;
   overlay.classList.add('active');
 }
 
