@@ -1171,9 +1171,6 @@ const DISCOVER_CHART_FIRST_BATCH = 30;
 const DISCOVER_CHART_LOAD_BATCH = 20;
 const DISCOVER_INITIAL_BATCH = 36;   /* 个性推荐首屏曲目数 */
 const DISCOVER_MAX_LEN = 400;        /* 单次会话个性推荐上限 */
-const DISCOVER_SHELF_MAX = 4;        /* 上滑过程中最多插入几组推荐歌单 */
-let discoverShelfCounter = 0;
-let discoverShelfPlaylistCursor = 0;
 const DISCOVER_CHART_TIMEOUT = 9000;
 
 window._discoverCategoryKey = DISCOVER_DEFAULT_CATEGORY_KEY;
@@ -2070,9 +2067,6 @@ async function refreshRecommendations(showToast = false, triggerBtn = null, opts
       }
     ];
 
-    discoverShelfCounter = 0;
-    discoverShelfPlaylistCursor = 0;
-
     // 同步展平为扁平数组供查找与播放
     currentDiscoverSongs = [];
     currentDiscoverSections.forEach((sec, secIdx) => {
@@ -2588,53 +2582,6 @@ async function prefetchDiscoverPoolInBackground() {
   return discoverPrefetchPromise;
 }
 
-/* 上滑途中自动插入一组真实推荐歌单：每 18 首后出现三张，最多四组 */
-function maybeInsertDiscoverPlaylistShelf(listEl) {
-  if (!listEl) return;
-  if (discoverShelfCounter >= DISCOVER_SHELF_MAX) return;
-  const pool = (typeof currentNeteasePlaylists !== 'undefined' && Array.isArray(currentNeteasePlaylists))
-    ? currentNeteasePlaylists : [];
-  if (pool.length === 0) {
-    if (typeof maybeAutoRefreshSquarePlaylists === 'function') maybeAutoRefreshSquarePlaylists();
-    return;
-  }
-  const picked = [];
-  const total = pool.length;
-  for (let i = 0; i < 3 && i < total; i++) {
-    picked.push(pool[(discoverShelfPlaylistCursor + i) % total]);
-  }
-  discoverShelfPlaylistCursor = (discoverShelfPlaylistCursor + 3) % total;
-  discoverShelfCounter++;
-
-  const cardsHtml = picked.map(function (pl) {
-    const pc = Number(pl.playCount) || 0;
-    const pcText = (pc > 0 && typeof formatNeteasePlayCount === 'function') ? formatNeteasePlayCount(pc) : '';
-    return `
-      <div class="square-card" onclick="openNeteaseOnlinePlaylistDetail('${String(pl.id)}')">
-        <div class="square-cover-wrap">
-          ${pl.cover ? `<img src="${escapeHtml(pl.cover)}" class="square-cover" alt="" loading="lazy">` : ''}
-          ${buildSquarePlayCountBadge({ playCount: pc, playCountText: pcText })}
-        </div>
-        <div class="square-card-info">
-          <div class="square-card-title">${escapeHtml(pl.name || '网易云歌单')}</div>
-          <div class="square-card-author">${escapeHtml(pl.creator || '网易云音乐')}</div>
-        </div>
-      </div>`;
-  }).join('');
-
-  listEl.insertAdjacentHTML('beforeend', `
-    <div class="discover-section-block discover-shelf-insert">
-      <div class="discover-section-header">
-        <div class="discover-section-title-wrap" onclick="switchHomeNavTab('square')">
-          <span class="discover-section-title">顺着这份口味，再听几张歌单</span>
-        </div>
-        <button type="button" class="discover-section-text-action ripple-btn" onclick="switchHomeNavTab('square')">全部</button>
-      </div>
-      <div class="square-grid-container discover-playlists-grid">${cardsHtml}</div>
-    </div>
-  `);
-}
-
 function appendDiscoverBatchToDom(batch) {
   if (!batch || batch.length === 0) return;
   const listEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
@@ -2648,7 +2595,6 @@ function appendDiscoverBatchToDom(batch) {
     appendedHtml.push(buildDiscoverSongRowHtml(song, curPlayingSong));
   });
   listEl.insertAdjacentHTML('beforeend', appendedHtml.join(''));
-  maybeInsertDiscoverPlaylistShelf(listEl);
   const neteaseBatch = batch.filter(s => s && (!s.source || s.source === 'netease'));
   if (neteaseBatch.length > 0 && typeof hydrateNeteaseSongCovers === 'function') {
     hydrateNeteaseSongCovers(neteaseBatch, { timeout: 3200 }).then(() => patchDiscoverRenderedCovers(neteaseBatch)).catch(() => {});
@@ -2752,7 +2698,14 @@ const SQUARE_MOOD_KEYWORDS_EN = ['欧美流行', 'R&B', 'Acoustic', 'Indie Pop',
 
 const SQUARE_PERSONALIZED_POOL = 30;   /* 个性推荐歌单常驻池：首屏展示与上滑共用 */
 const SQUARE_PERSONALIZED_MIN = 8;     /* 低于该数量时放宽去重再补一轮 */
-const SQUARE_PAGE_SIZE = 30;           /* 最热/最新/分类每次拉取的真实歌单条数 */
+const SQUARE_PAGE_SIZE = 30;           /* 最热/精品/分类每次拉取的真实歌单条数 */
+const SQUARE_RECOMMEND_PAGE = 12;      /* 推荐栏目每次展示 / 追加条数（正好四行三列） */
+/* 推荐栏目的上滑分页状态：累积展示、池游标、是否已在补新一批 */
+let squareRecommendItems = [];
+let squareRecommendPoolCursor = 0;
+let squareRecommendAppending = false;
+let squareRecommendExhausted = false;
+let squareRecommendLastAppendAt = 0;
 const SQUARE_EXPLORE_TTL = 10 * 60 * 1000;
 
 let currentNeteasePlaylists = [];
@@ -3010,6 +2963,8 @@ async function refreshPersonalizedSquarePlaylists(opts) {
     }
 
     currentNeteasePlaylists = merged.slice(0, SQUARE_PERSONALIZED_POOL);
+    /* 上滑换批时保留已展示过的卡片，主动刷新（下拉/换栏目）才重置为第一页 */
+    if (!(opts && opts.keepRecommendItems)) resetSquareRecommendItems();
     squarePlaylistSeeds = nextSeeds;
     squarePlaylistRound += 1;
     squarePlaylistRecentIds.push(currentNeteasePlaylists.map(p => String(p.id)));
@@ -3026,8 +2981,6 @@ async function refreshPersonalizedSquarePlaylists(opts) {
       }));
     } catch (e) {}
 
-    discoverShelfPlaylistCursor = 0;
-    discoverShelfCounter = 0;
     if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
     if (typeof updateDiscoverPlaylistShelfDom === 'function') updateDiscoverPlaylistShelfDom();
     return true;
@@ -3126,10 +3079,12 @@ async function ensureSquareExploreLoaded(key, spec, force) {
   return cache.promise;
 }
 
-/* 上滑加载：最热/精品/分类继续翻页（最热与分类用 offset，精品用 before 游标） */
+/* 上滑加载：推荐走池内分页并自动换批，最热/精品/分类按真实游标继续翻页 */
 async function loadMoreSquarePlaylists() {
   const spec = getSquareExploreSpec();
-  if (spec.type === 'recommend') return;
+  if (spec.type === 'recommend') {
+    return loadMoreSquareRecommendPlaylists();
+  }
   const key = getSquareExploreKey(spec);
   const cache = squareExploreCache[key];
   if (!cache || cache.loading || cache.exhausted || cache.items.length === 0) return;
@@ -3196,6 +3151,7 @@ async function pullRefreshPlaylistSquare() {
   }
   const spec = getSquareExploreSpec();
   if (spec.type === 'recommend') {
+    resetSquareRecommendItems();
     return refreshPersonalizedSquarePlaylists({ force: true });
   }
   const key = getSquareExploreKey(spec);
@@ -5160,33 +5116,110 @@ function inferSquareCategory(item) {
   return '精选';
 }
 
-function getPlaylistSquareDatasets() {
-  const list = [];
-
-  // 1. 按听歌画像实时搜来的真实歌单（每次刷新换一批，本地不写死任何内容）
-  if (Array.isArray(currentNeteasePlaylists)) {
-    currentNeteasePlaylists.forEach(item => {
-      const cat = inferSquareCategory(item);
-      list.push({
-        id: `sq_netease_${item.id}`,
-        title: item.name,
-        author: item.creator || '网易云音乐',
-        sub: `${item.creator || '网易云音乐'} - 为你推荐`,
-        category: cat,
-        playCount: item.playCountText || '',
-        songCount: item.trackCount || 0,
-        cover: item.cover,
-        action: () => {
-          openNeteaseOnlinePlaylistDetail(item.id);
-        }
-      });
+/* 把个性推荐池里某一段映射成广场卡片数据，供首屏与上滑分页共用 */
+function mapSquareRecommendPool(start, count) {
+  const pool = Array.isArray(currentNeteasePlaylists) ? currentNeteasePlaylists : [];
+  const out = [];
+  for (let i = Math.max(0, start); i < pool.length && out.length < count; i++) {
+    const item = pool[i];
+    if (!item || !item.id) continue;
+    const rawPlay = Number(item.playCount) || 0;
+    out.push({
+      id: `sq_netease_${item.id}`,
+      neteaseId: String(item.id),
+      title: item.name || '网易云歌单',
+      author: item.creator || '网易云音乐',
+      sub: `${item.creator || '网易云音乐'} - 为你推荐`,
+      category: inferSquareCategory(item),
+      playCount: rawPlay,
+      playCountText: item.playCountText
+        || (rawPlay > 0 && typeof formatNeteasePlayCount === 'function' ? formatNeteasePlayCount(rawPlay) : ''),
+      songCount: item.trackCount || 0,
+      cover: item.cover,
+      action: () => {
+        openNeteaseOnlinePlaylistDetail(item.id);
+      }
     });
   }
+  return out;
+}
 
-  // 2. 发现推荐流的歌曲板块不再冒充歌单：拿不到真实歌单就老实显示空状态，
-  //    绝不把「推荐歌曲」塞进广场当歌单占位
+function resetSquareRecommendItems() {
+  squareRecommendItems = [];
+  squareRecommendPoolCursor = 0;
+  squareRecommendAppending = false;
+  squareRecommendExhausted = false;
+  squareRecommendLastAppendAt = 0;
+}
 
-  return list;
+function ensureSquareRecommendItems() {
+  if (squareRecommendItems.length > 0) return squareRecommendItems;
+  const pool = Array.isArray(currentNeteasePlaylists) ? currentNeteasePlaylists : [];
+  if (pool.length === 0) return squareRecommendItems;
+  /* 首屏把常驻池一次铺满，上滑再从新一批里追加，别让首屏比之前更少 */
+  const first = mapSquareRecommendPool(0, SQUARE_PERSONALIZED_POOL);
+  squareRecommendItems = first;
+  squareRecommendPoolCursor = Math.min(pool.length, Math.max(1, first.length));
+  return squareRecommendItems;
+}
+
+/* 推荐栏目上滑：先从常驻池继续翻页，池用完就换一批真实歌单继续追加 */
+async function loadMoreSquareRecommendPlaylists() {
+  if (squareRecommendAppending) return;
+  if (squareRecommendExhausted && Date.now() - squareRecommendLastAppendAt < 60000) return;
+  if (ensureSquareRecommendItems().length === 0) return;
+
+  const pool = Array.isArray(currentNeteasePlaylists) ? currentNeteasePlaylists : [];
+  if (squareRecommendPoolCursor < pool.length) {
+    const more = mapSquareRecommendPool(squareRecommendPoolCursor, SQUARE_RECOMMEND_PAGE);
+    if (more.length > 0) {
+      squareRecommendPoolCursor += more.length;
+      squareRecommendItems = squareRecommendItems.concat(more);
+      squareRecommendLastAppendAt = Date.now();
+      if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+      return;
+    }
+  }
+
+  /* 池已消费完：换一批新的真实歌单，只追加此前没出现过的 */
+  squareRecommendAppending = true;
+  if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+  try {
+    const ok = await refreshPersonalizedSquarePlaylists({ force: true, keepRecommendItems: true });
+    squareRecommendLastAppendAt = Date.now();
+    if (!ok) {
+      squareRecommendExhausted = true;
+      return;
+    }
+    const nextPool = Array.isArray(currentNeteasePlaylists) ? currentNeteasePlaylists : [];
+    const seen = new Set(squareRecommendItems.map(function (it) { return String(it.neteaseId); }));
+    const fresh = [];
+    let cursor = 0;
+    for (let i = 0; i < nextPool.length && fresh.length < SQUARE_RECOMMEND_PAGE; i++) {
+      cursor = i + 1;
+      const one = mapSquareRecommendPool(i, 1);
+      if (!one.length) continue;
+      if (seen.has(String(one[0].neteaseId))) continue;
+      seen.add(String(one[0].neteaseId));
+      fresh.push(one[0]);
+    }
+    squareRecommendPoolCursor = cursor;
+    if (fresh.length === 0) {
+      squareRecommendExhausted = true;
+    } else {
+      squareRecommendExhausted = false;
+      squareRecommendItems = squareRecommendItems.concat(fresh);
+    }
+  } catch (e) {
+    squareRecommendExhausted = true;
+  } finally {
+    squareRecommendAppending = false;
+    if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+  }
+}
+
+function getPlaylistSquareDatasets() {
+  return ensureSquareRecommendItems();
 }
 
 /* ---- 歌单广场栏目 tab、栏目设置与检索 ---- */
@@ -5524,8 +5557,10 @@ function buildSquareCardHtml(item, idx) {
 
 function buildSquareLoadMoreFooter(state) {
   const loading = state === 'loading';
-  const exhausted = state === 'exhausted';
-  const text = loading ? '正在加载更多歌单' : (exhausted ? '已经到底了' : '上滑加载更多歌单');
+  const exhausted = state === 'exhausted' || state === 'empty';
+  const text = loading
+    ? '正在加载更多歌单'
+    : (state === 'empty' ? '暂时没有更多歌单' : (exhausted ? '已经到底了' : '上滑加载更多歌单'));
   return `
     <div class="discover-load-more-footer square-load-more-footer ${loading ? 'is-loading' : ''} ${exhausted ? 'is-exhausted' : ''}">
       <span class="discover-load-more-spinner" aria-hidden="true"></span>
@@ -5560,6 +5595,7 @@ function renderSquareExploreGrid(container) {
     }
     maybeAutoRefreshSquarePlaylists();
     window._squareItemsCache = items;
+    const recommendFooter = squareRecommendAppending ? 'loading' : (squareRecommendExhausted ? 'empty' : 'idle');
     container.innerHTML = items.map(function (item, idx) {
       const author = getSquareAuthorName(item);
       const subLine = item.songCount ? `${author}  ${item.songCount}首` : author;
@@ -5575,7 +5611,7 @@ function renderSquareExploreGrid(container) {
           : ''),
         subLine: subLine
       }, idx);
-    }).join('');
+    }).join('') + buildSquareLoadMoreFooter(recommendFooter);
     return;
   }
 

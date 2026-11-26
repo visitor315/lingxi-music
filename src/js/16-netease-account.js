@@ -183,11 +183,6 @@ const playerStatCache = new Map();
 /* 网易云没有公开「歌曲红心总数」接口，宁可留空也不摆假数字；评论数是真实 total */
 async function refreshPlayerRealStats(song) {
   const cmtEl = document.getElementById('playerCommentCount');
-  const favEl = document.getElementById('playerFavCount');
-  if (favEl) {
-    favEl.textContent = '';
-    favEl.style.display = 'none';
-  }
   if (!song) {
     if (cmtEl) {
       cmtEl.textContent = '';

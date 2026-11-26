@@ -4113,59 +4113,6 @@ function renderMineSpaceContent() {
     }
     timerLbl.textContent = timerText;
   }
-
-  const recentModal = document.getElementById('mineRecentSheetModal');
-  if (recentModal && recentModal.classList.contains('active')) {
-    renderMineRecentSheetList();
-  }
-}
-
-function renderMineRecentSheetList() {
-  const listEl = document.getElementById('mineRecentSheetList');
-  const clearBtn = document.getElementById('mineRecentSheetClearBtn');
-  if (!listEl) return;
-  const hist = getMinePlayHistoryList();
-  if (clearBtn) clearBtn.style.visibility = hist.length > 0 ? 'visible' : 'hidden';
-  if (hist.length === 0) {
-    listEl.innerHTML = (typeof renderEmptyStateHtml === 'function')
-      ? renderEmptyStateHtml('还没有播放记录', { compact: true })
-      : '<div class="mine-empty-hint">还没有播放记录</div>';
-    return;
-  }
-  window._mineHistorySongs = hist;
-  const vinylSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>';
-  listEl.innerHTML = hist.map((s, idx) => {
-    const cover = s && s.cover ? normalizeHighResCoverUrl(s.cover) : '';
-    const title = (s && s.title) ? String(s.title) : '未知曲目';
-    const artist = String((s && s.artist) || '未知歌手').replace(/\s*[\/·]\s*/g, ' ');
-    const plays = Math.max(1, Number(s && s.playCount) || 1);
-    const sub = plays > 1 ? `${artist} - 听过${plays}次` : artist;
-    return `
-      <div class="mine-recent-sheet-row ripple-btn" onclick="closeMineRecentSheet(); playMineSongFromList('history', ${idx});">
-        <div class="mine-recent-sheet-cover">
-          ${cover ? `<img src="${escapeHtml(cover)}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">${vinylSvg}</span>` : vinylSvg}
-        </div>
-        <div class="mine-recent-sheet-meta">
-          <div class="mine-recent-sheet-title">${escapeHtml(title)}</div>
-          <div class="mine-recent-sheet-sub">${escapeHtml(sub)}</div>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function openMineRecentSheet() {
-  const modal = document.getElementById('mineRecentSheetModal');
-  if (!modal) return;
-  renderMineRecentSheetList();
-  modal.classList.add('active');
-}
-
-function closeMineRecentSheet(e) {
-  const modal = document.getElementById('mineRecentSheetModal');
-  if (!modal) return;
-  if (e && e.target !== modal && !e.target.closest('.add-sheet-close-btn')) return;
-  modal.classList.remove('active');
 }
 
 function openMineFavPlaylist() {

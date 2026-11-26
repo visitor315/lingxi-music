@@ -430,7 +430,7 @@ function buildCommentListHtml(data) {
 
 function appendLoadMoreBtnHtml() {
   if (!commentState.more) return '';
-  return `<button class="comment-load-more-btn ripple-btn" id="commentLoadMoreBtn" onclick="loadMoreNeteaseComments()">加载更多评论</button>`;
+  return `<button class="comment-load-more-btn" id="commentLoadMoreBtn" onclick="loadMoreNeteaseComments()">加载更多评论</button>`;
 }
 
 function renderCommentsStateRow(text) {

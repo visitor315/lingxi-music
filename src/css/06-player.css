@@ -1391,19 +1391,28 @@ body.night .yt-more-replies-btn {
 }
 .comment-retry-btn,
 .comment-load-more-btn {
-  margin: 8px auto 4px;
-  padding: 7px 18px;
-  border-radius: 9999px !important;
+  margin: 2px auto 0;
+  padding: 6px 2px;
+  border-radius: 0;
   border: none;
-  background: rgba(24, 26, 28, 0.055);
-  color: var(--ink-black, #161718);
+  background: transparent;
+  color: var(--ink-gray, #8C8A83);
   font-size: 13px;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.comment-retry-btn:active,
+.comment-load-more-btn:active {
+  opacity: 0.6;
 }
 body.night .comment-retry-btn,
 body.night .comment-load-more-btn {
-  background: rgba(255, 255, 255, 0.08);
-  color: #FAF9F5;
+  background: transparent;
+  color: rgba(250, 249, 245, 0.62);
 }
 
 /* 底部柔和提示 */

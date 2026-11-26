@@ -1874,8 +1874,8 @@ stroke-width: 1.3 !important;
 }
 .square-play-count {
 position: absolute;
-top: 6px;
-left: 7px;
+bottom: 7px;
+left: 8px;
 z-index: 2;
 color: #FFFFFF;
 font-size: 11px;
@@ -1884,21 +1884,9 @@ line-height: 1.2;
 display: inline-flex;
 align-items: center;
 gap: 3.5px;
-text-shadow: 0 1px 3px rgba(0, 0, 0, 0.42);
 }
 .square-cover-wrap .square-play-count {
 pointer-events: none;
-}
-.square-play-count::before {
-content: '';
-position: absolute;
-left: -9px;
-top: -8px;
-right: -10px;
-bottom: -6px;
-border-radius: 12px;
-background: linear-gradient(120deg, rgba(0, 0, 0, 0.30), rgba(0, 0, 0, 0));
-z-index: -1;
 }
 #panePlaylistSquare .square-play-count {
 display: inline-flex;
@@ -2434,18 +2422,6 @@ padding: 6px 0 18px;
 .square-header-actions .square-sync-btn.icon-btn {
 margin: -4px 2px -4px 0;
 }
-/* 个性推荐上滑途中插入的推荐歌单区块 */
-.discover-shelf-insert {
-padding: 16px 0 6px;
-animation: discoverListEnter 0.28s cubic-bezier(0.22, 0.9, 0.24, 1) both;
-}
-.discover-shelf-insert .discover-playlists-grid {
-padding: 2px 0 4px;
-gap: 12px 10px;
-}
-.discover-shelf-insert .square-card-title {
-font-size: 12.5px;
-}
 ﻿/* ================== 6. 我的主页 (水墨宣纸沉浸个人中心) ================== */
 /* 我的页面顶栏定位与磨砂样式由 09-effects-and-adapt.css 统一接管，此处不再单独声明底色 */
 body.on-mine-view .xianyin-content-scroll,
@@ -2878,7 +2854,6 @@ background: var(--paper-card, #1C1C1A);
 display: flex;
 align-items: center;
 justify-content: space-between;
-cursor: pointer;
 }
 .mine-journal-kicker,
 .mine-journal-scope {
@@ -2897,7 +2872,6 @@ align-items: baseline;
 justify-content: space-between;
 gap: 12px;
 margin-top: 6px;
-cursor: pointer;
 }
 .mine-journal-big {
 font-size: 32px;
@@ -3187,8 +3161,7 @@ font-size: 13px;
 font-weight: 400;
 color: var(--ink-gray);
 line-height: 1.25;
-cursor: pointer;
--webkit-tap-highlight-color: transparent;
+cursor: default;
 }
 body.night .mine-tracks-more {
 color: #97958D;
@@ -3285,78 +3258,6 @@ white-space: nowrap;
 }
 body.night .mine-track-plays {
 color: #77756E;
-}
-/* 最近播放底部抽屉内单曲行 */
-.mine-recent-sheet-clear {
-border: none;
-background: transparent;
-color: var(--ink-gray);
-font-size: 13.5px;
-font-weight: 400;
-padding: 6px 8px;
-border-radius: 9999px;
-cursor: pointer;
--webkit-tap-highlight-color: transparent;
-}
-.mine-recent-sheet-row {
-display: flex;
-align-items: center;
-gap: 12px;
-padding: 10px 22px;
-cursor: pointer;
-position: relative;
-overflow: hidden;
--webkit-tap-highlight-color: transparent;
-}
-.mine-recent-sheet-cover {
-width: 42px;
-height: 42px;
-border-radius: 8px;
-background: var(--claude-pill-bg, #EEEEEB);
-color: var(--ink-light);
-display: flex;
-align-items: center;
-justify-content: center;
-flex-shrink: 0;
-overflow: hidden;
-}
-body.night .mine-recent-sheet-cover {
-background: #2A2A28;
-color: #8A8880;
-}
-.mine-recent-sheet-cover img {
-width: 100%;
-height: 100%;
-object-fit: cover;
-display: block;
-}
-.mine-recent-sheet-cover svg {
-width: 20px;
-height: 20px;
-stroke-width: 1.45;
-display: block;
-}
-.mine-recent-sheet-meta {
-flex: 1;
-min-width: 0;
-display: flex;
-flex-direction: column;
-gap: 3px;
-}
-.mine-recent-sheet-title {
-font-size: 15px;
-font-weight: 500;
-color: var(--ink-black);
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-}
-.mine-recent-sheet-sub {
-font-size: 12.5px;
-color: var(--ink-gray);
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
 }
 .mine-flat-metric {
 display: flex;
@@ -8567,19 +8468,28 @@ gap: 12px;
 }
 .comment-retry-btn,
 .comment-load-more-btn {
-margin: 8px auto 4px;
-padding: 7px 18px;
-border-radius: 9999px !important;
+margin: 2px auto 0;
+padding: 6px 2px;
+border-radius: 0;
 border: none;
-background: rgba(24, 26, 28, 0.055);
-color: var(--ink-black, #161718);
+background: transparent;
+color: var(--ink-gray, #8C8A83);
 font-size: 13px;
+line-height: 1.4;
+text-decoration: underline;
+text-decoration-thickness: 1px;
+text-underline-offset: 3px;
 cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+}
+.comment-retry-btn:active,
+.comment-load-more-btn:active {
+opacity: 0.6;
 }
 body.night .comment-retry-btn,
 body.night .comment-load-more-btn {
-background: rgba(255, 255, 255, 0.08);
-color: #FAF9F5;
+background: transparent;
+color: rgba(250, 249, 245, 0.62);
 }
 /* 底部柔和提示 */
 .comment-end-art-box {
@@ -9255,21 +9165,8 @@ padding: 0 0 calc(48px + var(--safe-bottom, 16px)) !important;
 }
 #songMenuOverlay .add-sheet-header,
 #playlistCoverSheetModal .add-sheet-header,
-#mineAvatarActionSheet .add-sheet-header,
-#mineRecentSheetModal .add-sheet-header {
+#mineAvatarActionSheet .add-sheet-header {
 padding: 16px 20px 6px !important;
-}
-#mineRecentSheetModal .song-action-sheet-card {
-height: auto !important;
-min-height: clamp(320px, 46vh, 420px) !important;
-max-height: 76vh !important;
-padding: 0 0 calc(28px + var(--safe-bottom, 16px)) !important;
-}
-#mineRecentSheetModal .add-clean-list {
-flex: 1 1 auto !important;
-min-height: 0 !important;
-overflow-y: auto !important;
-padding-bottom: 14px !important;
 }
 #songMenuOverlay .add-clean-list,
 #playlistCoverSheetModal .add-clean-list,
@@ -12336,12 +12233,12 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
           <!-- 2. 主卡：原汁原味柔暖瓷白「听歌节奏」轻薄极简线稿单卡（零阴影、零描边、留白通透） -->
           <section class="mine-journal-card">
-            <div class="mine-journal-head" onclick="openMineRecentSheet()">
+            <div class="mine-journal-head">
               <span class="mine-journal-kicker">听歌节奏</span>
               <span class="mine-journal-scope" id="mineJournalScope">本周</span>
             </div>
 
-            <div class="mine-journal-hero-row" onclick="openMineRecentSheet()">
+            <div class="mine-journal-hero-row">
               <div class="mine-journal-big"><span id="mineOdoMin">0</span><span class="mine-journal-unit">分钟</span></div>
               <span class="mine-journal-insight" id="mineJournalInsight">静候开启旋律</span>
             </div>
@@ -12364,7 +12261,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
           <section class="mine-tracks-section">
             <div class="mine-tracks-head">
               <h2 class="mine-tracks-title">常听旋律</h2>
-              <span class="mine-tracks-more" id="mineRecentOpenDesc" onclick="openMineRecentSheet()">精选曲目</span>
+              <span class="mine-tracks-more" id="mineRecentOpenDesc">精选曲目</span>
             </div>
             <div class="mine-tracks-list" id="mineRecentCoverGrid"></div>
           </section>
@@ -13813,7 +13710,6 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
               <path class="heart-fav-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.5 3.5 C 9.8 3.5 11.4 5.0 12 6.3 C 12.6 5.0 13.4 4.1 14.3 3.9 A 5.3 5.3 0 0 0 21.3 9.8 C 20.5 14.2 16.0 17.8 12 20.6 Z" fill="#FF2B3A" stroke="none" />
               <path class="heart-fav-full-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.5 3.5 C 9.8 3.5 11.4 5.0 12 6.3 C 12.6 5.0 14.2 3.5 16.5 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z" fill="#FF2B3A" stroke="none" />
             </svg>
-            <span class="action-count-badge" id="playerFavCount" style="display:none;"></span>
           </button>
           <button class="player-action-btn btn-comment" id="playerCommentBtn" onclick="openCommentPreviewDrawer()" title="评论">
             <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -14232,19 +14128,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
 
 
-  <!-- 8.2 最近播放底部滑出抽屉（1:1 复用全站 .add-sheet-overlay 规范） -->
-  <div class="add-sheet-overlay" id="mineRecentSheetModal" onclick="closeMineRecentSheet(event)">
-    <div class="add-sheet-card song-action-sheet-card" onclick="event.stopPropagation()">
-      <div class="add-sheet-header">
-        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeMineRecentSheet()" title="关闭">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-        <span class="add-sheet-title">最近播放</span>
-        <button type="button" class="mine-recent-sheet-clear ripple-btn" id="mineRecentSheetClearBtn" onclick="clearMinePlayHistory()">清空</button>
-      </div>
-      <div class="add-clean-list" id="mineRecentSheetList"></div>
-    </div>
-  </div>
+  <!-- 8.2 最近播放改为「我的」页内直接展示，不再提供底部滑出抽屉 -->
 
 
 
@@ -20375,9 +20259,6 @@ const DISCOVER_CHART_FIRST_BATCH = 30;
 const DISCOVER_CHART_LOAD_BATCH = 20;
 const DISCOVER_INITIAL_BATCH = 36;   /* 个性推荐首屏曲目数 */
 const DISCOVER_MAX_LEN = 400;        /* 单次会话个性推荐上限 */
-const DISCOVER_SHELF_MAX = 4;        /* 上滑过程中最多插入几组推荐歌单 */
-let discoverShelfCounter = 0;
-let discoverShelfPlaylistCursor = 0;
 const DISCOVER_CHART_TIMEOUT = 9000;
 
 window._discoverCategoryKey = DISCOVER_DEFAULT_CATEGORY_KEY;
@@ -21274,9 +21155,6 @@ async function refreshRecommendations(showToast = false, triggerBtn = null, opts
       }
     ];
 
-    discoverShelfCounter = 0;
-    discoverShelfPlaylistCursor = 0;
-
     // 同步展平为扁平数组供查找与播放
     currentDiscoverSongs = [];
     currentDiscoverSections.forEach((sec, secIdx) => {
@@ -21792,53 +21670,6 @@ async function prefetchDiscoverPoolInBackground() {
   return discoverPrefetchPromise;
 }
 
-/* 上滑途中自动插入一组真实推荐歌单：每 18 首后出现三张，最多四组 */
-function maybeInsertDiscoverPlaylistShelf(listEl) {
-  if (!listEl) return;
-  if (discoverShelfCounter >= DISCOVER_SHELF_MAX) return;
-  const pool = (typeof currentNeteasePlaylists !== 'undefined' && Array.isArray(currentNeteasePlaylists))
-    ? currentNeteasePlaylists : [];
-  if (pool.length === 0) {
-    if (typeof maybeAutoRefreshSquarePlaylists === 'function') maybeAutoRefreshSquarePlaylists();
-    return;
-  }
-  const picked = [];
-  const total = pool.length;
-  for (let i = 0; i < 3 && i < total; i++) {
-    picked.push(pool[(discoverShelfPlaylistCursor + i) % total]);
-  }
-  discoverShelfPlaylistCursor = (discoverShelfPlaylistCursor + 3) % total;
-  discoverShelfCounter++;
-
-  const cardsHtml = picked.map(function (pl) {
-    const pc = Number(pl.playCount) || 0;
-    const pcText = (pc > 0 && typeof formatNeteasePlayCount === 'function') ? formatNeteasePlayCount(pc) : '';
-    return `
-      <div class="square-card" onclick="openNeteaseOnlinePlaylistDetail('${String(pl.id)}')">
-        <div class="square-cover-wrap">
-          ${pl.cover ? `<img src="${escapeHtml(pl.cover)}" class="square-cover" alt="" loading="lazy">` : ''}
-          ${buildSquarePlayCountBadge({ playCount: pc, playCountText: pcText })}
-        </div>
-        <div class="square-card-info">
-          <div class="square-card-title">${escapeHtml(pl.name || '网易云歌单')}</div>
-          <div class="square-card-author">${escapeHtml(pl.creator || '网易云音乐')}</div>
-        </div>
-      </div>`;
-  }).join('');
-
-  listEl.insertAdjacentHTML('beforeend', `
-    <div class="discover-section-block discover-shelf-insert">
-      <div class="discover-section-header">
-        <div class="discover-section-title-wrap" onclick="switchHomeNavTab('square')">
-          <span class="discover-section-title">顺着这份口味，再听几张歌单</span>
-        </div>
-        <button type="button" class="discover-section-text-action ripple-btn" onclick="switchHomeNavTab('square')">全部</button>
-      </div>
-      <div class="square-grid-container discover-playlists-grid">${cardsHtml}</div>
-    </div>
-  `);
-}
-
 function appendDiscoverBatchToDom(batch) {
   if (!batch || batch.length === 0) return;
   const listEl = document.querySelector('#discoverSectionsContainer .discover-song-list');
@@ -21852,7 +21683,6 @@ function appendDiscoverBatchToDom(batch) {
     appendedHtml.push(buildDiscoverSongRowHtml(song, curPlayingSong));
   });
   listEl.insertAdjacentHTML('beforeend', appendedHtml.join(''));
-  maybeInsertDiscoverPlaylistShelf(listEl);
   const neteaseBatch = batch.filter(s => s && (!s.source || s.source === 'netease'));
   if (neteaseBatch.length > 0 && typeof hydrateNeteaseSongCovers === 'function') {
     hydrateNeteaseSongCovers(neteaseBatch, { timeout: 3200 }).then(() => patchDiscoverRenderedCovers(neteaseBatch)).catch(() => {});
@@ -21956,7 +21786,14 @@ const SQUARE_MOOD_KEYWORDS_EN = ['欧美流行', 'R&B', 'Acoustic', 'Indie Pop',
 
 const SQUARE_PERSONALIZED_POOL = 30;   /* 个性推荐歌单常驻池：首屏展示与上滑共用 */
 const SQUARE_PERSONALIZED_MIN = 8;     /* 低于该数量时放宽去重再补一轮 */
-const SQUARE_PAGE_SIZE = 30;           /* 最热/最新/分类每次拉取的真实歌单条数 */
+const SQUARE_PAGE_SIZE = 30;           /* 最热/精品/分类每次拉取的真实歌单条数 */
+const SQUARE_RECOMMEND_PAGE = 12;      /* 推荐栏目每次展示 / 追加条数（正好四行三列） */
+/* 推荐栏目的上滑分页状态：累积展示、池游标、是否已在补新一批 */
+let squareRecommendItems = [];
+let squareRecommendPoolCursor = 0;
+let squareRecommendAppending = false;
+let squareRecommendExhausted = false;
+let squareRecommendLastAppendAt = 0;
 const SQUARE_EXPLORE_TTL = 10 * 60 * 1000;
 
 let currentNeteasePlaylists = [];
@@ -22214,6 +22051,8 @@ async function refreshPersonalizedSquarePlaylists(opts) {
     }
 
     currentNeteasePlaylists = merged.slice(0, SQUARE_PERSONALIZED_POOL);
+    /* 上滑换批时保留已展示过的卡片，主动刷新（下拉/换栏目）才重置为第一页 */
+    if (!(opts && opts.keepRecommendItems)) resetSquareRecommendItems();
     squarePlaylistSeeds = nextSeeds;
     squarePlaylistRound += 1;
     squarePlaylistRecentIds.push(currentNeteasePlaylists.map(p => String(p.id)));
@@ -22230,8 +22069,6 @@ async function refreshPersonalizedSquarePlaylists(opts) {
       }));
     } catch (e) {}
 
-    discoverShelfPlaylistCursor = 0;
-    discoverShelfCounter = 0;
     if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
     if (typeof updateDiscoverPlaylistShelfDom === 'function') updateDiscoverPlaylistShelfDom();
     return true;
@@ -22330,10 +22167,12 @@ async function ensureSquareExploreLoaded(key, spec, force) {
   return cache.promise;
 }
 
-/* 上滑加载：最热/精品/分类继续翻页（最热与分类用 offset，精品用 before 游标） */
+/* 上滑加载：推荐走池内分页并自动换批，最热/精品/分类按真实游标继续翻页 */
 async function loadMoreSquarePlaylists() {
   const spec = getSquareExploreSpec();
-  if (spec.type === 'recommend') return;
+  if (spec.type === 'recommend') {
+    return loadMoreSquareRecommendPlaylists();
+  }
   const key = getSquareExploreKey(spec);
   const cache = squareExploreCache[key];
   if (!cache || cache.loading || cache.exhausted || cache.items.length === 0) return;
@@ -22400,6 +22239,7 @@ async function pullRefreshPlaylistSquare() {
   }
   const spec = getSquareExploreSpec();
   if (spec.type === 'recommend') {
+    resetSquareRecommendItems();
     return refreshPersonalizedSquarePlaylists({ force: true });
   }
   const key = getSquareExploreKey(spec);
@@ -24364,33 +24204,110 @@ function inferSquareCategory(item) {
   return '精选';
 }
 
-function getPlaylistSquareDatasets() {
-  const list = [];
-
-  // 1. 按听歌画像实时搜来的真实歌单（每次刷新换一批，本地不写死任何内容）
-  if (Array.isArray(currentNeteasePlaylists)) {
-    currentNeteasePlaylists.forEach(item => {
-      const cat = inferSquareCategory(item);
-      list.push({
-        id: `sq_netease_${item.id}`,
-        title: item.name,
-        author: item.creator || '网易云音乐',
-        sub: `${item.creator || '网易云音乐'} - 为你推荐`,
-        category: cat,
-        playCount: item.playCountText || '',
-        songCount: item.trackCount || 0,
-        cover: item.cover,
-        action: () => {
-          openNeteaseOnlinePlaylistDetail(item.id);
-        }
-      });
+/* 把个性推荐池里某一段映射成广场卡片数据，供首屏与上滑分页共用 */
+function mapSquareRecommendPool(start, count) {
+  const pool = Array.isArray(currentNeteasePlaylists) ? currentNeteasePlaylists : [];
+  const out = [];
+  for (let i = Math.max(0, start); i < pool.length && out.length < count; i++) {
+    const item = pool[i];
+    if (!item || !item.id) continue;
+    const rawPlay = Number(item.playCount) || 0;
+    out.push({
+      id: `sq_netease_${item.id}`,
+      neteaseId: String(item.id),
+      title: item.name || '网易云歌单',
+      author: item.creator || '网易云音乐',
+      sub: `${item.creator || '网易云音乐'} - 为你推荐`,
+      category: inferSquareCategory(item),
+      playCount: rawPlay,
+      playCountText: item.playCountText
+        || (rawPlay > 0 && typeof formatNeteasePlayCount === 'function' ? formatNeteasePlayCount(rawPlay) : ''),
+      songCount: item.trackCount || 0,
+      cover: item.cover,
+      action: () => {
+        openNeteaseOnlinePlaylistDetail(item.id);
+      }
     });
   }
+  return out;
+}
 
-  // 2. 发现推荐流的歌曲板块不再冒充歌单：拿不到真实歌单就老实显示空状态，
-  //    绝不把「推荐歌曲」塞进广场当歌单占位
+function resetSquareRecommendItems() {
+  squareRecommendItems = [];
+  squareRecommendPoolCursor = 0;
+  squareRecommendAppending = false;
+  squareRecommendExhausted = false;
+  squareRecommendLastAppendAt = 0;
+}
 
-  return list;
+function ensureSquareRecommendItems() {
+  if (squareRecommendItems.length > 0) return squareRecommendItems;
+  const pool = Array.isArray(currentNeteasePlaylists) ? currentNeteasePlaylists : [];
+  if (pool.length === 0) return squareRecommendItems;
+  /* 首屏把常驻池一次铺满，上滑再从新一批里追加，别让首屏比之前更少 */
+  const first = mapSquareRecommendPool(0, SQUARE_PERSONALIZED_POOL);
+  squareRecommendItems = first;
+  squareRecommendPoolCursor = Math.min(pool.length, Math.max(1, first.length));
+  return squareRecommendItems;
+}
+
+/* 推荐栏目上滑：先从常驻池继续翻页，池用完就换一批真实歌单继续追加 */
+async function loadMoreSquareRecommendPlaylists() {
+  if (squareRecommendAppending) return;
+  if (squareRecommendExhausted && Date.now() - squareRecommendLastAppendAt < 60000) return;
+  if (ensureSquareRecommendItems().length === 0) return;
+
+  const pool = Array.isArray(currentNeteasePlaylists) ? currentNeteasePlaylists : [];
+  if (squareRecommendPoolCursor < pool.length) {
+    const more = mapSquareRecommendPool(squareRecommendPoolCursor, SQUARE_RECOMMEND_PAGE);
+    if (more.length > 0) {
+      squareRecommendPoolCursor += more.length;
+      squareRecommendItems = squareRecommendItems.concat(more);
+      squareRecommendLastAppendAt = Date.now();
+      if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+      return;
+    }
+  }
+
+  /* 池已消费完：换一批新的真实歌单，只追加此前没出现过的 */
+  squareRecommendAppending = true;
+  if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+  try {
+    const ok = await refreshPersonalizedSquarePlaylists({ force: true, keepRecommendItems: true });
+    squareRecommendLastAppendAt = Date.now();
+    if (!ok) {
+      squareRecommendExhausted = true;
+      return;
+    }
+    const nextPool = Array.isArray(currentNeteasePlaylists) ? currentNeteasePlaylists : [];
+    const seen = new Set(squareRecommendItems.map(function (it) { return String(it.neteaseId); }));
+    const fresh = [];
+    let cursor = 0;
+    for (let i = 0; i < nextPool.length && fresh.length < SQUARE_RECOMMEND_PAGE; i++) {
+      cursor = i + 1;
+      const one = mapSquareRecommendPool(i, 1);
+      if (!one.length) continue;
+      if (seen.has(String(one[0].neteaseId))) continue;
+      seen.add(String(one[0].neteaseId));
+      fresh.push(one[0]);
+    }
+    squareRecommendPoolCursor = cursor;
+    if (fresh.length === 0) {
+      squareRecommendExhausted = true;
+    } else {
+      squareRecommendExhausted = false;
+      squareRecommendItems = squareRecommendItems.concat(fresh);
+    }
+  } catch (e) {
+    squareRecommendExhausted = true;
+  } finally {
+    squareRecommendAppending = false;
+    if (typeof renderPlaylistSquareContent === 'function') renderPlaylistSquareContent();
+  }
+}
+
+function getPlaylistSquareDatasets() {
+  return ensureSquareRecommendItems();
 }
 
 /* ---- 歌单广场栏目 tab、栏目设置与检索 ---- */
@@ -24728,8 +24645,10 @@ function buildSquareCardHtml(item, idx) {
 
 function buildSquareLoadMoreFooter(state) {
   const loading = state === 'loading';
-  const exhausted = state === 'exhausted';
-  const text = loading ? '正在加载更多歌单' : (exhausted ? '已经到底了' : '上滑加载更多歌单');
+  const exhausted = state === 'exhausted' || state === 'empty';
+  const text = loading
+    ? '正在加载更多歌单'
+    : (state === 'empty' ? '暂时没有更多歌单' : (exhausted ? '已经到底了' : '上滑加载更多歌单'));
   return `
     <div class="discover-load-more-footer square-load-more-footer ${loading ? 'is-loading' : ''} ${exhausted ? 'is-exhausted' : ''}">
       <span class="discover-load-more-spinner" aria-hidden="true"></span>
@@ -24764,6 +24683,7 @@ function renderSquareExploreGrid(container) {
     }
     maybeAutoRefreshSquarePlaylists();
     window._squareItemsCache = items;
+    const recommendFooter = squareRecommendAppending ? 'loading' : (squareRecommendExhausted ? 'empty' : 'idle');
     container.innerHTML = items.map(function (item, idx) {
       const author = getSquareAuthorName(item);
       const subLine = item.songCount ? `${author}  ${item.songCount}首` : author;
@@ -24779,7 +24699,7 @@ function renderSquareExploreGrid(container) {
           : ''),
         subLine: subLine
       }, idx);
-    }).join('');
+    }).join('') + buildSquareLoadMoreFooter(recommendFooter);
     return;
   }
 
@@ -29071,59 +28991,6 @@ function renderMineSpaceContent() {
     }
     timerLbl.textContent = timerText;
   }
-
-  const recentModal = document.getElementById('mineRecentSheetModal');
-  if (recentModal && recentModal.classList.contains('active')) {
-    renderMineRecentSheetList();
-  }
-}
-
-function renderMineRecentSheetList() {
-  const listEl = document.getElementById('mineRecentSheetList');
-  const clearBtn = document.getElementById('mineRecentSheetClearBtn');
-  if (!listEl) return;
-  const hist = getMinePlayHistoryList();
-  if (clearBtn) clearBtn.style.visibility = hist.length > 0 ? 'visible' : 'hidden';
-  if (hist.length === 0) {
-    listEl.innerHTML = (typeof renderEmptyStateHtml === 'function')
-      ? renderEmptyStateHtml('还没有播放记录', { compact: true })
-      : '<div class="mine-empty-hint">还没有播放记录</div>';
-    return;
-  }
-  window._mineHistorySongs = hist;
-  const vinylSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12c0-1.7.7-3.2 1.8-4.2"/><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"/></svg>';
-  listEl.innerHTML = hist.map((s, idx) => {
-    const cover = s && s.cover ? normalizeHighResCoverUrl(s.cover) : '';
-    const title = (s && s.title) ? String(s.title) : '未知曲目';
-    const artist = String((s && s.artist) || '未知歌手').replace(/\s*[\/·]\s*/g, ' ');
-    const plays = Math.max(1, Number(s && s.playCount) || 1);
-    const sub = plays > 1 ? `${artist} - 听过${plays}次` : artist;
-    return `
-      <div class="mine-recent-sheet-row ripple-btn" onclick="closeMineRecentSheet(); playMineSongFromList('history', ${idx});">
-        <div class="mine-recent-sheet-cover">
-          ${cover ? `<img src="${escapeHtml(cover)}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">${vinylSvg}</span>` : vinylSvg}
-        </div>
-        <div class="mine-recent-sheet-meta">
-          <div class="mine-recent-sheet-title">${escapeHtml(title)}</div>
-          <div class="mine-recent-sheet-sub">${escapeHtml(sub)}</div>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function openMineRecentSheet() {
-  const modal = document.getElementById('mineRecentSheetModal');
-  if (!modal) return;
-  renderMineRecentSheetList();
-  modal.classList.add('active');
-}
-
-function closeMineRecentSheet(e) {
-  const modal = document.getElementById('mineRecentSheetModal');
-  if (!modal) return;
-  if (e && e.target !== modal && !e.target.closest('.add-sheet-close-btn')) return;
-  modal.classList.remove('active');
 }
 
 function openMineFavPlaylist() {
@@ -34016,7 +33883,6 @@ function handleSystemBack() {
   const chooseModal = document.getElementById('choosePlaylistModal');
   const menu = document.getElementById('songMenuOverlay');
   const playlistCoverSheet = document.getElementById('playlistCoverSheetModal');
-  const mineRecentSheet = document.getElementById('mineRecentSheetModal');
   const playlistMenu = document.getElementById('playlistCornerMenu');
   const drawer = document.getElementById('playlistDrawer');
   const fullP = document.getElementById('viewPlayerFull');
@@ -34065,7 +33931,6 @@ function handleSystemBack() {
   else if (chooseModal && chooseModal.classList.contains('active')) chooseModal.classList.remove('active');
   else if (menu && menu.classList.contains('active')) closeSongMenu();
   else if (playlistCoverSheet && playlistCoverSheet.classList.contains('active')) closePlaylistCoverSheet();
-  else if (mineRecentSheet && mineRecentSheet.classList.contains('active')) closeMineRecentSheet();
   else if (playlistMenu && playlistMenu.classList.contains('active')) closePlaylistMenu();
   else if (drawer && drawer.classList.contains('open')) closePlaylistDrawer();
   else if (fullP && fullP.classList.contains('active')) handleHeaderBackClick();
@@ -36223,7 +36088,7 @@ function buildCommentListHtml(data) {
 
 function appendLoadMoreBtnHtml() {
   if (!commentState.more) return '';
-  return `<button class="comment-load-more-btn ripple-btn" id="commentLoadMoreBtn" onclick="loadMoreNeteaseComments()">加载更多评论</button>`;
+  return `<button class="comment-load-more-btn" id="commentLoadMoreBtn" onclick="loadMoreNeteaseComments()">加载更多评论</button>`;
 }
 
 function renderCommentsStateRow(text) {
@@ -36914,11 +36779,6 @@ const playerStatCache = new Map();
 /* 网易云没有公开「歌曲红心总数」接口，宁可留空也不摆假数字；评论数是真实 total */
 async function refreshPlayerRealStats(song) {
   const cmtEl = document.getElementById('playerCommentCount');
-  const favEl = document.getElementById('playerFavCount');
-  if (favEl) {
-    favEl.textContent = '';
-    favEl.style.display = 'none';
-  }
   if (!song) {
     if (cmtEl) {
       cmtEl.textContent = '';

@@ -437,7 +437,6 @@ body.night .mine-journal-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  cursor: pointer;
 }
 .mine-journal-kicker,
 .mine-journal-scope {
@@ -456,7 +455,6 @@ body.night .mine-journal-scope {
   justify-content: space-between;
   gap: 12px;
   margin-top: 6px;
-  cursor: pointer;
 }
 .mine-journal-big {
   font-size: 32px;
@@ -752,8 +750,7 @@ body.night .mine-tracks-title {
   font-weight: 400;
   color: var(--ink-gray);
   line-height: 1.25;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  cursor: default;
 }
 body.night .mine-tracks-more {
   color: #97958D;
@@ -852,78 +849,6 @@ body.night .mine-track-plays {
   color: #77756E;
 }
 
-/* 最近播放底部抽屉内单曲行 */
-.mine-recent-sheet-clear {
-  border: none;
-  background: transparent;
-  color: var(--ink-gray);
-  font-size: 13.5px;
-  font-weight: 400;
-  padding: 6px 8px;
-  border-radius: 9999px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.mine-recent-sheet-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 22px;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
-}
-.mine-recent-sheet-cover {
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
-  background: var(--claude-pill-bg, #EEEEEB);
-  color: var(--ink-light);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  overflow: hidden;
-}
-body.night .mine-recent-sheet-cover {
-  background: #2A2A28;
-  color: #8A8880;
-}
-.mine-recent-sheet-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.mine-recent-sheet-cover svg {
-  width: 20px;
-  height: 20px;
-  stroke-width: 1.45;
-  display: block;
-}
-.mine-recent-sheet-meta {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.mine-recent-sheet-title {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--ink-black);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mine-recent-sheet-sub {
-  font-size: 12.5px;
-  color: var(--ink-gray);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .mine-flat-metric {
   display: flex;
   flex-direction: column;

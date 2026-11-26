@@ -331,12 +331,12 @@
 
           <!-- 2. 主卡：原汁原味柔暖瓷白「听歌节奏」轻薄极简线稿单卡（零阴影、零描边、留白通透） -->
           <section class="mine-journal-card">
-            <div class="mine-journal-head" onclick="openMineRecentSheet()">
+            <div class="mine-journal-head">
               <span class="mine-journal-kicker">听歌节奏</span>
               <span class="mine-journal-scope" id="mineJournalScope">本周</span>
             </div>
 
-            <div class="mine-journal-hero-row" onclick="openMineRecentSheet()">
+            <div class="mine-journal-hero-row">
               <div class="mine-journal-big"><span id="mineOdoMin">0</span><span class="mine-journal-unit">分钟</span></div>
               <span class="mine-journal-insight" id="mineJournalInsight">静候开启旋律</span>
             </div>
@@ -359,7 +359,7 @@
           <section class="mine-tracks-section">
             <div class="mine-tracks-head">
               <h2 class="mine-tracks-title">常听旋律</h2>
-              <span class="mine-tracks-more" id="mineRecentOpenDesc" onclick="openMineRecentSheet()">精选曲目</span>
+              <span class="mine-tracks-more" id="mineRecentOpenDesc">精选曲目</span>
             </div>
             <div class="mine-tracks-list" id="mineRecentCoverGrid"></div>
           </section>
@@ -1808,7 +1808,6 @@
               <path class="heart-fav-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.5 3.5 C 9.8 3.5 11.4 5.0 12 6.3 C 12.6 5.0 13.4 4.1 14.3 3.9 A 5.3 5.3 0 0 0 21.3 9.8 C 20.5 14.2 16.0 17.8 12 20.6 Z" fill="#FF2B3A" stroke="none" />
               <path class="heart-fav-full-path" d="M 12 20.6 C 7.2 17.5 2.4 13.6 2.4 8.7 C 2.4 5.6 4.8 3.5 7.5 3.5 C 9.8 3.5 11.4 5.0 12 6.3 C 12.6 5.0 14.2 3.5 16.5 3.5 C 19.2 3.5 21.6 5.6 21.6 8.7 C 21.6 13.6 16.8 17.5 12 20.6 Z" fill="#FF2B3A" stroke="none" />
             </svg>
-            <span class="action-count-badge" id="playerFavCount" style="display:none;"></span>
           </button>
           <button class="player-action-btn btn-comment" id="playerCommentBtn" onclick="openCommentPreviewDrawer()" title="评论">
             <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -2227,19 +2226,7 @@
 
 
 
-  <!-- 8.2 最近播放底部滑出抽屉（1:1 复用全站 .add-sheet-overlay 规范） -->
-  <div class="add-sheet-overlay" id="mineRecentSheetModal" onclick="closeMineRecentSheet(event)">
-    <div class="add-sheet-card song-action-sheet-card" onclick="event.stopPropagation()">
-      <div class="add-sheet-header">
-        <button type="button" class="add-sheet-close-btn ripple-btn" onclick="closeMineRecentSheet()" title="关闭">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-        <span class="add-sheet-title">最近播放</span>
-        <button type="button" class="mine-recent-sheet-clear ripple-btn" id="mineRecentSheetClearBtn" onclick="clearMinePlayHistory()">清空</button>
-      </div>
-      <div class="add-clean-list" id="mineRecentSheetList"></div>
-    </div>
-  </div>
+  <!-- 8.2 最近播放改为「我的」页内直接展示，不再提供底部滑出抽屉 -->
 
 
 
