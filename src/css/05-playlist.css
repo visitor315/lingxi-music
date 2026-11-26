@@ -277,6 +277,14 @@ body.night .hero-main-cover-frame {
   border-radius: 50%;
   display: block;
 }
+/* 在线歌单作者头像尚未返回时的中性占位，避免先闪一个默认猫再换成作者头像 */
+.creator-avatar-dot.is-loading {
+  background: var(--border-input) !important;
+}
+/* 图片头像位在图片解压绘制完成前同样用中性底，避免先透出陶土橙再变成头像 */
+.creator-avatar-dot.user-custom {
+  background: var(--border-input) !important;
+}
 .creator-name-text {
   font-size: 13px;
   font-weight: 450;

@@ -78,6 +78,7 @@ function normalizeNeteaseCloudPlaylist(raw, uid) {
     specialType: specialType,
     kind: kind,
     creator: (raw.creator && raw.creator.nickname) ? String(raw.creator.nickname) : '小芸音乐',
+    creatorAvatar: (raw.creator && raw.creator.avatarUrl) ? String(raw.creator.avatarUrl).replace('http://', 'https://') : '',
     updateTime: Number(raw.updateTime) || 0
   };
 }
@@ -112,6 +113,12 @@ async function syncNeteaseAccount(options) {
       const playlists = rawList
         .map(function (p) { return normalizeNeteaseCloudPlaylist(p, uid); })
         .filter(Boolean);
+      /* 账号同步阶段就把作者头像记进映射表并写进已存在的同 ID 歌单对象 */
+      playlists.forEach(function (pl) {
+        if (!pl || !pl.creatorAvatar) return;
+        if (typeof rememberPlaylistAuthorAvatar === 'function') rememberPlaylistAuthorAvatar(pl.id, pl.creatorAvatar);
+      });
+      if (typeof persistData === 'function') persistData();
       playlists.sort(function (a, b) {
         if (a.kind === 'fav' && b.kind !== 'fav') return -1;
         if (b.kind === 'fav' && a.kind !== 'fav') return 1;

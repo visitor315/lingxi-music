@@ -1077,6 +1077,57 @@ function applyPlaylistCoverTheme() {
   setPlaylistBgPalette(null);
 }
 
+/* 渲染歌单详情页作者头像位：在线歌单优先作者本人头像，数据未到时先占中性圆底，绝不先画成本人头像或默认猫 */
+function renderPlaylistCreatorDot(alb) {
+  const dotEl = document.getElementById('heroCreatorDot');
+  if (!dotEl || !alb) return;
+
+  let customAvatar = '';
+  try {
+    const stored = localStorage.getItem('user_profile');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (parsed && parsed.avatar && /^(https?:|data:image\/)/i.test(parsed.avatar)) {
+        customAvatar = parsed.avatar;
+      }
+    }
+  } catch (e) {}
+
+  const isUserAlb = (alb.id === 'alb_fav' || alb.id === 'alb_local' || (alb.id && alb.id.startsWith('alb_custom_')) || (alb.id && alb.id.startsWith('alb_user_')) || alb.author === '我' || alb.author === '灵犀听友');
+  const authorAvatar = (alb.authorAvatar && /^(https?:|data:image\/)/i.test(alb.authorAvatar)) ? alb.authorAvatar : '';
+
+  if (authorAvatar) {
+    /* 在线歌单：展示歌单作者本人的小芸音乐头像，加载失败时退回默认猫兜底 */
+    dotEl.className = 'creator-avatar-dot user-custom';
+    dotEl.innerHTML = `<img src="${escapeHtml(authorAvatar)}" alt="avatar">`;
+    const imgEl = dotEl.querySelector('img');
+    if (imgEl) {
+      imgEl.onerror = function () {
+        dotEl.className = 'creator-avatar-dot user';
+        dotEl.innerHTML = getCleanListenerAvatarSvg(16);
+      };
+    }
+  } else if (!isUserAlb && alb.isOnlineNetease && alb.neteaseId) {
+    /* 在线歌单作者头像尚未就位：中性圆底占位，等接口回来再换作者本人头像 */
+    dotEl.className = 'creator-avatar-dot is-loading';
+    dotEl.innerHTML = '';
+  } else if (isUserAlb && customAvatar) {
+    dotEl.className = 'creator-avatar-dot user-custom';
+    dotEl.innerHTML = `<img src="${customAvatar}" alt="avatar">`;
+  } else {
+    dotEl.className = 'creator-avatar-dot user';
+    dotEl.innerHTML = getCleanListenerAvatarSvg(16);
+  }
+}
+
+/* 只有当详情页仍停留在这个歌单上时才刷新头像位，避免把别的歌单头像写串 */
+function refreshPlaylistCreatorDotIfActive(alb) {
+  const det = document.getElementById('viewPlaylistDetail');
+  if (!det || !det.classList.contains('active')) return;
+  if (!Array.isArray(VINYL_ALBUMS) || VINYL_ALBUMS[activeRadioIndex] !== alb) return;
+  renderPlaylistCreatorDot(alb);
+}
+
 function openPlaylistDetail(idx) {
   exitMultiSelectMode();
   exitHomeMultiSelectMode();
@@ -1149,29 +1200,26 @@ function openPlaylistDetail(idx) {
     }
   }
 
-  // 动态作者头像：100% 与「我的」页面共用（有自定义头像展示图片，默认展示陶土圆底白猫咪）
-  const dotEl = document.getElementById('heroCreatorDot');
-  if (dotEl) {
-    let customAvatar = '';
-    try {
-      const stored = localStorage.getItem('user_profile');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed && parsed.avatar && /^(https?:|data:image\/)/i.test(parsed.avatar)) {
-          customAvatar = parsed.avatar;
-        }
-      }
-    } catch (e) {}
+  /* 作者头像位：提前用本地映射表与账号列表兜底，尽量在首帧就拿到作者本人头像 */
+  if (!alb.authorAvatar && alb.isOnlineNetease && alb.neteaseId && typeof resolveCloudPlaylistAuthorAvatar === 'function') {
+    const knownAvatar = resolveCloudPlaylistAuthorAvatar(alb.neteaseId);
+    if (knownAvatar) alb.authorAvatar = knownAvatar;
+  }
+  renderPlaylistCreatorDot(alb);
 
-    const isUserAlb = (alb.id === 'alb_fav' || alb.id === 'alb_local' || (alb.id && alb.id.startsWith('alb_custom_')) || (alb.id && alb.id.startsWith('alb_user_')) || alb.author === '我' || alb.author === '灵犀听友');
-    
-    if (isUserAlb && customAvatar) {
-      dotEl.className = 'creator-avatar-dot user-custom';
-      dotEl.innerHTML = `<img src="${customAvatar}" alt="avatar">`;
-    } else {
-      dotEl.className = 'creator-avatar-dot user';
-      dotEl.innerHTML = getCleanListenerAvatarSvg(16);
-    }
+  /* 在线歌单缺作者头像时补抓一次歌单头信息，抓到即落库并就地刷新头像位（覆盖曲库、收藏等所有入口） */
+  if (alb.isOnlineNetease && alb.neteaseId && !alb.authorAvatar && typeof fetchNeteasePlaylistTracks === 'function') {
+    const targetAlb = alb;
+    fetchNeteasePlaylistTracks(alb.neteaseId).then(function (res) {
+      const pl = res && res.playlist;
+      if (!pl || !pl.creator || !pl.creator.avatarUrl) return;
+      if (typeof rememberPlaylistAuthorAvatar === 'function') {
+        rememberPlaylistAuthorAvatar(targetAlb.neteaseId, pl.creator.avatarUrl);
+      }
+      if (!targetAlb.authorAvatar) targetAlb.authorAvatar = String(pl.creator.avatarUrl).replace('http://', 'https://');
+      persistData();
+      refreshPlaylistCreatorDotIfActive(targetAlb);
+    }).catch(function (e) { console.warn('Playlist author avatar backfill failed:', e); });
   }
 
   const artBox = document.getElementById('heroArtBox');
@@ -3165,6 +3213,30 @@ function renderMinePlaylists() {
   container.innerHTML = rows.join('');
 }
 
+/* 收藏歌单里缺作者头像的，进「我的」列表时就悄悄预取一次，等真正点进详情页映射表已就绪，首帧直接出作者头像 */
+let playlistAvatarPrefetchSeen = {};
+function prefetchPlaylistAuthorAvatars(albums) {
+  try {
+    if (typeof fetchNeteasePlaylistTracks !== 'function' || typeof rememberPlaylistAuthorAvatar !== 'function') return;
+    const targets = (Array.isArray(albums) ? albums : []).filter(function (alb) {
+      if (!alb || !alb.isOnlineNetease || !alb.neteaseId) return false;
+      if (alb.authorAvatar) return false;
+      if (typeof getStoredPlaylistAuthorAvatar === 'function' && getStoredPlaylistAuthorAvatar(alb.neteaseId)) return false;
+      return !playlistAvatarPrefetchSeen[String(alb.neteaseId)];
+    });
+    targets.slice(0, 4).forEach(function (alb, seq) {
+      const pid = String(alb.neteaseId);
+      playlistAvatarPrefetchSeen[pid] = true;
+      setTimeout(function () {
+        fetchNeteasePlaylistTracks(pid).then(function (res) {
+          const pl = res && res.playlist;
+          if (pl && pl.creator && pl.creator.avatarUrl) rememberPlaylistAuthorAvatar(pid, pl.creator.avatarUrl);
+        }).catch(function () {});
+      }, seq * 350);
+    });
+  } catch (e) {}
+}
+
 function renderMineCollectedPlaylists() {
   const container = document.getElementById('mineCollectedPlaylistsContainer');
   if (!container) return;
@@ -3175,6 +3247,9 @@ function renderMineCollectedPlaylists() {
       collected.push({ alb, idx });
     }
   });
+  if (collected.length > 0 && typeof prefetchPlaylistAuthorAvatars === 'function') {
+    prefetchPlaylistAuthorAvatars(collected.map(item => item.alb));
+  }
   if (collected.length === 0) {
     container.innerHTML = (typeof renderEmptyStateHtml === 'function')
       ? renderEmptyStateHtml('暂无收藏歌单')

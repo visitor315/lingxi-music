@@ -38,13 +38,9 @@
 
 <body class="apk-mode on-home-view">
 
-
-
 <div class="phone-viewport">
 
   <input type="file" id="audioFileInput" accept="audio/*" multiple style="display:none;" onchange="handleAudioImport(event)">
-
-
 
   <!-- 顶部状态栏 -->
 
@@ -64,15 +60,11 @@
 
   </header>
 
-
-
   <!-- 音乐 APP 页面 -->
 
   <div class="view-xianyin active" id="viewXianyin">
 
     <header class="listen-header-bar" id="listenHeaderBar"></header>
-
-
 
     <div class="xianyin-content-scroll">
 
@@ -194,8 +186,6 @@
         </div>
       </div>
 
-
-
       <!-- 独立乐库页面（顶部仅固定大标题；分组切换、排序与三点随列表自然滚动） -->
       <div class="view-library-page" id="paneLibrary">
         <div class="discover-page-header library-page-header main-pinned-header" id="homeNormalHeader">
@@ -286,8 +276,6 @@
 
       </div>
 
-
-
       <!-- 我的页面：水墨听歌年轮仪（全页通透宣纸直铺，头像不进卡片、零阴影、标题右侧留白） -->
       <div class="view-settings-page view-mine-ink" id="paneSettings">
         <div class="discover-page-header mine-page-header main-pinned-header">
@@ -375,11 +363,7 @@
 
     </div>
 
-
-
   </div>
-
-
 
   <!-- 底部悬浮迷你播控胶囊与四标签导航（提升至顶级视口层以同时服务主页与歌曲详情页） -->
 
@@ -511,8 +495,6 @@
     </div>
 
   </div>
-
-
 
   <!-- 4. 歌单详情页（普通全屏滑入页，精简无分享评论，收藏归位顶栏图标组） -->
 
@@ -693,8 +675,6 @@
 
   </div>
 
-
-
   <!-- 4.5 独立编辑歌单页（移植自歌单.html） -->
 
   <input type="file" id="coverImageFileInput" accept="image/*" style="display:none;" onchange="handleCoverImageUpload(event)">
@@ -754,13 +734,7 @@
     </div>
   </div>
 
-
-
   
-
-
-
-
 
   <!-- 4.4 个人资料子页（1:1 复刻 hhznx 个人资料规范，适配灵犀音乐本地资料与头像管理） -->
   <div class="view-theme-subpage" id="viewProfileSubpage">
@@ -1582,8 +1556,6 @@
     </div>
   </div>
 
-
-
   <!-- 5. 独立全屏搜索页面 -->
   <div class="view-search-full" id="viewSearchFull">
     <header class="search-header-nav">
@@ -1653,8 +1625,6 @@
         </div>
       </div>
 
-
-
       <!-- 搜索中加载动画 -->
 
       <div class="search-loading-state" id="searchLoadingState">
@@ -1669,8 +1639,6 @@
 
       </div>
 
-
-
       <!-- 搜索空状态 -->
 
       <div class="search-empty-state" id="searchEmptyState">
@@ -1680,8 +1648,6 @@
         <span style="font-size:13px;" id="searchEmptyMsg">未找到相关歌曲，换个关键词试试吧</span>
 
       </div>
-
-
 
       <!-- 搜索结果列表容器 -->
 
@@ -1700,12 +1666,6 @@
     </div>
 
   </div>
-
-
-
-
-
-
 
   <!-- 6. 歌曲内部（全屏播放详情页） -->
   <div class="view-player-full" id="viewPlayerFull">
@@ -2063,8 +2023,6 @@
     </div>
   </aside>
 
-
-
   <!-- 8. 歌曲操作轻灵弹窗（对齐播放列表顶部规范：左侧❌、居中歌名、右侧占位、无歌曲预览图） -->
   <div class="add-sheet-overlay" id="songMenuOverlay" onclick="closeSongMenu(event)">
     <div class="add-sheet-card song-action-sheet-card" onclick="event.stopPropagation()">
@@ -2075,8 +2033,6 @@
         <span class="add-sheet-title" id="sheetSongTitle">歌曲操作</span>
         <div class="add-sheet-header-spacer"></div>
       </div>
-
-
 
       <div class="add-clean-list">
         <div class="add-clean-row ripple-btn" onclick="triggerSheetAction('next')">
@@ -2173,8 +2129,6 @@
 
   </div>
 
-
-
   <!-- 8.1 歌单封面修改底部滑出弹窗（1:1 复用全站歌曲操作轻灵弹窗规范） -->
   <div class="add-sheet-overlay" id="playlistCoverSheetModal" onclick="closePlaylistCoverSheet(event)">
     <div class="add-sheet-card song-action-sheet-card" onclick="event.stopPropagation()">
@@ -2221,11 +2175,7 @@
     </div>
   </div>
 
-
-
   <!-- 8.2 最近播放改为「我的」页内直接展示，不再提供底部滑出抽屉 -->
-
-
 
   <!-- 8.5 加入歌单专属选择子弹窗（底部滑出、类似歌曲编辑的纯列表即点即加） -->
 
@@ -2252,8 +2202,6 @@
     </div>
 
   </div>
-
-
 
   <!-- 8.55 设为系统铃声类型选择子弹窗（底部滑出、无分割线极简高级质感） -->
 
@@ -2325,8 +2273,6 @@
 
   </div>
 
-
-
   <!-- 8.56 应用内版本更新升级中央弹窗（对齐 hhznx 中央弹窗体系：12px 圆角、中央居中、温润宣纸实底、39px 胶囊按钮） -->
   <div class="app-update-modal-overlay" id="appUpdateModal" onclick="closeAppUpdateModal(event)">
     <div class="app-update-card" onclick="event.stopPropagation()">
@@ -2353,8 +2299,6 @@
     </div>
   </div>
 
-
-
   <!-- 8.6 自定义音乐接口弹窗（严格对齐显示模式/主题色调设计规范） -->
 
   <div class="modal-overlay" id="apiConfigModal" onclick="closeApiConfigModal(event)">
@@ -2379,8 +2323,6 @@
 
       </div>
 
-
-
       <div class="color-option-row ripple-btn" id="apiOpt_gdstudio" onclick="selectApiChannelDirect('gdstudio', this)">
 
         <div class="color-option-left">
@@ -2394,8 +2336,6 @@
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
 
       </div>
-
-
 
       <div class="color-option-row ripple-btn" id="apiOpt_custom" onclick="selectApiChannelDirect('custom', this)">
 
@@ -2415,8 +2355,6 @@
 
   </div>
 
-
-
   <!-- 8.6.1 自定义私有接口填写弹窗（1:1 对齐 hhznx 新建服务商中央弹窗） -->
   <div class="voice-central-modal-overlay" id="customApiModal" onclick="closeCustomApiModal(event)">
     <div class="voice-central-modal-card" onclick="event.stopPropagation()">
@@ -2432,8 +2370,6 @@
       </div>
     </div>
   </div>
-
-
 
   <!-- 8.7 参考设计图：全站统一现代双药丸确认弹窗（删除/重置通用） -->
 
@@ -2457,8 +2393,6 @@
 
   </div>
 
-
-
   <!-- 8.8 新手入门指南弹窗（极简滑动卡片，一信息一页，绝无 Emoji） -->
 
   <div class="modern-dialog-backdrop" id="beginnerGuideModal" onclick="closeBeginnerGuideModal(event)">
@@ -2476,8 +2410,6 @@
         </button>
 
       </div>
-
-
 
       <div class="guide-slides-viewport" id="guideViewport">
 
@@ -2551,8 +2483,6 @@
 
       </div>
 
-
-
       <!-- 分页圆点 -->
 
       <div class="guide-dots-bar" id="guideDotsBar">
@@ -2567,8 +2497,6 @@
 
       </div>
 
-
-
       <!-- 底部操作按钮 -->
 
       <div class="guide-actions-bar">
@@ -2582,8 +2510,6 @@
     </div>
 
   </div>
-
-
 
   <!-- 8.9 播放音质选择弹窗（严格对齐显示模式/主题色调设计规范） -->
 
@@ -2609,8 +2535,6 @@
 
       </div>
 
-
-
       <div class="color-option-row ripple-btn" id="qualityOpt128" onclick="selectQuality('128', this)">
 
         <div class="color-option-left">
@@ -2629,8 +2553,6 @@
 
   </div>
 
-
-
   <!-- 8.9.2 手动切换音源弹窗（过滤伴奏劣质版本，一键跨平台自救） -->
 
   <div class="modal-overlay" id="sourceSwitchModal" onclick="closeSourceSwitchModal(event)">
@@ -2643,8 +2565,6 @@
 
         <div class="color-option-left">
 
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2.4"/></svg>
-
           <span>智能匹配</span>
 
         </div>
@@ -2653,13 +2573,9 @@
 
       </div>
 
-
-
       <div class="color-option-row ripple-btn" id="sourceOpt_netease" onclick="selectManualSource('netease', this)">
 
         <div class="color-option-left">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
 
           <span>小芸音乐音源</span>
 
@@ -2669,20 +2585,16 @@
 
       </div>
 
-
-
       <div class="color-option-row ripple-btn" id="sourceOpt_tencent" onclick="selectManualSource('tencent', this)">
         <div class="color-option-left">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
-          <span>小秋 音乐音源</span>
+          <span>小秋音乐音源</span>
         </div>
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
       </div>
 
       <div class="color-option-row ripple-btn" id="sourceOpt_kugou" onclick="selectManualSource('kugou', this)">
         <div class="color-option-left">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>
-          <span>小枸音源</span>
+          <span>小枸音乐音源</span>
         </div>
         <svg class="color-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
       </div>
@@ -2690,8 +2602,6 @@
     </div>
 
   </div>
-
-
 
   <!-- 8.9.1 定时关闭底部滑出抽屉弹窗（1:1 对齐 hhznx 选择模型弹窗间距规范） -->
   <div class="sheet-modal-overlay config-sheet-modal" id="sleepTimerModal" onclick="closeSleepTimerModal(event)">
@@ -2746,8 +2656,6 @@
     </div>
   </div>
 
-
-
   <!-- 8.9.2 自定义定时分钟弹窗（与新建歌单弹窗同款中央弹窗） -->
   <div class="voice-central-modal-overlay" id="sleepTimerCustomModal" onclick="closeSleepTimerCustomModal(event)">
     <div class="voice-central-modal-card" onclick="event.stopPropagation()">
@@ -2763,8 +2671,6 @@
       </div>
     </div>
   </div>
-
-
 
   <!-- 8.10 歌曲封面查看、更换与保存弹窗 -->
 
@@ -2798,8 +2704,6 @@
 
   <input type="file" id="songCoverFileInput" accept="image/*" style="display:none;" onchange="handleCustomSongCoverUpload(event)">
 
-
-
   
 
   <!-- 8.12 导出歌单文本弹窗（修复居中定位与标准蒙层） -->
@@ -2829,8 +2733,6 @@
     </div>
 
   </div>
-
-
 
   <!-- 8.11 外部歌单导入弹窗（1:1 直接复用 hhznx #provider-sheet-modal 规范） -->
   <div class="sheet-modal-overlay config-sheet-modal" id="playlistImportModal" onclick="closePlaylistImportModal(event)">
@@ -2888,8 +2790,6 @@
       </div>
     </div>
   </div>
-
-
 
   <!-- 8.12 颜色模式弹窗（1:1 严格对齐 hhznx） -->
   <div class="modal-overlay" id="color-modal-overlay" onclick="closeColorModal(event)">
@@ -2958,8 +2858,6 @@
   </div>
   <input type="file" id="libraryBackupFileInput" accept=".json,application/json" style="display:none;" onchange="handleLibraryBackupImport(event)">
 
-
-
   <!-- 8.13 主题色调弹窗（严格对齐新UI设计规范） -->
 
   <div class="modal-overlay" id="theme-color-modal-overlay" onclick="closeThemeColorModal(event)">
@@ -2978,23 +2876,17 @@
         <span class="pure-theme-name">克莱因蓝 (深海纯澈)</span>
       </div>
 
-
-
       <div class="color-option-row ripple-btn" data-color-id="green" onclick="selectThemeColor('green', '#2E6B4F', '青翠绿', this)">
 
         <span class="pure-theme-name">青翠绿 (自然清新)</span>
 
       </div>
 
-
-
       <div class="color-option-row ripple-btn" data-color-id="purple" onclick="selectThemeColor('purple', '#6A1B9A', '深邃紫', this)">
 
         <span class="pure-theme-name">深邃紫 (典雅华丽)</span>
 
       </div>
-
-
 
       <div class="color-option-row ripple-btn" data-color-id="black" onclick="selectThemeColor('black', '#171715', '水墨黑', this)">
 
@@ -3005,8 +2897,6 @@
     </div>
 
   </div>
-
-
 
   <!-- 8.135 字体样式弹窗（1:1 严格对齐 hhznx） -->
   <div class="modal-overlay" id="font-modal-overlay" onclick="closeFontModal(event)">
@@ -3035,8 +2925,6 @@
     </div>
   </div>
 
-
-
   <!-- 新建歌单中央弹窗 (1:1 像素级对齐 hhznx 新建服务商中央弹窗：12px 圆角 + 单输入框 + 满宽平分双药丸) -->
   <div class="voice-central-modal-overlay" id="createPlaylistModalOverlay" onclick="closeCreatePlaylistModal(event)">
     <div class="voice-central-modal-card" onclick="event.stopPropagation()">
@@ -3052,8 +2940,6 @@
       </div>
     </div>
   </div>
-
-
 
   <!-- 8.15 编辑个人资料与小芸音乐登录弹窗 -->
   <div class="modern-dialog-backdrop" id="mineProfileEditModal" onclick="closeMineProfileEditModal(event)">
@@ -3113,13 +2999,9 @@
 
   </footer>
 
-
-
   <div class="toast-msg" id="toastMsg"></div>
 
 </div>
-
-
 
 <script>
 

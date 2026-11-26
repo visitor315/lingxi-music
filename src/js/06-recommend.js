@@ -220,6 +220,7 @@ async function selectNeteaseLibraryPlaylist(pid, event) {
       author: (meta && meta.creator) || '小芸音乐',
       desc: (meta && meta.desc) || '',
       customCover: (meta && meta.cover) || resolveCloudPlaylistCover(pidStr),
+      authorAvatar: resolveCloudPlaylistAuthorAvatar(pidStr),
       subscribedCount: 0,
       commentCount: 0,
       shareCount: 0,
@@ -246,6 +247,7 @@ async function selectNeteaseLibraryPlaylist(pid, event) {
     if (pl) {
       if (pl.name) alb.title = String(pl.name).replace(/[\u00b7\/]/g, ' ').trim();
       if (pl.creator && pl.creator.nickname) alb.author = String(pl.creator.nickname).replace(/[\u00b7\/]/g, ' ').trim();
+      if (pl.creator && pl.creator.avatarUrl) rememberPlaylistAuthorAvatar(pidStr, pl.creator.avatarUrl);
       if (pl.coverImgUrl) alb.customCover = pl.coverImgUrl;
       if (pl.description) alb.desc = String(pl.description).replace(/[\u00b7\/]/g, ' ').trim();
     }
@@ -2863,6 +2865,9 @@ function mapNeteasePlaylistItem(p, seed) {
   const name = cleanSquareText(p.name);
   if (!name) return null;
   const creator = cleanSquareText((p.creator && p.creator.nickname) || p.creatorName || '小芸音乐') || '小芸音乐';
+  const creatorAvatar = normalizePlaylistAuthorAvatar(p.creator && p.creator.avatarUrl);
+  /* 广场列表阶段就把作者头像同步进映射表与已存在的同 ID 歌单对象，保证首次进详情即可显示 */
+  if (creatorAvatar) rememberPlaylistAuthorAvatar(String(p.id), creatorAvatar);
   const tagRaw = Array.isArray(p.tags) ? p.tags.join(' ') : (p.tag || '');
   return {
     id: String(p.id),
@@ -2875,6 +2880,7 @@ function mapNeteasePlaylistItem(p, seed) {
     shareCount: Number(p.shareCount) || 0,
     trackCount: Number(p.trackCount) || 0,
     creator: creator,
+    creatorAvatar: creatorAvatar,
     desc: cleanSquareText(p.description || ''),
     tags: cleanSquareText(tagRaw),
     seed: seed || ''
@@ -3360,6 +3366,69 @@ function resolveCloudPlaylistCover(pidStr) {
   return local ? String(local.customCover) : '';
 }
 
+/* 歌单作者头像持久映射表：歌单 ID 到作者头像直链，抓到一次就本地落盘，下次进详情直接同步命中 */
+const PLAYLIST_AUTHOR_AVATAR_KEY = 'yyrc_pl_author_avatar_v1';
+let playlistAuthorAvatarMap = (function () {
+  try {
+    const raw = localStorage.getItem(PLAYLIST_AUTHOR_AVATAR_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return (parsed && typeof parsed === 'object') ? parsed : {};
+  } catch (e) { return {}; }
+})();
+
+function normalizePlaylistAuthorAvatar(url) {
+  let u = String(url || '');
+  if (!u) return '';
+  if (u.indexOf('http://') === 0) u = u.replace('http://', 'https://');
+  return /^(https?:|data:image\/)/i.test(u) ? u : '';
+}
+
+function getStoredPlaylistAuthorAvatar(pidStr) {
+  const pid = String(pidStr || '');
+  if (!pid) return '';
+  try {
+    return normalizePlaylistAuthorAvatar(playlistAuthorAvatarMap[pid]);
+  } catch (e) { return ''; }
+}
+
+/* 记下某个歌单的作者头像：写映射表、写同 ID 歌单对象，供详情页同步取用 */
+function rememberPlaylistAuthorAvatar(pidStr, url) {
+  const pid = String(pidStr || '');
+  const av = normalizePlaylistAuthorAvatar(url);
+  if (!pid || !av) return '';
+  if (playlistAuthorAvatarMap[pid] !== av) {
+    playlistAuthorAvatarMap[pid] = av;
+    try { localStorage.setItem(PLAYLIST_AUTHOR_AVATAR_KEY, JSON.stringify(playlistAuthorAvatarMap)); } catch (e) {}
+  }
+  const alb = (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).find(function (a) {
+    return a && String(a.neteaseId) === pid;
+  });
+  if (alb && !alb.authorAvatar) alb.authorAvatar = av;
+  return av;
+}
+
+/* 详情页作者头像兜底：本地映射表、账号列表、广场元数据、已加载歌单对象层层兜底 */
+function resolveCloudPlaylistAuthorAvatar(pidStr) {
+  const pid = String(pidStr || '');
+  if (!pid) return '';
+  const stored = getStoredPlaylistAuthorAvatar(pid);
+  if (stored) return stored;
+  try {
+    const st = (typeof getNeteaseAccountState === 'function') ? getNeteaseAccountState() : null;
+    const list = (st && Array.isArray(st.playlists)) ? st.playlists : [];
+    const hit = list.find(function (p) { return p && String(p.id) === pid; });
+    if (hit && hit.creatorAvatar) return normalizePlaylistAuthorAvatar(hit.creatorAvatar);
+  } catch (e) {}
+  try {
+    const meta = (typeof resolveNeteasePlaylistMeta === 'function') ? resolveNeteasePlaylistMeta(pid) : null;
+    if (meta && meta.creatorAvatar) return normalizePlaylistAuthorAvatar(meta.creatorAvatar);
+  } catch (e) {}
+  const local = (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).find(function (a) {
+    return a && String(a.neteaseId) === pid && a.authorAvatar;
+  });
+  return local ? String(local.authorAvatar) : '';
+}
+
 async function openNeteaseOnlinePlaylistDetail(playlistId) {
   const pidStr = String(playlistId);
   let albIdx = VINYL_ALBUMS.findIndex(a => a && a.neteaseId === pidStr);
@@ -3376,6 +3445,7 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
       subscribedCount: (meta && typeof meta.subscribedCount === 'number') ? meta.subscribedCount : 0,
       commentCount: (meta && typeof meta.commentCount === 'number') ? meta.commentCount : 0,
       shareCount: (meta && typeof meta.shareCount === 'number') ? meta.shareCount : 0,
+      authorAvatar: (meta && meta.creatorAvatar) ? meta.creatorAvatar : '',
       songs: [],
       isOnlineNetease: true,
       isCollected: false
@@ -3385,6 +3455,11 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
   }
 
   const alb = VINYL_ALBUMS[albIdx];
+  /* 早前建的歌单对象没有作者头像：先从账号列表补上，再看歌单广场的元数据 */
+  if (!alb.authorAvatar) {
+    const fallbackAvatar = resolveCloudPlaylistAuthorAvatar(pidStr) || ((meta && meta.creatorAvatar) || '');
+    if (fallbackAvatar) alb.authorAvatar = fallbackAvatar;
+  }
   /* 早前建的 alb 可能没存封面，进来先用账号列表里的封面补上，别显示成灰底音符 */
   if (!alb.customCover) {
     const fallbackCover = (meta && meta.cover) || resolveCloudPlaylistCover(pidStr);
@@ -3408,10 +3483,15 @@ async function openNeteaseOnlinePlaylistDetail(playlistId) {
       if (pl.name) alb.title = String(pl.name).replace(/[\u00b7\/]/g, ' ').trim();
       if (pl.description) alb.desc = String(pl.description).replace(/[\u00b7\/]/g, ' ').trim();
       if (pl.creator && pl.creator.nickname) alb.author = String(pl.creator.nickname).replace(/[\u00b7\/]/g, ' ').trim();
+      if (pl.creator && pl.creator.avatarUrl) alb.authorAvatar = normalizePlaylistAuthorAvatar(pl.creator.avatarUrl);
       if (pl.coverImgUrl) alb.customCover = pl.coverImgUrl;
       if (typeof pl.subscribedCount === 'number') alb.subscribedCount = pl.subscribedCount;
       if (typeof pl.commentCount === 'number') alb.commentCount = pl.commentCount;
       if (typeof pl.shareCount === 'number') alb.shareCount = pl.shareCount;
+      /* 接口回来的作者头像是第一手数据：记进映射表、落盘，并立刻把详情页头像位换成作者本人 */
+      if (pl.creator && pl.creator.avatarUrl) rememberPlaylistAuthorAvatar(pidStr, pl.creator.avatarUrl);
+      if (typeof persistData === 'function') persistData();
+      if (typeof refreshPlaylistCreatorDotIfActive === 'function') refreshPlaylistCreatorDotIfActive(alb);
 
       if (activeRadioIndex === albIdx) {
         document.getElementById('heroTitle').textContent = alb.title;
@@ -3457,6 +3537,7 @@ async function playNeteaseOnlinePlaylistFast(playlistId) {
       subscribedCount: (meta && typeof meta.subscribedCount === 'number') ? meta.subscribedCount : 0,
       commentCount: (meta && typeof meta.commentCount === 'number') ? meta.commentCount : 0,
       shareCount: (meta && typeof meta.shareCount === 'number') ? meta.shareCount : 0,
+    authorAvatar: (meta && meta.creatorAvatar) ? meta.creatorAvatar : '',
       songs: [],
       isOnlineNetease: true,
       isCollected: false
@@ -3484,6 +3565,7 @@ async function playNeteaseOnlinePlaylistFast(playlistId) {
     if (pl.name) alb.title = String(pl.name).replace(/[\u00b7\/]/g, ' ').trim();
     if (pl.description) alb.desc = String(pl.description).replace(/[\u00b7\/]/g, ' ').trim();
     if (pl.creator && pl.creator.nickname) alb.author = String(pl.creator.nickname).replace(/[\u00b7\/]/g, ' ').trim();
+    if (pl.creator && pl.creator.avatarUrl) rememberPlaylistAuthorAvatar(pidStr, pl.creator.avatarUrl);
     if (pl.coverImgUrl) alb.customCover = pl.coverImgUrl;
 
     if (alb.songs.length > 0) {
