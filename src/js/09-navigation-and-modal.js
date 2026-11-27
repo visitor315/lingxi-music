@@ -733,6 +733,16 @@ function triggerSheetAction(action) {
     return;
   }
 
+  if (action === 'dislike') {
+    if (window.lingxiTaste && typeof lingxiTaste.markDislike === 'function') {
+      lingxiTaste.markDislike(s);
+      toast('已减少这类推荐');
+    } else {
+      toast('当前暂不支持口味调整');
+    }
+    return;
+  }
+
   if (action === 'share') {
     shareSong(s);
     return;

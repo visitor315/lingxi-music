@@ -1045,7 +1045,8 @@ async function fetchNextOnlineRecommendationBatch() {
       const alreadyInTop = topRecommendedTracks.some(t => isSameSongIdentifier(t, song));
       const alreadyInQueue = currentPlaybackQueue.some(q => isSameSongIdentifier(q, song));
       const alreadyInLib = (ALL_LIBRARY_SONGS || []).some(s => isSameSongIdentifier(s, song));
-      if (!alreadyInTop && !alreadyInQueue && !alreadyInLib) {
+      const blocked = discoverSongIsBlocked(song);
+      if (!alreadyInTop && !alreadyInQueue && !alreadyInLib && !blocked) {
         song.reason = DISCOVER_NOTE_TEMPLATES[result.length % DISCOVER_NOTE_TEMPLATES.length];
         result.push(song);
         if (result.length >= 4) break;
@@ -1092,13 +1093,13 @@ const DIVERSE_INITIAL_SONG_POOL = [
 ];
 
 const DISCOVER_GENRE_TAG_CANDIDATES = [
-  '流行', '治愈', '民谣', '华语', '古风', '经典', '慢调', '轻音', '宝藏', '纯音', '摇滚', '粤语', '深情', '清欢'
+  '流行', '治愈', '民谣', '华语', '经典', '慢调', '轻音', '宝藏', '纯音', '摇滚', '粤语', '深情', '清欢'
 ];
 
 function extractGenreTagForSection(songs, usedTags = []) {
   const genreKeywords = [
     { tag: '民谣', regex: /(民谣|吉他|民歌|纯朴)/i },
-    { tag: '古风', regex: /(古风|国风|古韵|仙侠|琴瑟|中国风)/i },
+    { tag: '古风', regex: /(古风|国风|古韵|仙侠|戏腔|中国风)/i },
     { tag: '治愈', regex: /(治愈|温润|温暖|阳光|释怀|解忧)/i },
     { tag: '慢调', regex: /(慢调|慢歌|深夜|静听|夜色|慢品)/i },
     { tag: '纯音', regex: /(纯音乐|纯音|独奏|钢琴|小提琴|器乐)/i },
@@ -1251,6 +1252,92 @@ function isQualityMusic(song, allowEnglish = true) {
   if (song.artist) song.artist = song.artist.replace(/[\u00b7]/g, '-');
 
   return true;
+}
+
+/* ================== 个性排序：口味匹配 + 质量 + 新鲜度 - 曝光疲劳 ==================
+   早先的推荐顺序完全由「种子轮询 + 随机打散」决定，等于没有排序。
+   这里补一层可解释的打分与多样性重排：先说清楚每条歌为什么排在这个位置，再谈算法。
+   打分口径：
+     1. 歌手口味分直接从 18-taste-engine 取（完播加分、提前切歌减分、拉黑直接出局）
+     2. 客观质量只做轻微校正，权重低于口味，避免退化成热歌榜
+     3. 没听过的歌给一点新鲜度加成，但不足以压过明确的口味偏好
+     4. 近 7 天推过几次就扣几次分，治「换一批还是那几张脸」 */
+
+function discoverDiversityTag(song) {
+  const text = `${(song && (song.name || song.title)) || ''} ${(song && song.album) || ''} ${(song && song.artist) || ''}`;
+  if (/古风|国风|中国风|戏腔|仙侠/.test(text)) return '国风';
+  if (/钢琴|纯音乐|轻音乐|器乐|独奏|吉他/.test(text)) return '纯音';
+  if (/粤语|港乐/.test(text)) return '粤语';
+  if (/民谣|folk/i.test(text)) return '民谣';
+  if (/摇滚|乐队|rock/i.test(text)) return '摇滚';
+  if (/说唱|嘻哈|rap/i.test(text)) return '说唱';
+  return '流行';
+}
+
+function discoverTasteAffinity(song) {
+  const taste = window.lingxiTaste;
+  if (!taste || typeof taste.artistWeight !== 'function') return 0;
+  const artists = String((song && song.artist) || '').split(/[\/,、&]/).map(a => a.trim()).filter(Boolean);
+  let total = 0;
+  for (const one of artists) {
+    total += taste.artistWeight(one);
+  }
+  return total;
+}
+
+function discoverSongIsBlocked(song) {
+  const taste = window.lingxiTaste;
+  if (!taste || typeof taste.isBlocked !== 'function') return false;
+  const artists = String((song && song.artist) || '').split(/[\/,、&]/).map(a => a.trim()).filter(Boolean);
+  return artists.some(one => taste.isBlocked(one));
+}
+
+function discoverScoreOf(song) {
+  const affinity = discoverTasteAffinity(song);
+  const quality = Math.log10((Number(song.playCount) || 0) + 10) / 7;
+  const fresh = (window.lingxiTaste && lingxiTaste.isUnheard && lingxiTaste.isUnheard(song)) ? 0.3 : 0;
+  const fatigue = (window.lingxiTaste && lingxiTaste.exposurePenalty)
+    ? lingxiTaste.exposurePenalty(lingxiTaste.songKey(song))
+    : 0;
+  return affinity + quality * 0.8 + fresh - fatigue + Math.random() * 0.2;
+}
+
+/* 贪心选歌：先按分数排，再受歌手与风格配额约束，保证头部不扎堆也不单调 */
+function rerankDiscoverSongs(list, opts) {
+  const source = Array.isArray(list) ? list.filter(Boolean) : [];
+  if (source.length === 0) return [];
+  const limit = Math.max(1, Number(opts && opts.limit) || source.length);
+
+  const scored = source
+    .filter(song => !discoverSongIsBlocked(song))
+    .map(song => ({ song, score: discoverScoreOf(song), tag: discoverDiversityTag(song) }))
+    .sort((a, b) => b.score - a.score);
+  if (scored.length === 0) return [];
+
+  const perArtistCap = Number(opts && opts.perArtistCap) || 2;
+  const perTagCap = Math.max(3, Math.ceil(Math.min(limit, scored.length) * 0.55));
+  const artistCount = {};
+  const tagCount = {};
+  const picked = [];
+  const rest = [];
+
+  for (const row of scored) {
+    if (picked.length >= limit) break;
+    const artist = String((row.song && row.song.artist) || '').toLowerCase();
+    if ((artistCount[artist] || 0) >= perArtistCap || (tagCount[row.tag] || 0) >= perTagCap) {
+      rest.push(row);
+      continue;
+    }
+    artistCount[artist] = (artistCount[artist] || 0) + 1;
+    tagCount[row.tag] = (tagCount[row.tag] || 0) + 1;
+    picked.push(row.song);
+  }
+  /* 配额把池子卡得过短时才放行剩余候选，绝不让首屏变少 */
+  for (const row of rest) {
+    if (picked.length >= limit) break;
+    picked.push(row.song);
+  }
+  return picked;
 }
 
 /* ================== 首页个性推荐与多渠道真实热歌榜配置（复用歌单广场同款胶囊与浮层） ================== */
@@ -2004,18 +2091,19 @@ async function refreshRecommendations(showToast = false, triggerBtn = null, opts
             'Coldplay', '陈奕迅', 'Adele', '薛之谦', 'Billie Eilish',
             '王菲', 'Maroon 5', '许嵩', 'OneRepublic', '李健',
             'Michael Jackson', '朴树', 'Bruno Mars', '胡夏', 'Post Malone',
-            '双笙', 'Avril Lavigne', '伦桑', 'Katy Perry', '汪苏泷'
+            '李荣浩', 'Avril Lavigne', '邓紫棋', 'Katy Perry', '汪苏泷'
           ]
         : [
             '周杰伦', '许嵩', '陈奕迅', '林俊杰', '薛之谦', '毛不易',
-            '王菲', '李健', '朴树', '胡夏', '伦桑', '银临', '双笙',
-            '汪苏泷', '郁可唯', '司南', '房东的猫', '蔡健雅', '郭顶',
+            '王菲', '李健', '朴树', '胡夏', '张学友', '刘若英', '邓紫棋',
+            '汪苏泷', '郁可唯', '李荣浩', '房东的猫', '蔡健雅', '郭顶',
             '梁静茹', '孙燕姿', '张惠妹', '陶喆', '莫文蔚', '赵雷', '许巍'
           ];
 
       const shuffledFallbacks = [...DIVERSE_FALLBACK_ARTISTS].sort(() => 0.5 - Math.random());
       for (const fbArt of shuffledFallbacks) {
         if (selectedSeeds.length >= 8) break;
+        if (window.lingxiTaste && lingxiTaste.isBlocked && lingxiTaste.isBlocked(fbArt)) continue;
         const low = fbArt.toLowerCase().trim();
         if (!usedSeedKeys.has(low)) {
           usedSeedKeys.add(low);
@@ -2098,7 +2186,7 @@ async function refreshRecommendations(showToast = false, triggerBtn = null, opts
     if (merged.length < 36) {
       const fallbackKws = userListensEnglish
         ? ['经典流行', '热门金曲', '悠扬旋律', '宝藏好歌', '流行榜单', '独立音乐', '深夜电台', '通勤歌单', '治愈系', '欧美经典']
-        : ['国风雅韵', '经典华语', '深情好歌', '诗意古风', '清欢民谣', '华语金曲', '怀旧老歌', '温柔女声', '安静午后', '粤语经典'];
+        : ['流行金曲', '经典华语', '深情好歌', '温柔情歌', '清欢民谣', '华语金曲', '怀旧老歌', '温柔女声', '安静午后', '粤语经典'];
       // 兜底补歌单独设总预算，避免极端网络下把刷新拖到十几秒（用户会以为卡死）
       const fallbackDeadline = Date.now() + 3600;
       for (const fbKw of fallbackKws) {
@@ -2157,9 +2245,13 @@ async function refreshRecommendations(showToast = false, triggerBtn = null, opts
       }
     }
 
-    // 5. 构建首屏展示流（前 36 首），剩余优质候选直接存入预取缓冲池供上滑 0ms 无缝追加
-    const initialSongs = merged.slice(0, DISCOVER_INITIAL_BATCH);
-    discoverPrefetchPool = merged.slice(DISCOVER_INITIAL_BATCH);
+    // 5. 个性排序后再切分首屏与缓冲池，不让「种子轮询顺序」直接决定用户看到什么
+    const ordered = rerankDiscoverSongs(merged, { limit: merged.length, perArtistCap: 2 });
+    const initialSongs = ordered.slice(0, DISCOVER_INITIAL_BATCH);
+    discoverPrefetchPool = ordered.slice(DISCOVER_INITIAL_BATCH);
+    if (window.lingxiTaste && lingxiTaste.bumpExposure) {
+      lingxiTaste.bumpExposure(initialSongs);
+    }
 
     currentDiscoverSections = [
       {
@@ -2525,19 +2617,21 @@ function buildDiscoverAppendSeeds(need) {
   const artistQuota = Math.max(2, need - 2);
   for (const artist of freshTaste.concat(staleTaste)) {
     if (picked.length >= artistQuota) break;
+    if (window.lingxiTaste && lingxiTaste.isBlocked && lingxiTaste.isBlocked(artist)) continue;
     add(artist);
   }
   if (picked.length < artistQuota) {
     const coldPool = DISCOVER_MORE_KEYWORDS.slice().sort(() => 0.5 - Math.random());
     for (const artist of coldPool) {
       if (picked.length >= artistQuota) break;
+      if (window.lingxiTaste && lingxiTaste.isBlocked && lingxiTaste.isBlocked(artist)) continue;
       add(artist);
     }
   }
 
   const moodPool = (userEn
     ? ['欧美流行', 'R&B', '轻电子', '民谣', '独立摇滚']
-    : ['华语流行', '古风', '民谣', '治愈', '轻音乐', '粤语经典']
+    : ['华语流行', '民谣', '治愈', '轻音乐', '粤语经典']
   ).slice().sort(() => 0.5 - Math.random());
   for (const mood of moodPool) {
     if (picked.length >= need) break;
@@ -2553,7 +2647,7 @@ const DISCOVER_BATCH_ARTIST_CAP = 2;
 function discoverArtistKeys(raw) {
   return String(raw || '')
     .split(/[\/,、&]/)
-    // 去掉 ♚ . · 之类装饰字符：「周杰伦♚」和「周杰伦」要算同一个人，否则配额形同虚设
+    // 去掉 ♚ . 中点 之类装饰字符：「周杰伦♚」和「周杰伦」要算同一个人，否则配额形同虚设
     .map(a => a.replace(/[^\u4e00-\u9fa5a-z0-9]/gi, '').toLowerCase())
     .filter(Boolean);
 }
@@ -2586,7 +2680,7 @@ const DISCOVER_APPEND_SEED_QUOTA = 4;
 /* 上滑轮换关键词：同一批种子反复取会全是已看过的歌，每轮补几个新口味词保证能刷出新歌 */
 const DISCOVER_ROTATE_KEYWORDS = [
   '华语流行', '经典老歌', '粤语经典', '民谣', '摇滚', '爵士', '电子', '纯音乐',
-  '轻音乐', 'R&B', '说唱', '古风', '二次元', '影视原声', '钢琴', '吉他',
+  '轻音乐', 'R&B', '说唱', '国风', '二次元', '影视原声', '钢琴', '吉他',
   '治愈', '深夜电台', '通勤', '怀旧', '90年代', '00年代', '网络热歌', '小众宝藏',
   '温柔女声', '磁性男声', '合唱', 'Live现场', '经典翻唱', '宝藏歌手'
 ];
@@ -2670,8 +2764,13 @@ async function prefetchDiscoverPoolInBackground() {
     }
 
     if (added.length > 0 && getDiscoverCategoryDef().key === startCatKey) {
-      discoverPrefetchPool.push(...added);
-      batchFillNetEaseCovers(added).catch(() => {});
+      // 追加流同样过一遍口味排序与曝光记账，保证上滑出来的歌和首屏是同一套标准
+      const orderedAppend = rerankDiscoverSongs(added, { limit: added.length, perArtistCap: DISCOVER_BATCH_ARTIST_CAP });
+      if (window.lingxiTaste && lingxiTaste.bumpExposure) {
+        lingxiTaste.bumpExposure(orderedAppend);
+      }
+      discoverPrefetchPool.push(...orderedAppend);
+      batchFillNetEaseCovers(orderedAppend).catch(() => {});
     }
   })().catch(err => {
     console.warn('发现页后台预取异常:', err);
@@ -2702,6 +2801,19 @@ function appendDiscoverBatchToDom(batch) {
   }
 }
 
+/* 从缓冲池取一批：顺手过滤已被拉黑的歌手，拉黑后不会再从上滑流里冒出来 */
+function takeFromDiscoverPrefetchPool(count) {
+  const picked = [];
+  const target = Math.max(1, Number(count) || 18);
+  while (discoverPrefetchPool.length > 0 && picked.length < target) {
+    const song = discoverPrefetchPool.shift();
+    if (!song) continue;
+    if (discoverSongIsBlocked(song)) continue;
+    picked.push(song);
+  }
+  return picked;
+}
+
 async function loadMoreDiscoverSongs() {
   if (isDiscoverLoadingMore || isDiscoverLoading) return;
   if (!currentDiscoverSongs || currentDiscoverSongs.length === 0) return;
@@ -2723,7 +2835,11 @@ async function loadMoreDiscoverSongs() {
 
   // 优先从内存缓冲池 0ms 秒出，全程无 loading 打断
   if (discoverPrefetchPool.length > 0) {
-    const batch = discoverPrefetchPool.splice(0, 18);
+    const batch = takeFromDiscoverPrefetchPool(18);
+    if (batch.length === 0) {
+      prefetchDiscoverPoolInBackground();
+      return;
+    }
     appendDiscoverBatchToDom(batch);
     if (discoverPrefetchPool.length < 30) {
       prefetchDiscoverPoolInBackground();
@@ -2738,7 +2854,7 @@ async function loadMoreDiscoverSongs() {
   try {
     await prefetchDiscoverPoolInBackground();
     if (discoverPrefetchPool.length > 0) {
-      const batch = discoverPrefetchPool.splice(0, 18);
+      const batch = takeFromDiscoverPrefetchPool(18);
       appendDiscoverBatchToDom(batch);
       discoverLoadMoreEmptyRounds = 0;
       if (discoverPrefetchPool.length < 30) {
@@ -2784,17 +2900,18 @@ window.setDiscoverLoadMoreFooterState = setDiscoverLoadMoreFooterState;
 const NETEASE_PLAYLIST_CACHE_KEY = 'lingxi_square_playlists_cache_v3';
 
 // 冷启动歌手池：仅在完全没有任何听歌画像时，拿这些名字去搜真实歌单，本地绝不写死歌单内容
+// 只放大众华语流行歌手，不预置任何小众审美指向（古风、独立、纯音一律不在这里）
 const SQUARE_COLD_START_ARTISTS = [
   '周杰伦', '许嵩', '陈奕迅', '林俊杰', '薛之谦', '毛不易',
-  '王菲', '李健', '朴树', '胡夏', '伦桑', '银临', '双笙',
-  '汪苏泷', '郁可唯', '司南', '房东的猫', '蔡健雅', '郭顶',
+  '王菲', '李健', '朴树', '胡夏', '张学友', '刘若英', '邓紫棋',
+  '汪苏泷', '郁可唯', '李荣浩', '房东的猫', '蔡健雅', '郭顶',
   '梁静茹', '孙燕姿', '张惠妹', '陶喆', '莫文蔚', '赵雷', '许巍'
 ];
 const SQUARE_COLD_START_ARTISTS_EN = [
   'Taylor Swift', 'Ed Sheeran', 'Coldplay', 'Adele', 'Billie Eilish',
   'Bruno Mars', 'Maroon 5', 'OneRepublic', 'Michael Jackson', 'Post Malone'
 ];
-const SQUARE_MOOD_KEYWORDS_CN = ['华语流行', '古风', '民谣', '治愈', '轻音乐', '粤语经典', '国风'];
+const SQUARE_MOOD_KEYWORDS_CN = ['华语流行', '民谣', '治愈', '轻音乐', '粤语经典', '经典老歌', '温柔女声'];
 const SQUARE_MOOD_KEYWORDS_EN = ['欧美流行', 'R&B', 'Acoustic', 'Indie Pop', '爵士'];
 
 const SQUARE_PERSONALIZED_POOL = 30;   /* 个性推荐歌单常驻池：首屏展示与上滑共用 */
@@ -2912,6 +3029,20 @@ function buildSquareTasteArtists() {
       artistScores[trimmed] = (artistScores[trimmed] || 0) + 4;
     }
   });
+  /* 真实收听行为叠加：完播与重复点开加分，提前切歌减分，量级与上面的收藏 / 曲库权重对齐 */
+  if (window.lingxiTaste && typeof lingxiTaste.rankedArtists === 'function') {
+    lingxiTaste.rankedArtists(40).forEach(function (row) {
+      if (!row || !row.artist) return;
+      if (lingxiTaste.isBlocked && lingxiTaste.isBlocked(row.artist)) return;
+      artistScores[row.artist] = (artistScores[row.artist] || 0) + row.score;
+    });
+  }
+  /* 明确拉黑的歌手不再作为任何种子，连曲库里有的也剔除 */
+  Object.keys(artistScores).forEach(function (name) {
+    if (window.lingxiTaste && lingxiTaste.isBlocked && lingxiTaste.isBlocked(name)) {
+      delete artistScores[name];
+    }
+  });
   return Object.keys(artistScores).sort((a, b) => artistScores[b] - artistScores[a]);
 }
 
@@ -2937,6 +3068,7 @@ function pickSquarePlaylistSeeds(artistCount, moodCount) {
   if (picked.length < artistCount) {
     const coldPool = (userEn ? SQUARE_COLD_START_ARTISTS_EN : SQUARE_COLD_START_ARTISTS).slice().sort(() => 0.5 - Math.random());
     for (let i = 0; i < coldPool.length && picked.length < artistCount; i++) {
+      if (window.lingxiTaste && lingxiTaste.isBlocked && lingxiTaste.isBlocked(coldPool[i])) continue;
       tryAdd(coldPool[i]);
     }
   }
@@ -3048,7 +3180,7 @@ async function refreshPersonalizedSquarePlaylists(opts) {
     // 关键词通道全部失败时退到官方分类榜，依旧是真实歌单，绝不在本地编造
     if (merged.length === 0) {
       const userEn = (typeof checkUserListensToEnglish === 'function') ? checkUserListensToEnglish() : false;
-      const catPool = userEn ? ['欧美', '流行', '轻音乐', '摇滚'] : ['古风', '华语', '流行', '民谣', '轻音乐'];
+      const catPool = userEn ? ['欧美', '流行', '轻音乐', '摇滚'] : ['华语', '流行', '民谣', '轻音乐', '治愈'];
       const cat = catPool[Math.floor(Math.random() * catPool.length)];
       const orderPool = ['hot', 'new'];
       const order = orderPool[Math.floor(Math.random() * orderPool.length)];
@@ -3067,6 +3199,12 @@ async function refreshPersonalizedSquarePlaylists(opts) {
         renderPlaylistSquareContent();
       }
       return false;
+    }
+
+    /* 关键词搜歌单本来就会把标题带国风的歌单混进来（搜「华语流行」都能搜到），
+       种子本身不含国风时统一沉到池尾，首屏不再被这类歌单占满 */
+    if (!/国风|古风|戏腔|仙侠/.test(nextSeeds.join(' '))) {
+      merged.sort((a, b) => (isGuofengPlaylist(a) ? 1 : 0) - (isGuofengPlaylist(b) ? 1 : 0));
     }
 
     currentNeteasePlaylists = merged.slice(0, SQUARE_PERSONALIZED_POOL);
@@ -5461,6 +5599,11 @@ function inferSquareCategory(item) {
   if (/粤语|港乐|华语|国语|中文|内地/i.test(text)) return '华语';
   if (/R&B|说唱|嘻哈|电音|舞曲|流行|pop/i.test(text)) return '流行';
   return '精选';
+}
+
+function isGuofengPlaylist(item) {
+  const text = `${(item && item.name) || ''} ${(item && item.tags) || ''}`;
+  return /古风|国风|中国风|古韵|仙侠|戏腔/.test(text);
 }
 
 /* 把个性推荐池里某一段映射成广场卡片数据，供首屏与上滑分页共用 */
