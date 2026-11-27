@@ -582,7 +582,7 @@ function openSongMenuById(id, e) {
     }
   }
   const deleteTextEl = document.getElementById('sheetDeleteText');
-  if (deleteTextEl) deleteTextEl.textContent = '从队列移除';
+  if (deleteTextEl) deleteTextEl.textContent = '删除此歌曲';
   document.getElementById('songMenuOverlay').classList.add('active');
 }
 
@@ -606,7 +606,7 @@ function openSongMenuForSong(s, e, mode) {
   }
   const deleteTextEl = document.getElementById('sheetDeleteText');
   if (deleteTextEl) {
-    deleteTextEl.textContent = mode === 'drawer' ? '从队列移除' : '删除此歌曲';
+    deleteTextEl.textContent = '删除此歌曲';
   }
   document.getElementById('songMenuOverlay').classList.add('active');
 }
@@ -625,6 +625,24 @@ function removeSongFromQueueByIndex(idx, e) {
   if (e && e.stopPropagation) e.stopPropagation();
   if (idx < 0 || idx >= currentPlaybackQueue.length) return;
   const s = currentPlaybackQueue[idx];
+  if (!s) return;
+
+  // 已存入曲库的歌曲：这里直接走彻底删除，不再只把它挪出队列
+  const inLibrary = ALL_LIBRARY_SONGS.some(item => isMatchingSongForDelete(item, s.id, s));
+  if (inLibrary) {
+    openUniversalConfirm({
+      title: '删除歌曲',
+      desc: `确定要将《${s.title}》从曲库中彻底删除吗？删除后会同步从所有歌单和当前播放队列移除。`,
+      confirmText: '删除',
+      isDanger: true,
+      onConfirm: () => {
+        deleteSong(s.id, null, -1, s);
+      }
+    });
+    return;
+  }
+
+  // 未存入曲库的推荐或搜索曲目，只能从当前队列移除
   currentPlaybackQueue.splice(idx, 1);
   if (currentPlaybackQueue.length === 0) {
     currentIndex = 0;
@@ -647,7 +665,7 @@ function removeSongFromQueueByIndex(idx, e) {
   }
   renderDrawerList();
   if (typeof updateUI === 'function') updateUI();
-  if (s) toast(`已从列表移除《${s.title}》`);
+  toast(`《${s.title}》未存入曲库，已从播放队列移除`);
 }
 window.removeSongFromQueueByIndex = removeSongFromQueueByIndex;
 
@@ -658,15 +676,29 @@ function triggerSheetAction(action) {
 
   if (action === 'delete') {
     if (window._isDrawerMenu) {
-      const qIdx = currentPlaybackQueue.findIndex(item => item.id === s.id);
-      if (qIdx !== -1) {
-        currentPlaybackQueue.splice(qIdx, 1);
-        if (currentIndex >= currentPlaybackQueue.length) {
-          currentIndex = Math.max(0, currentPlaybackQueue.length - 1);
+      const inLibrary = ALL_LIBRARY_SONGS.some(item => isMatchingSongForDelete(item, s.id, s));
+      if (!inLibrary) {
+        // 未存入曲库的推荐或搜索曲目，只能从当前播放队列移除
+        const qIdx = currentPlaybackQueue.findIndex(item => item.id === s.id);
+        if (qIdx !== -1) {
+          currentPlaybackQueue.splice(qIdx, 1);
+          if (currentIndex >= currentPlaybackQueue.length) {
+            currentIndex = Math.max(0, currentPlaybackQueue.length - 1);
+          }
+          renderDrawerList();
+          toast(`《${s.title}》未存入曲库，已从播放队列移除`);
         }
-        renderDrawerList();
-        toast(`已从队列移除《${s.title}》`);
+        return;
       }
+      openUniversalConfirm({
+        title: '删除歌曲',
+        desc: `确定要将《${s.title}》从曲库中彻底删除吗？删除后会同步从所有歌单和当前播放队列移除。`,
+        confirmText: '删除',
+        isDanger: true,
+        onConfirm: () => {
+          deleteSong(s.id, null, -1, s);
+        }
+      });
       return;
     }
 
