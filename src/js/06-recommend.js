@@ -4326,7 +4326,19 @@ async function resolveAudioUrlViaSources(songId, platform, quality, allowTrialFa
   const srv = platform || 'netease';
   const br = quality || (typeof currentAudioQuality !== 'undefined' ? currentAudioQuality : 320);
 
-  /* 小秋 / 小枸：走官方直连取流（聚合站已不支持这两个平台） */
+  /* 小秋 / 小枸：优先走民间后端取完整音源（官方通道只对免费曲签名，常是试听或空地址） */
+  if (srv === 'tencent' && typeof resolveTencentMingjianUrl === 'function') {
+    const meta = (typeof TENCENT_SONG_META_CACHE !== 'undefined' && TENCENT_SONG_META_CACHE[String(songId)]) || {};
+    const mjUrl = await resolveTencentMingjianUrl(String(songId), meta.name, meta.singer, meta.interval, br);
+    if (mjUrl) return mjUrl;
+  }
+  if (srv === 'kugou' && typeof resolveKugouMingjianUrl === 'function') {
+    const albumId = (typeof KUGOU_ALBUM_ID_CACHE !== 'undefined' && KUGOU_ALBUM_ID_CACHE[String(songId)]) || '';
+    const mjUrl = await resolveKugouMingjianUrl(String(songId), albumId, br);
+    if (mjUrl) return mjUrl;
+  }
+
+  /* 民间后端不可用时再退官方直连（仅免费曲目有流） */
   if (srv === 'tencent' && typeof resolveTencentAudioUrl === 'function') {
     const tencentUrl = await resolveTencentAudioUrl(String(songId));
     if (tencentUrl) return tencentUrl;

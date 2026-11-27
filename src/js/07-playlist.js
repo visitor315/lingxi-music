@@ -2046,10 +2046,8 @@ function exportCurrentPlaylistText() {
 function openExportPlaylistModal(title, textContent, count) {
   const modal = document.getElementById('playlistExportTextModal');
   const titleEl = document.getElementById('exportModalTitle');
-  const descEl = document.getElementById('exportModalDesc');
   const areaEl = document.getElementById('exportPlaylistTextArea');
   if (titleEl) titleEl.textContent = '导出歌单文本';
-  if (descEl) descEl.textContent = `《${title}》共 ${count} 首歌曲，已自动复制到剪贴板，可直接粘贴分享。`;
   if (areaEl) areaEl.value = textContent;
   if (modal) modal.classList.add('active');
 

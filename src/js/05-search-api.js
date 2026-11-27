@@ -176,6 +176,52 @@ const TENCENT_VKEY_ENDPOINT = 'https://u.y.qq.com/cgi-bin/musicu.fcg';
 const KUGOU_SEARCH_ENDPOINT = 'http://mobilecdn.kugou.com/api/v3/search/song';
 const KUGOU_PLAYINFO_ENDPOINT = 'http://m.kugou.com/app/i/getSongInfo.php';
 
+/* 民间音源后端（星海公开接口）：酷狗可取到 320k 完整音源，
+   小秋需该站卡密认证，未授权时返回 403，由官方免费通道兜底 */
+const MINGJIAN_BACKEND_BASES = ['https://yy1.zddyr.top/lx/api/', 'https://zrcdy.dpdns.org/lx/api/'];
+
+/* 民间后端取流需要专辑号与曲名辅助，检索时顺手记下来，避免取流阶段再查一次 */
+const KUGOU_ALBUM_ID_CACHE = {};
+const TENCENT_SONG_META_CACHE = {};
+
+async function requestMingjianBackend(params) {
+  const query = Object.keys(params).map(k => `${encodeURIComponent(k)}=${encodeURIComponent(params[k] == null ? '' : params[k])}`).join('&');
+  for (const base of MINGJIAN_BACKEND_BASES) {
+    try {
+      const res = await universalFetch(`${base}?${query}`, { timeout: 6000 });
+      if (!res || !res.ok) continue;
+      const data = await res.json();
+      if (data && data.code === 200 && typeof data.url === 'string' && /^https?:\/\//i.test(data.url)) {
+        return data.url.replace(/^http:\/\//i, 'https://');
+      }
+    } catch (e) {}
+  }
+  return '';
+}
+
+async function resolveKugouMingjianUrl(songHash, albumId, quality) {
+  if (!songHash) return '';
+  return requestMingjianBackend({
+    source: 'kg',
+    quality: quality || 320,
+    songmid: songHash,
+    albumId: albumId || '',
+    mainHash: songHash
+  });
+}
+
+async function resolveTencentMingjianUrl(songMid, name, singer, interval, quality) {
+  if (!songMid) return '';
+  return requestMingjianBackend({
+    source: 'qq',
+    name: name || '',
+    singer: singer || '',
+    songmid: songMid,
+    interval: interval || '',
+    quality: quality || 320
+  });
+}
+
 function buildTencentAlbumCover(albumMid) {
   if (!albumMid) return '';
   return `https://y.qq.com/music/photo_new/T002R300x300M000${albumMid}.jpg`;
@@ -192,6 +238,11 @@ async function searchTencentDirect(keyword, count = 10, page = 1) {
     return list.filter(s => s && s.songmid).map(s => {
       const singers = Array.isArray(s.singer) ? s.singer.map(x => x && x.name).filter(Boolean).join(' / ') : '';
       const payPlay = (s.pay && typeof s.pay.payplay === 'number') ? s.pay.payplay : 0;
+      TENCENT_SONG_META_CACHE[String(s.songmid)] = {
+        name: s.songname || '',
+        singer: Array.isArray(s.singer) ? s.singer.map(x => x && x.name).filter(Boolean).join(' / ') : '',
+        interval: Number(s.interval) || 0
+      };
       return {
         id: s.songmid,
         url_id: s.songmid,
@@ -247,6 +298,7 @@ async function searchKugouDirect(keyword, count = 10, page = 1) {
     const list = (data && data.data && Array.isArray(data.data.info)) ? data.data.info : [];
     return list.filter(s => s && s.hash).map(s => {
       const payType = typeof s.pay_type === 'number' ? s.pay_type : 0;
+      if (s.album_id) KUGOU_ALBUM_ID_CACHE[String(s.hash)] = String(s.album_id);
       return {
         id: s.hash,
         url_id: s.hash,

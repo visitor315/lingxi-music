@@ -9369,34 +9369,33 @@ justify-self: center !important;
 body.night .sheet-header-title {
 color: #FAF9F5 !important;
 }
-/* 导出歌单文本抽屉：纯文本通屏排版，右侧留出复制按钮的位置 */
+/* 导出歌单文本抽屉：1:1 对齐 hhznx 提示词编辑弹窗（卡片内边距、圆角、顶部栏栅格完全一致） */
+#playlistExportTextModal .sheet-modal-card {
+padding: 8px 18px calc(24px + var(--safe-bottom, 0px)) !important;
+border-radius: 36px 36px 0 0 !important;
+}
 #playlistExportTextModal .sheet-header-line {
-grid-template-columns: 48px 1fr auto !important;
+grid-template-columns: 48px 1fr 48px !important;
 }
 .sheet-copy-btn {
+width: 48px !important;
+height: 38px !important;
+margin-right: 3px !important;
+justify-self: end !important;
 display: flex !important;
 align-items: center !important;
-justify-content: center !important;
-gap: 5px !important;
-height: 32px !important;
-padding: 0 10px !important;
-margin-right: 2px !important;
-justify-self: end !important;
+justify-content: flex-end !important;
+padding: 0 !important;
 border: none !important;
 background: transparent !important;
-border-radius: 16px !important;
+border-radius: 0 !important;
 color: var(--ink-black) !important;
-font-size: 13px !important;
+font-size: 13.5px !important;
 font-weight: 600 !important;
-letter-spacing: 0.2px !important;
+letter-spacing: -0.1px !important;
 font-family: inherit !important;
 cursor: pointer !important;
 -webkit-tap-highlight-color: transparent !important;
-}
-.sheet-copy-btn svg {
-width: 17px !important;
-height: 17px !important;
-flex-shrink: 0 !important;
 }
 body.night .sheet-copy-btn {
 color: #FAF9F5 !important;
@@ -9408,27 +9407,20 @@ flex-direction: column;
 min-height: 0;
 overflow: hidden;
 }
-.playlist-export-meta {
-flex-shrink: 0;
-padding: 0 2px 10px;
-font-size: 12.5px;
-line-height: 1.55;
-color: var(--ink-gray);
-}
 .playlist-export-textarea {
 flex: 1 1 auto;
 width: 100%;
 height: 100%;
 margin: 0;
-padding: 2px 2px 12px;
+padding: 2px 2px 10px;
 background: transparent;
 background-color: transparent;
 border: none;
 outline: none;
 box-shadow: none;
 border-radius: 0;
-font-size: 15px;
-line-height: 1.75;
+font-size: 16px;
+line-height: 1.65;
 color: var(--ink-black);
 font-family: inherit;
 resize: none;
@@ -14753,19 +14745,11 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
         <div class="sheet-header-title" id="exportModalTitle">导出歌单文本</div>
 
-        <button type="button" class="sheet-copy-btn ripple-btn" onclick="copyExportedText()" title="复制全部文本">
-
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>
-
-          <span>复制</span>
-
-        </button>
+        <button type="button" class="sheet-copy-btn ripple-btn" onclick="copyExportedText()">复制</button>
 
       </div>
 
       <div class="playlist-export-body">
-
-        <div class="playlist-export-meta" id="exportModalDesc"></div>
 
         <textarea id="exportPlaylistTextArea" class="playlist-export-textarea" readonly></textarea>
 
@@ -15076,7 +15060,7 @@ const OTHER_AVATAR_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="
 
 const APP_CONFIG = {
   name: '灵犀音乐',
-  version: '2.6.8',
+  version: '2.6.9',
   build: '2026.11.26',
   codename: 'Pure Sound'
 };
@@ -17153,6 +17137,52 @@ const TENCENT_VKEY_ENDPOINT = 'https://u.y.qq.com/cgi-bin/musicu.fcg';
 const KUGOU_SEARCH_ENDPOINT = 'http://mobilecdn.kugou.com/api/v3/search/song';
 const KUGOU_PLAYINFO_ENDPOINT = 'http://m.kugou.com/app/i/getSongInfo.php';
 
+/* 民间音源后端（星海公开接口）：酷狗可取到 320k 完整音源，
+   小秋需该站卡密认证，未授权时返回 403，由官方免费通道兜底 */
+const MINGJIAN_BACKEND_BASES = ['https://yy1.zddyr.top/lx/api/', 'https://zrcdy.dpdns.org/lx/api/'];
+
+/* 民间后端取流需要专辑号与曲名辅助，检索时顺手记下来，避免取流阶段再查一次 */
+const KUGOU_ALBUM_ID_CACHE = {};
+const TENCENT_SONG_META_CACHE = {};
+
+async function requestMingjianBackend(params) {
+  const query = Object.keys(params).map(k => `${encodeURIComponent(k)}=${encodeURIComponent(params[k] == null ? '' : params[k])}`).join('&');
+  for (const base of MINGJIAN_BACKEND_BASES) {
+    try {
+      const res = await universalFetch(`${base}?${query}`, { timeout: 6000 });
+      if (!res || !res.ok) continue;
+      const data = await res.json();
+      if (data && data.code === 200 && typeof data.url === 'string' && /^https?:\/\//i.test(data.url)) {
+        return data.url.replace(/^http:\/\//i, 'https://');
+      }
+    } catch (e) {}
+  }
+  return '';
+}
+
+async function resolveKugouMingjianUrl(songHash, albumId, quality) {
+  if (!songHash) return '';
+  return requestMingjianBackend({
+    source: 'kg',
+    quality: quality || 320,
+    songmid: songHash,
+    albumId: albumId || '',
+    mainHash: songHash
+  });
+}
+
+async function resolveTencentMingjianUrl(songMid, name, singer, interval, quality) {
+  if (!songMid) return '';
+  return requestMingjianBackend({
+    source: 'qq',
+    name: name || '',
+    singer: singer || '',
+    songmid: songMid,
+    interval: interval || '',
+    quality: quality || 320
+  });
+}
+
 function buildTencentAlbumCover(albumMid) {
   if (!albumMid) return '';
   return `https://y.qq.com/music/photo_new/T002R300x300M000${albumMid}.jpg`;
@@ -17169,6 +17199,11 @@ async function searchTencentDirect(keyword, count = 10, page = 1) {
     return list.filter(s => s && s.songmid).map(s => {
       const singers = Array.isArray(s.singer) ? s.singer.map(x => x && x.name).filter(Boolean).join(' / ') : '';
       const payPlay = (s.pay && typeof s.pay.payplay === 'number') ? s.pay.payplay : 0;
+      TENCENT_SONG_META_CACHE[String(s.songmid)] = {
+        name: s.songname || '',
+        singer: Array.isArray(s.singer) ? s.singer.map(x => x && x.name).filter(Boolean).join(' / ') : '',
+        interval: Number(s.interval) || 0
+      };
       return {
         id: s.songmid,
         url_id: s.songmid,
@@ -17224,6 +17259,7 @@ async function searchKugouDirect(keyword, count = 10, page = 1) {
     const list = (data && data.data && Array.isArray(data.data.info)) ? data.data.info : [];
     return list.filter(s => s && s.hash).map(s => {
       const payType = typeof s.pay_type === 'number' ? s.pay_type : 0;
+      if (s.album_id) KUGOU_ALBUM_ID_CACHE[String(s.hash)] = String(s.album_id);
       return {
         id: s.hash,
         url_id: s.hash,
@@ -23782,7 +23818,19 @@ async function resolveAudioUrlViaSources(songId, platform, quality, allowTrialFa
   const srv = platform || 'netease';
   const br = quality || (typeof currentAudioQuality !== 'undefined' ? currentAudioQuality : 320);
 
-  /* 小秋 / 小枸：走官方直连取流（聚合站已不支持这两个平台） */
+  /* 小秋 / 小枸：优先走民间后端取完整音源（官方通道只对免费曲签名，常是试听或空地址） */
+  if (srv === 'tencent' && typeof resolveTencentMingjianUrl === 'function') {
+    const meta = (typeof TENCENT_SONG_META_CACHE !== 'undefined' && TENCENT_SONG_META_CACHE[String(songId)]) || {};
+    const mjUrl = await resolveTencentMingjianUrl(String(songId), meta.name, meta.singer, meta.interval, br);
+    if (mjUrl) return mjUrl;
+  }
+  if (srv === 'kugou' && typeof resolveKugouMingjianUrl === 'function') {
+    const albumId = (typeof KUGOU_ALBUM_ID_CACHE !== 'undefined' && KUGOU_ALBUM_ID_CACHE[String(songId)]) || '';
+    const mjUrl = await resolveKugouMingjianUrl(String(songId), albumId, br);
+    if (mjUrl) return mjUrl;
+  }
+
+  /* 民间后端不可用时再退官方直连（仅免费曲目有流） */
   if (srv === 'tencent' && typeof resolveTencentAudioUrl === 'function') {
     const tencentUrl = await resolveTencentAudioUrl(String(songId));
     if (tencentUrl) return tencentUrl;
@@ -27617,10 +27665,8 @@ function exportCurrentPlaylistText() {
 function openExportPlaylistModal(title, textContent, count) {
   const modal = document.getElementById('playlistExportTextModal');
   const titleEl = document.getElementById('exportModalTitle');
-  const descEl = document.getElementById('exportModalDesc');
   const areaEl = document.getElementById('exportPlaylistTextArea');
   if (titleEl) titleEl.textContent = '导出歌单文本';
-  if (descEl) descEl.textContent = `《${title}》共 ${count} 首歌曲，已自动复制到剪贴板，可直接粘贴分享。`;
   if (areaEl) areaEl.value = textContent;
   if (modal) modal.classList.add('active');
 
@@ -31182,8 +31228,12 @@ function updateLyricProgressSmooth(forcedIdx, sampledSec) {
 
   // 1. 前奏判定：歌曲已开播但尚未起唱第一句（停在首句，0%填色，绝不提前染蓝）
   if (activeIdx === -1 && LYRICS_DATA.length > 0 && curTime < LYRICS_DATA[0].time) {
-    if (lastActiveIdx !== 0 || appliedActiveIdx !== 0) {
-      applyLyricLineChange(0);
+    if (lastActiveIdx !== 0) {
+      /* 前奏阶段只标记首句待唱，绝不在歌手还没开口时就把整页歌词滚到中间；
+         appliedActiveIdx 复位，保证真正起唱那一刻才执行一次居中滚动 */
+      applyLyricLineChange(0, true);
+      appliedActiveIdx = -1;
+      lastActiveIdx = 0;
     }
     let activeLine = activeLyricLineEl;
     if (!activeLine) activeLine = document.querySelector('#lyricsItemsList .lyric-line-item.active');
@@ -31313,7 +31363,7 @@ function updateLyricProgressSmooth(forcedIdx, sampledSec) {
   }
 }
 
-function applyLyricLineChange(activeIdx) {
+function applyLyricLineChange(activeIdx, skipScroll) {
   if (activeIdx === -1) {
     lastActiveIdx = -1;
     activeLyricLineEl = null;
@@ -31366,7 +31416,7 @@ function applyLyricLineChange(activeIdx) {
   activeLyricLineEl = updateList('lyricsItemsList');
   updateList('favLyricsItemsList');
 
-  if (!isUserInteractingWithLyrics && (isPureLyrics || isFavPureLyrics)) {
+  if (!skipScroll && !isUserInteractingWithLyrics && (isPureLyrics || isFavPureLyrics)) {
     scrollActiveLyricToCenter();
   }
 
@@ -32970,12 +33020,9 @@ async function manualSwitchSongSource(sourceKey) {
     const platformPool = (sourceKey === 'auto')
       ? matches
       : (matches || []).filter(m => (m.source || 'netease') === sourceKey);
-    const freePool = (sourceKey === 'auto') ? platformPool : platformPool.filter(m => !m.isPaid);
+    const freePool = platformPool.filter(m => !m.isPaid);
     const excludeKeys = new Set([`${song.source || 'netease'}_${song.onlineId || ''}`]);
-    if (sourceKey !== 'auto' && platformPool.length > 0 && freePool.length === 0) {
-      toast(`《${song.title}》在${targetName}仅有付费曲目，暂无免费完整音源`);
-      return;
-    }
+    /* 付费曲目走民间后端也常常能取到完整音源，所以先排免费曲，再允许付费曲兜底 */
     const candidate = pickBestAudioCandidate(freePool.length ? freePool : platformPool, song.duration > 0 ? song.duration : 0, excludeKeys, isDeliberateSpecialVersion(song));
 
     if (!candidate) {

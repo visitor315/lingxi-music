@@ -895,8 +895,12 @@ function updateLyricProgressSmooth(forcedIdx, sampledSec) {
 
   // 1. 前奏判定：歌曲已开播但尚未起唱第一句（停在首句，0%填色，绝不提前染蓝）
   if (activeIdx === -1 && LYRICS_DATA.length > 0 && curTime < LYRICS_DATA[0].time) {
-    if (lastActiveIdx !== 0 || appliedActiveIdx !== 0) {
-      applyLyricLineChange(0);
+    if (lastActiveIdx !== 0) {
+      /* 前奏阶段只标记首句待唱，绝不在歌手还没开口时就把整页歌词滚到中间；
+         appliedActiveIdx 复位，保证真正起唱那一刻才执行一次居中滚动 */
+      applyLyricLineChange(0, true);
+      appliedActiveIdx = -1;
+      lastActiveIdx = 0;
     }
     let activeLine = activeLyricLineEl;
     if (!activeLine) activeLine = document.querySelector('#lyricsItemsList .lyric-line-item.active');
@@ -1026,7 +1030,7 @@ function updateLyricProgressSmooth(forcedIdx, sampledSec) {
   }
 }
 
-function applyLyricLineChange(activeIdx) {
+function applyLyricLineChange(activeIdx, skipScroll) {
   if (activeIdx === -1) {
     lastActiveIdx = -1;
     activeLyricLineEl = null;
@@ -1079,7 +1083,7 @@ function applyLyricLineChange(activeIdx) {
   activeLyricLineEl = updateList('lyricsItemsList');
   updateList('favLyricsItemsList');
 
-  if (!isUserInteractingWithLyrics && (isPureLyrics || isFavPureLyrics)) {
+  if (!skipScroll && !isUserInteractingWithLyrics && (isPureLyrics || isFavPureLyrics)) {
     scrollActiveLyricToCenter();
   }
 

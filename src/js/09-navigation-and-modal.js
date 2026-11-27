@@ -1399,12 +1399,9 @@ async function manualSwitchSongSource(sourceKey) {
     const platformPool = (sourceKey === 'auto')
       ? matches
       : (matches || []).filter(m => (m.source || 'netease') === sourceKey);
-    const freePool = (sourceKey === 'auto') ? platformPool : platformPool.filter(m => !m.isPaid);
+    const freePool = platformPool.filter(m => !m.isPaid);
     const excludeKeys = new Set([`${song.source || 'netease'}_${song.onlineId || ''}`]);
-    if (sourceKey !== 'auto' && platformPool.length > 0 && freePool.length === 0) {
-      toast(`《${song.title}》在${targetName}仅有付费曲目，暂无免费完整音源`);
-      return;
-    }
+    /* 付费曲目走民间后端也常常能取到完整音源，所以先排免费曲，再允许付费曲兜底 */
     const candidate = pickBestAudioCandidate(freePool.length ? freePool : platformPool, song.duration > 0 ? song.duration : 0, excludeKeys, isDeliberateSpecialVersion(song));
 
     if (!candidate) {
