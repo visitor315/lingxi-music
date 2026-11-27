@@ -26,6 +26,9 @@ body.night .view-playlist-detail {
     transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s linear 0s;
 }
+.view-playlist-detail.above-search {
+  z-index: 85;
+}
 
 /* 顶栏不再横占一条：整页像搜索页一样独立，只留左上返回与右上两个圆形按钮浮在内容上 */
 .playlist-header-nav {

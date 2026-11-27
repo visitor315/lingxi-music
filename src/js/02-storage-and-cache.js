@@ -11,6 +11,9 @@ try {
   searchHistory = ['周杰伦', '起风了', '晴天', '陈奕迅'];
 }
 let currentSearchResults = [];
+let currentSearchPlaylists = [];
+let currentSearchTab = 'all';
+window._searchPlaylistMetaCache = window._searchPlaylistMetaCache || {};
 let activeSearchResultMenuIdx = null;
 let currentActionSong = null;
 
@@ -30,6 +33,7 @@ let activeRadioIndex = 0;
 /* 乐库顶部三个 tab（全部 / 收藏 / 本地）独立索引：与 activeRadioIndex（当前浏览的歌单）解耦，
    避免打开自建歌单详情时把乐库头部标题与 tab 高亮污染成歌单名 */
 let libraryTabIndex = 0;
+let librarySearchKeyword = '';
 let currentPlayingAlbumIndex = -1;
 let activeMenuIdx = null;
 
@@ -351,8 +355,10 @@ function renderSongList() {
   }
 
   if (songs.length === 0) {
+    if (typeof syncLibrarySearchPlaceholder === 'function') syncLibrarySearchPlaceholder();
     if (activeAlb && activeAlb._songsLoading) {
       container.innerHTML = renderEmptyStateHtml('正在载入小芸音乐歌单...');
+      if (typeof applyLibrarySearchFilter === 'function') applyLibrarySearchFilter({ keepScroll: true });
       return;
     }
     let emptyCaption = '曲库暂无曲目';
@@ -360,6 +366,7 @@ function renderSongList() {
     else if (activeAlb && activeAlb.id === 'alb_local') emptyCaption = '暂无本地曲目';
     else if (activeAlb && activeAlb.id !== 'alb_all') emptyCaption = '该歌单暂无曲目';
     container.innerHTML = renderEmptyStateHtml(emptyCaption);
+    if (typeof applyLibrarySearchFilter === 'function') applyLibrarySearchFilter({ keepScroll: true });
     return;
   }
 
@@ -367,8 +374,9 @@ function renderSongList() {
     const isCurSong = curPlayingSong && (song.id === curPlayingSong.id);
     const isSelected = selectedSongIndices.has(idx);
     const coverUrl = song.cover || '';
+    const searchText = [song.title || '', song.artist || '', song.album || ''].join(' ').toLowerCase();
     return `
-      <div class="song-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''} ${isSelected ? 'selected' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" onclick="handleHomeSongClick(${idx})">
+      <div class="song-row ${isCurSong ? 'playing' : ''} ${isCurSong && !isPlaying ? 'is-paused' : ''} ${isSelected ? 'selected' : ''}" data-song-id="${escapeHtml(song.id || '')}" data-song-idx="${idx}" data-search-text="${escapeHtml(searchText)}" onclick="handleHomeSongClick(${idx})">
         <div class="multi-select-check-box" onclick="event.stopPropagation(); toggleSongSelection(${idx})">
           <svg viewBox="0 0 24 24" class="multi-check-svg"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
@@ -397,6 +405,9 @@ function renderSongList() {
       </div>
     `;
   }).join('');
+
+  if (typeof syncLibrarySearchPlaceholder === 'function') syncLibrarySearchPlaceholder();
+  if (typeof applyLibrarySearchFilter === 'function') applyLibrarySearchFilter({ keepScroll: true });
 
   // 静默排查并补全无封面或低清失效封面的曲目
   if (useExtractedCover) {

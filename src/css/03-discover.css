@@ -159,6 +159,105 @@
   gap: 12px;
 }
 
+.library-search-open-btn.page-header-icon-btn.icon-btn {
+  margin: -4px -9px -4px 0;
+  transition: opacity 0.2s ease;
+}
+.library-search-open-btn.page-header-icon-btn.icon-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.65;
+}
+/* 乐库内联搜索栏：垂直中轴与「乐库」大标题完全对齐（safe-top + 28px），展开收起零位移 */
+.library-search-bar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(var(--safe-top, 38px) + 10px) 16px 4px;
+  box-sizing: border-box;
+  z-index: 3;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(14px, 0, 0);
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.26s;
+}
+#paneLibrary.library-search-open .library-search-bar {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+.library-search-pill {
+  padding: 0 10px 0 12px;
+}
+.library-search-leading-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--ink-light);
+  display: block;
+}
+#librarySearchInput {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.library-search-cancel-btn {
+  height: 36px;
+  padding: 0 2px;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-dark);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.14s ease;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.library-search-cancel-btn:active {
+  opacity: 0.55;
+  transform: none !important;
+}
+.library-search-count {
+  display: none;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ink-light);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-right: 4px;
+}
+.library-search-count.visible {
+  display: inline-flex;
+}
+#songsContainer .song-row.library-search-hidden {
+  display: none !important;
+}
+/* 移动端软键盘抬起导致视口缩小时暂时隐藏底栏，避免遮挡筛选结果；桌面端视口不缩故不受影响 */
+body.library-search-kbd-open .xianyin-bottom-chrome {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* 乐库滚动区顶部操作栏（不固定于顶栏，随歌曲列表滚动）：左侧带图标分组切换 + 右侧排序与三点 */
 .library-sub-bar {
   position: relative;

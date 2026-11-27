@@ -441,6 +441,9 @@ function exitMultiSelectMode() {
 let _homeMultiScrollComp = 0;
 
 function enterHomeMultiSelectMode() {
+  if (typeof isLibrarySearchOpen === 'function' && isLibrarySearchOpen() && typeof closeLibrarySearch === 'function') {
+    closeLibrarySearch({ skipScrollRestore: true });
+  }
   activeRadioIndex = (VINYL_ALBUMS[libraryTabIndex] ? libraryTabIndex : 0);
   const alb = VINYL_ALBUMS[activeRadioIndex];
   if (!alb || !alb.songs || alb.songs.length === 0) {
@@ -662,6 +665,10 @@ function updateMultiSelectUI() {
 }
 
 function handleHomeSongClick(sIdx) {
+  const libInput = document.getElementById('librarySearchInput');
+  if (libInput && document.activeElement === libInput) {
+    libInput.blur();
+  }
   if (isMultiSelectActive) {
     toggleSongSelection(sIdx);
   } else {
@@ -1131,6 +1138,19 @@ function refreshPlaylistCreatorDotIfActive(alb) {
 function openPlaylistDetail(idx) {
   exitMultiSelectMode();
   exitHomeMultiSelectMode();
+  const detailEl = document.getElementById('viewPlaylistDetail');
+  if (detailEl) {
+    if (detailEl._aboveSearchTimer) {
+      clearTimeout(detailEl._aboveSearchTimer);
+      detailEl._aboveSearchTimer = null;
+    }
+    if (window._openingPlaylistFromSearch) {
+      detailEl.classList.add('above-search');
+      window._openingPlaylistFromSearch = false;
+    } else {
+      detailEl.classList.remove('above-search');
+    }
+  }
   activeRadioIndex = idx;
   const alb = VINYL_ALBUMS[idx];
   document.getElementById('heroTitle').textContent = alb.title;
@@ -1279,7 +1299,19 @@ function bindPlaylistHeaderScroll() {
 function closePlaylistDetail() {
   exitMultiSelectMode();
   closePlaylistMenu();
-  document.getElementById('viewPlaylistDetail').classList.remove('active');
+  const detailEl = document.getElementById('viewPlaylistDetail');
+  if (detailEl) {
+    detailEl.classList.remove('active');
+    if (detailEl.classList.contains('above-search')) {
+      if (detailEl._aboveSearchTimer) clearTimeout(detailEl._aboveSearchTimer);
+      detailEl._aboveSearchTimer = setTimeout(function () {
+        detailEl._aboveSearchTimer = null;
+        if (!detailEl.classList.contains('active')) {
+          detailEl.classList.remove('above-search');
+        }
+      }, 340);
+    }
+  }
   document.body.classList.remove('on-playlist-detail');
   /* 退出歌单详情后把当前索引交还给乐库 tab，杜绝歌单标题与 tab 高亮被歌单索引带偏 */
   activeRadioIndex = libraryTabIndex;

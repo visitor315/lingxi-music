@@ -1,5 +1,14 @@
 /* ================== 全网音乐搜索业务核心逻辑 ================== */
 let _searchFocusTimer = null;
+let _searchRequestSeq = 0;
+let _searchSongsLoading = false;
+let _searchPlaylistsLoading = false;
+const SEARCH_SONGS_PAGE_SIZE = 50;
+const SEARCH_ALL_SONG_PREVIEW_LIMIT = 35;
+let _searchActiveKeyword = '';
+let _searchSongsPage = 1;
+let _searchSongsHasMore = false;
+let _searchSongsLoadingMore = false;
 
 function openSearchView() {
   const player = document.getElementById('viewPlayerFull');
@@ -26,6 +35,9 @@ function closeSearchView() {
     clearTimeout(_searchFocusTimer);
     _searchFocusTimer = null;
   }
+  window._openingPlaylistFromSearch = false;
+  const detailEl = document.getElementById('viewPlaylistDetail');
+  if (detailEl) detailEl.classList.remove('above-search');
   const input = document.getElementById('searchKeywordInput');
   if (input && document.activeElement === input) input.blur();
   document.getElementById('viewSearchFull').classList.remove('active');
@@ -38,6 +50,17 @@ function handleSearchInputChange(el) {
   const clearBtn = document.getElementById('searchClearBtn');
   if (clearBtn) clearBtn.classList.toggle('visible', hasValue);
   if (!hasValue) {
+    _searchRequestSeq++;
+    _searchSongsLoading = false;
+    _searchPlaylistsLoading = false;
+    _searchActiveKeyword = '';
+    _searchSongsPage = 1;
+    _searchSongsHasMore = false;
+    _searchSongsLoadingMore = false;
+    currentSearchResults = [];
+    currentSearchPlaylists = [];
+    currentSearchTab = 'all';
+    if (typeof syncSearchScopeTabUI === 'function') syncSearchScopeTabUI();
     const resultsBox = document.getElementById('searchResultsBox');
     const emptyState = document.getElementById('searchEmptyState');
     const loadingState = document.getElementById('searchLoadingState');
@@ -50,6 +73,17 @@ function handleSearchInputChange(el) {
 }
 
 function clearSearchInput() {
+  _searchRequestSeq++;
+  _searchSongsLoading = false;
+  _searchPlaylistsLoading = false;
+  _searchActiveKeyword = '';
+  _searchSongsPage = 1;
+  _searchSongsHasMore = false;
+  _searchSongsLoadingMore = false;
+  currentSearchResults = [];
+  currentSearchPlaylists = [];
+  currentSearchTab = 'all';
+  if (typeof syncSearchScopeTabUI === 'function') syncSearchScopeTabUI();
   const input = document.getElementById('searchKeywordInput');
   if (input) {
     input.value = '';
@@ -74,7 +108,7 @@ function triggerExecuteSearch() {
   const input = document.getElementById('searchKeywordInput');
   const kw = input ? input.value.trim() : '';
   if (!kw) {
-    toast('请输入要搜索的歌曲或歌手');
+    toast('请输入要搜索的歌曲、歌手或歌单');
     return;
   }
   executeSearch(kw);
@@ -566,13 +600,212 @@ function isDeliberateSpecialVersion(song) {
   return !!(song && !song.isLocal && isBadAutoMatchTitle(song.title || ''));
 }
 
-/* 核心异步搜索请求：融合本地已存曲库与全网检索（本地秒出+全网无阻塞异步汇流） */
+function syncSearchScopeTabUI() {
+  const tabs = document.querySelectorAll('#searchScopeTabs .search-scope-tab');
+  tabs.forEach(function (btn) {
+    const isActive = (btn.getAttribute('data-tab') === currentSearchTab);
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+  });
+}
+
+function switchSearchTab(tab) {
+  currentSearchTab = (tab === 'song' || tab === 'playlist') ? tab : 'all';
+  syncSearchScopeTabUI();
+  renderSearchResults();
+  const scroller = document.querySelector('#viewSearchFull .search-scroll-content');
+  if (scroller) scroller.scrollTop = 0;
+}
+
+function collectLocalSearchPlaylists(keyword, includeSquareCache) {
+  const tokens = String(keyword || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return [];
+  const matchesTokens = function (text) {
+    const hay = String(text || '').toLowerCase();
+    for (let i = 0; i < tokens.length; i++) {
+      if (!hay.includes(tokens[i])) return false;
+    }
+    return true;
+  };
+  const out = [];
+  const seenNetease = new Set();
+
+  (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).forEach(function (alb, idx) {
+    if (!alb || alb.id === 'alb_all' || alb.id === 'alb_fav' || alb.id === 'alb_local') return;
+    const text = [alb.title || '', alb.author || '', alb.desc || ''].join(' ');
+    if (!matchesTokens(text)) return;
+    const pid = alb.neteaseId ? String(alb.neteaseId) : '';
+    if (pid) seenNetease.add(pid);
+    const cover = (typeof getAlbumCover === 'function')
+      ? getAlbumCover(alb)
+      : (alb.customCover || alb.cover || '');
+    out.push({
+      id: pid || ('local_alb_' + idx),
+      neteaseId: pid,
+      localAlbumIdx: idx,
+      name: String(alb.title || '未命名歌单').replace(/[\u00b7\/]/g, ' ').trim(),
+      creator: String(alb.author || '自建歌单').replace(/[\u00b7\/]/g, ' ').trim(),
+      cover: cover,
+      trackCount: Array.isArray(alb.songs) ? alb.songs.length : 0,
+      playCount: 0,
+      playCountText: '',
+      desc: String(alb.desc || '').replace(/[\u00b7\/]/g, ' ').trim(),
+      isLocalPlaylist: !alb.isOnlineNetease,
+      isCollected: !!alb.isCollected
+    });
+  });
+
+  try {
+    const st = (typeof getNeteaseAccountState === 'function') ? getNeteaseAccountState() : null;
+    const cloud = (st && Array.isArray(st.playlists)) ? st.playlists : [];
+    cloud.forEach(function (p) {
+      if (!p || !p.id || p.kind === 'fav') return;
+      const pid = String(p.id);
+      if (seenNetease.has(pid)) return;
+      const text = [p.name || '', p.creator || ''].join(' ');
+      if (!matchesTokens(text)) return;
+      seenNetease.add(pid);
+      out.push({
+        id: pid,
+        neteaseId: pid,
+        localAlbumIdx: -1,
+        name: String(p.name || '云端歌单').replace(/[\u00b7\/]/g, ' ').trim(),
+        creator: String(p.creator || '小芸音乐').replace(/[\u00b7\/]/g, ' ').trim(),
+        cover: p.cover || '',
+        trackCount: Number(p.trackCount) || 0,
+        playCount: Number(p.playCount) || 0,
+        playCountText: (p.playCount > 0 && typeof formatNeteasePlayCount === 'function') ? formatNeteasePlayCount(p.playCount) : '',
+        desc: '',
+        isLocalPlaylist: false,
+        isCollected: (p.kind === 'collected')
+      });
+    });
+  } catch (e) {}
+
+  if (includeSquareCache && typeof currentNeteasePlaylists !== 'undefined' && Array.isArray(currentNeteasePlaylists)) {
+    currentNeteasePlaylists.forEach(function (p) {
+      if (!p || !p.id) return;
+      const pid = String(p.id);
+      if (seenNetease.has(pid)) return;
+      const text = [p.name || '', p.creator || '', p.tags || '', p.desc || ''].join(' ');
+      if (!matchesTokens(text)) return;
+      seenNetease.add(pid);
+      out.push({
+        id: pid,
+        neteaseId: pid,
+        localAlbumIdx: -1,
+        name: String(p.name || '精选歌单').replace(/[\u00b7\/]/g, ' ').trim(),
+        creator: String(p.creator || '小芸音乐').replace(/[\u00b7\/]/g, ' ').trim(),
+        cover: p.cover || '',
+        trackCount: Number(p.trackCount) || 0,
+        playCount: Number(p.playCount) || 0,
+        playCountText: p.playCountText || ((p.playCount > 0 && typeof formatNeteasePlayCount === 'function') ? formatNeteasePlayCount(p.playCount) : ''),
+        creatorAvatar: p.creatorAvatar || '',
+        desc: String(p.desc || '').replace(/[\u00b7\/]/g, ' ').trim(),
+        isLocalPlaylist: false
+      });
+    });
+  }
+
+  return out;
+}
+
+async function requestOnlinePlaylistSearch(keyword, limit, offset) {
+  const kw = String(keyword || '').trim();
+  if (!kw) return [];
+  const pageSize = Math.max(1, Math.min(40, Number(limit) || 24));
+  const off = Math.max(0, Number(offset) || 0);
+
+  const normalizeMapped = function (list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(Boolean).map(function (item) {
+      const pid = String(item.id || '');
+      const playCnt = Number(item.playCount) || 0;
+      const playTxt = item.playCountText || ((playCnt > 0 && typeof formatNeteasePlayCount === 'function') ? formatNeteasePlayCount(playCnt) : '');
+      return {
+        id: pid,
+        neteaseId: pid,
+        localAlbumIdx: -1,
+        name: String(item.name || '').replace(/[\u00b7\/]/g, ' ').trim(),
+        creator: String(item.creator || '小芸音乐').replace(/[\u00b7\/]/g, ' ').trim(),
+        creatorAvatar: item.creatorAvatar || '',
+        cover: item.cover || '',
+        trackCount: Number(item.trackCount) || 0,
+        playCount: playCnt,
+        playCountText: playTxt,
+        subscribedCount: Number(item.subscribedCount) || 0,
+        commentCount: Number(item.commentCount) || 0,
+        shareCount: Number(item.shareCount) || 0,
+        desc: String(item.desc || '').replace(/[\u00b7\/]/g, ' ').trim(),
+        isLocalPlaylist: false
+      };
+    }).filter(function (p) { return Boolean(p.neteaseId && p.name); });
+  };
+
+  if (typeof requestSquarePlaylistsByKeyword === 'function') {
+    try {
+      const list1 = await requestSquarePlaylistsByKeyword(kw, off, pageSize);
+      const mapped1 = normalizeMapped(list1);
+      if (mapped1.length > 0) return mapped1;
+    } catch (e) {}
+  }
+
+  const encoded = encodeURIComponent(kw);
+  try {
+    const webUrl = `https://music.163.com/api/search/get/web?csrf_token=&s=${encoded}&type=1000&offset=${off}&total=true&limit=${pageSize}`;
+    const res = await universalFetch(webUrl, { timeout: 5500 });
+    if (res && res.ok) {
+      const data = await res.json();
+      const rawList = (data && data.result && Array.isArray(data.result.playlists)) ? data.result.playlists : [];
+      if (rawList.length > 0 && typeof mapNeteasePlaylistItem === 'function') {
+        const mapped2 = normalizeMapped(rawList.map(function (p) { return mapNeteasePlaylistItem(p, kw); }));
+        if (mapped2.length > 0) return mapped2;
+      }
+    }
+  } catch (e) {}
+
+  try {
+    if (typeof neteaseWeapi === 'function') {
+      const data = await neteaseWeapi('/cloudsearch/get/web', {
+        s: kw, type: '1000', limit: String(pageSize), offset: String(off), total: 'true'
+      }, 9000);
+      const rawList = (data && data.result && Array.isArray(data.result.playlists)) ? data.result.playlists : [];
+      if (rawList.length > 0 && typeof mapNeteasePlaylistItem === 'function') {
+        const mapped3 = normalizeMapped(rawList.map(function (p) { return mapNeteasePlaylistItem(p, kw); }));
+        if (mapped3.length > 0) return mapped3;
+      }
+    }
+  } catch (e) {}
+
+  return [];
+}
+
+function openSearchPlaylistItem(idx) {
+  const item = currentSearchPlaylists[idx];
+  if (!item) return;
+  const input = document.getElementById('searchKeywordInput');
+  if (input && document.activeElement === input) input.blur();
+  window._openingPlaylistFromSearch = true;
+  if (item.neteaseId) {
+    window._searchPlaylistMetaCache = window._searchPlaylistMetaCache || {};
+    window._searchPlaylistMetaCache[String(item.neteaseId)] = item;
+    if (typeof openNeteaseOnlinePlaylistDetail === 'function') {
+      openNeteaseOnlinePlaylistDetail(item.neteaseId);
+      return;
+    }
+  }
+  if (typeof item.localAlbumIdx === 'number' && item.localAlbumIdx >= 0 && typeof openPlaylistDetail === 'function') {
+    openPlaylistDetail(item.localAlbumIdx);
+  }
+}
+
+/* 核心异步搜索请求：融合本地曲库/歌单与全网单曲/歌单并发检索 */
 async function executeSearch(keyword) {
+  const reqId = ++_searchRequestSeq;
   saveSearchHistory(keyword);
   document.getElementById('searchDiscoverSection').style.display = 'none';
   document.getElementById('searchEmptyState').classList.remove('active');
 
-  // 1. 优先实时检索本地音频曲库（自动过滤50秒以下与试听片段）
   const lowerKw = keyword.toLowerCase().trim();
   const trialKeywords = ['试听', '片段', '铃声', '30s', '30秒', '副歌', '高潮版', '截取'];
   const localMatches = ALL_LIBRARY_SONGS.filter(s => {
@@ -592,42 +825,96 @@ async function executeSearch(keyword) {
     lrc: s.lrc
   }));
 
-  // 本地曲库命中时立即呈现，实现 0ms 秒出
-  if (localMatches.length > 0) {
-    currentSearchResults = [...localMatches];
+  const localPlaylists = collectLocalSearchPlaylists(keyword, false);
+  _searchActiveKeyword = keyword;
+  _searchSongsPage = 1;
+  _searchSongsHasMore = false;
+  _searchSongsLoadingMore = false;
+  currentSearchResults = [...localMatches];
+  currentSearchPlaylists = [...localPlaylists];
+  _searchSongsLoading = true;
+  _searchPlaylistsLoading = true;
+
+  const loadingEl = document.getElementById('searchLoadingState');
+  const resultsBox = document.getElementById('searchResultsBox');
+  const emptyEl = document.getElementById('searchEmptyState');
+
+  if (localMatches.length > 0 || localPlaylists.length > 0) {
+    if (loadingEl) loadingEl.classList.remove('active');
     renderSearchResults();
   } else {
-    document.getElementById('searchResultsBox').style.display = 'none';
+    if (resultsBox) resultsBox.style.display = 'none';
+    if (loadingEl) loadingEl.classList.add('active');
   }
 
-  document.getElementById('searchLoadingState').classList.add('active');
-
-  try {
-    const onlineResults = await requestOnlineSearch(keyword, 30);
-    document.getElementById('searchLoadingState').classList.remove('active');
-
-    currentSearchResults = [...localMatches, ...onlineResults];
-
-    if (currentSearchResults.length > 0) {
+  const refreshAfterSettlement = function () {
+    if (reqId !== _searchRequestSeq) return;
+    if (currentSearchResults.length > 0 || currentSearchPlaylists.length > 0) {
+      if (loadingEl) loadingEl.classList.remove('active');
+      if (emptyEl) emptyEl.classList.remove('active');
       renderSearchResults();
-    } else {
-      document.getElementById('searchResultsBox').style.display = 'none';
-      document.getElementById('searchEmptyMsg').textContent = `未找到「${keyword}」，可尝试换个关键词`;
-      document.getElementById('searchEmptyState').classList.add('active');
+    } else if (!_searchSongsLoading && !_searchPlaylistsLoading) {
+      if (loadingEl) loadingEl.classList.remove('active');
+      if (resultsBox) resultsBox.style.display = 'none';
+      const emptyMsg = document.getElementById('searchEmptyMsg');
+      if (emptyMsg) emptyMsg.textContent = `未找到「${keyword}」，可尝试换个关键词`;
+      if (emptyEl) emptyEl.classList.add('active');
     }
-  } catch (err) {
-    console.warn("网络搜索异常:", err);
-    document.getElementById('searchLoadingState').classList.remove('active');
-    if (localMatches.length > 0) {
-      currentSearchResults = [...localMatches];
-      renderSearchResults();
-      toast(`网络波动，已为您呈现本地 ${localMatches.length} 首匹配曲目`);
-    } else {
-      document.getElementById('searchResultsBox').style.display = 'none';
-      document.getElementById('searchEmptyMsg').textContent = `网络搜索失败，本地亦无匹配曲目`;
-      document.getElementById('searchEmptyState').classList.add('active');
+  };
+
+  const songPromise = requestOnlineSearch(keyword, SEARCH_SONGS_PAGE_SIZE, 1).then(function (onlineResults) {
+    if (reqId !== _searchRequestSeq) return;
+    _searchSongsLoading = false;
+    const onlineArr = Array.isArray(onlineResults) ? onlineResults : [];
+    _searchSongsHasMore = onlineArr.length >= 20;
+    currentSearchResults = [...localMatches, ...onlineArr];
+    refreshAfterSettlement();
+    if (_searchSongsHasMore) {
+      appendSearchSongsPage(keyword, reqId, 2, true);
     }
-  }
+  }).catch(function (err) {
+    if (reqId !== _searchRequestSeq) return;
+    console.warn('网络单曲搜索异常:', err);
+    _searchSongsLoading = false;
+    if (localMatches.length > 0 && currentSearchPlaylists.length === 0) {
+      toast(`网络波动，已为您呈现本地${localMatches.length}首匹配曲目`);
+    }
+    refreshAfterSettlement();
+  });
+
+  const playlistPromise = requestOnlinePlaylistSearch(keyword, 24, 0).then(function (onlinePlaylists) {
+    if (reqId !== _searchRequestSeq) return;
+    _searchPlaylistsLoading = false;
+    const merged = [...localPlaylists];
+    const seenPid = new Set(localPlaylists.map(function (p) { return String(p.neteaseId || p.id); }));
+    const list = Array.isArray(onlinePlaylists) ? onlinePlaylists : [];
+    list.forEach(function (pl) {
+      const pid = String(pl.neteaseId || pl.id || '');
+      if (!pid || seenPid.has(pid)) return;
+      seenPid.add(pid);
+      window._searchPlaylistMetaCache = window._searchPlaylistMetaCache || {};
+      window._searchPlaylistMetaCache[pid] = pl;
+      merged.push(pl);
+    });
+    if (merged.length === 0) {
+      const cached = collectLocalSearchPlaylists(keyword, true);
+      cached.forEach(function (pl) {
+        const pid = String(pl.neteaseId || pl.id || '');
+        if (!pid || seenPid.has(pid)) return;
+        seenPid.add(pid);
+        merged.push(pl);
+      });
+    }
+    currentSearchPlaylists = merged;
+    refreshAfterSettlement();
+  }).catch(function (err) {
+    if (reqId !== _searchRequestSeq) return;
+    console.warn('网络歌单搜索异常:', err);
+    _searchPlaylistsLoading = false;
+    refreshAfterSettlement();
+  });
+
+  await Promise.allSettled([songPromise, playlistPromise]);
 }
 
 // 小芸音乐原生高速批量高清封面获取服务（批量接口直达官方最新图床，自动升级小尺寸参数并支持 GDStudio 800px 补全）
@@ -958,17 +1245,18 @@ async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = 
 }
 
 async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypassCache = false, preferredSource = '', strictSource = false) {
-  const cacheKey = `${keyword.toLowerCase().trim()}_p${page}_${preferredSource}`;
+  const cacheKey = `${keyword.toLowerCase().trim()}_c${count}_p${page}_${preferredSource}`;
   if (!bypassCache && searchResultCache.has(cacheKey)) {
     const cached = searchResultCache.get(cacheKey);
     if (cached && cached.length > 0) return cached;
   }
 
   const encodedKw = encodeURIComponent(keyword);
+  const gdCount = Math.min(50, Math.max(1, Number(count) || 30));
   const candidates = [];
 
   const neteaseCandidate = {
-    url: `https://music-api.gdstudio.xyz/api.php?types=search&count=${count}&source=netease&pages=${page}&name=${encodedKw}`,
+    url: `https://music-api.gdstudio.xyz/api.php?types=search&count=${gdCount}&source=netease&pages=${page}&name=${encodedKw}`,
     defaultSource: 'netease',
     timeout: 3600
   };
@@ -980,13 +1268,13 @@ async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypas
   };
 
   const tencentCandidate = {
-    url: `https://music-api.gdstudio.xyz/api.php?types=search&count=${count}&source=tencent&pages=${page}&name=${encodedKw}`,
+    url: `https://music-api.gdstudio.xyz/api.php?types=search&count=${gdCount}&source=tencent&pages=${page}&name=${encodedKw}`,
     defaultSource: 'tencent',
     timeout: 3600
   };
 
   const kugouCandidate = {
-    url: `https://music-api.gdstudio.xyz/api.php?types=search&count=${count}&source=kugou&pages=${page}&name=${encodedKw}`,
+    url: `https://music-api.gdstudio.xyz/api.php?types=search&count=${gdCount}&source=kugou&pages=${page}&name=${encodedKw}`,
     defaultSource: 'kugou',
     timeout: 3600
   };
@@ -1072,7 +1360,7 @@ async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypas
     });
   } else if (currentApiBase && !currentApiBase.includes('injahow') && !currentApiBase.includes('gdstudio')) {
     candidates.push({
-      url: `${currentApiBase}?types=search&count=${count}&source=netease&pages=${page}&name=${encodedKw}`,
+      url: `${currentApiBase}?types=search&count=${gdCount}&source=netease&pages=${page}&name=${encodedKw}`,
       defaultSource: 'netease',
       timeout: 3200
     });
@@ -1220,28 +1508,24 @@ async function requestNeteaseOfficialSearch(keyword, count, page) {
   return [];
 }
 
-function renderSearchResults() {
-  const container = document.getElementById('searchResultsContainer');
-  const countText = document.getElementById('searchResultCountText');
-  const box = document.getElementById('searchResultsBox');
-  if (!container || !box) return;
+const SEARCH_PLAYLIST_FALLBACK_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/></svg>';
 
-  countText.textContent = `共找到 ${currentSearchResults.length} 首歌曲`;
-  box.style.display = 'block';
-
-  container.innerHTML = currentSearchResults.map((song, idx) => `
+function buildSearchSongRowHtml(song, idx) {
+  const artistText = escapeHtml(String(song.artist || '未知歌手').replace(/\s*[\/·]\s*/g, ' '));
+  const albumText = song.album ? escapeHtml(String(song.album).replace(/\s*[\/·]\s*/g, ' ')) : '';
+  return `
     <div class="song-row" onclick="playOnlineTrack(${idx})">
       <div class="song-cover-mini" onclick="event.stopPropagation(); playOnlineTrack(${idx}); openPlayerFull();" title="点击查看详情">
         <div class="static-icon">
           <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         </div>
         ${(useExtractedCover && song.cover) ? `
-          <img src="${song.cover}" class="song-cover-thumb" alt="cover" onerror="this.remove()">
+          <img src="${escapeHtml(song.cover)}" class="song-cover-thumb" alt="cover" onerror="this.remove()">
         ` : ''}
       </div>
       <div class="song-info">
         <div class="song-title">${escapeHtml(song.name)}</div>
-        <div class="song-artist">${escapeHtml(song.artist)}${song.album ? ' - ' + escapeHtml(song.album) : ''}</div>
+        <div class="song-artist">${artistText}${albumText ? ' - ' + albumText : ''}</div>
       </div>
       <div class="song-actions-cluster">
         <div class="more-dots-btn" onclick="openSearchResultMenu(event, ${idx})" title="更多选项">
@@ -1253,7 +1537,298 @@ function renderSearchResults() {
         </div>
       </div>
     </div>
-  `).join('');
+  `;
+}
+
+function buildSearchPlayAllBarHtml() {
+  return `
+    <div class="search-play-all-bar">
+      <button type="button" class="library-group-select-btn search-play-all-trigger ripple-btn" onclick="playAllSearchSongs()" title="播放全部">
+        <span class="search-play-all-text">播放全部</span>
+        <span class="library-play-circle-badge" aria-hidden="true">
+          <svg class="library-group-leading-icon" viewBox="4 4 16 16" width="12" height="12" fill="currentColor" stroke="none">
+            <path d="M7.5 6.2c0-.9.98-1.46 1.76-.98l9.4 5.8c.72.44.72 1.52 0 1.96l-9.4 5.8c-.78.48-1.76-.08-1.76-.98V6.2z"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+  `;
+}
+
+function playAllSearchSongs() {
+  const list = Array.isArray(currentSearchResults) ? currentSearchResults : [];
+  if (list.length === 0) {
+    toast('暂无可播放的搜索歌曲');
+    return;
+  }
+  const queue = list.map(function (item) {
+    if (item.isLocal) {
+      const localSong = ALL_LIBRARY_SONGS.find(function (s) { return s.id === item.id; });
+      if (localSong) return localSong;
+      return {
+        id: item.id,
+        title: item.name || item.title || '未知曲目',
+        artist: item.artist || '未知歌手',
+        album: item.album || '本地已存音频',
+        cover: item.cover || '',
+        isLocal: true,
+        fileUrl: item.fileUrl || '',
+        duration: item.duration || 240,
+        lrc: item.lrc || ''
+      };
+    }
+    const cleanOnlineId = String(item.url_id || item.id || '').replace('online_', '');
+    return {
+      id: 'online_' + cleanOnlineId,
+      onlineId: cleanOnlineId,
+      url_id: cleanOnlineId,
+      pic_id: item.pic_id || '',
+      source: item.source || 'netease',
+      title: item.name || '未知曲目',
+      artist: item.artist || '未知歌手',
+      album: item.album || '',
+      duration: item.duration || 240,
+      fileUrl: '',
+      urlFetchedAt: 0,
+      cover: item.cover || '',
+      isFav: false
+    };
+  });
+  isDiscoverRecommendationQueue = false;
+  currentPlaybackQueue = queue;
+  currentIndex = 0;
+  const shouldOpenFull = (typeof isAutoOpenPlayerOnTapEnabled === 'function') ? isAutoOpenPlayerOnTapEnabled() : true;
+  if (shouldOpenFull) {
+    openedPlayerFromSearch = true;
+    openPlayerFull();
+  }
+  playSongAtQueue(0);
+  toast('开始播放全部搜索单曲');
+}
+
+function buildSearchPlaylistRowHtml(pl, onclickExpr, compact) {
+  const title = escapeHtml(pl.name || '精选歌单');
+  const cover = pl.cover || '';
+  const mainStat = (typeof pl.trackCount === 'number' && pl.trackCount > 0) ? `${pl.trackCount}首` : '';
+  const subStat = pl.playCountText
+    ? `${pl.playCountText}播放`
+    : (pl.isLocalPlaylist ? '本地歌单' : (pl.isCollected ? '已收藏' : ''));
+  const descText = pl.desc ? String(pl.desc).replace(/[\u00b7\/]/g, ' ').trim() : '';
+  const metaParts = [];
+  if (mainStat) metaParts.push(mainStat);
+  if (subStat) metaParts.push(subStat);
+  if (metaParts.length === 0 && descText) metaParts.push(descText);
+  return `
+    <div class="search-playlist-row${compact ? ' is-compact' : ''} ripple-btn" onclick="${onclickExpr}">
+      <div class="search-playlist-cover">
+        ${SEARCH_PLAYLIST_FALLBACK_SVG}
+        ${(useExtractedCover && cover) ? `<img src="${escapeHtml(cover)}" alt="cover" loading="lazy" onerror="this.remove()">` : ''}
+      </div>
+      <div class="search-playlist-info">
+        <div class="search-playlist-title">${title}</div>
+        ${metaParts.length > 0 ? `
+          <div class="search-playlist-sub">${metaParts.map(function (p) { return `<span class="search-playlist-sub-item">${escapeHtml(p)}</span>`; }).join('')}</div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function buildSearchInlineLoadingHtml(text) {
+  return `
+    <div class="search-inline-loading">
+      <span class="search-loading-wave" aria-hidden="true">
+        <span class="search-wave-bar"></span>
+        <span class="search-wave-bar"></span>
+        <span class="search-wave-bar"></span>
+      </span>
+      <span>${escapeHtml(text || '正在检索...')}</span>
+    </div>
+  `;
+}
+
+async function appendSearchSongsPage(keyword, reqId, nextPage, isSilent) {
+  if (_searchSongsLoadingMore || _searchSongsLoading || !_searchSongsHasMore || !keyword || reqId !== _searchRequestSeq) return;
+  _searchSongsLoadingMore = true;
+
+  const btn = document.getElementById('searchLoadMoreSongsBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '正在加载更多...';
+  }
+
+  try {
+    const onlineMore = await requestOnlineSearch(keyword, SEARCH_SONGS_PAGE_SIZE, nextPage);
+    if (reqId !== _searchRequestSeq) return;
+    const seenKeys = new Set(currentSearchResults.map(function (s) {
+      return s && s.isLocal
+        ? 'local_' + s.id
+        : ((s && s.source ? s.source : 'netease') + '_' + (s && (s.url_id || s.id) ? (s.url_id || s.id) : ''));
+    }));
+    const added = [];
+    (Array.isArray(onlineMore) ? onlineMore : []).forEach(function (item) {
+      if (!item) return;
+      const key = (item.source || 'netease') + '_' + (item.url_id || item.id || '');
+      if (!key || seenKeys.has(key)) return;
+      seenKeys.add(key);
+      added.push(item);
+    });
+
+    _searchSongsLoadingMore = false;
+    if (added.length > 0) {
+      const prevLen = currentSearchResults.length;
+      const startIdx = prevLen;
+      currentSearchResults.push(...added);
+      _searchSongsPage = nextPage;
+      _searchSongsHasMore = Array.isArray(onlineMore) && onlineMore.length >= 20;
+
+      if (currentSearchTab === 'song') {
+        const wrap = document.getElementById('searchSongListWrap');
+        if (wrap) {
+          const addedHtml = added.map(function (song, offset) {
+            return buildSearchSongRowHtml(song, startIdx + offset);
+          }).join('');
+          wrap.insertAdjacentHTML('beforeend', addedHtml);
+        }
+        const curBtn = document.getElementById('searchLoadMoreSongsBtn');
+        if (curBtn) {
+          if (_searchSongsHasMore) {
+            curBtn.disabled = false;
+            curBtn.textContent = '加载更多单曲';
+          } else {
+            curBtn.remove();
+          }
+        }
+      } else if (currentSearchTab === 'all') {
+        const allMoreBtn = document.querySelector('#searchResultsContainer .search-res-section:first-child .search-section-more-footer');
+        if (allMoreBtn) {
+          allMoreBtn.textContent = `查看全部${currentSearchResults.length}首单曲`;
+        } else if ((prevLen <= SEARCH_ALL_SONG_PREVIEW_LIMIT && currentSearchResults.length > SEARCH_ALL_SONG_PREVIEW_LIMIT) || currentSearchPlaylists.length === 0) {
+          renderSearchResults();
+        }
+      }
+    } else {
+      _searchSongsHasMore = false;
+      const curBtn = document.getElementById('searchLoadMoreSongsBtn');
+      if (curBtn) curBtn.remove();
+    }
+  } catch (e) {
+    if (reqId !== _searchRequestSeq) return;
+    _searchSongsLoadingMore = false;
+    const curBtn = document.getElementById('searchLoadMoreSongsBtn');
+    if (curBtn) {
+      curBtn.disabled = false;
+      curBtn.textContent = '加载更多单曲';
+    }
+    if (!isSilent) {
+      toast('加载更多单曲失败，请稍后重试');
+    }
+  }
+}
+
+function loadMoreSearchSongs() {
+  return appendSearchSongsPage(_searchActiveKeyword, _searchRequestSeq, _searchSongsPage + 1, false);
+}
+
+function renderSearchResults() {
+  const container = document.getElementById('searchResultsContainer');
+  const countText = document.getElementById('searchResultCountText');
+  const box = document.getElementById('searchResultsBox');
+  if (!container || !box) return;
+
+  syncSearchScopeTabUI();
+  box.style.display = 'block';
+
+  const songs = Array.isArray(currentSearchResults) ? currentSearchResults : [];
+  const playlists = Array.isArray(currentSearchPlaylists) ? currentSearchPlaylists : [];
+
+  if (countText) {
+    if (currentSearchTab === 'playlist') {
+      countText.textContent = playlists.length > 0 ? `${playlists.length}个歌单` : '';
+    } else {
+      countText.textContent = '';
+    }
+  }
+
+  if (currentSearchTab === 'song') {
+    if (songs.length > 0) {
+      const loadMoreHtml = _searchSongsHasMore
+        ? `<button type="button" id="searchLoadMoreSongsBtn" class="search-section-more-footer" onclick="loadMoreSearchSongs()"${_searchSongsLoadingMore ? ' disabled' : ''}>${_searchSongsLoadingMore ? '正在加载更多...' : '加载更多单曲'}</button>`
+        : '';
+      container.innerHTML = `
+        <section class="search-res-section">
+          ${buildSearchPlayAllBarHtml()}
+          <div id="searchSongListWrap">${songs.map(buildSearchSongRowHtml).join('')}</div>
+          ${loadMoreHtml}
+        </section>
+      `;
+    } else if (_searchSongsLoading) {
+      container.innerHTML = `<section class="search-res-section">${buildSearchInlineLoadingHtml('正在检索单曲...')}</section>`;
+    } else {
+      container.innerHTML = (typeof renderEmptyStateHtml === 'function')
+        ? renderEmptyStateHtml('未找到相关歌曲', { compact: true })
+        : '';
+    }
+    return;
+  }
+
+  if (currentSearchTab === 'playlist') {
+    if (playlists.length > 0) {
+      container.innerHTML = `<div class="search-playlist-list">${playlists.map(function (pl, idx) {
+        return buildSearchPlaylistRowHtml(pl, `openSearchPlaylistItem(${idx})`, false);
+      }).join('')}</div>`;
+    } else if (_searchPlaylistsLoading) {
+      container.innerHTML = buildSearchInlineLoadingHtml('正在检索歌单...');
+    } else {
+      container.innerHTML = (typeof renderEmptyStateHtml === 'function')
+        ? renderEmptyStateHtml('未找到相关歌单', { compact: true })
+        : '';
+    }
+    return;
+  }
+
+  // 综合视图：先显示「播放全部」歌曲列表，再往下滑展示竖排歌单
+  let html = '';
+  const previewLimit = SEARCH_ALL_SONG_PREVIEW_LIMIT;
+  if (songs.length > 0) {
+    const previewSongs = playlists.length > 0 ? songs.slice(0, previewLimit) : songs;
+    const songRows = previewSongs.map(buildSearchSongRowHtml).join('');
+    html += `
+      <section class="search-res-section">
+        ${buildSearchPlayAllBarHtml()}
+        <div>${songRows}</div>
+        ${(playlists.length > 0 && songs.length > previewLimit) ? `
+          <button type="button" class="search-section-more-footer" onclick="switchSearchTab('song')">查看全部${songs.length}首单曲</button>
+        ` : ''}
+      </section>
+    `;
+  } else if (_searchSongsLoading) {
+    html += `
+      <section class="search-res-section">
+        ${buildSearchInlineLoadingHtml('正在检索单曲...')}
+      </section>
+    `;
+  }
+
+  if (playlists.length > 0) {
+    const previewPlaylists = playlists.slice(0, 5);
+    const playlistRows = previewPlaylists.map(function (pl, idx) {
+      return buildSearchPlaylistRowHtml(pl, `openSearchPlaylistItem(${idx})`, false);
+    }).join('');
+    html += `
+      <section class="search-res-section">
+        <div class="search-res-section-head">
+          <span class="search-res-section-title">歌单</span>
+        </div>
+        <div class="search-playlist-list">${playlistRows}</div>
+        ${playlists.length > 5 ? `
+          <button type="button" class="search-section-more-footer" onclick="switchSearchTab('playlist')">查看全部${playlists.length}个歌单</button>
+        ` : ''}
+      </section>
+    `;
+  }
+
+  container.innerHTML = html;
 }
 
 /* 核心：点播全网检索曲目（点击瞬间即刻滑出全屏详情页，后台异步拉取真实音频与歌词） */

@@ -704,11 +704,15 @@ body.home-multi-select-on #homeNormalHeader.main-pinned-header {
   opacity: 1 !important;
   pointer-events: auto !important;
 }
-body.home-multi-select-on #homeNormalHeader .discover-page-title {
+body.home-multi-select-on #homeNormalHeader .discover-page-title,
+body.home-multi-select-on #homeNormalHeader #librarySearchOpenBtn,
+#paneLibrary.library-search-open #homeNormalHeader .discover-page-title,
+#paneLibrary.library-search-open #homeNormalHeader #librarySearchOpenBtn {
   opacity: 0 !important;
   pointer-events: none !important;
 }
-#homeNormalHeader .discover-page-title {
+#homeNormalHeader .discover-page-title,
+#homeNormalHeader #librarySearchOpenBtn {
   transition: opacity 0.2s ease;
 }
 

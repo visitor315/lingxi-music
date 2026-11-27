@@ -551,6 +551,7 @@ function handleSystemBack() {
   else if (themeP && themeP.classList.contains('active')) closeThemeSettingsSubpage();
   else if (mineProfileSubP && mineProfileSubP.classList.contains('active')) closeMineProfileSubpage();
   else if (settingsHubP && settingsHubP.classList.contains('active')) closeSettingsHubSubpage();
+  else if (detailP && detailP.classList.contains('active') && detailP.classList.contains('above-search')) closePlaylistDetail();
   else if (searchP && searchP.classList.contains('active')) closeSearchView();
   else if (editP && editP.classList.contains('active')) closeEditPlaylistPage();
   else if (detailP && detailP.classList.contains('active')) closePlaylistDetail();
@@ -558,6 +559,8 @@ function handleSystemBack() {
     switchBottomTab('discover');
   } else if (document.getElementById('panePlaylistSquare') && document.getElementById('panePlaylistSquare').classList.contains('active')) {
     switchBottomTab('discover');
+  } else if (typeof isLibrarySearchOpen === 'function' && isLibrarySearchOpen()) {
+    if (typeof closeLibrarySearch === 'function') closeLibrarySearch();
   } else if (document.getElementById('paneLibrary') && document.getElementById('paneLibrary').classList.contains('active')) {
     switchBottomTab('discover');
   } else if (typeof currentHomeTab !== 'undefined' && currentHomeTab === 'fav') {
@@ -722,6 +725,7 @@ function toggleIslandFeature() {
 }
 function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
   let dismissedAny = false;
+  window._openingPlaylistFromSearch = false;
   if (typeof openedPlayerFromSearch !== 'undefined') {
     openedPlayerFromSearch = false;
   }
@@ -738,9 +742,16 @@ function dismissSubpagesForBottomNav(keepSearchView, playerExitDir) {
     }
   }
   const detailView = document.getElementById('viewPlaylistDetail');
-  if (detailView && detailView.classList.contains('active')) {
-    dismissedAny = true;
-    if (typeof closePlaylistDetail === 'function') closePlaylistDetail();
+  if (detailView) {
+    if (detailView._aboveSearchTimer) {
+      clearTimeout(detailView._aboveSearchTimer);
+      detailView._aboveSearchTimer = null;
+    }
+    if (detailView.classList.contains('active')) {
+      dismissedAny = true;
+      if (typeof closePlaylistDetail === 'function') closePlaylistDetail();
+    }
+    detailView.classList.remove('above-search');
   }
   const editView = document.getElementById('viewEditPlaylist');
   if (editView && editView.classList.contains('active')) {
@@ -1005,6 +1016,9 @@ function switchBottomTab(tab, targetHomeTab) {
   const homeTabSlider = document.getElementById('homeTabSlider');
 
   if (normalizedTab === 'square') {
+    if (typeof isLibrarySearchOpen === 'function' && isLibrarySearchOpen() && typeof closeLibrarySearch === 'function') {
+      closeLibrarySearch({ skipScrollRestore: true });
+    }
     document.body.classList.remove('on-home-view');
     document.body.classList.remove('home-on-fav');
     document.body.classList.remove('on-mine-view');
@@ -1046,6 +1060,9 @@ function switchBottomTab(tab, targetHomeTab) {
     syncBottomNavActiveState(tabChanged);
     if (typeof updateUI === 'function') updateUI();
   } else if (normalizedTab === 'settings') {
+    if (typeof isLibrarySearchOpen === 'function' && isLibrarySearchOpen() && typeof closeLibrarySearch === 'function') {
+      closeLibrarySearch({ skipScrollRestore: true });
+    }
     document.body.classList.remove('on-home-view');
     document.body.classList.remove('home-on-fav');
     document.body.classList.add('on-mine-view');
@@ -1077,6 +1094,9 @@ function switchBottomTab(tab, targetHomeTab) {
     if (typeof updateUI === 'function') updateUI();
   } else {
     // 首页（纯粹单页发现视图，无多余心选与顶部 tab）
+    if (typeof isLibrarySearchOpen === 'function' && isLibrarySearchOpen() && typeof closeLibrarySearch === 'function') {
+      closeLibrarySearch({ skipScrollRestore: true });
+    }
     document.body.classList.remove('on-mine-view');
     document.body.classList.remove('home-on-fav');
     document.body.classList.add('on-home-view');

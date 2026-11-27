@@ -454,6 +454,316 @@ function openCurrentLibraryPlaylistMenu(event) {
   }
 }
 
+/* ================== 乐库右上角内联搜索 ================== */
+let _libraryPreSearchScrollTop = 0;
+let _libraryPreSearchTabIndex = -1;
+let _librarySearchBaseViewportH = 0;
+let _librarySearchUXBound = false;
+
+function isLibrarySearchOpen() {
+  const pane = document.getElementById('paneLibrary');
+  return Boolean(pane && pane.classList.contains('library-search-open'));
+}
+
+function syncLibrarySearchPlaceholder() {
+  const input = document.getElementById('librarySearchInput');
+  if (!input) return;
+  const alb = Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS[libraryTabIndex] : null;
+  let ph = '搜索曲库歌曲或歌单';
+  if (alb && alb.id === 'alb_fav') ph = '搜索我喜欢的歌曲或歌单';
+  else if (alb && alb.id === 'alb_local') ph = '搜索本地歌曲或歌单';
+  else if (alb && alb.id && alb.id !== 'alb_all') ph = '搜索当前歌单歌曲';
+  input.placeholder = ph;
+}
+
+function findMatchingLibraryPlaylists(tokens) {
+  if (!Array.isArray(tokens) || tokens.length === 0) return [];
+  const matches = function (text) {
+    const hay = String(text || '').toLowerCase();
+    for (let i = 0; i < tokens.length; i++) {
+      if (!hay.includes(tokens[i])) return false;
+    }
+    return true;
+  };
+  const results = [];
+  const seenNetease = new Set();
+
+  (Array.isArray(VINYL_ALBUMS) ? VINYL_ALBUMS : []).forEach(function (alb, idx) {
+    if (!alb || alb.id === 'alb_all' || alb.id === 'alb_fav' || alb.id === 'alb_local') return;
+    const text = [alb.title || '', alb.author || '', alb.desc || ''].join(' ');
+    if (!matches(text)) return;
+    const pid = alb.neteaseId ? String(alb.neteaseId) : '';
+    if (pid) seenNetease.add(pid);
+    const cover = (typeof getAlbumCover === 'function')
+      ? getAlbumCover(alb)
+      : (alb.customCover || alb.cover || '');
+    results.push({
+      localAlbumIdx: idx,
+      neteaseId: pid,
+      name: String(alb.title || '未命名歌单').replace(/[\u00b7\/]/g, ' ').trim(),
+      creator: String(alb.author || '自建歌单').replace(/[\u00b7\/]/g, ' ').trim(),
+      cover: cover,
+      trackCount: Array.isArray(alb.songs) ? alb.songs.length : 0,
+      playCountText: '',
+      isLocalPlaylist: !alb.isOnlineNetease,
+      isCollected: !!alb.isCollected
+    });
+  });
+
+  try {
+    const st = (typeof getNeteaseAccountState === 'function') ? getNeteaseAccountState() : null;
+    const cloud = (st && Array.isArray(st.playlists)) ? st.playlists : [];
+    cloud.forEach(function (p) {
+      if (!p || !p.id || p.kind === 'fav') return;
+      const pid = String(p.id);
+      if (seenNetease.has(pid)) return;
+      const text = [p.name || '', p.creator || ''].join(' ');
+      if (!matches(text)) return;
+      seenNetease.add(pid);
+      results.push({
+        localAlbumIdx: -1,
+        neteaseId: pid,
+        name: String(p.name || '云端歌单').replace(/[\u00b7\/]/g, ' ').trim(),
+        creator: String(p.creator || '小芸音乐').replace(/[\u00b7\/]/g, ' ').trim(),
+        cover: p.cover || '',
+        trackCount: Number(p.trackCount) || 0,
+        playCountText: '',
+        isLocalPlaylist: false,
+        isCollected: (p.kind === 'collected')
+      });
+    });
+  } catch (e) {}
+
+  return results;
+}
+
+function openLibrarySearchPlaylist(localIdx, neteaseId) {
+  const libInput = document.getElementById('librarySearchInput');
+  if (libInput && document.activeElement === libInput) {
+    libInput.blur();
+  }
+  if (neteaseId && typeof openNeteaseOnlinePlaylistDetail === 'function') {
+    openNeteaseOnlinePlaylistDetail(neteaseId);
+    return;
+  }
+  if (typeof localIdx === 'number' && localIdx >= 0 && typeof openPlaylistDetail === 'function') {
+    openPlaylistDetail(localIdx);
+  }
+}
+
+function applyLibrarySearchFilter(opts) {
+  const raw = typeof librarySearchKeyword === 'string' ? librarySearchKeyword : '';
+  const trimmed = raw.trim();
+  const tokens = trimmed ? trimmed.toLowerCase().split(/\s+/).filter(Boolean) : [];
+
+  const clearBtn = document.getElementById('librarySearchClearBtn');
+  if (clearBtn) clearBtn.classList.toggle('visible', raw.length > 0);
+
+  const container = document.getElementById('songsContainer');
+  const rows = container ? Array.from(container.querySelectorAll('.song-row')) : [];
+  let matchedCount = 0;
+
+  rows.forEach(function (row) {
+    let matched = true;
+    if (tokens.length > 0) {
+      const hay = row.getAttribute('data-search-text') || '';
+      for (let i = 0; i < tokens.length; i++) {
+        if (!hay.includes(tokens[i])) {
+          matched = false;
+          break;
+        }
+      }
+    }
+    row.classList.toggle('library-search-hidden', !matched);
+    if (matched) matchedCount++;
+  });
+
+  const matchedPlaylists = findMatchingLibraryPlaylists(tokens);
+  const plBox = document.getElementById('librarySearchPlaylistsBox');
+  if (plBox) {
+    if (tokens.length > 0 && matchedPlaylists.length > 0 && typeof buildSearchPlaylistRowHtml === 'function') {
+      let plHtml = '<div class="library-search-group-label">歌单</div>';
+      plHtml += matchedPlaylists.map(function (pl) {
+        const nid = pl.neteaseId ? `'${escapeHtml(pl.neteaseId)}'` : `''`;
+        return buildSearchPlaylistRowHtml(pl, `openLibrarySearchPlaylist(${pl.localAlbumIdx}, ${nid})`, true);
+      }).join('');
+      plBox.innerHTML = plHtml;
+      plBox.classList.toggle('is-only', matchedCount === 0);
+      plBox.style.display = '';
+    } else {
+      plBox.innerHTML = '';
+      plBox.classList.remove('is-only');
+      plBox.style.display = 'none';
+    }
+  }
+
+  const emptyEl = document.getElementById('librarySearchEmpty');
+  if (emptyEl) {
+    const hasSearchableContent = rows.length > 0 || (Array.isArray(VINYL_ALBUMS) && VINYL_ALBUMS.length > 3);
+    if (hasSearchableContent && tokens.length > 0 && matchedCount === 0 && matchedPlaylists.length === 0) {
+      if (!emptyEl.hasChildNodes() && typeof renderEmptyStateHtml === 'function') {
+        emptyEl.innerHTML = renderEmptyStateHtml('未找到相关歌曲或歌单');
+      }
+      emptyEl.style.display = '';
+    } else {
+      emptyEl.style.display = 'none';
+    }
+  }
+
+  const countEl = document.getElementById('librarySearchCount');
+  if (countEl) {
+    if (tokens.length > 0 && (matchedCount > 0 || matchedPlaylists.length > 0)) {
+      if (matchedPlaylists.length > 0 && matchedCount > 0) {
+        countEl.textContent = `${matchedPlaylists.length}歌单 ${matchedCount}首`;
+      } else if (matchedPlaylists.length > 0) {
+        countEl.textContent = `${matchedPlaylists.length}个歌单`;
+      } else {
+        countEl.textContent = `${matchedCount}首`;
+      }
+      countEl.classList.add('visible');
+    } else {
+      countEl.textContent = '';
+      countEl.classList.remove('visible');
+    }
+  }
+
+  if (!(opts && opts.keepScroll)) {
+    const panel = document.querySelector('#paneLibrary .song-list-panel');
+    if (panel && panel.scrollTop > 0) {
+      panel.scrollTop = 0;
+    }
+  }
+}
+
+function bindLibrarySearchUXHelpers() {
+  if (_librarySearchUXBound) return;
+  _librarySearchUXBound = true;
+
+  const panel = document.querySelector('#paneLibrary .song-list-panel');
+  if (panel) {
+    panel.addEventListener('touchmove', function () {
+      const input = document.getElementById('librarySearchInput');
+      if (input && document.activeElement === input) {
+        input.blur();
+      }
+    }, { passive: true });
+  }
+
+  const checkKbd = function () {
+    const input = document.getElementById('librarySearchInput');
+    if (!input || document.activeElement !== input) {
+      document.body.classList.remove('library-search-kbd-open');
+      return;
+    }
+    const curH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    document.body.classList.toggle(
+      'library-search-kbd-open',
+      _librarySearchBaseViewportH > 0 && (_librarySearchBaseViewportH - curH) > 120
+    );
+  };
+
+  window.addEventListener('resize', checkKbd, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', checkKbd, { passive: true });
+  }
+}
+
+function openLibrarySearch(event) {
+  if (event && event.stopPropagation) event.stopPropagation();
+  if (typeof closeAllPageMenus === 'function') closeAllPageMenus();
+  if (typeof isMultiSelectActive !== 'undefined' && isMultiSelectActive && typeof exitHomeMultiSelectMode === 'function') {
+    exitHomeMultiSelectMode();
+  }
+  const pane = document.getElementById('paneLibrary');
+  if (!pane) return;
+  const panel = pane.querySelector('.song-list-panel');
+  if (!isLibrarySearchOpen()) {
+    _libraryPreSearchScrollTop = panel ? panel.scrollTop : 0;
+    _libraryPreSearchTabIndex = libraryTabIndex;
+  }
+  pane.classList.add('library-search-open');
+  const bar = document.getElementById('librarySearchBar');
+  if (bar) bar.setAttribute('aria-hidden', 'false');
+  syncLibrarySearchPlaceholder();
+  bindLibrarySearchUXHelpers();
+  const input = document.getElementById('librarySearchInput');
+  if (input) {
+    try {
+      input.focus({ preventScroll: true });
+    } catch (e) {
+      input.focus();
+    }
+  }
+  requestAnimationFrame(function () {
+    if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();
+  });
+}
+
+function closeLibrarySearch(opts) {
+  const wasOpen = isLibrarySearchOpen();
+  librarySearchKeyword = '';
+  const input = document.getElementById('librarySearchInput');
+  if (input) {
+    input.value = '';
+    if (document.activeElement === input) input.blur();
+  }
+  const pane = document.getElementById('paneLibrary');
+  if (pane) pane.classList.remove('library-search-open');
+  const bar = document.getElementById('librarySearchBar');
+  if (bar) bar.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('library-search-kbd-open');
+  const openBtn = document.getElementById('librarySearchOpenBtn');
+  if (openBtn) {
+    openBtn.querySelectorAll('.m3-ripple-ink').forEach(function (r) { r.remove(); });
+  }
+  applyLibrarySearchFilter({ keepScroll: true });
+  if (wasOpen && !(opts && opts.skipScrollRestore) && _libraryPreSearchTabIndex === libraryTabIndex && pane) {
+    const panel = pane.querySelector('.song-list-panel');
+    if (panel) panel.scrollTop = _libraryPreSearchScrollTop;
+  }
+  if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();
+}
+
+function handleLibrarySearchInput(el) {
+  librarySearchKeyword = el ? el.value : '';
+  applyLibrarySearchFilter();
+}
+
+function clearLibrarySearchInput() {
+  librarySearchKeyword = '';
+  const input = document.getElementById('librarySearchInput');
+  if (input) {
+    input.value = '';
+    try {
+      input.focus({ preventScroll: true });
+    } catch (e) {
+      input.focus();
+    }
+  }
+  applyLibrarySearchFilter();
+}
+
+function handleLibrarySearchKeydown(event) {
+  if (!event) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeLibrarySearch();
+  } else if (event.key === 'Enter') {
+    event.preventDefault();
+    if (event.target) event.target.blur();
+  }
+}
+
+function handleLibrarySearchFocus() {
+  const curH = window.visualViewport ? window.visualViewport.height : (window.innerHeight || 0);
+  _librarySearchBaseViewportH = Math.max(_librarySearchBaseViewportH, curH);
+}
+
+function handleLibrarySearchBlur() {
+  document.body.classList.remove('library-search-kbd-open');
+  if (typeof forceResetViewportScroll === 'function') forceResetViewportScroll();
+}
+
 let isHomeTabAnimating = false;
 
 /* ================== 心选唱片机独立体系（专属精选推荐曲库与独立播控） ================== */
@@ -3481,6 +3791,9 @@ async function fetchNeteasePlaylistTracks(playlistId) {
 }
 
 function resolveNeteasePlaylistMeta(pidStr) {
+  if (window._searchPlaylistMetaCache && window._searchPlaylistMetaCache[String(pidStr)]) {
+    return window._searchPlaylistMetaCache[String(pidStr)];
+  }
   if (typeof findNeteasePlaylistMetaById === 'function') {
     const resolved = findNeteasePlaylistMetaById(pidStr);
     if (resolved) return resolved;
@@ -4428,7 +4741,8 @@ function buildApiSearchUrl(sourceObj, platform, keyword, count, page) {
   const kw = encodeURIComponent(keyword || '');
   const srv = platform || 'netease';
   if (proto === 'gdstudio') {
-    return `${base}${sep}types=search&count=${count || 30}&source=${srv}&pages=${page || 1}&name=${kw}`;
+    const safeCount = Math.min(50, Math.max(1, Number(count) || 30));
+    return `${base}${sep}types=search&count=${safeCount}&source=${srv}&pages=${page || 1}&name=${kw}`;
   }
   return `${base}${sep}server=${srv}&type=search&id=${kw}`;
 }
