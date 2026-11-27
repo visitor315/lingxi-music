@@ -5557,7 +5557,7 @@ visibility 0s linear 0s;
 position: absolute;
 top: 0; left: 0; right: 0;
 height: calc(50px + var(--safe-top, 24px));
-padding: var(--safe-top, 24px) 8px 0 8px;
+padding: var(--safe-top, 24px) 4px 0 4px;
 display: flex; align-items: center; justify-content: space-between;
 flex-shrink: 0; z-index: 12;
 background: transparent;
@@ -18331,6 +18331,28 @@ async function upgradeLyricToWordLevel(song, anchorRawHint) {
   persistData();
 }
 
+/* 存量行级歌词静默升级为官方逐字轴：只在当前仍是同一首歌且拿到有效逐字数据时才替换，绝不打断已上屏歌词 */
+async function tryUpgradeLyricWithNeteaseYrc(song) {
+  if (!song || !song.onlineId) return false;
+  if (String(song.source || 'netease') !== 'netease') return false;
+  const yrcText = await fetchNeteaseYrcLyric(String(song.onlineId));
+  if (!yrcText) return false;
+  const parsed = parseLrc(yrcText);
+  if (!parsed || !parsed.length || !parsed.some(l => l.words && l.words.length > 0)) return false;
+  const cur = currentPlaybackQueue[currentIndex];
+  if (!cur || (cur.id !== song.id && cur.title !== song.title)) return false;
+  isLyricLoadingTransition = false;
+  LYRICS_DATA = parsed;
+  lastActiveIdx = -1;
+  displayedPreviewIdx = -1;
+  initLyricsList();
+  syncCurrentLyricToDesktop();
+  cur.lrc = yrcText;
+  saveLyricToCache(cur.title, cur.artist, yrcText);
+  persistData();
+  return true;
+}
+
 /* 最优歌词一次性定稿装载：直源极速拉取优先，逐字备选，一次定案绝不二次刷屏跳动 */
 async function loadBestAvailableLyric(song) {
   if (!song) return;
@@ -18348,21 +18370,48 @@ async function loadBestAvailableLyric(song) {
         displayedPreviewIdx = -1;
         initLyricsList();
         syncCurrentLyricToDesktop();
+        /* 存量缓存多为行级长句：当前小芸音乐曲目若已有官方逐字轴，静默升级一次 */
+        if (!parsed.some(l => l.words && l.words.length > 0) && currentSongSnapshot.onlineId && String(currentSongSnapshot.source || 'netease') === 'netease') {
+          tryUpgradeLyricWithNeteaseYrc(currentSongSnapshot).catch(function () {});
+        }
         return;
       }
     }
 
-    // 2. 优先拉取直源歌词（在线曲目具备 onlineId，小芸音乐直查仅需 200-300ms）
+    // 2. 优先拉取直源歌词：普通 LRC 与官方逐字 yrc 并行请求，逐字可用时优先用逐字
     let directLrc = '';
+    let yrcLrc = '';
     if (currentSongSnapshot.onlineId) {
       try {
-        directLrc = await fetchRawLrcFromNet(currentSongSnapshot.onlineId, currentSongSnapshot.title, currentSongSnapshot.source || 'netease', currentSongSnapshot.artist);
+        const isNeteaseSource = String(currentSongSnapshot.source || 'netease') === 'netease';
+        const tasks = [fetchRawLrcFromNet(currentSongSnapshot.onlineId, currentSongSnapshot.title, currentSongSnapshot.source || 'netease', currentSongSnapshot.artist)];
+        if (isNeteaseSource) tasks.push(fetchNeteaseYrcLyric(String(currentSongSnapshot.onlineId)));
+        const results = await Promise.all(tasks);
+        directLrc = results[0] || '';
+        yrcLrc = results[1] || '';
       } catch(e) {}
     }
 
     const curSong = currentPlaybackQueue[currentIndex];
     if (!curSong || (curSong.id !== currentSongSnapshot.id && curSong.title !== currentSongSnapshot.title)) {
       return;
+    }
+
+    // 官方逐字轴优先：拿到有效逐字行就直接定稿，滚动与逐字填色都按真声轴走
+    if (yrcLrc) {
+      const parsedYrc = parseLrc(yrcLrc);
+      if (parsedYrc && parsedYrc.length && parsedYrc.some(l => l.words && l.words.length > 0)) {
+        isLyricLoadingTransition = false;
+        LYRICS_DATA = parsedYrc;
+        lastActiveIdx = -1;
+        displayedPreviewIdx = -1;
+        initLyricsList();
+        syncCurrentLyricToDesktop();
+        curSong.lrc = yrcLrc;
+        saveLyricToCache(curSong.title, curSong.artist, yrcLrc);
+        persistData();
+        return;
+      }
     }
 
     // 若直源歌词拉取成功，一次定稿直接上屏，绝不在后台再次触发二次刷屏！
@@ -18482,6 +18531,26 @@ async function loadBestAvailableLyric(song) {
         setNoLyricsState(cur || currentSongSnapshot, '此歌曲暂无同步歌词');
       }
     }
+  }
+}
+
+/* 小芸音乐官方逐字歌词 yrc：接口返回的行级真声逐字轴（[start,dur](tok,dur,0)字），
+   比普通 LRC 的行级打轴精确得多，优先于普通长句歌词使用；无逐字数据时返回空串安全回退 */
+async function fetchNeteaseYrcLyric(songId) {
+  if (!songId) return '';
+  try {
+    const url = `https://music.163.com/api/song/lyric/v1?id=${songId}&lv=-1&kv=-1&tv=1&rv=-1&yv=1&ytv=-1&yrv=-1`;
+    const res = await universalFetch(url, { timeout: 4000 });
+    if (!res || !res.ok) return '';
+    const data = await res.json();
+    const yrc = (data && data.yrc && typeof data.yrc.lyric === 'string') ? data.yrc.lyric : '';
+    if (!yrc) return '';
+    const wordLines = yrc.split('\n').map(l => l.trim()).filter(l => /^\[\d+,\d+\]/.test(l));
+    if (wordLines.length < 3) return '';
+    const tLyric = (data.tlyric && typeof data.tlyric.lyric === 'string' && data.tlyric.lyric.includes('[')) ? data.tlyric.lyric : '';
+    return wordLines.join('\n') + (tLyric ? '\n[lingxi-tlyric-sep]\n' + tLyric : '');
+  } catch (e) {
+    return '';
   }
 }
 
