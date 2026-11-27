@@ -300,7 +300,7 @@ function syncFavPureLyricsPadding() {
   if (!box) return;
   const h = box.clientHeight;
   if (h <= 0) return;
-  const pad = Math.max(40, Math.round(h / 2 - 20));
+  const pad = Math.max(40, Math.round(h / 2 + 8));
   box.style.setProperty('padding-top', pad + 'px', 'important');
   box.style.setProperty('padding-bottom', pad + 'px', 'important');
 }
@@ -547,14 +547,14 @@ function syncPureLyricsPadding() {
   if (!box) return;
   const h = box.clientHeight;
   if (h <= 0) return;
-  const pad = Math.max(40, Math.round(h / 2 - 20));
+  const pad = Math.max(40, Math.round(h / 2 + 8));
   const rows = list ? [...list.children].reduce((sum, el) => sum + el.offsetHeight, 0) : 0;
   /* 只要整列歌词塞得进一屏就铺满，别让它一面顶在上半屏、一面把下面截掉 */
   const fill = rows > 0 && rows + 24 < h;
-  /* 顶部留半屏用于「当前行居中」定位；底部只留 24px，
-     否则末句后面会多出小半屏空白（心选页没有这一截） */
+  /* 顶部与底部都留半屏：当前行永远能滚到视觉中心，
+     包括最后一句（此前底部只留 24px，末尾几句只能沉在底部） */
   box.style.setProperty('padding-top', (fill ? 16 : pad) + 'px', 'important');
-  box.style.setProperty('padding-bottom', (fill ? 16 : 24) + 'px', 'important');
+  box.style.setProperty('padding-bottom', (fill ? 16 : pad) + 'px', 'important');
   box.classList.toggle('lyrics-fill-mode', fill);
   if (list) list.classList.toggle('lyrics-fill', fill);
 }

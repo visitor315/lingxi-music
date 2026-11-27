@@ -10,8 +10,8 @@ android {
         applicationId "com.lingxi.music"
         minSdk 21
         targetSdk 34
-        versionCode 103
-        versionName "2.6.10"
+        versionCode 104
+        versionName "2.6.11"
     }
 
     signingConfigs {
