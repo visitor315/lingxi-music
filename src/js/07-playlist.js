@@ -1783,6 +1783,7 @@ function applyRestoredLibraryBackup(data) {
       } catch (e) {}
     });
   }
+  if (typeof refreshApiSourceStateAfterRestore === 'function') refreshApiSourceStateAfterRestore();
   if (typeof persistData === 'function') persistData();
   if (typeof renderVinylDiscs === 'function') renderVinylDiscs();
   if (typeof renderLibraryAlbumPills === 'function') renderLibraryAlbumPills();

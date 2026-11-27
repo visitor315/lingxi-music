@@ -1008,6 +1008,50 @@ body.night #viewApiSourcesSubpage .api-cards-scroll {
   padding: 10px 16px max(36px, calc(24px + var(--safe-bottom, 0px))) !important;
   gap: 12px !important;
 }
+.api-source-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 2px 4px 8px;
+}
+.api-source-tool-btn {
+  border: none !important;
+  background: transparent !important;
+  padding: 4px 0;
+  margin: 0;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.2;
+  color: var(--ink-gray, #8A8880);
+  letter-spacing: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.api-source-tool-btn:last-child {
+  margin-left: auto;
+}
+.api-source-tool-btn:active {
+  transform: none !important;
+  opacity: 0.55;
+}
+body.night .api-source-tool-btn {
+  color: #97958D;
+}
+.api-source-latency {
+  font-size: 11.5px;
+  line-height: 1.2;
+  color: var(--ink-gray, #8A8880);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-right: 2px;
+}
+body.night .api-source-latency {
+  color: #97958D;
+}
+.api-source-latency.is-testing,
+.api-source-latency.is-fail {
+  opacity: 0.55;
+}
 .api-source-cards-stack {
   display: flex;
   flex-direction: column;

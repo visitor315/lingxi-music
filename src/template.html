@@ -1527,6 +1527,12 @@
     </header>
 
     <div class="settings-subview-scroll api-cards-scroll">
+      <div class="api-source-tools">
+        <button type="button" class="api-source-tool-btn ripple-btn" onclick="triggerApiSourceJsonImport()">导入配置</button>
+        <button type="button" class="api-source-tool-btn ripple-btn" onclick="exportApiSourceConfig()">导出配置</button>
+        <button type="button" class="api-source-tool-btn ripple-btn" id="btnTestApiSources" onclick="testAllApiSourcesLatency()">检测连通性</button>
+      </div>
+      <input type="file" id="apiSourceJsonFileInput" accept=".json,application/json" style="display:none" onchange="handleApiSourceJsonImport(event)">
       <div class="api-source-cards-stack" id="apiSourceCardsStack"></div>
     </div>
   </div>

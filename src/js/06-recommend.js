@@ -4573,12 +4573,89 @@ const API_CHANNELS = {
 let apiSourceLatencyMap = {};
 let editingCustomApiSourceId = null;
 let isTestingApiSources = false;
+let currentResolvedSourceId = '';
+
+/* 音源健康缓存：某个源取流出错后，10 分钟内排到队尾，避免死源把每次起播都拖死。
+   只记时间戳不记错误详情，成功起播或手动检测通过后立即清除。 */
+const API_SOURCE_HEALTH_KEY = 'lingxi_api_source_health_v1';
+const API_SOURCE_FAIL_TTL = 10 * 60 * 1000;
+let apiSourceHealthMap = null;
+
+function loadApiSourceHealthMap() {
+  if (apiSourceHealthMap) return apiSourceHealthMap;
+  apiSourceHealthMap = {};
+  try {
+    const raw = localStorage.getItem(API_SOURCE_HEALTH_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      Object.keys(parsed).forEach(id => {
+        const expireAt = Number(parsed[id]) || 0;
+        if (expireAt > Date.now()) apiSourceHealthMap[id] = expireAt;
+      });
+    }
+  } catch (e) {}
+  return apiSourceHealthMap;
+}
+
+function saveApiSourceHealthMap() {
+  try {
+    localStorage.setItem(API_SOURCE_HEALTH_KEY, JSON.stringify(loadApiSourceHealthMap()));
+  } catch (e) {}
+}
+
+function isApiSourceUnhealthy(sourceId) {
+  if (!sourceId) return false;
+  const map = loadApiSourceHealthMap();
+  const expireAt = Number(map[sourceId]) || 0;
+  if (!expireAt) return false;
+  if (expireAt <= Date.now()) {
+    delete map[sourceId];
+    saveApiSourceHealthMap();
+    return false;
+  }
+  return true;
+}
+
+function markApiSourceUnhealthy(sourceId) {
+  if (!sourceId) return;
+  const map = loadApiSourceHealthMap();
+  map[sourceId] = Date.now() + API_SOURCE_FAIL_TTL;
+  saveApiSourceHealthMap();
+}
+
+function markApiSourceHealthy(sourceId) {
+  if (!sourceId) return;
+  const map = loadApiSourceHealthMap();
+  if (!map[sourceId]) return;
+  delete map[sourceId];
+  saveApiSourceHealthMap();
+}
+
+function markCurrentApiSourceUnhealthy() {
+  markApiSourceUnhealthy(currentResolvedSourceId);
+}
+
+function markCurrentApiSourceHealthy() {
+  markApiSourceHealthy(currentResolvedSourceId);
+}
 
 function detectApiSourceProtocol(url, explicitProto) {
   if (explicitProto === 'gdstudio' || explicitProto === 'meting') return explicitProto;
   const u = String(url || '').toLowerCase();
-  if (u.includes('api.php') || u.includes('gdstudio')) return 'gdstudio';
+  if (u.includes('api.php') || u.includes('gdstudio') || u.includes('types=')) return 'gdstudio';
   return 'meting';
+}
+
+/* 卡片副标题只放一条真实信息：接口域名。外部接口没有统一的版本号字段，
+   不再用 v1.0 这类编出来的值占位；只有导入配置里显式写了 version 才展示。 */
+function getApiSourceHostLabel(sourceObj) {
+  if (!sourceObj) return '';
+  if (sourceObj.version) return 'v' + String(sourceObj.version);
+  try {
+    return new URL(String(sourceObj.url || '')).hostname.replace(/^www\./i, '') || '地址无效';
+  } catch (e) {
+    return '地址无效';
+  }
 }
 
 function getCustomApiSources() {
@@ -4633,7 +4710,10 @@ function pruneDuplicateCustomApiSources() {
   }
 }
 
+const API_LEGACY_SOURCE_MIGRATED_KEY = 'lingxi_api_legacy_source_migrated_v1';
+
 function ensureMigratedCustomApiSource() {
+  if (localStorage.getItem(API_LEGACY_SOURCE_MIGRATED_KEY) === '1') return;
   const customList = getCustomApiSources();
   const legacyUrl = String(localStorage.getItem('yyrc_api_base') || '').trim();
   if (
@@ -4642,7 +4722,7 @@ function ensureMigratedCustomApiSource() {
     !legacyUrl.includes('injahow') &&
     !legacyUrl.includes('gdstudio') &&
     !findBuiltinSourceByUrl(legacyUrl) &&
-    !customList.some(s => s.url === legacyUrl)
+    !customList.some(s => normalizeApiSourceUrl(s.url) === normalizeApiSourceUrl(legacyUrl))
   ) {
     const migrated = {
       id: 'custom_' + Date.now().toString(36),
@@ -4657,6 +4737,9 @@ function ensureMigratedCustomApiSource() {
       localStorage.setItem(API_PRIMARY_ID_KEY, migrated.id);
     }
   }
+  try {
+    localStorage.setItem(API_LEGACY_SOURCE_MIGRATED_KEY, '1');
+  } catch (e) {}
 }
 
 function getAllApiSources() {
@@ -4730,7 +4813,9 @@ function getOrderedActiveApiSources() {
   const pid = getPrimaryApiSourceId();
   const primary = all.find(s => s.id === pid) || all[0];
   if (!isApiFailoverEnabled()) return primary ? [primary] : [];
-  return [primary, ...all.filter(s => s.id !== primary.id)].filter(Boolean);
+  const ordered = [primary, ...all.filter(s => s.id !== primary.id)].filter(Boolean);
+  const healthy = ordered.filter(s => !isApiSourceUnhealthy(s.id));
+  return healthy.length ? healthy : ordered;
 }
 
 function buildApiSearchUrl(sourceObj, platform, keyword, count, page) {
@@ -4745,6 +4830,154 @@ function buildApiSearchUrl(sourceObj, platform, keyword, count, page) {
     return `${base}${sep}types=search&count=${safeCount}&source=${srv}&pages=${page || 1}&name=${kw}`;
   }
   return `${base}${sep}server=${srv}&type=search&id=${kw}`;
+}
+
+/* 用 audio 元素只取元数据来验证真实可播性：302 跳转与跨域都不影响，
+   不会把整首音频读进内存（原生 fetch 会读完整个响应，不能拿来探测音频）。 */
+function probeAudioPlayable(url, timeoutMs) {
+  return new Promise(resolve => {
+    if (!url) {
+      resolve({ ok: false, duration: 0 });
+      return;
+    }
+    let settled = false;
+    const audio = document.createElement('audio');
+    audio.preload = 'metadata';
+    const finish = (ok, duration) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try {
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+      } catch (e) {}
+      resolve({ ok: !!ok, duration: Number(duration) || 0 });
+    };
+    const timer = setTimeout(() => finish(false, 0), timeoutMs || 5000);
+    audio.addEventListener('loadedmetadata', () => finish(true, audio.duration));
+    audio.addEventListener('error', () => finish(false, 0));
+    try {
+      audio.src = url;
+      audio.load();
+    } catch (e) {
+      finish(false, 0);
+    }
+  });
+}
+
+async function probeAudioPlayableReliable(url, timeoutMs) {
+  const first = await probeAudioPlayable(url, timeoutMs);
+  if (first.ok) return first;
+  await new Promise(resolve => setTimeout(resolve, 300));
+  return probeAudioPlayable(url, timeoutMs);
+}
+
+/* 探测一个音源的真实能力：能否搜索、能否取到可解码的音频流。
+   auto 协议先按 Meting 试，再按 GDStudio 试，返回实际可用的协议。 */
+async function probeApiSourceCapabilities(sourceObj, options) {
+  const opts = options || {};
+  const base = String(sourceObj && sourceObj.url || '').trim();
+  const result = {
+    ok: false,
+    searchable: false,
+    streamable: false,
+    protocol: '',
+    ms: 0,
+    reason: ''
+  };
+  if (!/^https?:\/\//i.test(base)) {
+    result.reason = '接口地址格式不正确';
+    return result;
+  }
+
+  const tryProtocol = async (proto) => {
+    const src = { url: base, protocol: proto };
+    const t0 = performance.now();
+    let searchable = false;
+    let sample = null;
+    try {
+      const searchUrl = buildApiSearchUrl(src, 'netease', opts.keyword || '起风了', 3, 1);
+      const res = await universalFetch(searchUrl, { timeout: opts.searchTimeout || 5000 });
+      if (res && res.ok) {
+        const text = await res.text();
+        let data = null;
+        try { data = JSON.parse(text); } catch (e) {}
+        if (Array.isArray(data) && data.length > 0) {
+          searchable = true;
+          sample = data[0];
+        }
+      }
+    } catch (e) {}
+    const ms = Math.max(1, Math.round(performance.now() - t0));
+
+    let streamable = false;
+    if (opts.stream !== false) {
+      try {
+        const sep = base.includes('?') ? '&' : '?';
+        let audioUrl = '';
+        if (proto === 'meting') {
+          audioUrl = `${base}${sep}server=netease&type=url&id=1330348068`;
+        } else {
+          const urlApi = `${base}${sep}types=url&id=1330348068&source=netease&br=320`;
+          const uRes = await universalFetch(urlApi, { timeout: opts.searchTimeout || 5000 });
+          if (uRes && uRes.ok) {
+            const uData = await uRes.json();
+            if (uData && typeof uData.url === 'string' && /^https?:\/\//i.test(uData.url)) {
+              audioUrl = uData.url;
+            }
+          }
+        }
+        if (audioUrl) {
+          const probe = await probeAudioPlayableReliable(audioUrl, opts.streamTimeout || 5000);
+          streamable = probe.ok && (!probe.duration || probe.duration > 35);
+        }
+      } catch (e) {}
+    }
+
+    if (searchable || streamable) {
+      return { searchable, streamable, ms, protocol: proto, sample };
+    }
+    return null;
+  };
+
+  if (sourceObj.protocol === 'meting' || sourceObj.protocol === 'gdstudio') {
+    const one = await tryProtocol(sourceObj.protocol);
+    if (one) {
+      result.ok = true;
+      result.searchable = one.searchable;
+      result.streamable = one.streamable;
+      result.protocol = one.protocol;
+      result.ms = one.ms;
+      result.reason = one.searchable ? '' : '该音源不支持搜索，仅可用于取流';
+      return result;
+    }
+    result.reason = '接口无响应或返回内容不可用';
+    return result;
+  }
+
+  const meting = await tryProtocol('meting');
+  if (meting) {
+    result.ok = true;
+    result.searchable = meting.searchable;
+    result.streamable = meting.streamable;
+    result.protocol = 'meting';
+    result.ms = meting.ms;
+    result.reason = meting.searchable ? '' : '该音源不支持搜索，仅可用于取流';
+    return result;
+  }
+  const gd = await tryProtocol('gdstudio');
+  if (gd) {
+    result.ok = true;
+    result.searchable = gd.searchable;
+    result.streamable = gd.streamable;
+    result.protocol = 'gdstudio';
+    result.ms = gd.ms;
+    result.reason = gd.searchable ? '' : '该音源不支持搜索，仅可用于取流';
+    return result;
+  }
+  result.reason = '搜索与取流都失败，请检查地址或协议';
+  return result;
 }
 
 /* 官方直连补位：匿名/登录态都能取到完整曲目（免费曲给 320k，版权受限曲直接空）
@@ -4774,6 +5007,7 @@ async function resolveNeteaseOfficialAudioUrl(songId, quality) {
 
 async function resolveAudioUrlViaSources(songId, platform, quality, allowTrialFallback) {
   if (!songId) return '';
+  currentResolvedSourceId = '';
   const ordered = getOrderedActiveApiSources();
   const srv = platform || 'netease';
   const br = quality || (typeof currentAudioQuality !== 'undefined' ? currentAudioQuality : 320);
@@ -4837,12 +5071,14 @@ async function resolveAudioUrlViaSources(songId, platform, quality, allowTrialFa
           const uData = await uRes.json();
           if (uData && uData.url && typeof uData.url === 'string' && uData.url.startsWith('http')) {
             if (!allowTrialFallback || !uData.url.includes('musicrep-ts')) {
+              currentResolvedSourceId = src.id;
               return uData.url;
             }
           }
         }
       } catch (e) {}
     } else {
+      currentResolvedSourceId = src.id;
       return `${base}${sep}server=${srv}&type=url&id=${encodeURIComponent(String(songId))}`;
     }
   }
@@ -4851,10 +5087,14 @@ async function resolveAudioUrlViaSources(songId, platform, quality, allowTrialFa
   if (srv === 'netease') {
     try {
       const official = await resolveNeteaseOfficialAudioUrl(songId, br);
-      if (official) return official;
+      if (official) {
+        currentResolvedSourceId = '';
+        return official;
+      }
     } catch (e) {}
   }
 
+  currentResolvedSourceId = '';
   return buildMetingAudioUrl(srv, songId);
 }
 
@@ -4862,6 +5102,7 @@ function selectPrimaryApiSource(id) {
   const all = getAllApiSources();
   const target = all.find(s => s.id === id);
   if (!target) return;
+  markApiSourceHealthy(target.id);
   localStorage.setItem(API_PRIMARY_ID_KEY, target.id);
   currentApiBase = target.url;
   localStorage.setItem('yyrc_api_base', currentApiBase);
@@ -4880,12 +5121,22 @@ function selectPrimaryApiSource(id) {
   }
 }
 
-function getApiSourceCardVersion(sourceObj) {
-  if (!sourceObj) return 'v1.0';
-  if (sourceObj.version) return String(sourceObj.version);
-  if (sourceObj.id === 'gdstudio') return 'v2.0';
-  if (sourceObj.id === 'injahow') return 'v1.0';
-  return 'v1.0';
+function getApiSourceLatencyHtml(sourceId) {
+  const info = apiSourceLatencyMap[sourceId];
+  if (!info) return '';
+  if (info.state === 'testing') {
+    return '<span class="api-source-latency is-testing">检测中</span>';
+  }
+  if (info.state === 'ok') {
+    return `<span class="api-source-latency">${Math.max(1, Number(info.ms) || 0)}ms</span>`;
+  }
+  if (info.state === 'stream') {
+    return '<span class="api-source-latency">仅取流</span>';
+  }
+  if (info.state === 'fail') {
+    return '<span class="api-source-latency is-fail">不可用</span>';
+  }
+  return '';
 }
 
 function renderApiSourcesSubpage() {
@@ -4896,7 +5147,8 @@ function renderApiSourcesSubpage() {
   if (stack) {
     stack.innerHTML = all.map(s => {
       const isSelected = s.id === primaryId;
-      const versionText = getApiSourceCardVersion(s);
+      const subText = getApiSourceHostLabel(s);
+      const latencyHtml = getApiSourceLatencyHtml(s.id);
       const editBtnHtml = s.builtin ? '' : `
         <button type="button" class="api-source-icon-btn ripple-btn" onclick="event.stopPropagation(); openApiSourceFormModal('${escapeHtml(s.id)}')" title="编辑音源" aria-label="编辑音源">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -4909,12 +5161,13 @@ function renderApiSourcesSubpage() {
       `;
 
       return `
-        <div class="api-source-card ripple-btn ${isSelected ? 'is-active' : ''}" data-source-id="${escapeHtml(s.id)}" onclick="selectPrimaryApiSource('${escapeHtml(s.id)}')">
+        <div class="api-source-card ripple-btn ${isSelected ? 'is-active' : ''}" data-source-id="${escapeHtml(s.id)}" title="${escapeHtml(s.url || '')}" onclick="selectPrimaryApiSource('${escapeHtml(s.id)}')">
           <div class="api-card-texts">
             <span class="api-source-card-title">${escapeHtml(s.name)}</span>
-            <span class="api-source-card-sub">${escapeHtml(versionText)}</span>
+            <span class="api-source-card-sub">${escapeHtml(subText)}</span>
           </div>
           <div class="api-card-right">
+            ${latencyHtml}
             ${editBtnHtml}
             ${deleteBtnHtml}
             <div class="blue-toggle-switch ${isSelected ? 'active' : ''}" onclick="event.stopPropagation(); selectPrimaryApiSource('${escapeHtml(s.id)}')"></div>
@@ -4989,37 +5242,43 @@ function handleApiSourceJsonImport(event) {
         : (Array.isArray(parsed && parsed.sources) ? parsed.sources : [parsed]);
       const list = getCustomApiSources();
       let addedCount = 0;
-      let lastAdded = null;
+      let firstAdded = null;
       rawItems.forEach((item, idx) => {
         if (!item || typeof item.url !== 'string') return;
         const url = item.url.trim();
-        if (!/^https?:\/\/.+/i.test(url) || list.some(s => s.url === url)) return;
+        if (!/^https?:\/\/.+/i.test(url)) return;
+        if (findBuiltinSourceByUrl(url)) return;
+        const urlKey = normalizeApiSourceUrl(url);
+        if (list.some(s => normalizeApiSourceUrl(s.url) === urlKey)) return;
         const name = String(item.name || item.title || deriveApiSourceNameFromUrl(url)).trim().slice(0, 24);
         const protocol = (item.protocol === 'gdstudio' || item.protocol === 'meting') ? item.protocol : 'auto';
+        const rawVersion = String(item.version || '').trim().replace(/^v/i, '');
+        const version = /^\d+(\.\d+){0,3}$/.test(rawVersion) ? rawVersion : '';
         const entry = {
           id: 'custom_' + Date.now().toString(36) + '_' + idx,
           name: name || '自定义音源',
           url,
           protocol,
+          version,
           builtin: false
         };
         list.push(entry);
-        lastAdded = entry;
+        if (!firstAdded) firstAdded = entry;
         addedCount += 1;
       });
       if (addedCount === 0) {
-        toast('未识别到可导入的新音源配置');
+        toast('没有可导入的新音源，配置可能已存在或指向内置地址');
         return;
       }
       saveCustomApiSources(list);
-      if (lastAdded) {
-        localStorage.setItem(API_PRIMARY_ID_KEY, lastAdded.id);
-        currentApiBase = lastAdded.url;
+      if (firstAdded) {
+        localStorage.setItem(API_PRIMARY_ID_KEY, firstAdded.id);
+        currentApiBase = firstAdded.url;
         localStorage.setItem('yyrc_api_base', currentApiBase);
       }
       renderApiSourcesSubpage();
       updateApiDescText();
-      toast(`已成功导入${addedCount}个音源`);
+      toast(`已导入${addedCount}个音源，已启用「${firstAdded ? firstAdded.name : ''}」`);
     } catch (e) {
       toast('JSON文件格式不正确');
     }
@@ -5027,11 +5286,69 @@ function handleApiSourceJsonImport(event) {
   reader.readAsText(file, 'utf-8');
 }
 
+function exportApiSourceConfig() {
+  const list = getCustomApiSources();
+  if (!list.length) {
+    toast('还没有自定义音源可导出');
+    return;
+  }
+  const payload = {
+    type: 'lingxi-api-sources',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    sources: list.map(s => ({
+      name: s.name,
+      url: s.url,
+      protocol: s.protocol || 'auto',
+      version: s.version || ''
+    }))
+  };
+  const json = JSON.stringify(payload, null, 2);
+  if (window.AndroidBridge && typeof window.AndroidBridge.exportBackupWithPicker === 'function') {
+    window.AndroidBridge.exportBackupWithPicker(json, 'lingxi-api-sources.json');
+    toast('已打开保存位置，选择目录即可导出');
+    return;
+  }
+  try {
+    const blob = new Blob([json], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'lingxi-api-sources.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    toast('音源配置已导出');
+  } catch (e) {
+    toast('导出失败，请重试');
+  }
+}
+
+/* 恢复曲库备份后立即刷新主源，避免 currentApiBase 还停留在旧地址 */
+function refreshApiSourceStateAfterRestore() {
+  const primary = getPrimaryApiSource();
+  if (primary && primary.url) {
+    currentApiBase = primary.url;
+    localStorage.setItem('yyrc_api_base', currentApiBase);
+  }
+  apiSourceLatencyMap = {};
+  updateApiDescText();
+  renderApiSourcesSubpage();
+}
+
 function openApiSourcesSubpage() {
   const el = document.getElementById('viewApiSourcesSubpage');
   if (!el) return;
   renderApiSourcesSubpage();
   el.classList.add('active');
+  // 首次进入自动测一轮，卡片上直接给出真实延迟；之后可点「重新检测」
+  if (!isTestingApiSources && !Object.keys(apiSourceLatencyMap).length) {
+    setTimeout(() => {
+      if (document.getElementById('viewApiSourcesSubpage').classList.contains('active')) {
+        testAllApiSourcesLatency();
+      }
+    }, 120);
+  }
 }
 
 function closeApiSourcesSubpage() {
@@ -5173,7 +5490,60 @@ function updateApiSourceFormBtnState() {
   btn.classList.toggle('modified', valid);
 }
 
-function saveApiSourceForm() {
+function persistApiSourceEntry(options) {
+  const opts = options || {};
+  const name = opts.name;
+  const url = opts.url;
+  const protocol = opts.protocol || 'auto';
+  const enable = !!opts.enable;
+  const wasEditing = !!editingCustomApiSourceId;
+
+  const list = getCustomApiSources();
+  let savedId = editingCustomApiSourceId;
+  if (savedId) {
+    const idx = list.findIndex(s => s.id === savedId);
+    if (idx !== -1) {
+      list[idx] = Object.assign({}, list[idx], { name, url, protocol });
+      delete apiSourceLatencyMap[savedId];
+      markApiSourceHealthy(savedId);
+    }
+  } else {
+    savedId = 'custom_' + Date.now().toString(36);
+    list.push({ id: savedId, name, url, protocol, builtin: false });
+  }
+  saveCustomApiSources(list);
+
+  // 只有检测通过且是新增或正在使用的源才自动切主源；检测失败只保存不启用
+  if (enable && (!wasEditing || getPrimaryApiSourceId() === savedId)) {
+    localStorage.setItem(API_PRIMARY_ID_KEY, savedId);
+    currentApiBase = url;
+    localStorage.setItem('yyrc_api_base', currentApiBase);
+    if (opts.searchable !== false && Number(opts.probeMs) > 0) {
+      apiSourceLatencyMap[savedId] = { state: 'ok', ms: Math.max(1, Number(opts.probeMs)) };
+    } else if (opts.searchable === false) {
+      apiSourceLatencyMap[savedId] = { state: 'stream' };
+    }
+  } else if (!enable && getPrimaryApiSourceId() === savedId) {
+    // 编辑的是当前主源但没通过检测，退回第一个内置源，避免继续拿坏地址起播
+    const fallback = BUILTIN_API_SOURCES[0];
+    localStorage.setItem(API_PRIMARY_ID_KEY, fallback.id);
+    currentApiBase = fallback.url;
+    localStorage.setItem('yyrc_api_base', currentApiBase);
+  }
+
+  const suffix = opts.searchable === false ? '，该源仅用于取流' : '';
+  editingCustomApiSourceId = null;
+  closeApiSourceFormModal();
+  renderApiSourcesSubpage();
+  updateApiDescText();
+  if (wasEditing) {
+    toast(enable ? `已更新音源「${name}」${suffix}` : `已保存音源「${name}」，未启用`);
+  } else {
+    toast(enable ? `已添加并切换至「${name}」${suffix}` : `已保存音源「${name}」，未启用`);
+  }
+}
+
+async function saveApiSourceForm() {
   const nameInput = document.getElementById('apiSourceNameInput');
   const urlInput = document.getElementById('apiSourceUrlInput');
   const protoSelect = document.getElementById('apiSourceProtoSelect');
@@ -5190,30 +5560,71 @@ function saveApiSourceForm() {
     return;
   }
 
-  const list = getCustomApiSources();
-  let savedId = editingCustomApiSourceId;
-  if (savedId) {
-    const idx = list.findIndex(s => s.id === savedId);
-    if (idx !== -1) {
-      list[idx] = Object.assign({}, list[idx], { name, url, protocol });
-      delete apiSourceLatencyMap[savedId];
-    }
-  } else {
-    savedId = 'custom_' + Date.now().toString(36);
-    list.push({ id: savedId, name, url, protocol, builtin: false });
+  const builtinDup = findBuiltinSourceByUrl(url);
+  if (builtinDup && !editingCustomApiSourceId) {
+    selectPrimaryApiSource(builtinDup.id);
+    closeApiSourceFormModal();
+    toast(`该地址与内置音源重复，已直接选用「${builtinDup.name}」`);
+    return;
   }
-  saveCustomApiSources(list);
 
-  // 新添加或正在使用的源自动同步 currentApiBase
-  if (!editingCustomApiSourceId || getPrimaryApiSourceId() === savedId) {
-    localStorage.setItem(API_PRIMARY_ID_KEY, savedId);
-    currentApiBase = url;
-    localStorage.setItem('yyrc_api_base', currentApiBase);
+  const key = normalizeApiSourceUrl(url);
+  const customDup = getCustomApiSources().find(s => s.id !== editingCustomApiSourceId && normalizeApiSourceUrl(s.url) === key);
+  if (customDup) {
+    toast(`该音源地址已存在「${customDup.name}」`);
+    return;
   }
-  closeApiSourceFormModal();
-  renderApiSourcesSubpage();
-  updateApiDescText();
-  toast(editingCustomApiSourceId ? `已更新音源「${name}」` : `已添加并切换至「${name}」`);
+
+  const btn = document.getElementById('apiSourceSubmitBtn');
+  const oldText = btn ? btn.textContent : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '正在检测';
+  }
+  let probe = null;
+  try {
+    probe = await probeApiSourceCapabilities({ url, protocol }, { stream: true });
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = oldText || '保存音源';
+    }
+  }
+
+  const formEl = document.getElementById('apiSourceFormModal');
+  if (!formEl || !formEl.classList.contains('active')) return;
+
+  if (!probe || !probe.ok) {
+    const reason = (probe && probe.reason) ? probe.reason : '接口无响应';
+    if (typeof openUniversalConfirm === 'function') {
+      openUniversalConfirm({
+        title: '音源未通过检测',
+        desc: `${reason}。仍要保存吗？保存后不会自动启用，避免影响当前播放。`,
+        confirmText: '仍然保存',
+        isDanger: false,
+        onConfirm: () => {
+          persistApiSourceEntry({
+            name,
+            url,
+            protocol: protocol === 'auto' ? 'auto' : protocol,
+            enable: false
+          });
+        }
+      });
+    } else {
+      persistApiSourceEntry({ name, url, protocol, enable: false });
+    }
+    return;
+  }
+
+  persistApiSourceEntry({
+    name,
+    url,
+    protocol: probe.protocol || protocol,
+    enable: true,
+    searchable: probe.searchable,
+    probeMs: probe.ms
+  });
 }
 
 function confirmDeleteCustomApiSource(sourceId) {
@@ -5224,17 +5635,25 @@ function confirmDeleteCustomApiSource(sourceId) {
     const next = getCustomApiSources().filter(s => s.id !== sourceId);
     saveCustomApiSources(next);
     delete apiSourceLatencyMap[sourceId];
+    markApiSourceHealthy(sourceId);
     if (getPrimaryApiSourceId() === sourceId) {
-      localStorage.setItem(API_PRIMARY_ID_KEY, 'gdstudio');
-      currentApiBase = BUILTIN_API_SOURCES[0].url;
+      const fallback = BUILTIN_API_SOURCES[0];
+      localStorage.setItem(API_PRIMARY_ID_KEY, fallback.id);
+      currentApiBase = fallback.url;
       localStorage.setItem('yyrc_api_base', currentApiBase);
     }
     renderApiSourcesSubpage();
     updateApiDescText();
     toast(`已删除音源「${target.name}」`);
   };
-  if (typeof showUniversalConfirm === 'function') {
-    showUniversalConfirm('删除自定义音源', `确定要删除音源「${target.name}」吗？`, doDelete, '删除');
+  if (typeof openUniversalConfirm === 'function') {
+    openUniversalConfirm({
+      title: '删除自定义音源',
+      desc: `确定要删除音源「${target.name}」吗？`,
+      confirmText: '删除',
+      isDanger: true,
+      onConfirm: doDelete
+    });
   } else {
     doDelete();
   }
@@ -5252,14 +5671,36 @@ async function testAllApiSourcesLatency() {
   });
   renderApiSourcesSubpage();
 
-  await Promise.all(all.map(async (src) => {
-    const t0 = performance.now();
+  const rows = await Promise.all(all.map(async (src) => {
     try {
-      const testUrl = buildApiSearchUrl(src, 'netease', '起风了', 1, 1);
-      const res = await universalFetch(testUrl, { timeout: 3500 });
-      const ms = Math.max(1, Math.round(performance.now() - t0));
-      if (res && res.ok) {
-        apiSourceLatencyMap[src.id] = { state: 'ok', ms };
+      const probe = await probeApiSourceCapabilities(src, { stream: false, searchTimeout: 4200 });
+      return { src, probe };
+    } catch (e) {
+      return { src, probe: null };
+    }
+  }));
+
+  rows.forEach(({ src, probe }) => {
+    if (probe && probe.ok && probe.searchable) {
+      apiSourceLatencyMap[src.id] = { state: 'ok', ms: probe.ms };
+      markApiSourceHealthy(src.id);
+    }
+  });
+  renderApiSourcesSubpage();
+
+  // 搜索不通过的源再单独验一次取流，区分「仅取流」和「完全不可用」
+  for (const row of rows) {
+    const src = row.src;
+    if (row.probe && row.probe.ok && row.probe.searchable) continue;
+    try {
+      const streamProbe = await probeApiSourceCapabilities(src, {
+        stream: true,
+        searchTimeout: 2800,
+        streamTimeout: 4500
+      });
+      if (streamProbe && streamProbe.streamable) {
+        apiSourceLatencyMap[src.id] = { state: 'stream' };
+        markApiSourceHealthy(src.id);
       } else {
         apiSourceLatencyMap[src.id] = { state: 'fail' };
       }
@@ -5267,10 +5708,10 @@ async function testAllApiSourcesLatency() {
       apiSourceLatencyMap[src.id] = { state: 'fail' };
     }
     renderApiSourcesSubpage();
-  }));
+  }
 
   isTestingApiSources = false;
-  if (btn) btn.textContent = '检测连通性';
+  if (btn) btn.textContent = '重新检测';
   toast('音源连通性检测完成');
 }
 

@@ -57,6 +57,7 @@ window.onNativePause = function() {
 
 window.onNativePrepared = function(durationSec) {
   isPlaying = true;
+  if (typeof markCurrentApiSourceHealthy === 'function') markCurrentApiSourceHealthy();
   const song = currentPlaybackQueue[currentIndex];
   if (song && durationSec > 0) {
     // 关键防御：如果底层解码出的时长 <= 35 秒（平台试听片段），且该曲目为在线歌曲，立即拦截并触发跨平台全长版检索
@@ -150,6 +151,8 @@ window.onNativeError = function(what, extra) {
   const song = currentPlaybackQueue[currentIndex];
   if (!song) return;
   const isOnline = !!(song.onlineId || (song.fileUrl && song.fileUrl.startsWith('http')));
+  // 当前这条流来自哪个音源就先把哪个源降级，重试时自动绕开它换下一个源
+  if (isOnline && typeof markCurrentApiSourceUnhealthy === 'function') markCurrentApiSourceUnhealthy();
   const retries = songRetryCounts[song.id] || 0;
   if (isOnline && retries < 3) {
     songRetryCounts[song.id] = retries + 1;
