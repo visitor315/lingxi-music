@@ -1250,14 +1250,27 @@ function updateSimplePreviewLyricScrubbing(targetIdx) {
   }
 }
 
+/* 按「行中心与容器中心的实际像素差」滚动，不依赖 offsetTop / padding 的换算。
+   这样无论切换音源、重排、字体加载导致行高变化，当前行都会落回容器正中 */
+function centerLyricLineInContainer(container, line, smooth = true) {
+  if (!container || !line) return;
+  const cr = container.getBoundingClientRect();
+  const lr = line.getBoundingClientRect();
+  if (!cr.height || !lr.height) return;
+  const delta = (lr.top + lr.height / 2) - (cr.top + cr.height / 2);
+  if (!isFinite(delta) || Math.abs(delta) < 0.5) return;
+  const maxTop = Math.max(0, container.scrollHeight - container.clientHeight);
+  const nextTop = Math.min(maxTop, Math.max(0, container.scrollTop + delta));
+  if (Math.abs(nextTop - container.scrollTop) < 0.5) return;
+  container.scrollTo({ top: nextTop, behavior: smooth ? 'smooth' : 'auto' });
+}
+
 function scrollLyricItemToCenter(targetIdx) {
   const container = document.getElementById('pureLyricsContainer');
   if (!container) return;
   const targetLine = document.getElementById(`lyricLine${targetIdx}`);
   if (!targetLine) return;
-  const containerHeight = container.clientHeight;
-  const targetTop = targetLine.offsetTop - (containerHeight * 0.5) + (targetLine.clientHeight / 2);
-  container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+  centerLyricLineInContainer(container, targetLine);
 }
 
 function scrollActiveLyricToCenter() {
@@ -1265,23 +1278,14 @@ function scrollActiveLyricToCenter() {
     const container = document.getElementById('pureLyricsContainer');
     if (container) {
       const activeLine = container.querySelector('.lyric-line-item.active');
-      if (activeLine) {
-        const containerHeight = container.clientHeight;
-        const targetTop = activeLine.offsetTop - (containerHeight * 0.5) + (activeLine.clientHeight / 2);
-        container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
-      }
+      if (activeLine) centerLyricLineInContainer(container, activeLine);
     }
   }
   if (isFavPureLyrics) {
     const favContainer = document.getElementById('favPureLyricsContainer');
     if (favContainer) {
       const favActiveLine = favContainer.querySelector('.lyric-line-item.active');
-      if (favActiveLine) {
-        const favContainerHeight = favContainer.clientHeight;
-        /* 心选页当前行落在容器垂直正中（此前 0.42 会明显偏上） */
-        const favTargetTop = favActiveLine.offsetTop - (favContainerHeight * 0.5) + (favActiveLine.clientHeight / 2);
-        favContainer.scrollTo({ top: Math.max(0, favTargetTop), behavior: 'smooth' });
-      }
+      if (favActiveLine) centerLyricLineInContainer(favContainer, favActiveLine);
     }
   }
 }

@@ -1,6 +1,6 @@
 {
-  "versionCode": 104,
-  "versionName": "2.6.11",
-  "changelog": "1. 歌词末尾不再沉底：上下留白改为等半屏，最后一句也能滚到视觉中心；\n2. 小秋与小枸音源走民间通道：小枸 320k 整曲，小秋付费曲同名整曲换源，点切换即可完整播放；\n3. 导出歌单文本抽屉顶部栏对齐提示词弹窗，去掉说明小字，右上角只留纯文字复制；\n4. 前奏歌词不再提前滚动，起唱才居中。",
-  "downloadUrl": "https://ghfast.top/https://github.com/visitor315/lingxi-music/releases/download/v2.6.11/LingXiMusic.apk"
+  "versionCode": 105,
+  "versionName": "2.6.12",
+  "changelog": "1. 歌词居中改为按行与容器的真实像素差滚动，切换音源后当前句也会回到正中，不再落到进度条一带；\n2. 换源后自动重算歌词留白并重新居中；\n3. 歌词末尾上下留白保持等半屏，最后一句也能居中；\n4. 小秋与小枸音源走民间通道，付费曲换源取整曲。",
+  "downloadUrl": "https://ghfast.top/https://github.com/visitor315/lingxi-music/releases/download/v2.6.12/LingXiMusic.apk"
 }

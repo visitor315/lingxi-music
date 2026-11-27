@@ -1482,6 +1482,11 @@ async function manualSwitchSongSource(sourceKey) {
 
     updateMediaSession(song);
     updateUI();
+    /* 换源后舞台高度可能因封面、时长、文案变化而重排，重算留白并让当前行回到正中 */
+    if (typeof isPureLyrics !== 'undefined' && isPureLyrics) {
+      if (typeof syncPureLyricsPadding === 'function') syncPureLyricsPadding();
+      if (typeof scrollActiveLyricToCenter === 'function') setTimeout(() => scrollActiveLyricToCenter(), 50);
+    }
     toast(`已切换至 ${SOURCE_DISPLAY_NAMES[candSource] || candSource} 音源`);
   } catch(e) {
     console.warn('Manual source switch failed:', e);
