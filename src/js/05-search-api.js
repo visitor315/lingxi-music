@@ -164,7 +164,7 @@ function isBadAutoMatchTitle(name) {
 }
 
 /* 音源平台展示名映射（严禁使用间隔号，一律使用半角减号） */
-const SOURCE_DISPLAY_NAMES = { netease: '小芸音乐', tencent: '小秋音乐', kugou: '小枸音乐', auto: '智能' };
+const SOURCE_DISPLAY_NAMES = { netease: '小芸音乐', tencent: '小秋音乐', kugou: '小枸音乐', kuwo: '小蜗音乐', auto: '智能' };
 
 /* ================== 小秋音乐（QQ音乐）与小枸音乐（酷狗）官方直连音源 ==================
    第三方聚合站（gdstudio）已下线 tencent / kugou 的检索与取流，过去点「切换音源」
@@ -184,6 +184,7 @@ const MINGJIAN_BACKEND_BASES = ['https://yy1.zddyr.top/lx/api/', 'https://zrcdy.
 const KUGOU_ALBUM_ID_CACHE = {};
 const KUGOU_SONG_META_CACHE = {};
 const TENCENT_SONG_META_CACHE = {};
+const KUWO_SONG_META_CACHE = {};
 
 async function requestMingjianBackend(params) {
   const query = Object.keys(params).map(k => `${encodeURIComponent(k)}=${encodeURIComponent(params[k] == null ? '' : params[k])}`).join('&');
@@ -284,6 +285,80 @@ async function resolveKuwoFullUrl(name, singer, intervalSec) {
     const urlMatch = raw.match(/https?:\/\/[^\s'"]+/);
     if (!urlMatch) return '';
     const finalUrl = urlMatch[0].replace(/^http:\/\//i, 'https://');
+    KUWO_URL_CACHE[cacheKey] = finalUrl;
+    return finalUrl;
+  } catch (e) {
+    return '';
+  }
+}
+
+/* 小蜗音乐（酷我）直连检索：search.kuwo.cn 返回单引号伪 JSON，按块提取字段 */
+async function searchKuwoDirect(keyword, limit, page) {
+  const rn = Math.max(1, Math.min(30, Number(limit) || 10));
+  const pn = Math.max(0, (Math.max(1, Number(page) || 1) - 1) * rn);
+  const url = `${KUWO_SEARCH_ENDPOINT}?all=${encodeURIComponent(keyword)}&ft=music&itemset=web_2013&client=kt&pn=${pn}&rn=${rn}&rformat=json&encoding=utf8`;
+  try {
+    const res = await universalFetch(url, { timeout: 6000 });
+    if (!res || !res.ok) return [];
+    const text = String(await res.text());
+    return text.split('},{').map(block => {
+      const ridMatch = block.match(/'DC_TARGETID':\s*'(\d+)'/);
+      const nameMatch = block.match(/'NAME':\s*'([^']*)'/);
+      if (!ridMatch || !nameMatch) return null;
+      const artistMatch = block.match(/'ARTIST':\s*'([^']*)'/);
+      const albumMatch = block.match(/'ALBUM':\s*'([^']*)'/);
+      const durMatch = block.match(/'DURATION':\s*'(\d+)'/);
+      const picMatch = block.match(/'web_albumpic_short':\s*'([^']*)'/);
+      const pic = picMatch ? picMatch[1] : '';
+      return {
+        id: ridMatch[1],
+        url_id: ridMatch[1],
+        name: decodeKuwoText(nameMatch[1]),
+        artist: decodeKuwoText(artistMatch && artistMatch[1]) || '未知歌手',
+        album: decodeKuwoText(albumMatch && albumMatch[1]),
+        duration: Number(durMatch && durMatch[1]) || 0,
+        source: 'kuwo',
+        cover: pic ? `https://img1.kuwo.cn/star/albumcover/300/${pic}` : ''
+      };
+    }).filter(item => item && item.name && item.name !== '未知歌曲');
+  } catch (e) {
+    return [];
+  }
+}
+
+/* 小蜗民间取流（星海 kw 通道）：按酷我 rid 直接换 320k 完整音频，不返回试听片段 */
+async function resolveKuwoMingjianUrl(rid, name, singer, interval, quality) {
+  if (!rid) return '';
+  return requestMingjianBackend({
+    source: 'kw',
+    quality: quality || 320,
+    songmid: rid,
+    name: name || '',
+    singer: singer || '',
+    interval: interval || ''
+  });
+}
+
+/* 小蜗官方兜底：convert_url3 直接给整曲 mp3 地址（128k），同样不是试听片段 */
+async function resolveKuwoAntiUrl(rid) {
+  if (!rid) return '';
+  const cacheKey = `anti|${rid}`;
+  if (KUWO_URL_CACHE[cacheKey]) return KUWO_URL_CACHE[cacheKey];
+  try {
+    const res = await universalFetch(`${KUWO_ANTI_ENDPOINT}?type=convert_url3&rid=MUSIC_${encodeURIComponent(String(rid))}&format=mp3&br=320kmp3`, { timeout: 6000 });
+    if (!res || !res.ok) return '';
+    const raw = String(await res.text()).trim();
+    let url = '';
+    try {
+      const data = JSON.parse(raw);
+      if (data && typeof data.url === 'string') url = data.url;
+    } catch (e) {}
+    if (!url) {
+      const m = raw.match(/https?:\/\/[^\s'"]+/);
+      if (m) url = m[0];
+    }
+    if (!url) return '';
+    const finalUrl = url.replace(/^http:\/\//i, 'https://');
     KUWO_URL_CACHE[cacheKey] = finalUrl;
     return finalUrl;
   } catch (e) {
@@ -951,10 +1026,12 @@ async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypas
 
   /* 用户明确指定小秋 / 小枸时，先走对应平台的官方直连检索；
      strictSource 为真则绝不静默回落到小芸音乐，避免「点了换源却提示切到小芸」 */
-  if (preferredSource === 'tencent' || preferredSource === 'kugou') {
+  if (preferredSource === 'tencent' || preferredSource === 'kugou' || preferredSource === 'kuwo') {
     const directRaw = preferredSource === 'tencent'
       ? await searchTencentDirect(keyword, count, page)
-      : await searchKugouDirect(keyword, count, page);
+      : (preferredSource === 'kugou'
+        ? await searchKugouDirect(keyword, count, page)
+        : await searchKuwoDirect(keyword, count, page));
     const directList = filterResults(directRaw);
     if (directList.length > 0) return cacheAndReturn(directList);
     if (strictSource) return [];

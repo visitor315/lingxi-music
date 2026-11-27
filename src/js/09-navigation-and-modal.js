@@ -72,7 +72,7 @@ async function prefetchOnlineSongSource(song) {
       if (typeof resolveAudioUrlViaSources === 'function') {
         audioUrl = await resolveAudioUrlViaSources(targetOnlineId, targetSource, currentAudioQuality, allowTrial);
       }
-      if (!audioUrl) {
+      if (!audioUrl && targetSource !== 'kuwo') {
         audioUrl = buildMetingAudioUrl(targetSource, targetOnlineId);
       }
     } else if (song.title) {
@@ -86,7 +86,11 @@ async function prefetchOnlineSongSource(song) {
           song.cover = item.cover;
           applySongCoverToUI(song.cover);
         }
-        audioUrl = buildMetingAudioUrl(song.source, song.onlineId);
+        if (song.source === 'kuwo' && typeof resolveAudioUrlViaSources === 'function') {
+          audioUrl = await resolveAudioUrlViaSources(song.onlineId, 'kuwo', currentAudioQuality, true);
+        } else {
+          audioUrl = buildMetingAudioUrl(song.source, song.onlineId);
+        }
       }
     }
     if (audioUrl) {
@@ -1184,7 +1188,7 @@ async function resolveAndPlayOnlineSong(song, isRetry = false, resumeSec = 0) {
               candAudioUrl = await resolveAudioUrlViaSources(candId, candSource, currentAudioQuality, allowTrialCand);
             } catch(e) {}
           }
-          if (!candAudioUrl) {
+          if (!candAudioUrl && candSource !== 'kuwo') {
             candAudioUrl = buildMetingAudioUrl(candSource, candId);
           }
           if (candAudioUrl) {
@@ -1363,7 +1367,7 @@ function openSourceSwitchModal() {
     return;
   }
   const curSource = song.source || 'netease';
-  ['auto', 'netease', 'tencent', 'kugou'].forEach(key => {
+  ['auto', 'netease', 'tencent', 'kugou', 'kuwo'].forEach(key => {
     const row = document.getElementById(`sourceOpt_${key}`);
     if (row) row.classList.toggle('selected', key === curSource);
   });
@@ -1429,6 +1433,9 @@ async function manualSwitchSongSource(sourceKey) {
     if (candSource === 'kugou' && typeof KUGOU_SONG_META_CACHE !== 'undefined') {
       if (!KUGOU_SONG_META_CACHE[String(candId)]) KUGOU_SONG_META_CACHE[String(candId)] = candMeta;
     }
+    if (candSource === 'kuwo' && typeof KUWO_SONG_META_CACHE !== 'undefined') {
+      if (!KUWO_SONG_META_CACHE[String(candId)]) KUWO_SONG_META_CACHE[String(candId)] = candMeta;
+    }
     let candAudioUrl = '';
     if (typeof resolveAudioUrlViaSources === 'function') {
       try {
@@ -1437,7 +1444,7 @@ async function manualSwitchSongSource(sourceKey) {
     }
     if (!candAudioUrl) {
       /* 小秋 / 小枸 不再回落到 meting 空地址，直接如实告知该平台拿不到可播放流 */
-      if (candSource === 'tencent' || candSource === 'kugou') {
+      if (candSource === 'tencent' || candSource === 'kugou' || candSource === 'kuwo') {
         toast(`《${song.title}》在${SOURCE_DISPLAY_NAMES[candSource]}暂无免费可播放音源，已保持原音源`);
         return;
       }

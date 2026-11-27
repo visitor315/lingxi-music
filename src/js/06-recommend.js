@@ -4464,6 +4464,20 @@ async function resolveAudioUrlViaSources(songId, platform, quality, allowTrialFa
   const srv = platform || 'netease';
   const br = quality || (typeof currentAudioQuality !== 'undefined' ? currentAudioQuality : 320);
 
+  /* 小蜗（酷我）：星海 kw 通道直出 320k 整曲，失败再退官方 anti 整曲，绝不返回试听片段 */
+  if (srv === 'kuwo') {
+    const meta = (typeof KUWO_SONG_META_CACHE !== 'undefined' && KUWO_SONG_META_CACHE[String(songId)]) || {};
+    if (typeof resolveKuwoMingjianUrl === 'function') {
+      const kwUrl = await resolveKuwoMingjianUrl(String(songId), meta.name, meta.singer, meta.interval, br);
+      if (kwUrl) return kwUrl;
+    }
+    if (typeof resolveKuwoAntiUrl === 'function') {
+      const antiUrl = await resolveKuwoAntiUrl(String(songId));
+      if (antiUrl) return antiUrl;
+    }
+    return '';
+  }
+
   /* 小秋 / 小枸：优先走民间后端取完整音源（官方通道只对免费曲签名，常是试听或空地址） */
   if (srv === 'tencent' && typeof resolveTencentMingjianUrl === 'function') {
     const meta = (typeof TENCENT_SONG_META_CACHE !== 'undefined' && TENCENT_SONG_META_CACHE[String(songId)]) || {};

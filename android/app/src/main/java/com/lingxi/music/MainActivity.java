@@ -2364,6 +2364,7 @@ public class MainActivity extends Activity {
                 String host = new java.net.URL(urlStr).getHost().toLowerCase();
                 if (host.contains("qq.com") || host.contains("qqmusic")) return "https://y.qq.com/";
                 if (host.contains("kugou")) return "https://www.kugou.com/";
+                if (host.contains("kuwo")) return "https://www.kuwo.cn/";
             } catch (Exception ignored) {}
             return "https://music.163.com/";
         }
@@ -2618,9 +2619,9 @@ public class MainActivity extends Activity {
         public String getAppVersion() {
             try {
                 PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-                return "2.6.14";
+                return "2.6.15";
             } catch (Exception e) {
-                return "2.6.14";
+                return "2.6.15";
             }
         }
 
@@ -2634,7 +2635,7 @@ public class MainActivity extends Activity {
                     return pInfo.versionCode;
                 }
             } catch (Exception e) {
-                return 107;
+                return 108;
             }
         }
 
