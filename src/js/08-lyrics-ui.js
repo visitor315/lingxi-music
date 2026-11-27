@@ -298,9 +298,10 @@ function handleFavDiscStageClick(e) {
 function syncFavPureLyricsPadding() {
   const box = document.getElementById('favPureLyricsContainer');
   if (!box) return;
-  const h = box.clientHeight;
+  const stage = box.parentElement;
+  const h = (stage && stage.clientHeight) || box.clientHeight;
   if (h <= 0) return;
-  const pad = Math.max(40, Math.round(h / 2 + 8));
+  const pad = Math.max(40, Math.floor(h / 2 - 18));
   box.style.setProperty('padding-top', pad + 'px', 'important');
   box.style.setProperty('padding-bottom', pad + 'px', 'important');
 }
@@ -545,9 +546,13 @@ function syncPureLyricsPadding() {
   const box = document.getElementById('pureLyricsContainer');
   const list = document.getElementById('lyricsItemsList');
   if (!box) return;
-  const h = box.clientHeight;
+  /* 高度必须取舞台（父级）的可用高度：box.clientHeight 会随留白一起变化，
+     用它反推留白会形成越算越大的正反馈，切一次音源就把歌词往下推一截 */
+  const stage = box.parentElement;
+  const h = (stage && stage.clientHeight) || box.clientHeight;
   if (h <= 0) return;
-  const pad = Math.max(40, Math.round(h / 2 + 8));
+  const lh = (list && list.firstElementChild && list.firstElementChild.offsetHeight) || 36;
+  const pad = Math.max(40, Math.floor(h / 2 - lh / 2));
   const rows = list ? [...list.children].reduce((sum, el) => sum + el.offsetHeight, 0) : 0;
   /* 只要整列歌词塞得进一屏就铺满，别让它一面顶在上半屏、一面把下面截掉 */
   const fill = rows > 0 && rows + 24 < h;

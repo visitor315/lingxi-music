@@ -309,6 +309,10 @@ body.night .view-player-full {
 
   position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: none; opacity: 0; overflow-y: auto;
 
+  /* 必须 border-box：绝对定位下 top/bottom 已经把高度钉死，
+     content-box 会让上下留白把盒子撑出舞台，歌词就会压到进度条上 */
+  box-sizing: border-box;
+
   /* 上下留白只负责首尾行的遮罩缓冲，取值必须小于舞台可用高度，
      否则 border-box 下内边距会把盒子撑高并溢出到歌名区域 */
   -webkit-overflow-scrolling: touch; padding: 148px 0 190px; z-index: 15; cursor: pointer; transition: opacity 0.28s ease;

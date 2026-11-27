@@ -7556,6 +7556,9 @@ transform: none !important;
 /* 纯歌词容器 */
 .pure-lyrics-scroll-container {
 position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: none; opacity: 0; overflow-y: auto;
+/* 必须 border-box：绝对定位下 top/bottom 已经把高度钉死，
+content-box 会让上下留白把盒子撑出舞台，歌词就会压到进度条上 */
+box-sizing: border-box;
 /* 上下留白只负责首尾行的遮罩缓冲，取值必须小于舞台可用高度，
 否则 border-box 下内边距会把盒子撑高并溢出到歌名区域 */
 -webkit-overflow-scrolling: touch; padding: 148px 0 190px; z-index: 15; cursor: pointer; transition: opacity 0.28s ease;
@@ -15060,7 +15063,7 @@ const OTHER_AVATAR_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="
 
 const APP_CONFIG = {
   name: '灵犀音乐',
-  version: '2.6.12',
+  version: '2.6.14',
   build: '2026.11.27',
   codename: 'Pure Sound'
 };
@@ -30767,9 +30770,10 @@ function handleFavDiscStageClick(e) {
 function syncFavPureLyricsPadding() {
   const box = document.getElementById('favPureLyricsContainer');
   if (!box) return;
-  const h = box.clientHeight;
+  const stage = box.parentElement;
+  const h = (stage && stage.clientHeight) || box.clientHeight;
   if (h <= 0) return;
-  const pad = Math.max(40, Math.round(h / 2 + 8));
+  const pad = Math.max(40, Math.floor(h / 2 - 18));
   box.style.setProperty('padding-top', pad + 'px', 'important');
   box.style.setProperty('padding-bottom', pad + 'px', 'important');
 }
@@ -31014,9 +31018,13 @@ function syncPureLyricsPadding() {
   const box = document.getElementById('pureLyricsContainer');
   const list = document.getElementById('lyricsItemsList');
   if (!box) return;
-  const h = box.clientHeight;
+  /* 高度必须取舞台（父级）的可用高度：box.clientHeight 会随留白一起变化，
+     用它反推留白会形成越算越大的正反馈，切一次音源就把歌词往下推一截 */
+  const stage = box.parentElement;
+  const h = (stage && stage.clientHeight) || box.clientHeight;
   if (h <= 0) return;
-  const pad = Math.max(40, Math.round(h / 2 + 8));
+  const lh = (list && list.firstElementChild && list.firstElementChild.offsetHeight) || 36;
+  const pad = Math.max(40, Math.floor(h / 2 - lh / 2));
   const rows = list ? [...list.children].reduce((sum, el) => sum + el.offsetHeight, 0) : 0;
   /* 只要整列歌词塞得进一屏就铺满，别让它一面顶在上半屏、一面把下面截掉 */
   const fill = rows > 0 && rows + 24 < h;
