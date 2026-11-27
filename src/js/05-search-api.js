@@ -182,6 +182,7 @@ const MINGJIAN_BACKEND_BASES = ['https://yy1.zddyr.top/lx/api/', 'https://zrcdy.
 
 /* 民间后端取流需要专辑号与曲名辅助，检索时顺手记下来，避免取流阶段再查一次 */
 const KUGOU_ALBUM_ID_CACHE = {};
+const KUGOU_SONG_META_CACHE = {};
 const TENCENT_SONG_META_CACHE = {};
 
 async function requestMingjianBackend(params) {
@@ -222,8 +223,129 @@ async function resolveTencentMingjianUrl(songMid, name, singer, interval, qualit
   });
 }
 
-function buildTencentAlbumCover(albumMid) {
-  if (!albumMid) return '';
+/* 酷我民间换源：anti.s 无需任何鉴权，按曲名 + 歌手 + 时长匹配后直接下发整曲音频。
+   小秋（QQ）的付费曲官方不签名、星海后端又要卡密，这里作为最终兜底保证「点了就能完整放」 */
+const KUWO_SEARCH_ENDPOINT = 'http://search.kuwo.cn/r.s';
+const KUWO_ANTI_ENDPOINT = 'http://antiserver.kuwo.cn/anti.s';
+const KUWO_URL_CACHE = {};
+
+function normalizeSongMatchKey(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/&nbsp;/g, '')
+    .replace(/[\s\-_/()（）\[\]【】,.!?、'"“”]/g, '');
+}
+
+function decodeKuwoText(str) {
+  return String(str || '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
+}
+
+async function resolveKuwoFullUrl(name, singer, intervalSec) {
+  const wantName = normalizeSongMatchKey(name);
+  if (!wantName) return '';
+  const firstSinger = String(singer || '').split(/\s*\/\s*/)[0];
+  const cacheKey = `${wantName}|${normalizeSongMatchKey(firstSinger)}`;
+  if (KUWO_URL_CACHE[cacheKey]) return KUWO_URL_CACHE[cacheKey];
+  try {
+    const keyword = [name, firstSinger].filter(Boolean).join(' ');
+    const searchUrl = `${KUWO_SEARCH_ENDPOINT}?all=${encodeURIComponent(keyword)}&ft=music&itemset=web_2013&client=kt&pn=0&rn=10&rformat=json&encoding=utf8`;
+    const res = await universalFetch(searchUrl, { timeout: 6000 });
+    if (!res || !res.ok) return '';
+    const text = await res.text();
+    const blocks = String(text).split('},{');
+    const wantSec = Number(intervalSec) || 0;
+    const wantSpecial = /伴奏|纯音乐|remix|dj|live|现场/i.test(String(name));
+    let best = null;
+    for (const block of blocks) {
+      const ridMatch = block.match(/'DC_TARGETID':\s*'(\d+)'/);
+      const nameMatch = block.match(/'NAME':\s*'([^']*)'/);
+      const artistMatch = block.match(/'ARTIST':\s*'([^']*)'/);
+      const durMatch = block.match(/'DURATION':\s*'(\d+)'/);
+      if (!ridMatch || !nameMatch) continue;
+      const itemName = decodeKuwoText(nameMatch[1]);
+      const itemKey = normalizeSongMatchKey(itemName);
+      const itemDur = Number(durMatch && durMatch[1]) || 0;
+      const itemArtist = decodeKuwoText(artistMatch && artistMatch[1]);
+      if (!itemKey || !itemKey.includes(wantName) && !wantName.includes(itemKey)) continue;
+      if (!wantSpecial && /伴奏|纯音乐|remix|dj版|live|现场/i.test(itemName)) continue;
+      let score = itemKey === wantName ? 100 : 60;
+      if (firstSinger && normalizeSongMatchKey(itemArtist).includes(normalizeSongMatchKey(firstSinger))) score += 20;
+      if (wantSec > 0 && itemDur > 0) {
+        const diff = Math.abs(itemDur - wantSec);
+        score += diff <= 3 ? 30 : (diff <= 8 ? 10 : -40);
+      }
+      if (!best || score > best.score) best = { rid: ridMatch[1], score };
+    }
+    if (!best || best.score < 100) return '';
+    const antiUrl = `${KUWO_ANTI_ENDPOINT}?type=convert_url&format=mp3&response=url&rid=MUSIC_${best.rid}`;
+    const antiRes = await universalFetch(antiUrl, { timeout: 6000 });
+    if (!antiRes || !antiRes.ok) return '';
+    const raw = String(await antiRes.text()).trim();
+    const urlMatch = raw.match(/https?:\/\/[^\s'"]+/);
+    if (!urlMatch) return '';
+    const finalUrl = urlMatch[0].replace(/^http:\/\//i, 'https://');
+    KUWO_URL_CACHE[cacheKey] = finalUrl;
+    return finalUrl;
+  } catch (e) {
+    return '';
+  }
+}
+
+/* 同名整曲换源：按曲名 + 歌手 + 时长到小枸（酷狗）库里找同一首歌，命中后走星海民间后端取 320k 整曲。
+   小秋的付费曲目官方不签名，星海 QQ 通道又要卡密，这里保证「点了小秋也能放出完整整曲」 */
+const SWAP_URL_CACHE = {};
+
+function pickSwapCandidate(list, name, singer, intervalSec) {
+  const wantName = normalizeSongMatchKey(name);
+  if (!wantName) return null;
+  const firstSinger = String(singer || '').split(/\s*\/\s*/)[0];
+  const wantSec = Number(intervalSec) || 0;
+  const wantSpecial = /伴奏|纯音乐|remix|dj|live|现场/i.test(String(name));
+  let best = null;
+  (list || []).forEach(item => {
+    const itemName = String(item.name || '');
+    const itemKey = normalizeSongMatchKey(itemName);
+    if (!itemKey) return;
+    if (!wantSpecial && /伴奏|纯音乐|remix|dj版/i.test(itemName)) return;
+    let score = itemKey === wantName ? 100 : (itemKey.startsWith(wantName) || itemKey.endsWith(wantName) ? 55 : 0);
+    if (!score) return;
+    if (firstSinger && normalizeSongMatchKey(item.artist).includes(normalizeSongMatchKey(firstSinger))) score += 25;
+    const dur = Number(item.duration) || 0;
+    if (wantSec > 0 && dur > 0) {
+      const diff = Math.abs(dur - wantSec);
+      score += diff <= 3 ? 35 : (diff <= 8 ? 8 : -20);
+    }
+    if (!best || score > best.score) best = { item, score };
+  });
+  return (best && best.score >= 100) ? best.item : null;
+}
+
+async function resolveSwappedFullTrackUrl(name, singer, intervalSec) {
+  const wantName = normalizeSongMatchKey(name);
+  if (!wantName) return '';
+  const cacheKey = `${wantName}|${normalizeSongMatchKey(String(singer || '').split(/\s*\/\s*/)[0])}|${Number(intervalSec) || 0}`;
+  if (SWAP_URL_CACHE[cacheKey]) return SWAP_URL_CACHE[cacheKey];
+  try {
+    const firstSinger = String(singer || '').split(/\s*\/\s*/)[0];
+    const keyword = [name, firstSinger].filter(Boolean).join(' ');
+    const list = await searchKugouDirect(keyword, 10, 1);
+    const picked = pickSwapCandidate(list, name, singer, intervalSec);
+    if (!picked) return '';
+    const hash = String(picked.id || '');
+    const albumId = (KUGOU_ALBUM_ID_CACHE[hash]) || String(picked.albumId || '');
+    let url = await resolveKugouMingjianUrl(hash, albumId, 320);
+    if (!url) url = await resolveKugouAudioUrl(hash);
+    if (!url && typeof resolveKuwoFullUrl === 'function') {
+      url = await resolveKuwoFullUrl(name, singer, intervalSec);
+    }
+    if (url) SWAP_URL_CACHE[cacheKey] = url;
+    return url || '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function buildTencentAlbumCover(albumMid) {  if (!albumMid) return '';
   return `https://y.qq.com/music/photo_new/T002R300x300M000${albumMid}.jpg`;
 }
 
@@ -299,6 +421,11 @@ async function searchKugouDirect(keyword, count = 10, page = 1) {
     return list.filter(s => s && s.hash).map(s => {
       const payType = typeof s.pay_type === 'number' ? s.pay_type : 0;
       if (s.album_id) KUGOU_ALBUM_ID_CACHE[String(s.hash)] = String(s.album_id);
+      KUGOU_SONG_META_CACHE[String(s.hash)] = {
+        name: s.songname || '',
+        singer: s.singername || s.singer_name || '',
+        interval: Number(s.duration) || 0
+      };
       return {
         id: s.hash,
         url_id: s.hash,

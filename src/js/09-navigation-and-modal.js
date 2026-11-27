@@ -1411,6 +1411,14 @@ async function manualSwitchSongSource(sourceKey) {
 
     const candId = candidate.url_id || candidate.id;
     const candSource = candidate.source || 'netease';
+    /* 换源兜底需要曲名 / 歌手 / 时长做匹配，检索没写缓存时这里补一份 */
+    const candMeta = { name: candidate.name || '', singer: candidate.artist || '', interval: Number(candidate.duration) || 0 };
+    if (candSource === 'tencent' && typeof TENCENT_SONG_META_CACHE !== 'undefined') {
+      if (!TENCENT_SONG_META_CACHE[String(candId)]) TENCENT_SONG_META_CACHE[String(candId)] = candMeta;
+    }
+    if (candSource === 'kugou' && typeof KUGOU_SONG_META_CACHE !== 'undefined') {
+      if (!KUGOU_SONG_META_CACHE[String(candId)]) KUGOU_SONG_META_CACHE[String(candId)] = candMeta;
+    }
     let candAudioUrl = '';
     if (typeof resolveAudioUrlViaSources === 'function') {
       try {

@@ -1,6 +1,6 @@
 {
-  "versionCode": 102,
-  "versionName": "2.6.9",
-  "changelog": "1. 小秋音乐与小枸音乐音源真接入：改为官方直连检索与取流，免费曲目可直接播放，付费曲目如实提示暂无免费音源，不再静默回落小芸音乐；\n2. 导出歌单文本改为全展开抽屉，顶部栏与提示词弹窗一致，右上角保留纯文字复制；\n3. 前奏歌词不再提前滚动：起唱前仅标记首句待唱，真正开唱才居中滚动；\n4. 行头时间对齐首字真实起唱点，过滤作词作曲报幕行，逐字歌词更贴嘴型。",
-  "downloadUrl": "https://ghfast.top/https://github.com/visitor315/lingxi-music/releases/download/v2.6.9/LingXiMusic.apk"
+  "versionCode": 103,
+  "versionName": "2.6.10",
+  "changelog": "1. 小秋与小枸音源改走民间通道：小枸取 320k 整曲，小秋付费曲走酷我民间换源，点切换即可完整播放，不再落回小芸也不再只放试听；\n2. 导出歌单文本抽屉顶部栏对齐提示词弹窗，去掉说明小字，右上角只留纯文字复制；\n3. 前奏歌词不再提前滚动，起唱才居中；\n4. 行头时间对齐首字起唱点，过滤作词作曲报幕行。",
+  "downloadUrl": "https://ghfast.top/https://github.com/visitor315/lingxi-music/releases/download/v2.6.10/LingXiMusic.apk"
 }

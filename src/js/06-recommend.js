@@ -4348,6 +4348,15 @@ async function resolveAudioUrlViaSources(songId, platform, quality, allowTrialFa
     if (kugouUrl) return kugouUrl;
   }
 
+  /* 最后兜底：同名整曲换源（酷狗现成整曲走星海 320k），再退酷我民间通道 */
+  if ((srv === 'tencent' || srv === 'kugou') && typeof resolveSwappedFullTrackUrl === 'function') {
+    const meta = srv === 'tencent'
+      ? ((typeof TENCENT_SONG_META_CACHE !== 'undefined' && TENCENT_SONG_META_CACHE[String(songId)]) || {})
+      : ((typeof KUGOU_SONG_META_CACHE !== 'undefined' && KUGOU_SONG_META_CACHE[String(songId)]) || {});
+    const swappedUrl = await resolveSwappedFullTrackUrl(meta.name, meta.singer, meta.interval);
+    if (swappedUrl) return swappedUrl;
+  }
+
   for (const src of ordered) {
     const base = String(src.url || '').trim();
     if (!base) continue;
