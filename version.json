@@ -1,6 +1,6 @@
 {
-  "versionCode": 108,
-  "versionName": "2.6.15",
-  "changelog": "1. 新增小蜗音乐（酷我）音源：搜索、取流、封面全链路直连，320k 整曲不走试听片段；\n2. 切换音源弹窗新增「小蜗音乐音源」，小秋与小枸拿不到整曲时可一键落到酷我；\n3. 酷我请求补齐 Referer，修掉此前 anti 接口返回空地址导致换源失效的问题；\n4. 导出歌单文本抽屉顶部栏留白加大，与导入歌单、定时关闭抽屉对齐；\n5. 通知栏按钮图标统一为项目内播放控制栏正在使用的线性图形。",
-  "downloadUrl": "https://ghfast.top/https://github.com/visitor315/lingxi-music/releases/download/v2.6.15/LingXiMusic.apk"
+  "versionCode": 109,
+  "versionName": "2.6.16",
+  "changelog": "1. 修复更换签名升级时的数据备份：改为写入系统文件选择器指定的位置，文件不再随应用卸载被系统清理；\n2. 备份内容补全，新增主题、字体字号、音质、播放模式、默认页面等设置项，恢复后无需重新调；\n3. 迁移流程增加备份确认，未成功保存备份会中止卸载，避免数据丢失；\n4. 重装或换签名后首次启动未检测到自动备份时，主动提示从备份文件恢复。",
+  "downloadUrl": "https://ghfast.top/https://github.com/visitor315/lingxi-music/releases/download/v2.6.16/LingXiMusic.apk"
 }

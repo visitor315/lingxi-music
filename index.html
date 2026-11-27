@@ -15052,6 +15052,27 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
 <script>
 
+/* ================== 曲库备份可迁移设置项白名单 ==================
+   只收用户偏好，不收歌词缓存、临时凭证与体积较大的日志，避免备份文件臃肿。 */
+const LINGXI_BACKUP_SETTING_KEYS = [
+  'yyrc_theme_mode',
+  'yyrc_app_font',
+  'yyrc_font_scale',
+  'yyrc_audio_quality',
+  'yyrc_play_mode',
+  'yyrc_use_extracted_cover',
+  'yyrc_api_base',
+  'lingxi_default_tab',
+  'lingxi_lyric_offset',
+  'lingxi_video_auto_pause',
+  'lingxi_square_filter_cat',
+  'lingxi_square_tab_ids',
+  'lingxi_daily_listen_log',
+  'lingxi_period_listen_log',
+  'lingxi_sleep_finish_track',
+  'lingxi_seen_tutorial_v2'
+];
+
 /* ================== 民间音源（Meting 协议）统一出口 ==================
    gdstudio 已返回 503、injahow 已提示「请求次数已达上限」，
    当前实测仍可用的是 qijieya（302 直跳 music.126.net 真实音频，支持 Range）。
@@ -15082,7 +15103,7 @@ const OTHER_AVATAR_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="
 
 const APP_CONFIG = {
   name: '灵犀音乐',
-  version: '2.6.15',
+  version: '2.6.16',
   build: '2026.11.27',
   codename: 'Pure Sound'
 };
@@ -15258,6 +15279,7 @@ function loadPersistedData() {
     }
   }
   // 若曲库为空或仅有1首默认曲目，尝试从原生本地备份文件自动恢复
+  let autoRestoredFromBackup = false;
   if (ALL_LIBRARY_SONGS.length <= 1 && typeof window !== 'undefined' && window.AndroidBridge && window.AndroidBridge.restoreLibraryFromFile) {
     try {
       const rawBackup = window.AndroidBridge.restoreLibraryFromFile();
@@ -15265,16 +15287,38 @@ function loadPersistedData() {
         const parsed = JSON.parse(rawBackup);
         if (parsed.playlist && Array.isArray(parsed.playlist.songs) && parsed.playlist.songs.length > 0) {
           ALL_LIBRARY_SONGS = parsed.playlist.songs;
+          autoRestoredFromBackup = true;
         } else if (parsed.songs && Array.isArray(parsed.songs) && parsed.songs.length > 0) {
           ALL_LIBRARY_SONGS = parsed.songs;
+          autoRestoredFromBackup = true;
         }
         if (parsed.albums && Array.isArray(parsed.albums) && parsed.albums.length > 0) {
           VINYL_ALBUMS = parsed.albums.filter(alb => alb && (!alb.isOnlineNetease || alb.isCollected === true));
+        }
+        if (parsed.settings && typeof parsed.settings === 'object') {
+          Object.keys(parsed.settings).forEach(k => {
+            if (LINGXI_BACKUP_SETTING_KEYS.indexOf(k) < 0) return;
+            try { localStorage.setItem(k, String(parsed.settings[k])); } catch (e) {}
+          });
         }
       }
     } catch(e) {
       console.warn("自动从本地文件恢复曲库受限:", e);
     }
+  }
+
+  // 重装或换签名后首次启动：没有自动备份可用时，主动引导用户从自己保存的备份文件恢复
+  if (!autoRestoredFromBackup && ALL_LIBRARY_SONGS.length <= 1 && typeof window !== 'undefined' && window.AndroidBridge) {
+    setTimeout(() => {
+      if (typeof openUniversalConfirm !== 'function' || typeof triggerLibraryBackupImport !== 'function') return;
+      openUniversalConfirm({
+        title: '从备份恢复曲库',
+        desc: '如果这是重装或更换版本后的首次启动，可以选之前保存的备份文件，把歌单、收藏与设置恢复回来。全新安装可忽略此提示。',
+        confirmText: '选择备份文件',
+        isDanger: false,
+        onConfirm: () => { triggerLibraryBackupImport(); }
+      });
+    }, 2200);
   }
 
   if (ALL_LIBRARY_SONGS.length === 0) {
@@ -27636,18 +27680,31 @@ function closeLibraryBackupModal(e) {
   }
 }
 
+/* 可随备份迁移的设置项白名单在 01-config-and-constants.js 中统一定义 */
+function collectBackupSettings() {
+  const out = {};
+  LINGXI_BACKUP_SETTING_KEYS.forEach(k => {
+    try {
+      const v = localStorage.getItem(k);
+      if (v !== null) out[k] = v;
+    } catch (e) {}
+  });
+  return out;
+}
+
 function buildLibraryBackupJson() {
   const albumsToSave = (VINYL_ALBUMS || []).filter(alb => alb && (!alb.isOnlineNetease || alb.isCollected === true));
   const payload = {
     app: 'lingxi-music',
-    backupVersion: 2,
+    backupVersion: 3,
     exportedAt: new Date().toISOString(),
     songs: Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS : [],
     albums: albumsToSave,
     playHistory: (typeof getMinePlayHistoryList === 'function') ? getMinePlayHistoryList() : [],
     downloadHistory: (typeof getMineDownloadHistoryList === 'function') ? getMineDownloadHistoryList() : [],
     searchHistory: Array.isArray(searchHistory) ? searchHistory : [],
-    listenSeconds: (typeof getMineListenSeconds === 'function') ? getMineListenSeconds() : 0
+    listenSeconds: (typeof getMineListenSeconds === 'function') ? getMineListenSeconds() : 0,
+    settings: collectBackupSettings()
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -27657,6 +27714,15 @@ function exportFullLibraryBackup() {
   try {
     const jsonStr = buildLibraryBackupJson();
     const songCount = Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS.length : 0;
+    const now = new Date();
+    const stamp = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0')
+      + '_' + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0');
+
+    // 优先走系统文件选择器：文件归属 DocumentsUI，卸载应用不会被系统连带清理，换签名重装时唯一可靠的落盘方式
+    if (window.AndroidBridge && typeof window.AndroidBridge.exportBackupWithPicker === 'function') {
+      window.AndroidBridge.exportBackupWithPicker(jsonStr, `lingxi-music-backup-${stamp}.json`);
+      return;
+    }
 
     if (window.AndroidBridge && typeof window.AndroidBridge.backupLibraryToFile === 'function') {
       window.AndroidBridge.backupLibraryToFile(jsonStr);
@@ -27664,13 +27730,11 @@ function exportFullLibraryBackup() {
       return;
     }
 
-    const now = new Date();
-    const ymd = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
     const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `lingxi-music-backup-${ymd}.json`;
+    a.download = `lingxi-music-backup-${stamp}.json`;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => {
@@ -27683,6 +27747,18 @@ function exportFullLibraryBackup() {
     toast('导出备份失败，请稍后重试');
   }
 }
+
+/* 系统文件选择器保存结果回调：ok=true 表示用户已选定位置并写入成功 */
+window.onBackupExportResult = function(ok, fileName) {
+  if (ok) {
+    toast(`备份已保存：${fileName || 'lingxi-music-backup.json'}`);
+  } else {
+    toast('未保存备份，已取消');
+  }
+  if (typeof window.onMigrationBackupExported === 'function') {
+    window.onMigrationBackupExported(!!ok, fileName);
+  }
+};
 
 function triggerLibraryBackupImport() {
   closeLibraryBackupModal();
@@ -27720,6 +27796,16 @@ function applyRestoredLibraryBackup(data) {
   if (typeof data.listenSeconds === 'number' && data.listenSeconds >= 0) {
     try { localStorage.setItem('lingxi_listen_seconds', String(Math.floor(data.listenSeconds))); } catch (e) {}
   }
+  let restoredSettingCount = 0;
+  if (data.settings && typeof data.settings === 'object') {
+    Object.keys(data.settings).forEach(k => {
+      if (LINGXI_BACKUP_SETTING_KEYS.indexOf(k) < 0) return;
+      try {
+        localStorage.setItem(k, String(data.settings[k]));
+        restoredSettingCount++;
+      } catch (e) {}
+    });
+  }
   if (typeof persistData === 'function') persistData();
   if (typeof renderVinylDiscs === 'function') renderVinylDiscs();
   if (typeof renderLibraryAlbumPills === 'function') renderLibraryAlbumPills();
@@ -27728,7 +27814,11 @@ function applyRestoredLibraryBackup(data) {
   if (typeof renderPlaylistSquare === 'function') renderPlaylistSquare();
   if (typeof updateUI === 'function') updateUI();
   updatePreferenceSettingsUI();
-  toast(`已成功恢复 ${ALL_LIBRARY_SONGS.length} 首曲库歌曲`);
+  if (restoredSettingCount > 0) {
+    toast(`已恢复 ${ALL_LIBRARY_SONGS.length} 首歌曲与 ${restoredSettingCount} 项设置，重新打开应用后全部生效`);
+  } else {
+    toast(`已成功恢复 ${ALL_LIBRARY_SONGS.length} 首曲库歌曲`);
+  }
 }
 
 function handleLibraryBackupImport(event) {
@@ -34587,7 +34677,7 @@ function executeAppUpdate() {
   if (isCleanInstallMigration) {
     if (btn) {
       btn.disabled = true;
-      btn.textContent = '正在备份曲库并转存安装包...';
+      btn.textContent = '正在生成备份...';
     }
     let backupJson = '';
     try {
@@ -34595,12 +34685,17 @@ function executeAppUpdate() {
     } catch(e) {
       console.warn('Build migration backup json failed:', e);
     }
-    if (window.AndroidBridge && window.AndroidBridge.performCleanInstallMigration) {
-      window.AndroidBridge.performCleanInstallMigration(backupJson);
-    } else {
-      if (btn) { btn.disabled = false; btn.textContent = '备份曲库并开始迁移'; }
-      toast('当前环境不支持自动迁移');
+    window.__pendingMigrationBackupJson = backupJson || '';
+    // 先落盘到系统文件选择器指定的位置：这类文件由 DocumentsUI 持有，卸载应用不会被连带清理
+    if (backupJson && window.AndroidBridge && typeof window.AndroidBridge.exportBackupWithPicker === 'function') {
+      const now = new Date();
+      const stamp = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0')
+        + '_' + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0');
+      if (btn) btn.textContent = '请选择备份保存位置...';
+      window.AndroidBridge.exportBackupWithPicker(backupJson, `lingxi-music-backup-${stamp}.json`);
+      return;
     }
+    runMigrationWithBackup(backupJson);
     return;
   }
 
@@ -34618,6 +34713,35 @@ function executeAppUpdate() {
     toast('已打开浏览器下载');
   }
 }
+
+function runMigrationWithBackup(backupJson) {
+  const btn = document.getElementById('btnStartAppUpdate');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '正在转存安装包...';
+  }
+  if (window.AndroidBridge && window.AndroidBridge.performCleanInstallMigration) {
+    window.AndroidBridge.performCleanInstallMigration(backupJson || '');
+  } else {
+    if (btn) { btn.disabled = false; btn.textContent = '备份曲库并开始迁移'; }
+    toast('当前环境不支持自动迁移');
+  }
+}
+
+/* 迁移备份写入结果：用户取消保存则中止迁移，避免带着没备份的数据去卸载 */
+window.onMigrationBackupExported = function(ok) {
+  if (!isCleanInstallMigration) return;
+  const btn = document.getElementById('btnStartAppUpdate');
+  if (!ok) {
+    if (btn) { btn.disabled = false; btn.textContent = '备份曲库并开始迁移'; }
+    toast('未保存备份，已取消迁移');
+    return;
+  }
+  const backupJson = window.__pendingMigrationBackupJson || '';
+  window.__pendingMigrationBackupJson = '';
+  toast('备份已保存，开始卸载旧版本');
+  runMigrationWithBackup(backupJson);
+};
 
 window.onAppUpdateProgress = function(percent, readBytes, totalBytes) {
   const bar = document.getElementById('updateProgressBar');

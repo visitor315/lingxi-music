@@ -1625,18 +1625,31 @@ function closeLibraryBackupModal(e) {
   }
 }
 
+/* 可随备份迁移的设置项白名单在 01-config-and-constants.js 中统一定义 */
+function collectBackupSettings() {
+  const out = {};
+  LINGXI_BACKUP_SETTING_KEYS.forEach(k => {
+    try {
+      const v = localStorage.getItem(k);
+      if (v !== null) out[k] = v;
+    } catch (e) {}
+  });
+  return out;
+}
+
 function buildLibraryBackupJson() {
   const albumsToSave = (VINYL_ALBUMS || []).filter(alb => alb && (!alb.isOnlineNetease || alb.isCollected === true));
   const payload = {
     app: 'lingxi-music',
-    backupVersion: 2,
+    backupVersion: 3,
     exportedAt: new Date().toISOString(),
     songs: Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS : [],
     albums: albumsToSave,
     playHistory: (typeof getMinePlayHistoryList === 'function') ? getMinePlayHistoryList() : [],
     downloadHistory: (typeof getMineDownloadHistoryList === 'function') ? getMineDownloadHistoryList() : [],
     searchHistory: Array.isArray(searchHistory) ? searchHistory : [],
-    listenSeconds: (typeof getMineListenSeconds === 'function') ? getMineListenSeconds() : 0
+    listenSeconds: (typeof getMineListenSeconds === 'function') ? getMineListenSeconds() : 0,
+    settings: collectBackupSettings()
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -1646,6 +1659,15 @@ function exportFullLibraryBackup() {
   try {
     const jsonStr = buildLibraryBackupJson();
     const songCount = Array.isArray(ALL_LIBRARY_SONGS) ? ALL_LIBRARY_SONGS.length : 0;
+    const now = new Date();
+    const stamp = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0')
+      + '_' + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0');
+
+    // 优先走系统文件选择器：文件归属 DocumentsUI，卸载应用不会被系统连带清理，换签名重装时唯一可靠的落盘方式
+    if (window.AndroidBridge && typeof window.AndroidBridge.exportBackupWithPicker === 'function') {
+      window.AndroidBridge.exportBackupWithPicker(jsonStr, `lingxi-music-backup-${stamp}.json`);
+      return;
+    }
 
     if (window.AndroidBridge && typeof window.AndroidBridge.backupLibraryToFile === 'function') {
       window.AndroidBridge.backupLibraryToFile(jsonStr);
@@ -1653,13 +1675,11 @@ function exportFullLibraryBackup() {
       return;
     }
 
-    const now = new Date();
-    const ymd = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
     const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `lingxi-music-backup-${ymd}.json`;
+    a.download = `lingxi-music-backup-${stamp}.json`;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => {
@@ -1672,6 +1692,18 @@ function exportFullLibraryBackup() {
     toast('导出备份失败，请稍后重试');
   }
 }
+
+/* 系统文件选择器保存结果回调：ok=true 表示用户已选定位置并写入成功 */
+window.onBackupExportResult = function(ok, fileName) {
+  if (ok) {
+    toast(`备份已保存：${fileName || 'lingxi-music-backup.json'}`);
+  } else {
+    toast('未保存备份，已取消');
+  }
+  if (typeof window.onMigrationBackupExported === 'function') {
+    window.onMigrationBackupExported(!!ok, fileName);
+  }
+};
 
 function triggerLibraryBackupImport() {
   closeLibraryBackupModal();
@@ -1709,6 +1741,16 @@ function applyRestoredLibraryBackup(data) {
   if (typeof data.listenSeconds === 'number' && data.listenSeconds >= 0) {
     try { localStorage.setItem('lingxi_listen_seconds', String(Math.floor(data.listenSeconds))); } catch (e) {}
   }
+  let restoredSettingCount = 0;
+  if (data.settings && typeof data.settings === 'object') {
+    Object.keys(data.settings).forEach(k => {
+      if (LINGXI_BACKUP_SETTING_KEYS.indexOf(k) < 0) return;
+      try {
+        localStorage.setItem(k, String(data.settings[k]));
+        restoredSettingCount++;
+      } catch (e) {}
+    });
+  }
   if (typeof persistData === 'function') persistData();
   if (typeof renderVinylDiscs === 'function') renderVinylDiscs();
   if (typeof renderLibraryAlbumPills === 'function') renderLibraryAlbumPills();
@@ -1717,7 +1759,11 @@ function applyRestoredLibraryBackup(data) {
   if (typeof renderPlaylistSquare === 'function') renderPlaylistSquare();
   if (typeof updateUI === 'function') updateUI();
   updatePreferenceSettingsUI();
-  toast(`已成功恢复 ${ALL_LIBRARY_SONGS.length} 首曲库歌曲`);
+  if (restoredSettingCount > 0) {
+    toast(`已恢复 ${ALL_LIBRARY_SONGS.length} 首歌曲与 ${restoredSettingCount} 项设置，重新打开应用后全部生效`);
+  } else {
+    toast(`已成功恢复 ${ALL_LIBRARY_SONGS.length} 首曲库歌曲`);
+  }
 }
 
 function handleLibraryBackupImport(event) {

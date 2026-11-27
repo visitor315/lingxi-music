@@ -138,6 +138,8 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private static final int REQ_NETEASE_LOGIN = 8801;
+    private static final int REQ_BACKUP_EXPORT = 8802;
+    private volatile String pendingBackupJson = null;
     private volatile String cachedNeteaseCookie = "";
     private NotificationManager notificationManager;
     private Bitmap defaultCoverBitmap;
@@ -1488,6 +1490,60 @@ public class MainActivity extends Activity {
         }
     }
 
+    /* 把备份写入用户通过系统文件选择器指定的位置：文件归属 DocumentsUI，卸载应用不会被系统连带清理 */
+    private void writeBackupToUri(final Uri uri) {
+        final String payload = pendingBackupJson;
+        pendingBackupJson = null;
+        if (uri == null || payload == null || payload.isEmpty()) {
+            notifyBackupExportResult(false, "");
+            return;
+        }
+        HTTP_EXECUTOR.execute(new Runnable() {
+            @Override
+            public void run() {
+                boolean ok = false;
+                String name = "";
+                java.io.OutputStream os = null;
+                try {
+                    os = getContentResolver().openOutputStream(uri, "wt");
+                    if (os != null) {
+                        os.write(payload.getBytes("UTF-8"));
+                        os.flush();
+                        ok = true;
+                    }
+                } catch (Exception e) {
+                    ok = false;
+                } finally {
+                    try { if (os != null) os.close(); } catch (Exception ignored) {}
+                }
+                try {
+                    android.database.Cursor c = getContentResolver().query(uri, null, null, null, null);
+                    if (c != null) {
+                        int idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                        if (idx >= 0 && c.moveToFirst()) name = c.getString(idx);
+                        c.close();
+                    }
+                } catch (Exception ignored) {}
+                notifyBackupExportResult(ok, name);
+            }
+        });
+    }
+
+    private void notifyBackupExportResult(final boolean ok, final String fileName) {
+        if (webView == null) return;
+        final String safeName = fileName == null ? "" : fileName.replace("\\", "\\\\").replace("'", "\\'");
+        webView.post(new Runnable() {
+            @Override
+            public void run() {
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                            "if (window.onBackupExportResult) window.onBackupExportResult(" + (ok ? "true" : "false") + ",'" + safeName + "');",
+                            null);
+                }
+            }
+        });
+    }
+
     /* 迁移执行：备份曲库并转存安装包到下载目录，然后唤起系统卸载确认（用户确认后旧版才被移除） */
     private void runCleanInstallMigration(final String backupJson) {
         HTTP_EXECUTOR.execute(new Runnable() {
@@ -2619,9 +2675,9 @@ public class MainActivity extends Activity {
         public String getAppVersion() {
             try {
                 PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-                return "2.6.15";
+                return "2.6.16";
             } catch (Exception e) {
-                return "2.6.15";
+                return "2.6.16";
             }
         }
 
@@ -2635,7 +2691,7 @@ public class MainActivity extends Activity {
                     return pInfo.versionCode;
                 }
             } catch (Exception e) {
-                return 108;
+                return 109;
             }
         }
 
@@ -2908,6 +2964,31 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void exportBackupWithPicker(final String json, final String suggestedName) {
+            if (json == null || json.isEmpty()) {
+                notifyBackupExportResult(false, "");
+                return;
+            }
+            pendingBackupJson = json;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        intent.setType("application/json");
+                        intent.putExtra(Intent.EXTRA_TITLE,
+                                (suggestedName == null || suggestedName.isEmpty()) ? "lingxi-music-backup.json" : suggestedName);
+                        startActivityForResult(intent, REQ_BACKUP_EXPORT);
+                    } catch (Exception e) {
+                        pendingBackupJson = null;
+                        notifyBackupExportResult(false, "");
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
         public String restoreLibraryFromFile() {
             // 优先取公共下载目录里的迁移备份：Android 10+ 走 MediaStore 查询（重装同包名后仍能读回自己贡献的文件）
             try {
@@ -2967,6 +3048,15 @@ public class MainActivity extends Activity {
                         }
                     }
                 });
+            }
+            return;
+        }
+        if (requestCode == REQ_BACKUP_EXPORT) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                writeBackupToUri(data.getData());
+            } else {
+                pendingBackupJson = null;
+                notifyBackupExportResult(false, "");
             }
             return;
         }

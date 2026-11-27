@@ -206,7 +206,7 @@ function executeAppUpdate() {
   if (isCleanInstallMigration) {
     if (btn) {
       btn.disabled = true;
-      btn.textContent = '正在备份曲库并转存安装包...';
+      btn.textContent = '正在生成备份...';
     }
     let backupJson = '';
     try {
@@ -214,12 +214,17 @@ function executeAppUpdate() {
     } catch(e) {
       console.warn('Build migration backup json failed:', e);
     }
-    if (window.AndroidBridge && window.AndroidBridge.performCleanInstallMigration) {
-      window.AndroidBridge.performCleanInstallMigration(backupJson);
-    } else {
-      if (btn) { btn.disabled = false; btn.textContent = '备份曲库并开始迁移'; }
-      toast('当前环境不支持自动迁移');
+    window.__pendingMigrationBackupJson = backupJson || '';
+    // 先落盘到系统文件选择器指定的位置：这类文件由 DocumentsUI 持有，卸载应用不会被连带清理
+    if (backupJson && window.AndroidBridge && typeof window.AndroidBridge.exportBackupWithPicker === 'function') {
+      const now = new Date();
+      const stamp = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0')
+        + '_' + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0');
+      if (btn) btn.textContent = '请选择备份保存位置...';
+      window.AndroidBridge.exportBackupWithPicker(backupJson, `lingxi-music-backup-${stamp}.json`);
+      return;
     }
+    runMigrationWithBackup(backupJson);
     return;
   }
 
@@ -237,6 +242,35 @@ function executeAppUpdate() {
     toast('已打开浏览器下载');
   }
 }
+
+function runMigrationWithBackup(backupJson) {
+  const btn = document.getElementById('btnStartAppUpdate');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '正在转存安装包...';
+  }
+  if (window.AndroidBridge && window.AndroidBridge.performCleanInstallMigration) {
+    window.AndroidBridge.performCleanInstallMigration(backupJson || '');
+  } else {
+    if (btn) { btn.disabled = false; btn.textContent = '备份曲库并开始迁移'; }
+    toast('当前环境不支持自动迁移');
+  }
+}
+
+/* 迁移备份写入结果：用户取消保存则中止迁移，避免带着没备份的数据去卸载 */
+window.onMigrationBackupExported = function(ok) {
+  if (!isCleanInstallMigration) return;
+  const btn = document.getElementById('btnStartAppUpdate');
+  if (!ok) {
+    if (btn) { btn.disabled = false; btn.textContent = '备份曲库并开始迁移'; }
+    toast('未保存备份，已取消迁移');
+    return;
+  }
+  const backupJson = window.__pendingMigrationBackupJson || '';
+  window.__pendingMigrationBackupJson = '';
+  toast('备份已保存，开始卸载旧版本');
+  runMigrationWithBackup(backupJson);
+};
 
 window.onAppUpdateProgress = function(percent, readBytes, totalBytes) {
   const bar = document.getElementById('updateProgressBar');

@@ -1,3 +1,24 @@
+/* ================== 曲库备份可迁移设置项白名单 ==================
+   只收用户偏好，不收歌词缓存、临时凭证与体积较大的日志，避免备份文件臃肿。 */
+const LINGXI_BACKUP_SETTING_KEYS = [
+  'yyrc_theme_mode',
+  'yyrc_app_font',
+  'yyrc_font_scale',
+  'yyrc_audio_quality',
+  'yyrc_play_mode',
+  'yyrc_use_extracted_cover',
+  'yyrc_api_base',
+  'lingxi_default_tab',
+  'lingxi_lyric_offset',
+  'lingxi_video_auto_pause',
+  'lingxi_square_filter_cat',
+  'lingxi_square_tab_ids',
+  'lingxi_daily_listen_log',
+  'lingxi_period_listen_log',
+  'lingxi_sleep_finish_track',
+  'lingxi_seen_tutorial_v2'
+];
+
 /* ================== 民间音源（Meting 协议）统一出口 ==================
    gdstudio 已返回 503、injahow 已提示「请求次数已达上限」，
    当前实测仍可用的是 qijieya（302 直跳 music.126.net 真实音频，支持 Range）。
@@ -204,6 +225,7 @@ function loadPersistedData() {
     }
   }
   // 若曲库为空或仅有1首默认曲目，尝试从原生本地备份文件自动恢复
+  let autoRestoredFromBackup = false;
   if (ALL_LIBRARY_SONGS.length <= 1 && typeof window !== 'undefined' && window.AndroidBridge && window.AndroidBridge.restoreLibraryFromFile) {
     try {
       const rawBackup = window.AndroidBridge.restoreLibraryFromFile();
@@ -211,16 +233,38 @@ function loadPersistedData() {
         const parsed = JSON.parse(rawBackup);
         if (parsed.playlist && Array.isArray(parsed.playlist.songs) && parsed.playlist.songs.length > 0) {
           ALL_LIBRARY_SONGS = parsed.playlist.songs;
+          autoRestoredFromBackup = true;
         } else if (parsed.songs && Array.isArray(parsed.songs) && parsed.songs.length > 0) {
           ALL_LIBRARY_SONGS = parsed.songs;
+          autoRestoredFromBackup = true;
         }
         if (parsed.albums && Array.isArray(parsed.albums) && parsed.albums.length > 0) {
           VINYL_ALBUMS = parsed.albums.filter(alb => alb && (!alb.isOnlineNetease || alb.isCollected === true));
+        }
+        if (parsed.settings && typeof parsed.settings === 'object') {
+          Object.keys(parsed.settings).forEach(k => {
+            if (LINGXI_BACKUP_SETTING_KEYS.indexOf(k) < 0) return;
+            try { localStorage.setItem(k, String(parsed.settings[k])); } catch (e) {}
+          });
         }
       }
     } catch(e) {
       console.warn("自动从本地文件恢复曲库受限:", e);
     }
+  }
+
+  // 重装或换签名后首次启动：没有自动备份可用时，主动引导用户从自己保存的备份文件恢复
+  if (!autoRestoredFromBackup && ALL_LIBRARY_SONGS.length <= 1 && typeof window !== 'undefined' && window.AndroidBridge) {
+    setTimeout(() => {
+      if (typeof openUniversalConfirm !== 'function' || typeof triggerLibraryBackupImport !== 'function') return;
+      openUniversalConfirm({
+        title: '从备份恢复曲库',
+        desc: '如果这是重装或更换版本后的首次启动，可以选之前保存的备份文件，把歌单、收藏与设置恢复回来。全新安装可忽略此提示。',
+        confirmText: '选择备份文件',
+        isDanger: false,
+        onConfirm: () => { triggerLibraryBackupImport(); }
+      });
+    }, 2200);
   }
 
   if (ALL_LIBRARY_SONGS.length === 0) {
