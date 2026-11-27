@@ -190,7 +190,7 @@ function parseLrc(lrcText) {
       const cleanLineRaw = rawContent.replace(/<[^>]+>/g, '').replace(/\([^)]+\)/g, '').trim();
       const parsedPrefix = extractSingerPrefix(cleanLineRaw);
       // 过滤前奏区域大段堆砌的混音/母带/和声等幕后制作人报幕名单
-      if (timeInSec < 20 && /^(?:编曲|制作人|制作|和声编写|和声|伴唱|录音师|录音|混音师|混音|母带工程师|母带|吉他|贝斯|鼓手|键盘|弦乐|企划|统筹|监制|出品|发行|版权|OP|SP|录音室|混音室|母带室)\s*[:：]/i.test(cleanLineRaw)) {
+      if (timeInSec < 20 && /^(?:作词|作曲|编曲|制作人|制作|和声编写|和声|伴唱|录音师|录音|混音师|混音|母带工程师|母带|吉他|贝斯|鼓手|键盘|弦乐|企划|统筹|监制|出品人|出品|发行|版权|OP|SP|录音室|混音室|母带室)\s*[:：]/i.test(cleanLineRaw)) {
         continue;
       }
       items.push({
@@ -276,6 +276,15 @@ function parseLrc(lrcText) {
         }
       }
     }
+  }
+
+  /* 行头时间有时包含换气/停顿的提前量，首字实际起唱晚于行头时会显得「还没唱就滚动」，
+     统一把整行起点对齐到首字真实起唱点（提前量过大视为数据异常，不强行修正） */
+  for (let i = 0; i < items.length; i++) {
+    if (!items[i].words || items[i].words.length === 0) continue;
+    const firstWord = items[i].words[0];
+    const leadIn = firstWord.start - items[i].time;
+    if (leadIn > 0.12 && leadIn < 3) items[i].time = firstWord.start;
   }
 
   // 严格自适应乐句发音区间与间奏判定（基于声学人声吐字速率与 AMLL 自适应小节模型）

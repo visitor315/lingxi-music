@@ -689,6 +689,81 @@ body.night .sheet-drag-pill {
 body.night .sheet-header-title {
   color: #FAF9F5 !important;
 }
+/* 导出歌单文本抽屉：纯文本通屏排版，右侧留出复制按钮的位置 */
+#playlistExportTextModal .sheet-header-line {
+  grid-template-columns: 48px 1fr auto !important;
+}
+.sheet-copy-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 32px !important;
+  padding: 0 10px !important;
+  margin-right: 2px !important;
+  justify-self: end !important;
+  border: none !important;
+  background: transparent !important;
+  border-radius: 16px !important;
+  color: var(--ink-black) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.2px !important;
+  font-family: inherit !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.sheet-copy-btn svg {
+  width: 17px !important;
+  height: 17px !important;
+  flex-shrink: 0 !important;
+}
+body.night .sheet-copy-btn {
+  color: #FAF9F5 !important;
+}
+.playlist-export-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.playlist-export-meta {
+  flex-shrink: 0;
+  padding: 0 2px 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-gray);
+}
+.playlist-export-textarea {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 2px 2px 12px;
+  background: transparent;
+  background-color: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink-black);
+  font-family: inherit;
+  resize: none;
+  box-sizing: border-box;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.playlist-export-textarea:focus {
+  outline: none;
+  border: none;
+  box-shadow: none;
+}
+body.night .playlist-export-textarea {
+  color: #FAF9F5;
+}
 .config-sheet-modal .sheet-scroll-fields {
   flex: 1 1 auto;
   min-height: 0;

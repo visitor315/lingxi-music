@@ -2706,27 +2706,37 @@
 
   
 
-  <!-- 8.12 导出歌单文本弹窗（修复居中定位与标准蒙层） -->
+  <!-- 8.12 导出歌单文本全展开抽屉（1:1 对齐 hhznx 提示词编辑弹窗：左上关闭叉、居中标题、右上角复制） -->
 
-  <div class="modern-dialog-backdrop" id="playlistExportTextModal" onclick="closeExportPlaylistModal(event)">
+  <div class="sheet-modal-overlay config-sheet-modal" id="playlistExportTextModal" onclick="closeExportPlaylistModal(event)">
 
-    <div class="modern-dialog-card" onclick="event.stopPropagation()" style="max-width:330px; padding:22px 20px;">
+    <div class="sheet-modal-card playlist-export-sheet-card" onclick="event.stopPropagation()">
 
-      <div class="modern-dialog-title" id="exportModalTitle" style="margin-bottom:6px; font-size:16px;">导出歌单文本</div>
+      <div class="sheet-header-line">
 
-      <div id="exportModalDesc" style="font-size:12px; color:var(--ink-gray); line-height:1.5; margin-bottom:12px; text-align:left;">
+        <button type="button" class="sheet-close-x ripple-btn" onclick="closeExportPlaylistModal()" title="关闭">
 
-        已自动复制到剪贴板，可直接粘贴分享或导入其他平台。
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+
+        </button>
+
+        <div class="sheet-header-title" id="exportModalTitle">导出歌单文本</div>
+
+        <button type="button" class="sheet-copy-btn ripple-btn" onclick="copyExportedText()" title="复制全部文本">
+
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>
+
+          <span>复制</span>
+
+        </button>
 
       </div>
 
-      <textarea id="exportPlaylistTextArea" class="config-input-box" style="height:120px; resize:none; padding:10px; font-size:12px; line-height:1.5; margin-bottom:14px;" readonly></textarea>
+      <div class="playlist-export-body">
 
-      <div class="modern-dialog-actions" style="gap:8px;">
+        <div class="playlist-export-meta" id="exportModalDesc"></div>
 
-        <button class="modern-pill-btn modern-pill-cancel" onclick="closeExportPlaylistModal()" style="font-size:13px;">关闭</button>
-
-        <button class="modern-pill-btn modern-pill-primary" onclick="copyExportedText()" style="font-size:13px; font-weight:600;">复制全部</button>
+        <textarea id="exportPlaylistTextArea" class="playlist-export-textarea" readonly></textarea>
 
       </div>
 

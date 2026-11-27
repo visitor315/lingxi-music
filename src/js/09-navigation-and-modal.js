@@ -1394,12 +1394,21 @@ async function manualSwitchSongSource(sourceKey) {
     toast(`正在为《${song.title}》检索${targetName}音源...`);
 
     const query = `${song.title} ${song.artist && song.artist !== '未知歌手' ? song.artist : ''}`.trim();
-    const matches = await requestOnlineSearch(query, 10, 1, true, sourceKey === 'auto' ? '' : sourceKey);
+    const matches = await requestOnlineSearch(query, 10, 1, true, sourceKey === 'auto' ? '' : sourceKey, sourceKey !== 'auto');
+    /* 明确指定平台时只接受该平台自己的候选，绝不拿小芸音乐的结果冒充已切换 */
+    const platformPool = (sourceKey === 'auto')
+      ? matches
+      : (matches || []).filter(m => (m.source || 'netease') === sourceKey);
+    const freePool = (sourceKey === 'auto') ? platformPool : platformPool.filter(m => !m.isPaid);
     const excludeKeys = new Set([`${song.source || 'netease'}_${song.onlineId || ''}`]);
-    const candidate = pickBestAudioCandidate(matches, song.duration > 0 ? song.duration : 0, excludeKeys, isDeliberateSpecialVersion(song));
+    if (sourceKey !== 'auto' && platformPool.length > 0 && freePool.length === 0) {
+      toast(`《${song.title}》在${targetName}仅有付费曲目，暂无免费完整音源`);
+      return;
+    }
+    const candidate = pickBestAudioCandidate(freePool.length ? freePool : platformPool, song.duration > 0 ? song.duration : 0, excludeKeys, isDeliberateSpecialVersion(song));
 
     if (!candidate) {
-      toast(`《${song.title}》在${targetName}音源暂无匹配曲目，已保持原音源`);
+      toast(`《${song.title}》在${targetName}暂无可用音源，已保持原音源`);
       return;
     }
 
@@ -1412,6 +1421,11 @@ async function manualSwitchSongSource(sourceKey) {
       } catch(e) {}
     }
     if (!candAudioUrl) {
+      /* 小秋 / 小枸 不再回落到 meting 空地址，直接如实告知该平台拿不到可播放流 */
+      if (candSource === 'tencent' || candSource === 'kugou') {
+        toast(`《${song.title}》在${SOURCE_DISPLAY_NAMES[candSource]}暂无免费可播放音源，已保持原音源`);
+        return;
+      }
       candAudioUrl = buildMetingAudioUrl(candSource, candId);
     }
 

@@ -2359,6 +2359,15 @@ public class MainActivity extends Activity {
             return isFloatingLyricsActive;
         }
 
+        private String refererForHost(String urlStr) {
+            try {
+                String host = new java.net.URL(urlStr).getHost().toLowerCase();
+                if (host.contains("qq.com") || host.contains("qqmusic")) return "https://y.qq.com/";
+                if (host.contains("kugou")) return "https://www.kugou.com/";
+            } catch (Exception ignored) {}
+            return "https://music.163.com/";
+        }
+
         private java.net.HttpURLConnection openHttpWithRedirects(String urlStr, int timeoutMs) throws Exception {
             java.net.URL url = new java.net.URL(urlStr);
             java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
@@ -2366,7 +2375,7 @@ public class MainActivity extends Activity {
             conn.setConnectTimeout(t);
             conn.setReadTimeout(t + 2000);
             conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
-            conn.setRequestProperty("Referer", "https://music.163.com/");
+            conn.setRequestProperty("Referer", refererForHost(urlStr));
             if (isNeteaseMusicHost(url) && cachedNeteaseCookie != null && cachedNeteaseCookie.length() > 0) {
                 conn.setRequestProperty("Cookie", cachedNeteaseCookie);
             }
@@ -2383,7 +2392,7 @@ public class MainActivity extends Activity {
                 conn.setConnectTimeout(t);
                 conn.setReadTimeout(t + 2000);
                 conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
-                conn.setRequestProperty("Referer", "https://music.163.com/");
+                conn.setRequestProperty("Referer", refererForHost(loc));
                 if (isNeteaseMusicHost(url) && cachedNeteaseCookie != null && cachedNeteaseCookie.length() > 0) {
                     conn.setRequestProperty("Cookie", cachedNeteaseCookie);
                 }

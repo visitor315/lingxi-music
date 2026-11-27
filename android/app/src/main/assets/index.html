@@ -9369,6 +9369,81 @@ justify-self: center !important;
 body.night .sheet-header-title {
 color: #FAF9F5 !important;
 }
+/* 导出歌单文本抽屉：纯文本通屏排版，右侧留出复制按钮的位置 */
+#playlistExportTextModal .sheet-header-line {
+grid-template-columns: 48px 1fr auto !important;
+}
+.sheet-copy-btn {
+display: flex !important;
+align-items: center !important;
+justify-content: center !important;
+gap: 5px !important;
+height: 32px !important;
+padding: 0 10px !important;
+margin-right: 2px !important;
+justify-self: end !important;
+border: none !important;
+background: transparent !important;
+border-radius: 16px !important;
+color: var(--ink-black) !important;
+font-size: 13px !important;
+font-weight: 600 !important;
+letter-spacing: 0.2px !important;
+font-family: inherit !important;
+cursor: pointer !important;
+-webkit-tap-highlight-color: transparent !important;
+}
+.sheet-copy-btn svg {
+width: 17px !important;
+height: 17px !important;
+flex-shrink: 0 !important;
+}
+body.night .sheet-copy-btn {
+color: #FAF9F5 !important;
+}
+.playlist-export-body {
+flex: 1 1 auto;
+display: flex;
+flex-direction: column;
+min-height: 0;
+overflow: hidden;
+}
+.playlist-export-meta {
+flex-shrink: 0;
+padding: 0 2px 10px;
+font-size: 12.5px;
+line-height: 1.55;
+color: var(--ink-gray);
+}
+.playlist-export-textarea {
+flex: 1 1 auto;
+width: 100%;
+height: 100%;
+margin: 0;
+padding: 2px 2px 12px;
+background: transparent;
+background-color: transparent;
+border: none;
+outline: none;
+box-shadow: none;
+border-radius: 0;
+font-size: 15px;
+line-height: 1.75;
+color: var(--ink-black);
+font-family: inherit;
+resize: none;
+box-sizing: border-box;
+overflow-y: auto;
+-webkit-overflow-scrolling: touch;
+}
+.playlist-export-textarea:focus {
+outline: none;
+border: none;
+box-shadow: none;
+}
+body.night .playlist-export-textarea {
+color: #FAF9F5;
+}
 .config-sheet-modal .sheet-scroll-fields {
 flex: 1 1 auto;
 min-height: 0;
@@ -14662,27 +14737,37 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
 
   
 
-  <!-- 8.12 导出歌单文本弹窗（修复居中定位与标准蒙层） -->
+  <!-- 8.12 导出歌单文本全展开抽屉（1:1 对齐 hhznx 提示词编辑弹窗：左上关闭叉、居中标题、右上角复制） -->
 
-  <div class="modern-dialog-backdrop" id="playlistExportTextModal" onclick="closeExportPlaylistModal(event)">
+  <div class="sheet-modal-overlay config-sheet-modal" id="playlistExportTextModal" onclick="closeExportPlaylistModal(event)">
 
-    <div class="modern-dialog-card" onclick="event.stopPropagation()" style="max-width:330px; padding:22px 20px;">
+    <div class="sheet-modal-card playlist-export-sheet-card" onclick="event.stopPropagation()">
 
-      <div class="modern-dialog-title" id="exportModalTitle" style="margin-bottom:6px; font-size:16px;">导出歌单文本</div>
+      <div class="sheet-header-line">
 
-      <div id="exportModalDesc" style="font-size:12px; color:var(--ink-gray); line-height:1.5; margin-bottom:12px; text-align:left;">
+        <button type="button" class="sheet-close-x ripple-btn" onclick="closeExportPlaylistModal()" title="关闭">
 
-        已自动复制到剪贴板，可直接粘贴分享或导入其他平台。
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+
+        </button>
+
+        <div class="sheet-header-title" id="exportModalTitle">导出歌单文本</div>
+
+        <button type="button" class="sheet-copy-btn ripple-btn" onclick="copyExportedText()" title="复制全部文本">
+
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>
+
+          <span>复制</span>
+
+        </button>
 
       </div>
 
-      <textarea id="exportPlaylistTextArea" class="config-input-box" style="height:120px; resize:none; padding:10px; font-size:12px; line-height:1.5; margin-bottom:14px;" readonly></textarea>
+      <div class="playlist-export-body">
 
-      <div class="modern-dialog-actions" style="gap:8px;">
+        <div class="playlist-export-meta" id="exportModalDesc"></div>
 
-        <button class="modern-pill-btn modern-pill-cancel" onclick="closeExportPlaylistModal()" style="font-size:13px;">关闭</button>
-
-        <button class="modern-pill-btn modern-pill-primary" onclick="copyExportedText()" style="font-size:13px; font-weight:600;">复制全部</button>
+        <textarea id="exportPlaylistTextArea" class="playlist-export-textarea" readonly></textarea>
 
       </div>
 
@@ -16752,7 +16837,7 @@ function parseLrc(lrcText) {
       const cleanLineRaw = rawContent.replace(/<[^>]+>/g, '').replace(/\([^)]+\)/g, '').trim();
       const parsedPrefix = extractSingerPrefix(cleanLineRaw);
       // 过滤前奏区域大段堆砌的混音/母带/和声等幕后制作人报幕名单
-      if (timeInSec < 20 && /^(?:编曲|制作人|制作|和声编写|和声|伴唱|录音师|录音|混音师|混音|母带工程师|母带|吉他|贝斯|鼓手|键盘|弦乐|企划|统筹|监制|出品|发行|版权|OP|SP|录音室|混音室|母带室)\s*[:：]/i.test(cleanLineRaw)) {
+      if (timeInSec < 20 && /^(?:作词|作曲|编曲|制作人|制作|和声编写|和声|伴唱|录音师|录音|混音师|混音|母带工程师|母带|吉他|贝斯|鼓手|键盘|弦乐|企划|统筹|监制|出品人|出品|发行|版权|OP|SP|录音室|混音室|母带室)\s*[:：]/i.test(cleanLineRaw)) {
         continue;
       }
       items.push({
@@ -16838,6 +16923,15 @@ function parseLrc(lrcText) {
         }
       }
     }
+  }
+
+  /* 行头时间有时包含换气/停顿的提前量，首字实际起唱晚于行头时会显得「还没唱就滚动」，
+     统一把整行起点对齐到首字真实起唱点（提前量过大视为数据异常，不强行修正） */
+  for (let i = 0; i < items.length; i++) {
+    if (!items[i].words || items[i].words.length === 0) continue;
+    const firstWord = items[i].words[0];
+    const leadIn = firstWord.start - items[i].time;
+    if (leadIn > 0.12 && leadIn < 3) items[i].time = firstWord.start;
   }
 
   // 严格自适应乐句发音区间与间奏判定（基于声学人声吐字速率与 AMLL 自适应小节模型）
@@ -17048,6 +17142,122 @@ function isBadAutoMatchTitle(name) {
 
 /* 音源平台展示名映射（严禁使用间隔号，一律使用半角减号） */
 const SOURCE_DISPLAY_NAMES = { netease: '小芸音乐', tencent: '小秋音乐', kugou: '小枸音乐', auto: '智能' };
+
+/* ================== 小秋音乐（QQ音乐）与小枸音乐（酷狗）官方直连音源 ==================
+   第三方聚合站（gdstudio）已下线 tencent / kugou 的检索与取流，过去点「切换音源」
+   会静默回落到小芸音乐。这里改成直连官方接口：
+   - 小秋：c.y.qq.com 检索 + u.y.qq.com vkey 取流（免费曲目可播，付费曲目官方不签名）
+   - 小枸：mobilecdn.kugou.com 检索 + m.kugou.com 播放信息取流（免费曲目可播） */
+const TENCENT_SEARCH_ENDPOINT = 'https://c.y.qq.com/soso/fcgi-bin/search_for_qq_cp';
+const TENCENT_VKEY_ENDPOINT = 'https://u.y.qq.com/cgi-bin/musicu.fcg';
+const KUGOU_SEARCH_ENDPOINT = 'http://mobilecdn.kugou.com/api/v3/search/song';
+const KUGOU_PLAYINFO_ENDPOINT = 'http://m.kugou.com/app/i/getSongInfo.php';
+
+function buildTencentAlbumCover(albumMid) {
+  if (!albumMid) return '';
+  return `https://y.qq.com/music/photo_new/T002R300x300M000${albumMid}.jpg`;
+}
+
+async function searchTencentDirect(keyword, count = 10, page = 1) {
+  if (!keyword) return [];
+  try {
+    const url = `${TENCENT_SEARCH_ENDPOINT}?w=${encodeURIComponent(keyword)}&format=json&p=${page}&n=${count}&cr=1&g_tk=5381&t=0`;
+    const res = await universalFetch(url, { timeout: 5000 });
+    if (!res || !res.ok) return [];
+    const data = await res.json();
+    const list = (data && data.data && data.data.song && Array.isArray(data.data.song.list)) ? data.data.song.list : [];
+    return list.filter(s => s && s.songmid).map(s => {
+      const singers = Array.isArray(s.singer) ? s.singer.map(x => x && x.name).filter(Boolean).join(' / ') : '';
+      const payPlay = (s.pay && typeof s.pay.payplay === 'number') ? s.pay.payplay : 0;
+      return {
+        id: s.songmid,
+        url_id: s.songmid,
+        name: s.songname || s.title || '未知歌曲',
+        artist: singers || '未知歌手',
+        album: s.albumname || '',
+        albumMid: s.albummid || '',
+        cover: buildTencentAlbumCover(s.albummid),
+        source: 'tencent',
+        duration: Number(s.interval) || 0,
+        isPaid: payPlay === 1
+      };
+    });
+  } catch (e) {
+    console.warn('Tencent direct search failed:', e);
+    return [];
+  }
+}
+
+/* 小秋取流：免费曲目官方会下发带 vkey 的 purl，付费曲目 purl 为空（需登录态，不做绕过） */
+async function resolveTencentAudioUrl(songMid) {
+  if (!songMid) return '';
+  try {
+    const payload = {
+      req_0: {
+        module: 'vkey.GetVkeyServer',
+        method: 'CgiGetVkey',
+        param: { guid: '10000', songmid: [String(songMid)], songtype: [0], uin: '0', loginflag: 1, platform: '20' }
+      },
+      comm: { uin: 0, format: 'json', ct: 24, cv: 0 }
+    };
+    const url = `${TENCENT_VKEY_ENDPOINT}?format=json&data=${encodeURIComponent(JSON.stringify(payload))}`;
+    const res = await universalFetch(url, { timeout: 5000 });
+    if (!res || !res.ok) return '';
+    const data = await res.json();
+    const midInfo = data && data.req_0 && data.req_0.data && Array.isArray(data.req_0.data.midurlinfo) ? data.req_0.data.midurlinfo[0] : null;
+    const purl = (midInfo && typeof midInfo.purl === 'string') ? midInfo.purl : '';
+    if (!purl) return '';
+    if (/^https?:\/\//i.test(purl)) return purl.replace(/^http:\/\//i, 'https://');
+    return 'https://ws.stream.qqmusic.qq.com/' + purl;
+  } catch (e) {
+    return '';
+  }
+}
+
+async function searchKugouDirect(keyword, count = 10, page = 1) {
+  if (!keyword) return [];
+  try {
+    const url = `${KUGOU_SEARCH_ENDPOINT}?format=json&keyword=${encodeURIComponent(keyword)}&page=${page}&pagesize=${count}&showtype=1`;
+    const res = await universalFetch(url, { timeout: 5000 });
+    if (!res || !res.ok) return [];
+    const data = await res.json();
+    const list = (data && data.data && Array.isArray(data.data.info)) ? data.data.info : [];
+    return list.filter(s => s && s.hash).map(s => {
+      const payType = typeof s.pay_type === 'number' ? s.pay_type : 0;
+      return {
+        id: s.hash,
+        url_id: s.hash,
+        name: s.songname || '未知歌曲',
+        artist: s.singername || s.singer_name || '未知歌手',
+        album: s.album_name || '',
+        albumId: s.album_id || '',
+        cover: '',
+        source: 'kugou',
+        duration: Number(s.duration) || 0,
+        isPaid: payType !== 0
+      };
+    });
+  } catch (e) {
+    console.warn('Kugou direct search failed:', e);
+    return [];
+  }
+}
+
+/* 小枸取流：免费曲目播放信息接口直接给出 CDN 直链，付费曲目返回空 */
+async function resolveKugouAudioUrl(songHash) {
+  if (!songHash) return '';
+  try {
+    const url = `${KUGOU_PLAYINFO_ENDPOINT}?cmd=playInfo&hash=${encodeURIComponent(String(songHash))}`;
+    const res = await universalFetch(url, { timeout: 5000 });
+    if (!res || !res.ok) return '';
+    const data = await res.json();
+    const playUrl = (data && typeof data.url === 'string') ? data.url : '';
+    if (!/^http/i.test(playUrl)) return '';
+    return playUrl.replace(/^http:\/\//i, 'https://');
+  } catch (e) {
+    return '';
+  }
+}
 
 /* 从多源检索结果中挑选最优候选：
    1. 严格过滤伴奏与劣质版本标题（allowBadVersion 为 true 时放行，用于用户主动聆听伴奏等场景）；
@@ -17461,16 +17671,16 @@ function releaseSearchSlot() {
   if (next) next();
 }
 
-async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = false, preferredSource = '') {
+async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = false, preferredSource = '', strictSource = false) {
   await acquireSearchSlot();
   try {
-    return await requestOnlineSearchThrottled(keyword, count, page, bypassCache, preferredSource);
+    return await requestOnlineSearchThrottled(keyword, count, page, bypassCache, preferredSource, strictSource);
   } finally {
     releaseSearchSlot();
   }
 }
 
-async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypassCache = false, preferredSource = '') {
+async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypassCache = false, preferredSource = '', strictSource = false) {
   const cacheKey = `${keyword.toLowerCase().trim()}_p${page}_${preferredSource}`;
   if (!bypassCache && searchResultCache.has(cacheKey)) {
     const cached = searchResultCache.get(cacheKey);
@@ -17537,6 +17747,17 @@ async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypas
     return list;
   };
 
+  /* 用户明确指定小秋 / 小枸时，先走对应平台的官方直连检索；
+     strictSource 为真则绝不静默回落到小芸音乐，避免「点了换源却提示切到小芸」 */
+  if (preferredSource === 'tencent' || preferredSource === 'kugou') {
+    const directRaw = preferredSource === 'tencent'
+      ? await searchTencentDirect(keyword, count, page)
+      : await searchKugouDirect(keyword, count, page);
+    const directList = filterResults(directRaw);
+    if (directList.length > 0) return cacheAndReturn(directList);
+    if (strictSource) return [];
+  }
+
   /* 官方直连优先：镜像站经常 503 或超额，官方反而最快最稳，先问它 */
   if (!preferredSource || preferredSource === 'netease') {
     try {
@@ -17554,6 +17775,7 @@ async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypas
     }
   }
 
+  if (strictSource) return [];
   // 用户自建与多音源候选通道（若首选为自定义源则提前优先检索）
   if (typeof getOrderedActiveApiSources === 'function') {
     const customSources = getOrderedActiveApiSources().filter(s => s && !s.builtin && s.url);
@@ -23560,6 +23782,16 @@ async function resolveAudioUrlViaSources(songId, platform, quality, allowTrialFa
   const srv = platform || 'netease';
   const br = quality || (typeof currentAudioQuality !== 'undefined' ? currentAudioQuality : 320);
 
+  /* 小秋 / 小枸：走官方直连取流（聚合站已不支持这两个平台） */
+  if (srv === 'tencent' && typeof resolveTencentAudioUrl === 'function') {
+    const tencentUrl = await resolveTencentAudioUrl(String(songId));
+    if (tencentUrl) return tencentUrl;
+  }
+  if (srv === 'kugou' && typeof resolveKugouAudioUrl === 'function') {
+    const kugouUrl = await resolveKugouAudioUrl(String(songId));
+    if (kugouUrl) return kugouUrl;
+  }
+
   for (const src of ordered) {
     const base = String(src.url || '').trim();
     if (!base) continue;
@@ -27387,8 +27619,8 @@ function openExportPlaylistModal(title, textContent, count) {
   const titleEl = document.getElementById('exportModalTitle');
   const descEl = document.getElementById('exportModalDesc');
   const areaEl = document.getElementById('exportPlaylistTextArea');
-  if (titleEl) titleEl.textContent = '导出歌单 - ' + title;
-  if (descEl) descEl.textContent = '共 ' + count + ' 首歌曲，已复制到剪贴板，可直接粘贴分享。';
+  if (titleEl) titleEl.textContent = '导出歌单文本';
+  if (descEl) descEl.textContent = `《${title}》共 ${count} 首歌曲，已自动复制到剪贴板，可直接粘贴分享。`;
   if (areaEl) areaEl.value = textContent;
   if (modal) modal.classList.add('active');
 
@@ -32733,12 +32965,21 @@ async function manualSwitchSongSource(sourceKey) {
     toast(`正在为《${song.title}》检索${targetName}音源...`);
 
     const query = `${song.title} ${song.artist && song.artist !== '未知歌手' ? song.artist : ''}`.trim();
-    const matches = await requestOnlineSearch(query, 10, 1, true, sourceKey === 'auto' ? '' : sourceKey);
+    const matches = await requestOnlineSearch(query, 10, 1, true, sourceKey === 'auto' ? '' : sourceKey, sourceKey !== 'auto');
+    /* 明确指定平台时只接受该平台自己的候选，绝不拿小芸音乐的结果冒充已切换 */
+    const platformPool = (sourceKey === 'auto')
+      ? matches
+      : (matches || []).filter(m => (m.source || 'netease') === sourceKey);
+    const freePool = (sourceKey === 'auto') ? platformPool : platformPool.filter(m => !m.isPaid);
     const excludeKeys = new Set([`${song.source || 'netease'}_${song.onlineId || ''}`]);
-    const candidate = pickBestAudioCandidate(matches, song.duration > 0 ? song.duration : 0, excludeKeys, isDeliberateSpecialVersion(song));
+    if (sourceKey !== 'auto' && platformPool.length > 0 && freePool.length === 0) {
+      toast(`《${song.title}》在${targetName}仅有付费曲目，暂无免费完整音源`);
+      return;
+    }
+    const candidate = pickBestAudioCandidate(freePool.length ? freePool : platformPool, song.duration > 0 ? song.duration : 0, excludeKeys, isDeliberateSpecialVersion(song));
 
     if (!candidate) {
-      toast(`《${song.title}》在${targetName}音源暂无匹配曲目，已保持原音源`);
+      toast(`《${song.title}》在${targetName}暂无可用音源，已保持原音源`);
       return;
     }
 
@@ -32751,6 +32992,11 @@ async function manualSwitchSongSource(sourceKey) {
       } catch(e) {}
     }
     if (!candAudioUrl) {
+      /* 小秋 / 小枸 不再回落到 meting 空地址，直接如实告知该平台拿不到可播放流 */
+      if (candSource === 'tencent' || candSource === 'kugou') {
+        toast(`《${song.title}》在${SOURCE_DISPLAY_NAMES[candSource]}暂无免费可播放音源，已保持原音源`);
+        return;
+      }
       candAudioUrl = buildMetingAudioUrl(candSource, candId);
     }
 

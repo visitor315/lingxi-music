@@ -4326,6 +4326,16 @@ async function resolveAudioUrlViaSources(songId, platform, quality, allowTrialFa
   const srv = platform || 'netease';
   const br = quality || (typeof currentAudioQuality !== 'undefined' ? currentAudioQuality : 320);
 
+  /* 小秋 / 小枸：走官方直连取流（聚合站已不支持这两个平台） */
+  if (srv === 'tencent' && typeof resolveTencentAudioUrl === 'function') {
+    const tencentUrl = await resolveTencentAudioUrl(String(songId));
+    if (tencentUrl) return tencentUrl;
+  }
+  if (srv === 'kugou' && typeof resolveKugouAudioUrl === 'function') {
+    const kugouUrl = await resolveKugouAudioUrl(String(songId));
+    if (kugouUrl) return kugouUrl;
+  }
+
   for (const src of ordered) {
     const base = String(src.url || '').trim();
     if (!base) continue;

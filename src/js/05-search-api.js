@@ -166,6 +166,122 @@ function isBadAutoMatchTitle(name) {
 /* 音源平台展示名映射（严禁使用间隔号，一律使用半角减号） */
 const SOURCE_DISPLAY_NAMES = { netease: '小芸音乐', tencent: '小秋音乐', kugou: '小枸音乐', auto: '智能' };
 
+/* ================== 小秋音乐（QQ音乐）与小枸音乐（酷狗）官方直连音源 ==================
+   第三方聚合站（gdstudio）已下线 tencent / kugou 的检索与取流，过去点「切换音源」
+   会静默回落到小芸音乐。这里改成直连官方接口：
+   - 小秋：c.y.qq.com 检索 + u.y.qq.com vkey 取流（免费曲目可播，付费曲目官方不签名）
+   - 小枸：mobilecdn.kugou.com 检索 + m.kugou.com 播放信息取流（免费曲目可播） */
+const TENCENT_SEARCH_ENDPOINT = 'https://c.y.qq.com/soso/fcgi-bin/search_for_qq_cp';
+const TENCENT_VKEY_ENDPOINT = 'https://u.y.qq.com/cgi-bin/musicu.fcg';
+const KUGOU_SEARCH_ENDPOINT = 'http://mobilecdn.kugou.com/api/v3/search/song';
+const KUGOU_PLAYINFO_ENDPOINT = 'http://m.kugou.com/app/i/getSongInfo.php';
+
+function buildTencentAlbumCover(albumMid) {
+  if (!albumMid) return '';
+  return `https://y.qq.com/music/photo_new/T002R300x300M000${albumMid}.jpg`;
+}
+
+async function searchTencentDirect(keyword, count = 10, page = 1) {
+  if (!keyword) return [];
+  try {
+    const url = `${TENCENT_SEARCH_ENDPOINT}?w=${encodeURIComponent(keyword)}&format=json&p=${page}&n=${count}&cr=1&g_tk=5381&t=0`;
+    const res = await universalFetch(url, { timeout: 5000 });
+    if (!res || !res.ok) return [];
+    const data = await res.json();
+    const list = (data && data.data && data.data.song && Array.isArray(data.data.song.list)) ? data.data.song.list : [];
+    return list.filter(s => s && s.songmid).map(s => {
+      const singers = Array.isArray(s.singer) ? s.singer.map(x => x && x.name).filter(Boolean).join(' / ') : '';
+      const payPlay = (s.pay && typeof s.pay.payplay === 'number') ? s.pay.payplay : 0;
+      return {
+        id: s.songmid,
+        url_id: s.songmid,
+        name: s.songname || s.title || '未知歌曲',
+        artist: singers || '未知歌手',
+        album: s.albumname || '',
+        albumMid: s.albummid || '',
+        cover: buildTencentAlbumCover(s.albummid),
+        source: 'tencent',
+        duration: Number(s.interval) || 0,
+        isPaid: payPlay === 1
+      };
+    });
+  } catch (e) {
+    console.warn('Tencent direct search failed:', e);
+    return [];
+  }
+}
+
+/* 小秋取流：免费曲目官方会下发带 vkey 的 purl，付费曲目 purl 为空（需登录态，不做绕过） */
+async function resolveTencentAudioUrl(songMid) {
+  if (!songMid) return '';
+  try {
+    const payload = {
+      req_0: {
+        module: 'vkey.GetVkeyServer',
+        method: 'CgiGetVkey',
+        param: { guid: '10000', songmid: [String(songMid)], songtype: [0], uin: '0', loginflag: 1, platform: '20' }
+      },
+      comm: { uin: 0, format: 'json', ct: 24, cv: 0 }
+    };
+    const url = `${TENCENT_VKEY_ENDPOINT}?format=json&data=${encodeURIComponent(JSON.stringify(payload))}`;
+    const res = await universalFetch(url, { timeout: 5000 });
+    if (!res || !res.ok) return '';
+    const data = await res.json();
+    const midInfo = data && data.req_0 && data.req_0.data && Array.isArray(data.req_0.data.midurlinfo) ? data.req_0.data.midurlinfo[0] : null;
+    const purl = (midInfo && typeof midInfo.purl === 'string') ? midInfo.purl : '';
+    if (!purl) return '';
+    if (/^https?:\/\//i.test(purl)) return purl.replace(/^http:\/\//i, 'https://');
+    return 'https://ws.stream.qqmusic.qq.com/' + purl;
+  } catch (e) {
+    return '';
+  }
+}
+
+async function searchKugouDirect(keyword, count = 10, page = 1) {
+  if (!keyword) return [];
+  try {
+    const url = `${KUGOU_SEARCH_ENDPOINT}?format=json&keyword=${encodeURIComponent(keyword)}&page=${page}&pagesize=${count}&showtype=1`;
+    const res = await universalFetch(url, { timeout: 5000 });
+    if (!res || !res.ok) return [];
+    const data = await res.json();
+    const list = (data && data.data && Array.isArray(data.data.info)) ? data.data.info : [];
+    return list.filter(s => s && s.hash).map(s => {
+      const payType = typeof s.pay_type === 'number' ? s.pay_type : 0;
+      return {
+        id: s.hash,
+        url_id: s.hash,
+        name: s.songname || '未知歌曲',
+        artist: s.singername || s.singer_name || '未知歌手',
+        album: s.album_name || '',
+        albumId: s.album_id || '',
+        cover: '',
+        source: 'kugou',
+        duration: Number(s.duration) || 0,
+        isPaid: payType !== 0
+      };
+    });
+  } catch (e) {
+    console.warn('Kugou direct search failed:', e);
+    return [];
+  }
+}
+
+/* 小枸取流：免费曲目播放信息接口直接给出 CDN 直链，付费曲目返回空 */
+async function resolveKugouAudioUrl(songHash) {
+  if (!songHash) return '';
+  try {
+    const url = `${KUGOU_PLAYINFO_ENDPOINT}?cmd=playInfo&hash=${encodeURIComponent(String(songHash))}`;
+    const res = await universalFetch(url, { timeout: 5000 });
+    if (!res || !res.ok) return '';
+    const data = await res.json();
+    const playUrl = (data && typeof data.url === 'string') ? data.url : '';
+    if (!/^http/i.test(playUrl)) return '';
+    return playUrl.replace(/^http:\/\//i, 'https://');
+  } catch (e) {
+    return '';
+  }
+}
+
 /* 从多源检索结果中挑选最优候选：
    1. 严格过滤伴奏与劣质版本标题（allowBadVersion 为 true 时放行，用于用户主动聆听伴奏等场景）；
    2. 优先时长与原曲对齐的母带（±8 秒，其次 ±15 秒），坚决拒绝随机匹配到伴奏版；
@@ -578,16 +694,16 @@ function releaseSearchSlot() {
   if (next) next();
 }
 
-async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = false, preferredSource = '') {
+async function requestOnlineSearch(keyword, count = 30, page = 1, bypassCache = false, preferredSource = '', strictSource = false) {
   await acquireSearchSlot();
   try {
-    return await requestOnlineSearchThrottled(keyword, count, page, bypassCache, preferredSource);
+    return await requestOnlineSearchThrottled(keyword, count, page, bypassCache, preferredSource, strictSource);
   } finally {
     releaseSearchSlot();
   }
 }
 
-async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypassCache = false, preferredSource = '') {
+async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypassCache = false, preferredSource = '', strictSource = false) {
   const cacheKey = `${keyword.toLowerCase().trim()}_p${page}_${preferredSource}`;
   if (!bypassCache && searchResultCache.has(cacheKey)) {
     const cached = searchResultCache.get(cacheKey);
@@ -654,6 +770,17 @@ async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypas
     return list;
   };
 
+  /* 用户明确指定小秋 / 小枸时，先走对应平台的官方直连检索；
+     strictSource 为真则绝不静默回落到小芸音乐，避免「点了换源却提示切到小芸」 */
+  if (preferredSource === 'tencent' || preferredSource === 'kugou') {
+    const directRaw = preferredSource === 'tencent'
+      ? await searchTencentDirect(keyword, count, page)
+      : await searchKugouDirect(keyword, count, page);
+    const directList = filterResults(directRaw);
+    if (directList.length > 0) return cacheAndReturn(directList);
+    if (strictSource) return [];
+  }
+
   /* 官方直连优先：镜像站经常 503 或超额，官方反而最快最稳，先问它 */
   if (!preferredSource || preferredSource === 'netease') {
     try {
@@ -671,6 +798,7 @@ async function requestOnlineSearchThrottled(keyword, count = 30, page = 1, bypas
     }
   }
 
+  if (strictSource) return [];
   // 用户自建与多音源候选通道（若首选为自定义源则提前优先检索）
   if (typeof getOrderedActiveApiSources === 'function') {
     const customSources = getOrderedActiveApiSources().filter(s => s && !s.builtin && s.url);
