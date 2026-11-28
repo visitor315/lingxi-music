@@ -341,8 +341,21 @@ window.addEventListener('load', () => {
     let isPulling = false;
     let isRefreshing = false;
 
+    /* 手指落在排序/分类下拉菜单上时不参与下拉刷新，避免在菜单里滑动误触整页刷新 */
+    function isInsideSquareMenu(target) {
+      if (!target || !target.closest) return false;
+      return !!target.closest('.square-nav-menu');
+    }
+    function hasOpenSquareMenu() {
+      return !!document.querySelector('.square-nav-menu.open');
+    }
+
     scrollEl.addEventListener('touchstart', (e) => {
       if (isRefreshing) return;
+      if (isInsideSquareMenu(e.target) || hasOpenSquareMenu()) {
+        isPulling = false;
+        return;
+      }
       if (e.touches && e.touches.length === 1) {
         touchStartY = e.touches[0].clientY;
         touchStartX = e.touches[0].clientX;
@@ -352,6 +365,7 @@ window.addEventListener('load', () => {
 
     scrollEl.addEventListener('touchmove', (e) => {
       if (isRefreshing || !e.touches || e.touches.length !== 1) return;
+      if (isInsideSquareMenu(e.target)) return;
       const currentY = e.touches[0].clientY;
       const currentX = e.touches[0].clientX;
       let deltaY = currentY - touchStartY;

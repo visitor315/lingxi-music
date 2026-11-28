@@ -422,8 +422,109 @@ function renderSortedCommentList() {
   }
 }
 
-function toggleCommentSortMode() {
-  commentState.sortMode = (commentState.sortMode === 'hot') ? 'latest' : 'hot';
+/* 发布成功后本地先落一条，避免评论接口缓存导致自己刚发的评论迟迟不出现 */
+function prependOwnCommentLocally(remoteComment, content, replyToId) {
+  if (typeof commentState === 'undefined' || !content) return;
+  const account = (typeof getNeteaseAccountState === 'function') ? getNeteaseAccountState() : null;
+  const remoteUser = remoteComment && remoteComment.user ? remoteComment.user : null;
+  const commentId = (remoteComment && remoteComment.commentId)
+    ? String(remoteComment.commentId)
+    : ('local_' + Date.now().toString(36));
+  if (commentState.loadedCommentIds && commentState.loadedCommentIds.has(commentId)) return;
+
+  const entry = {
+    commentId: commentId,
+    content: String(content),
+    time: Number(remoteComment && remoteComment.time) || Math.floor(Date.now() / 1000),
+    timeStr: (remoteComment && remoteComment.timeStr) ? String(remoteComment.timeStr) : '',
+    likedCount: Number(remoteComment && remoteComment.likedCount) || 0,
+    liked: false,
+    ipLocation: { location: (remoteComment && remoteComment.ipLocation && remoteComment.ipLocation.location) ? String(remoteComment.ipLocation.location) : '' },
+    beReplied: [],
+    user: {
+      userId: remoteUser && remoteUser.userId ? remoteUser.userId : (account && account.uid ? account.uid : ''),
+      nickname: remoteUser && remoteUser.nickname ? String(remoteUser.nickname) : ((account && account.nickname) || '我'),
+      avatarUrl: remoteUser && remoteUser.avatarUrl
+        ? String(remoteUser.avatarUrl).replace(/^http:\/\//, 'https://')
+        : ((account && account.avatarUrl) || '')
+    }
+  };
+
+  if (!commentState.latestList) commentState.latestList = [];
+  if (!commentState.allCommentsMap) commentState.allCommentsMap = new Map();
+  if (!commentState.loadedCommentIds) commentState.loadedCommentIds = new Set();
+  commentState.latestList.unshift(entry);
+  commentState.allCommentsMap.set(String(commentId), entry);
+  commentState.loadedCommentIds.add(String(commentId));
+  commentState.total = (Number(commentState.total) || 0) + 1;
+
+  const chip = document.getElementById('commentDrawerCount');
+  if (chip) chip.textContent = formatNeteaseCount(commentState.total);
+
+  /* 自己刚发的评论属于最新，切到最新排序立刻可见 */
+  commentState.sortMode = 'latest';
+  const sortBtn = document.getElementById('commentSortToggleBtn');
+  if (sortBtn) sortBtn.classList.add('is-latest');
+  renderSortedCommentList();
+  const scrollEl = document.getElementById('commentScrollContainer');
+  if (scrollEl) scrollEl.scrollTop = 0;
+}
+window.prependOwnCommentLocally = prependOwnCommentLocally;
+
+/* 软键盘弹起时把整页锁到可视视口，避免整页上顶把顶栏推到状态栏后面 */
+function syncCommentViewportBox() {
+  const view = document.getElementById('viewCommentFull');
+  if (!view) return;
+  if (!view.classList.contains('active')) {
+    view.style.top = '';
+    view.style.bottom = '';
+    view.style.height = '';
+    return;
+  }
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const keyboardOpen = (window.innerHeight - vv.height) > 120;
+  if (!keyboardOpen) {
+    view.style.top = '';
+    view.style.bottom = '';
+    view.style.height = '';
+    return;
+  }
+  view.style.top = Math.max(0, vv.offsetTop || 0) + 'px';
+  view.style.bottom = 'auto';
+  view.style.height = vv.height + 'px';
+}
+
+let commentViewportSyncBound = false;
+function bindCommentViewportSync() {
+  if (!window.visualViewport || commentViewportSyncBound) {
+    syncCommentViewportBox();
+    return;
+  }
+  commentViewportSyncBound = true;
+  window.visualViewport.addEventListener('resize', syncCommentViewportBox);
+  window.visualViewport.addEventListener('scroll', syncCommentViewportBox);
+  syncCommentViewportBox();
+}
+
+/* 评论滑到接近底部时自动续拉，不用再手点加载更多 */
+let commentAutoLoadBound = false;
+function bindCommentAutoLoad() {
+  const scrollEl = document.getElementById('commentScrollContainer');
+  if (!scrollEl || commentAutoLoadBound) return;
+  commentAutoLoadBound = true;
+  let lastAt = 0;
+  scrollEl.addEventListener('scroll', () => {
+    if (!commentState || !commentState.more || commentState.loadingMore) return;
+    const remain = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight;
+    if (remain > 260) return;
+    if (Date.now() - lastAt < 600) return;
+    lastAt = Date.now();
+    if (typeof loadMoreNeteaseComments === 'function') loadMoreNeteaseComments();
+  }, { passive: true });
+}
+
+function toggleCommentSortMode() {  commentState.sortMode = (commentState.sortMode === 'hot') ? 'latest' : 'hot';
   const btn = document.getElementById('commentSortToggleBtn');
   if (btn) btn.classList.toggle('is-latest', commentState.sortMode === 'latest');
   renderSortedCommentList();
@@ -621,6 +722,9 @@ function openCommentView(targetSong) {
   if (view) {
     view.classList.add('active');
   }
+  bindCommentViewportSync();
+  bindCommentAutoLoad();
+  syncCommentViewportBox();
   if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
     try {
       const isNight = document.body && document.body.classList.contains('night');
@@ -638,6 +742,9 @@ function closeCommentView() {
   const view = document.getElementById('viewCommentFull');
   if (view) {
     view.classList.remove('active');
+    view.style.top = '';
+    view.style.bottom = '';
+    view.style.height = '';
   }
   if (typeof closeCommentActiveSheet === 'function') {
     closeCommentActiveSheet();

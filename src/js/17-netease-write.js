@@ -806,7 +806,13 @@ async function submitNeteaseComment(content, replyToId, inputEl) {
     } else {
       toast('评论已发布到小芸音乐');
     }
-    if (typeof loadCommentsForCurrentSong === 'function') loadCommentsForCurrentSong(true);
+    if (typeof prependOwnCommentLocally === 'function') {
+      prependOwnCommentLocally(res && res.comment, text, replyToId);
+    }
+    /* 接口列表有缓存，延后再静默同步一次真实数据 */
+    setTimeout(() => {
+      if (typeof loadCommentsForCurrentSong === 'function') loadCommentsForCurrentSong(true);
+    }, 4000);
   } catch (err) {
     toast(neteaseErrorText(err));
   }

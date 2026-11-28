@@ -5154,21 +5154,13 @@ function selectPrimaryApiSource(id) {
   }
 }
 
-function getApiSourceLatencyHtml(sourceId) {
+function getApiSourceLatencyText(sourceId) {
   const info = apiSourceLatencyMap[sourceId];
   if (!info) return '';
-  if (info.state === 'testing') {
-    return '<span class="api-source-latency is-testing">检测中</span>';
-  }
-  if (info.state === 'ok') {
-    return `<span class="api-source-latency">${Math.max(1, Number(info.ms) || 0)}ms</span>`;
-  }
-  if (info.state === 'stream') {
-    return '<span class="api-source-latency">仅取流</span>';
-  }
-  if (info.state === 'fail') {
-    return '<span class="api-source-latency is-fail">不可用</span>';
-  }
+  if (info.state === 'testing') return '检测中';
+  if (info.state === 'ok') return `${Math.max(1, Number(info.ms) || 0)}ms`;
+  if (info.state === 'stream') return '仅取流';
+  if (info.state === 'fail') return '不可用';
   return '';
 }
 
@@ -5181,7 +5173,8 @@ function renderApiSourcesSubpage() {
     stack.innerHTML = all.map(s => {
       const isSelected = s.id === primaryId;
       const subText = getApiSourceHostLabel(s);
-      const latencyHtml = getApiSourceLatencyHtml(s.id);
+      const statusText = getApiSourceLatencyText(s.id);
+      const statusHtml = statusText ? `<span class="api-source-card-status">（${escapeHtml(statusText)}）</span>` : '';
       const editBtnHtml = s.builtin ? '' : `
         <button type="button" class="api-source-icon-btn ripple-btn" onclick="event.stopPropagation(); openApiSourceFormModal('${escapeHtml(s.id)}')" title="编辑音源" aria-label="编辑音源">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -5196,11 +5189,10 @@ function renderApiSourcesSubpage() {
       return `
         <div class="api-source-card ripple-btn ${isSelected ? 'is-active' : ''}" data-source-id="${escapeHtml(s.id)}" title="${escapeHtml(s.url || '')}" onclick="selectPrimaryApiSource('${escapeHtml(s.id)}')">
           <div class="api-card-texts">
-            <span class="api-source-card-title">${escapeHtml(s.name)}</span>
+            <span class="api-source-card-title">${escapeHtml(s.name)}${statusHtml}</span>
             <span class="api-source-card-sub">${escapeHtml(subText)}</span>
           </div>
           <div class="api-card-right">
-            ${latencyHtml}
             ${editBtnHtml}
             ${deleteBtnHtml}
             <div class="blue-toggle-switch ${isSelected ? 'active' : ''}" onclick="event.stopPropagation(); selectPrimaryApiSource('${escapeHtml(s.id)}')"></div>
@@ -5372,6 +5364,7 @@ function refreshApiSourceStateAfterRestore() {
 function openApiSourcesSubpage() {
   const el = document.getElementById('viewApiSourcesSubpage');
   if (!el) return;
+  closeApiSourceMenu();
   renderApiSourcesSubpage();
   el.classList.add('active');
   // 首次进入自动测一轮，卡片上直接给出真实延迟；之后可点「重新检测」
@@ -5384,7 +5377,33 @@ function openApiSourcesSubpage() {
   }
 }
 
+function toggleApiSourceMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const menu = document.getElementById('apiSourceMenu');
+  const btn = document.getElementById('apiSourceMoreBtn');
+  if (!menu) return;
+  const willOpen = !menu.classList.contains('open');
+  closeApiSourceMenu();
+  if (!willOpen) return;
+  menu.classList.add('open');
+  if (btn) btn.classList.add('active');
+}
+
+function closeApiSourceMenu() {
+  const menu = document.getElementById('apiSourceMenu');
+  const btn = document.getElementById('apiSourceMoreBtn');
+  if (menu) menu.classList.remove('open');
+  if (btn) btn.classList.remove('active');
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#apiSourceMenu') && !e.target.closest('#apiSourceMoreBtn')) {
+    closeApiSourceMenu();
+  }
+});
+
 function closeApiSourcesSubpage() {
+  closeApiSourceMenu();
   const el = document.getElementById('viewApiSourcesSubpage');
   if (el) el.classList.remove('active');
   updateApiDescText();
@@ -5695,8 +5714,11 @@ function confirmDeleteCustomApiSource(sourceId) {
 async function testAllApiSourcesLatency() {
   if (isTestingApiSources) return;
   isTestingApiSources = true;
-  const btn = document.getElementById('btnTestApiSources');
-  if (btn) btn.textContent = '检测中';
+  const menuItem = document.getElementById('apiSourceMenuRetest');
+  if (menuItem) {
+    menuItem.classList.add('is-busy');
+    menuItem.textContent = '检测中...';
+  }
 
   const all = getAllApiSources();
   all.forEach(s => {
@@ -5744,7 +5766,10 @@ async function testAllApiSourcesLatency() {
   }
 
   isTestingApiSources = false;
-  if (btn) btn.textContent = '重新检测';
+  if (menuItem) {
+    menuItem.classList.remove('is-busy');
+    menuItem.textContent = '重新检测';
+  }
   toast('音源连通性检测完成');
 }
 

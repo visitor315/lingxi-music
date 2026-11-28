@@ -1518,20 +1518,22 @@
         </svg>
       </button>
       <div class="nav-title">音源接口</div>
-      <button type="button" class="nav-btn api-header-add-btn ripple-btn" onclick="openApiSourceFormModal(null)" title="添加音源" aria-label="添加音源">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"/>
-          <line x1="5" y1="12" x2="19" y2="12"/>
+      <button type="button" class="nav-btn api-header-more-btn ripple-btn" id="apiSourceMoreBtn" onclick="toggleApiSourceMenu(event)" title="更多" aria-label="更多">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+          <circle cx="12" cy="5" r="1.75"></circle>
+          <circle cx="12" cy="12" r="1.75"></circle>
+          <circle cx="12" cy="19" r="1.75"></circle>
         </svg>
       </button>
     </header>
+    <div class="api-source-menu" id="apiSourceMenu">
+      <div class="api-source-menu-item ripple-btn" onclick="closeApiSourceMenu(); openApiSourceFormModal(null)">新建音源</div>
+      <div class="api-source-menu-item ripple-btn" onclick="closeApiSourceMenu(); triggerApiSourceJsonImport()">导入配置</div>
+      <div class="api-source-menu-item ripple-btn" onclick="closeApiSourceMenu(); exportApiSourceConfig()">导出配置</div>
+      <div class="api-source-menu-item ripple-btn" id="apiSourceMenuRetest" onclick="closeApiSourceMenu(); testAllApiSourcesLatency()">重新检测</div>
+    </div>
 
     <div class="settings-subview-scroll api-cards-scroll">
-      <div class="api-source-tools">
-        <button type="button" class="api-source-tool-btn ripple-btn" onclick="triggerApiSourceJsonImport()">导入配置</button>
-        <button type="button" class="api-source-tool-btn ripple-btn" onclick="exportApiSourceConfig()">导出配置</button>
-        <button type="button" class="api-source-tool-btn ripple-btn" id="btnTestApiSources" onclick="testAllApiSourcesLatency()">检测连通性</button>
-      </div>
       <input type="file" id="apiSourceJsonFileInput" accept=".json,application/json" style="display:none" onchange="handleApiSourceJsonImport(event)">
       <div class="api-source-cards-stack" id="apiSourceCardsStack"></div>
     </div>

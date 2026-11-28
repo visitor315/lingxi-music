@@ -991,51 +991,74 @@ body.night #viewApiSourcesSubpage .nav-header,
 body.night #viewApiSourcesSubpage .api-cards-scroll {
   background: var(--settings-bg, #141413) !important;
 }
-.api-header-add-btn {
+.api-header-more-btn {
   justify-self: end;
   margin: auto 4px auto auto !important;
 }
-.api-header-add-btn:active {
+.api-header-more-btn:active {
   transform: none !important;
 }
-.api-header-add-btn svg {
-  width: 22px !important;
-  height: 22px !important;
-  stroke-width: 1.55 !important;
+.api-header-more-btn svg {
+  width: 20px !important;
+  height: 20px !important;
   display: block;
 }
 .api-cards-scroll {
-  padding: 10px 16px max(36px, calc(24px + var(--safe-bottom, 0px))) !important;
+  padding: 14px 16px max(36px, calc(24px + var(--safe-bottom, 0px))) !important;
   gap: 12px !important;
 }
-.api-source-tools {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 2px 4px 8px;
+/* 右上角三点菜单：极简宣纸卡片，极细墨线，无彩色描边 */
+.api-source-menu {
+  position: absolute;
+  top: calc(46px + var(--safe-top, 0px));
+  right: 16px;
+  min-width: 138px;
+  padding: 6px 0;
+  border-radius: 13px;
+  background: var(--paper-card, #FEFEFC);
+  border: 1px solid rgba(20, 20, 19, 0.07);
+  box-shadow: 0 10px 28px rgba(20, 20, 19, 0.10);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.97);
+  transform-origin: top right;
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s linear 0.16s;
+  z-index: 60;
 }
-.api-source-tool-btn {
-  border: none !important;
-  background: transparent !important;
-  padding: 4px 0;
-  margin: 0;
-  font-family: inherit;
-  font-size: 12.5px;
-  line-height: 1.2;
-  color: var(--ink-gray, #8A8880);
+.api-source-menu.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s linear 0s;
+}
+body.night .api-source-menu {
+  background: #1C1C1A;
+  border-color: rgba(250, 249, 245, 0.08);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.api-source-menu-item {
+  padding: 11px 18px;
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--ink-black, #141413);
   letter-spacing: 0;
+  white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.api-source-tool-btn:last-child {
-  margin-left: auto;
+body.night .api-source-menu-item {
+  color: #FAF9F5;
 }
-.api-source-tool-btn:active {
+.api-source-menu-item:active {
+  background: rgba(20, 20, 19, 0.05);
   transform: none !important;
-  opacity: 0.55;
 }
-body.night .api-source-tool-btn {
-  color: #97958D;
+body.night .api-source-menu-item:active {
+  background: rgba(250, 249, 245, 0.06);
+}
+.api-source-menu-item.is-busy {
+  opacity: 0.45;
+  pointer-events: none;
 }
 .api-source-latency {
   font-size: 11.5px;
@@ -1094,6 +1117,12 @@ body.night .api-source-card {
 }
 body.night .api-source-card-title {
   color: #FAF9F5;
+}
+/* 检测结果紧随名称，字号字重颜色完全继承名称，仅用括号区分 */
+.api-source-card-status {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
 }
 .api-source-card-sub {
   font-size: 12.5px;

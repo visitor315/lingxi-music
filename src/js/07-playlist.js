@@ -4114,6 +4114,15 @@ function buildSmoothSplineSvgPath(pts) {
   return d;
 }
 
+/* 当前所处时段：进听歌节奏页默认就落在当下这个点 */
+function getCurrentJournalPeriodKey() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 11) return 'morning';
+  if (hour >= 11 && hour < 17) return 'afternoon';
+  if (hour >= 17 && hour < 21) return 'evening';
+  return 'night';
+}
+
 function renderMineJournalWave(metrics) {
   const linePath = document.getElementById('mineWaveLinePath');
   const dot = document.getElementById('mineWaveDot');
@@ -4140,7 +4149,9 @@ function renderMineJournalWave(metrics) {
   const curveD = buildSmoothSplineSvgPath(fullPts);
   linePath.setAttribute('d', curveD);
 
-  const activeKey = mineJournalSelectedPeriod || metrics.peakKey;
+  const nowKey = getCurrentJournalPeriodKey();
+  const activeKey = mineJournalSelectedPeriod
+    || (corePts.some(pt => pt.key === nowKey) ? nowKey : metrics.peakKey);
   const activePt = corePts.find(pt => pt.key === activeKey) || corePts[3];
   if (dot && activePt) {
     dot.setAttribute('cx', activePt.x.toFixed(1));

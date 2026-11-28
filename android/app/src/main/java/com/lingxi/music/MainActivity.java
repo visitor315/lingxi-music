@@ -16,6 +16,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.text.TextPaint;
 import android.graphics.RectF;
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
@@ -1719,10 +1720,45 @@ public class MainActivity extends Activity {
             if (text != null && !text.isEmpty() && !text.equals(currentFloatingLyricText)) {
                 currentFloatingLyricText = text;
                 if (floatingTvCurrent != null) {
-                    floatingTvCurrent.setText(currentFloatingLyricText);
+                    applyFloatingLyricText(currentFloatingLyricText);
                 }
             }
         }
+    }
+
+    // 桌面歌词单行显示：长句自动缩小字号适配宽度，尽量不再出现省略号
+    private void applyFloatingLyricText(String text) {
+        if (floatingTvCurrent == null) return;
+        String safe = (text == null) ? "" : text;
+        floatingTvCurrent.setText(safe);
+        fitFloatingLyricTextSize(safe, 0);
+    }
+
+    private void fitFloatingLyricTextSize(final String text, final int attempt) {
+        if (floatingTvCurrent == null || attempt > 3) return;
+        int available = floatingTvCurrent.getWidth()
+                - floatingTvCurrent.getPaddingLeft() - floatingTvCurrent.getPaddingRight();
+        if (available <= 0) {
+            floatingTvCurrent.post(new Runnable() {
+                @Override
+                public void run() {
+                    fitFloatingLyricTextSize(text, attempt + 1);
+                }
+            });
+            return;
+        }
+        float density = getResources().getDisplayMetrics().scaledDensity;
+        if (density <= 0f) density = 1f;
+        float maxSize = 18.5f;
+        float minSize = 10.5f;
+        TextPaint paint = floatingTvCurrent.getPaint();
+        float size = maxSize;
+        while (size > minSize) {
+            paint.setTextSize(size * density);
+            if (paint.measureText(text) <= available) break;
+            size -= 0.5f;
+        }
+        floatingTvCurrent.setTextSize(TypedValue.COMPLEX_UNIT_SP, Math.max(minSize, size));
     }
 
     private void resetAutoCollapseTimer() {
@@ -1930,8 +1966,7 @@ public class MainActivity extends Activity {
         floatingTvCurrent.setClickable(false);
         floatingTvCurrent.setFocusable(false);
         lyricsBody.setClickable(false);
-        lyricsBody.setFocusable(false);
-        lyricsBody.addView(floatingTvCurrent);
+        lyricsBody.setFocusable(false);        lyricsBody.addView(floatingTvCurrent);
 
         // 彻底移除 floatingTvSub 第二行，保证视觉极简纯净
         floatingRootLayout.addView(lyricsBody);
@@ -2154,7 +2189,7 @@ public class MainActivity extends Activity {
                 }
 
                 if (floatingTvCurrent != null) {
-                    floatingTvCurrent.setText(currentFloatingLyricText);
+                    applyFloatingLyricText(currentFloatingLyricText);
                     try {
                         floatingTvCurrent.setTextColor(Color.parseColor(currentFloatingThemeColor));
                     } catch (Exception ignored) {}
@@ -2675,9 +2710,9 @@ public class MainActivity extends Activity {
         public String getAppVersion() {
             try {
                 PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-                return "2.6.20";
+                return "2.6.21";
             } catch (Exception e) {
-                return "2.6.20";
+                return "2.6.21";
             }
         }
 
@@ -2691,7 +2726,7 @@ public class MainActivity extends Activity {
                     return pInfo.versionCode;
                 }
             } catch (Exception e) {
-                return 113;
+                return 114;
             }
         }
 

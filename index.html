@@ -6593,51 +6593,74 @@ body.night #viewApiSourcesSubpage .nav-header,
 body.night #viewApiSourcesSubpage .api-cards-scroll {
 background: var(--settings-bg, #141413) !important;
 }
-.api-header-add-btn {
+.api-header-more-btn {
 justify-self: end;
 margin: auto 4px auto auto !important;
 }
-.api-header-add-btn:active {
+.api-header-more-btn:active {
 transform: none !important;
 }
-.api-header-add-btn svg {
-width: 22px !important;
-height: 22px !important;
-stroke-width: 1.55 !important;
+.api-header-more-btn svg {
+width: 20px !important;
+height: 20px !important;
 display: block;
 }
 .api-cards-scroll {
-padding: 10px 16px max(36px, calc(24px + var(--safe-bottom, 0px))) !important;
+padding: 14px 16px max(36px, calc(24px + var(--safe-bottom, 0px))) !important;
 gap: 12px !important;
 }
-.api-source-tools {
-display: flex;
-align-items: center;
-gap: 16px;
-padding: 2px 4px 8px;
+/* 右上角三点菜单：极简宣纸卡片，极细墨线，无彩色描边 */
+.api-source-menu {
+position: absolute;
+top: calc(46px + var(--safe-top, 0px));
+right: 16px;
+min-width: 138px;
+padding: 6px 0;
+border-radius: 13px;
+background: var(--paper-card, #FEFEFC);
+border: 1px solid rgba(20, 20, 19, 0.07);
+box-shadow: 0 10px 28px rgba(20, 20, 19, 0.10);
+opacity: 0;
+visibility: hidden;
+transform: translateY(-6px) scale(0.97);
+transform-origin: top right;
+transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s linear 0.16s;
+z-index: 60;
 }
-.api-source-tool-btn {
-border: none !important;
-background: transparent !important;
-padding: 4px 0;
-margin: 0;
-font-family: inherit;
-font-size: 12.5px;
-line-height: 1.2;
-color: var(--ink-gray, #8A8880);
+.api-source-menu.open {
+opacity: 1;
+visibility: visible;
+transform: translateY(0) scale(1);
+transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s linear 0s;
+}
+body.night .api-source-menu {
+background: #1C1C1A;
+border-color: rgba(250, 249, 245, 0.08);
+box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.api-source-menu-item {
+padding: 11px 18px;
+font-size: 14px;
+line-height: 1.25;
+color: var(--ink-black, #141413);
 letter-spacing: 0;
+white-space: nowrap;
 cursor: pointer;
 -webkit-tap-highlight-color: transparent;
 }
-.api-source-tool-btn:last-child {
-margin-left: auto;
+body.night .api-source-menu-item {
+color: #FAF9F5;
 }
-.api-source-tool-btn:active {
+.api-source-menu-item:active {
+background: rgba(20, 20, 19, 0.05);
 transform: none !important;
-opacity: 0.55;
 }
-body.night .api-source-tool-btn {
-color: #97958D;
+body.night .api-source-menu-item:active {
+background: rgba(250, 249, 245, 0.06);
+}
+.api-source-menu-item.is-busy {
+opacity: 0.45;
+pointer-events: none;
 }
 .api-source-latency {
 font-size: 11.5px;
@@ -6696,6 +6719,12 @@ text-overflow: ellipsis;
 }
 body.night .api-source-card-title {
 color: #FAF9F5;
+}
+/* 检测结果紧随名称，字号字重颜色完全继承名称，仅用括号区分 */
+.api-source-card-status {
+font: inherit;
+color: inherit;
+letter-spacing: inherit;
 }
 .api-source-card-sub {
 font-size: 12.5px;
@@ -13972,20 +14001,22 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
         </svg>
       </button>
       <div class="nav-title">音源接口</div>
-      <button type="button" class="nav-btn api-header-add-btn ripple-btn" onclick="openApiSourceFormModal(null)" title="添加音源" aria-label="添加音源">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"/>
-          <line x1="5" y1="12" x2="19" y2="12"/>
+      <button type="button" class="nav-btn api-header-more-btn ripple-btn" id="apiSourceMoreBtn" onclick="toggleApiSourceMenu(event)" title="更多" aria-label="更多">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+          <circle cx="12" cy="5" r="1.75"></circle>
+          <circle cx="12" cy="12" r="1.75"></circle>
+          <circle cx="12" cy="19" r="1.75"></circle>
         </svg>
       </button>
     </header>
+    <div class="api-source-menu" id="apiSourceMenu">
+      <div class="api-source-menu-item ripple-btn" onclick="closeApiSourceMenu(); openApiSourceFormModal(null)">新建音源</div>
+      <div class="api-source-menu-item ripple-btn" onclick="closeApiSourceMenu(); triggerApiSourceJsonImport()">导入配置</div>
+      <div class="api-source-menu-item ripple-btn" onclick="closeApiSourceMenu(); exportApiSourceConfig()">导出配置</div>
+      <div class="api-source-menu-item ripple-btn" id="apiSourceMenuRetest" onclick="closeApiSourceMenu(); testAllApiSourcesLatency()">重新检测</div>
+    </div>
 
     <div class="settings-subview-scroll api-cards-scroll">
-      <div class="api-source-tools">
-        <button type="button" class="api-source-tool-btn ripple-btn" onclick="triggerApiSourceJsonImport()">导入配置</button>
-        <button type="button" class="api-source-tool-btn ripple-btn" onclick="exportApiSourceConfig()">导出配置</button>
-        <button type="button" class="api-source-tool-btn ripple-btn" id="btnTestApiSources" onclick="testAllApiSourcesLatency()">检测连通性</button>
-      </div>
       <input type="file" id="apiSourceJsonFileInput" accept=".json,application/json" style="display:none" onchange="handleApiSourceJsonImport(event)">
       <div class="api-source-cards-stack" id="apiSourceCardsStack"></div>
     </div>
@@ -15572,7 +15603,7 @@ const OTHER_AVATAR_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="
 
 const APP_CONFIG = {
   name: '灵犀音乐',
-  version: '2.6.20',
+  version: '2.6.21',
   build: '2026.11.27',
   codename: 'Pure Sound'
 };
@@ -25974,21 +26005,13 @@ function selectPrimaryApiSource(id) {
   }
 }
 
-function getApiSourceLatencyHtml(sourceId) {
+function getApiSourceLatencyText(sourceId) {
   const info = apiSourceLatencyMap[sourceId];
   if (!info) return '';
-  if (info.state === 'testing') {
-    return '<span class="api-source-latency is-testing">检测中</span>';
-  }
-  if (info.state === 'ok') {
-    return `<span class="api-source-latency">${Math.max(1, Number(info.ms) || 0)}ms</span>`;
-  }
-  if (info.state === 'stream') {
-    return '<span class="api-source-latency">仅取流</span>';
-  }
-  if (info.state === 'fail') {
-    return '<span class="api-source-latency is-fail">不可用</span>';
-  }
+  if (info.state === 'testing') return '检测中';
+  if (info.state === 'ok') return `${Math.max(1, Number(info.ms) || 0)}ms`;
+  if (info.state === 'stream') return '仅取流';
+  if (info.state === 'fail') return '不可用';
   return '';
 }
 
@@ -26001,7 +26024,8 @@ function renderApiSourcesSubpage() {
     stack.innerHTML = all.map(s => {
       const isSelected = s.id === primaryId;
       const subText = getApiSourceHostLabel(s);
-      const latencyHtml = getApiSourceLatencyHtml(s.id);
+      const statusText = getApiSourceLatencyText(s.id);
+      const statusHtml = statusText ? `<span class="api-source-card-status">（${escapeHtml(statusText)}）</span>` : '';
       const editBtnHtml = s.builtin ? '' : `
         <button type="button" class="api-source-icon-btn ripple-btn" onclick="event.stopPropagation(); openApiSourceFormModal('${escapeHtml(s.id)}')" title="编辑音源" aria-label="编辑音源">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -26016,11 +26040,10 @@ function renderApiSourcesSubpage() {
       return `
         <div class="api-source-card ripple-btn ${isSelected ? 'is-active' : ''}" data-source-id="${escapeHtml(s.id)}" title="${escapeHtml(s.url || '')}" onclick="selectPrimaryApiSource('${escapeHtml(s.id)}')">
           <div class="api-card-texts">
-            <span class="api-source-card-title">${escapeHtml(s.name)}</span>
+            <span class="api-source-card-title">${escapeHtml(s.name)}${statusHtml}</span>
             <span class="api-source-card-sub">${escapeHtml(subText)}</span>
           </div>
           <div class="api-card-right">
-            ${latencyHtml}
             ${editBtnHtml}
             ${deleteBtnHtml}
             <div class="blue-toggle-switch ${isSelected ? 'active' : ''}" onclick="event.stopPropagation(); selectPrimaryApiSource('${escapeHtml(s.id)}')"></div>
@@ -26192,6 +26215,7 @@ function refreshApiSourceStateAfterRestore() {
 function openApiSourcesSubpage() {
   const el = document.getElementById('viewApiSourcesSubpage');
   if (!el) return;
+  closeApiSourceMenu();
   renderApiSourcesSubpage();
   el.classList.add('active');
   // 首次进入自动测一轮，卡片上直接给出真实延迟；之后可点「重新检测」
@@ -26204,7 +26228,33 @@ function openApiSourcesSubpage() {
   }
 }
 
+function toggleApiSourceMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const menu = document.getElementById('apiSourceMenu');
+  const btn = document.getElementById('apiSourceMoreBtn');
+  if (!menu) return;
+  const willOpen = !menu.classList.contains('open');
+  closeApiSourceMenu();
+  if (!willOpen) return;
+  menu.classList.add('open');
+  if (btn) btn.classList.add('active');
+}
+
+function closeApiSourceMenu() {
+  const menu = document.getElementById('apiSourceMenu');
+  const btn = document.getElementById('apiSourceMoreBtn');
+  if (menu) menu.classList.remove('open');
+  if (btn) btn.classList.remove('active');
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#apiSourceMenu') && !e.target.closest('#apiSourceMoreBtn')) {
+    closeApiSourceMenu();
+  }
+});
+
 function closeApiSourcesSubpage() {
+  closeApiSourceMenu();
   const el = document.getElementById('viewApiSourcesSubpage');
   if (el) el.classList.remove('active');
   updateApiDescText();
@@ -26515,8 +26565,11 @@ function confirmDeleteCustomApiSource(sourceId) {
 async function testAllApiSourcesLatency() {
   if (isTestingApiSources) return;
   isTestingApiSources = true;
-  const btn = document.getElementById('btnTestApiSources');
-  if (btn) btn.textContent = '检测中';
+  const menuItem = document.getElementById('apiSourceMenuRetest');
+  if (menuItem) {
+    menuItem.classList.add('is-busy');
+    menuItem.textContent = '检测中...';
+  }
 
   const all = getAllApiSources();
   all.forEach(s => {
@@ -26564,7 +26617,10 @@ async function testAllApiSourcesLatency() {
   }
 
   isTestingApiSources = false;
-  if (btn) btn.textContent = '重新检测';
+  if (menuItem) {
+    menuItem.classList.remove('is-busy');
+    menuItem.textContent = '重新检测';
+  }
   toast('音源连通性检测完成');
 }
 
@@ -32015,6 +32071,15 @@ function buildSmoothSplineSvgPath(pts) {
   return d;
 }
 
+/* 当前所处时段：进听歌节奏页默认就落在当下这个点 */
+function getCurrentJournalPeriodKey() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 11) return 'morning';
+  if (hour >= 11 && hour < 17) return 'afternoon';
+  if (hour >= 17 && hour < 21) return 'evening';
+  return 'night';
+}
+
 function renderMineJournalWave(metrics) {
   const linePath = document.getElementById('mineWaveLinePath');
   const dot = document.getElementById('mineWaveDot');
@@ -32041,7 +32106,9 @@ function renderMineJournalWave(metrics) {
   const curveD = buildSmoothSplineSvgPath(fullPts);
   linePath.setAttribute('d', curveD);
 
-  const activeKey = mineJournalSelectedPeriod || metrics.peakKey;
+  const nowKey = getCurrentJournalPeriodKey();
+  const activeKey = mineJournalSelectedPeriod
+    || (corePts.some(pt => pt.key === nowKey) ? nowKey : metrics.peakKey);
   const activePt = corePts.find(pt => pt.key === activeKey) || corePts[3];
   if (dot && activePt) {
     dot.setAttribute('cx', activePt.x.toFixed(1));
@@ -38898,8 +38965,21 @@ window.addEventListener('load', () => {
     let isPulling = false;
     let isRefreshing = false;
 
+    /* 手指落在排序/分类下拉菜单上时不参与下拉刷新，避免在菜单里滑动误触整页刷新 */
+    function isInsideSquareMenu(target) {
+      if (!target || !target.closest) return false;
+      return !!target.closest('.square-nav-menu');
+    }
+    function hasOpenSquareMenu() {
+      return !!document.querySelector('.square-nav-menu.open');
+    }
+
     scrollEl.addEventListener('touchstart', (e) => {
       if (isRefreshing) return;
+      if (isInsideSquareMenu(e.target) || hasOpenSquareMenu()) {
+        isPulling = false;
+        return;
+      }
       if (e.touches && e.touches.length === 1) {
         touchStartY = e.touches[0].clientY;
         touchStartX = e.touches[0].clientX;
@@ -38909,6 +38989,7 @@ window.addEventListener('load', () => {
 
     scrollEl.addEventListener('touchmove', (e) => {
       if (isRefreshing || !e.touches || e.touches.length !== 1) return;
+      if (isInsideSquareMenu(e.target)) return;
       const currentY = e.touches[0].clientY;
       const currentX = e.touches[0].clientX;
       let deltaY = currentY - touchStartY;
@@ -39628,8 +39709,109 @@ function renderSortedCommentList() {
   }
 }
 
-function toggleCommentSortMode() {
-  commentState.sortMode = (commentState.sortMode === 'hot') ? 'latest' : 'hot';
+/* 发布成功后本地先落一条，避免评论接口缓存导致自己刚发的评论迟迟不出现 */
+function prependOwnCommentLocally(remoteComment, content, replyToId) {
+  if (typeof commentState === 'undefined' || !content) return;
+  const account = (typeof getNeteaseAccountState === 'function') ? getNeteaseAccountState() : null;
+  const remoteUser = remoteComment && remoteComment.user ? remoteComment.user : null;
+  const commentId = (remoteComment && remoteComment.commentId)
+    ? String(remoteComment.commentId)
+    : ('local_' + Date.now().toString(36));
+  if (commentState.loadedCommentIds && commentState.loadedCommentIds.has(commentId)) return;
+
+  const entry = {
+    commentId: commentId,
+    content: String(content),
+    time: Number(remoteComment && remoteComment.time) || Math.floor(Date.now() / 1000),
+    timeStr: (remoteComment && remoteComment.timeStr) ? String(remoteComment.timeStr) : '',
+    likedCount: Number(remoteComment && remoteComment.likedCount) || 0,
+    liked: false,
+    ipLocation: { location: (remoteComment && remoteComment.ipLocation && remoteComment.ipLocation.location) ? String(remoteComment.ipLocation.location) : '' },
+    beReplied: [],
+    user: {
+      userId: remoteUser && remoteUser.userId ? remoteUser.userId : (account && account.uid ? account.uid : ''),
+      nickname: remoteUser && remoteUser.nickname ? String(remoteUser.nickname) : ((account && account.nickname) || '我'),
+      avatarUrl: remoteUser && remoteUser.avatarUrl
+        ? String(remoteUser.avatarUrl).replace(/^http:\/\//, 'https://')
+        : ((account && account.avatarUrl) || '')
+    }
+  };
+
+  if (!commentState.latestList) commentState.latestList = [];
+  if (!commentState.allCommentsMap) commentState.allCommentsMap = new Map();
+  if (!commentState.loadedCommentIds) commentState.loadedCommentIds = new Set();
+  commentState.latestList.unshift(entry);
+  commentState.allCommentsMap.set(String(commentId), entry);
+  commentState.loadedCommentIds.add(String(commentId));
+  commentState.total = (Number(commentState.total) || 0) + 1;
+
+  const chip = document.getElementById('commentDrawerCount');
+  if (chip) chip.textContent = formatNeteaseCount(commentState.total);
+
+  /* 自己刚发的评论属于最新，切到最新排序立刻可见 */
+  commentState.sortMode = 'latest';
+  const sortBtn = document.getElementById('commentSortToggleBtn');
+  if (sortBtn) sortBtn.classList.add('is-latest');
+  renderSortedCommentList();
+  const scrollEl = document.getElementById('commentScrollContainer');
+  if (scrollEl) scrollEl.scrollTop = 0;
+}
+window.prependOwnCommentLocally = prependOwnCommentLocally;
+
+/* 软键盘弹起时把整页锁到可视视口，避免整页上顶把顶栏推到状态栏后面 */
+function syncCommentViewportBox() {
+  const view = document.getElementById('viewCommentFull');
+  if (!view) return;
+  if (!view.classList.contains('active')) {
+    view.style.top = '';
+    view.style.bottom = '';
+    view.style.height = '';
+    return;
+  }
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const keyboardOpen = (window.innerHeight - vv.height) > 120;
+  if (!keyboardOpen) {
+    view.style.top = '';
+    view.style.bottom = '';
+    view.style.height = '';
+    return;
+  }
+  view.style.top = Math.max(0, vv.offsetTop || 0) + 'px';
+  view.style.bottom = 'auto';
+  view.style.height = vv.height + 'px';
+}
+
+let commentViewportSyncBound = false;
+function bindCommentViewportSync() {
+  if (!window.visualViewport || commentViewportSyncBound) {
+    syncCommentViewportBox();
+    return;
+  }
+  commentViewportSyncBound = true;
+  window.visualViewport.addEventListener('resize', syncCommentViewportBox);
+  window.visualViewport.addEventListener('scroll', syncCommentViewportBox);
+  syncCommentViewportBox();
+}
+
+/* 评论滑到接近底部时自动续拉，不用再手点加载更多 */
+let commentAutoLoadBound = false;
+function bindCommentAutoLoad() {
+  const scrollEl = document.getElementById('commentScrollContainer');
+  if (!scrollEl || commentAutoLoadBound) return;
+  commentAutoLoadBound = true;
+  let lastAt = 0;
+  scrollEl.addEventListener('scroll', () => {
+    if (!commentState || !commentState.more || commentState.loadingMore) return;
+    const remain = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight;
+    if (remain > 260) return;
+    if (Date.now() - lastAt < 600) return;
+    lastAt = Date.now();
+    if (typeof loadMoreNeteaseComments === 'function') loadMoreNeteaseComments();
+  }, { passive: true });
+}
+
+function toggleCommentSortMode() {  commentState.sortMode = (commentState.sortMode === 'hot') ? 'latest' : 'hot';
   const btn = document.getElementById('commentSortToggleBtn');
   if (btn) btn.classList.toggle('is-latest', commentState.sortMode === 'latest');
   renderSortedCommentList();
@@ -39827,6 +40009,9 @@ function openCommentView(targetSong) {
   if (view) {
     view.classList.add('active');
   }
+  bindCommentViewportSync();
+  bindCommentAutoLoad();
+  syncCommentViewportBox();
   if (window.AndroidBridge && window.AndroidBridge.setSystemBarsDarkBackground) {
     try {
       const isNight = document.body && document.body.classList.contains('night');
@@ -39844,6 +40029,9 @@ function closeCommentView() {
   const view = document.getElementById('viewCommentFull');
   if (view) {
     view.classList.remove('active');
+    view.style.top = '';
+    view.style.bottom = '';
+    view.style.height = '';
   }
   if (typeof closeCommentActiveSheet === 'function') {
     closeCommentActiveSheet();
@@ -41620,7 +41808,13 @@ async function submitNeteaseComment(content, replyToId, inputEl) {
     } else {
       toast('评论已发布到小芸音乐');
     }
-    if (typeof loadCommentsForCurrentSong === 'function') loadCommentsForCurrentSong(true);
+    if (typeof prependOwnCommentLocally === 'function') {
+      prependOwnCommentLocally(res && res.comment, text, replyToId);
+    }
+    /* 接口列表有缓存，延后再静默同步一次真实数据 */
+    setTimeout(() => {
+      if (typeof loadCommentsForCurrentSong === 'function') loadCommentsForCurrentSong(true);
+    }, 4000);
   } catch (err) {
     toast(neteaseErrorText(err));
   }
