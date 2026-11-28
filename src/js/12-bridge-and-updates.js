@@ -96,31 +96,37 @@ async function checkAppUpdate(isManual = false) {
 
   let remoteData = null;
   const ts = Date.now();
-  const endpoints = [
-    'https://ghfast.top/https://raw.githubusercontent.com/' + UPDATE_META_REPO + '/main/version.json?t=' + ts,
-    'https://fastly.jsdelivr.net/gh/' + UPDATE_META_REPO + '@main/version.json?t=' + ts,
-    'https://ghproxy.net/https://raw.githubusercontent.com/' + UPDATE_META_REPO + '/main/version.json?t=' + ts,
-    'https://cdn.jsdelivr.net/gh/' + UPDATE_META_REPO + '@main/version.json?t=' + ts,
-    'https://raw.githubusercontent.com/' + UPDATE_META_REPO + '/main/version.json?t=' + ts,
-    // 过渡期兜底：配置仓尚未就绪时仍可从主仓读到版本信息
-    'https://ghfast.top/https://raw.githubusercontent.com/visitor315/lingxi-music/main/version.json?t=' + ts,
-    'https://raw.githubusercontent.com/visitor315/lingxi-music/main/version.json?t=' + ts
-  ];
 
-  for (let u of endpoints) {
-    try {
-      const res = await universalFetch(u, { timeout: 3500 });
-      if (res && res.ok) {
-        let json = null;
-        try {
-          json = await res.json();
-        } catch(pe) {}
-        if (json && json.versionCode) {
-          remoteData = json;
-          break;
+  const fetchVersionJsonFromRepo = async function(repo) {
+    const list = [
+      'https://ghfast.top/https://raw.githubusercontent.com/' + repo + '/main/version.json?t=' + ts,
+      'https://fastly.jsdelivr.net/gh/' + repo + '@main/version.json?t=' + ts,
+      'https://cdn.jsdelivr.net/gh/' + repo + '@main/version.json?t=' + ts,
+      'https://raw.githubusercontent.com/' + repo + '/main/version.json?t=' + ts
+    ];
+    for (let u of list) {
+      try {
+        const res = await universalFetch(u, { timeout: 3500 });
+        if (res && res.ok) {
+          let json = null;
+          try {
+            json = await res.json();
+          } catch(pe) {}
+          if (json && json.versionCode) return json;
         }
-      }
-    } catch(e) {}
+      } catch(e) {}
+    }
+    return null;
+  };
+
+  const metaData = await fetchVersionJsonFromRepo(UPDATE_META_REPO);
+  remoteData = metaData;
+  // 配置仓是人工同步的，可能滞后：没拿到或版本不高于本地时，再查一次主仓取较大值
+  if (!metaData || Number(metaData.versionCode) <= localCode) {
+    const fallbackData = await fetchVersionJsonFromRepo('visitor315/lingxi-music');
+    if (fallbackData && (!remoteData || Number(fallbackData.versionCode) > Number(remoteData.versionCode))) {
+      remoteData = fallbackData;
+    }
   }
 
   if (!remoteData || !remoteData.versionCode) {
