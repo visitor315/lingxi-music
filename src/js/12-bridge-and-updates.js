@@ -58,6 +58,11 @@ let currentPendingUpdate = null;
 let lastUpdateCheckTime = 0;
 /* 换签名迁移标记：为 true 时升级按钮执行 备份加转存加卸载重装 流程而不是直接覆盖安装 */
 let isCleanInstallMigration = false;
+/* 网盘跳转下载标记：为 true 时安装包放在蓝奏云等网页分享页，只能调系统浏览器下载 */
+let isBrowserDownloadMode = false;
+
+/* 更新元信息来源：独立的公开配置仓，只放 version.json，主源码仓转私有后仍可读取 */
+const UPDATE_META_REPO = 'visitor315/lingxi-meta';
 
 function checkAppUpdateOnResume() {
   const now = Date.now();
@@ -92,10 +97,13 @@ async function checkAppUpdate(isManual = false) {
   let remoteData = null;
   const ts = Date.now();
   const endpoints = [
+    'https://ghfast.top/https://raw.githubusercontent.com/' + UPDATE_META_REPO + '/main/version.json?t=' + ts,
+    'https://fastly.jsdelivr.net/gh/' + UPDATE_META_REPO + '@main/version.json?t=' + ts,
+    'https://ghproxy.net/https://raw.githubusercontent.com/' + UPDATE_META_REPO + '/main/version.json?t=' + ts,
+    'https://cdn.jsdelivr.net/gh/' + UPDATE_META_REPO + '@main/version.json?t=' + ts,
+    'https://raw.githubusercontent.com/' + UPDATE_META_REPO + '/main/version.json?t=' + ts,
+    // 过渡期兜底：配置仓尚未就绪时仍可从主仓读到版本信息
     'https://ghfast.top/https://raw.githubusercontent.com/visitor315/lingxi-music/main/version.json?t=' + ts,
-    'https://fastly.jsdelivr.net/gh/visitor315/lingxi-music@main/version.json?t=' + ts,
-    'https://ghproxy.net/https://raw.githubusercontent.com/visitor315/lingxi-music/main/version.json?t=' + ts,
-    'https://cdn.jsdelivr.net/gh/visitor315/lingxi-music@main/version.json?t=' + ts,
     'https://raw.githubusercontent.com/visitor315/lingxi-music/main/version.json?t=' + ts
   ];
 
@@ -131,7 +139,9 @@ async function checkAppUpdate(isManual = false) {
 }
 
 function openAppUpdateModal(data) {
-  isCleanInstallMigration = false;
+  const targetUrl = String(data.downloadUrl || '');
+  isCleanInstallMigration = (data.requireCleanInstall === true);
+  isBrowserDownloadMode = (data.openInBrowser === true) || (targetUrl !== '' && !/\.apk(\?|#|$)/i.test(targetUrl));
   const modal = document.getElementById('appUpdateModal');
   const titleEl = document.getElementById('updateVersionTitle');
   const badgeEl = document.getElementById('updateVersionBadge');
@@ -139,10 +149,19 @@ function openAppUpdateModal(data) {
   const btn = document.getElementById('btnStartAppUpdate');
   const cancelBtn = document.getElementById('btnCancelAppUpdate');
   const progressWrap = document.getElementById('updateProgressWrap');
+  const noteEl = document.getElementById('updateMigrationNote');
 
   const vName = data.versionName ? (data.versionName.startsWith('v') ? data.versionName : 'v' + data.versionName) : '';
   if (titleEl) titleEl.textContent = vName ? `发现新版本 (${vName})` : '发现新版本';
   if (logEl) logEl.textContent = data.changelog || '功能优化与体验改进';
+  if (noteEl) {
+    if (isCleanInstallMigration || isBrowserDownloadMode) {
+      noteEl.textContent = '本次更新通过浏览器下载安装包，升级前会先备份曲库与设置，新版首次启动时自动提示恢复。安装新版本后确认数据无误，再删除旧版本即可。';
+      noteEl.style.display = 'block';
+    } else {
+      noteEl.style.display = 'none';
+    }
+  }
   if (btn) {
     btn.style.display = 'flex';
     btn.textContent = '立即升级';
@@ -168,7 +187,7 @@ window.onAppUpdateSignatureChanged = function() {
     : '';
   if (titleEl) titleEl.textContent = vName ? `安全证书升级 (${vName})` : '安全证书升级';
   if (logEl) {
-    logEl.textContent = '为封堵旧签名密钥的泄露风险，本次更新更换了应用签名，Android 要求这类更新必须先卸载再安装。点击下方按钮后会自动备份曲库并把新安装包存入手机下载目录，然后弹出系统卸载确认；卸载完成后请打开文件管理中的下载目录，点击 LingXiMusic_new.apk 完成安装，新版本首次启动会自动恢复歌单。网易云账号登录需要重新登录一次。';
+    logEl.textContent = '本次更新更换了应用签名，Android 要求先卸载旧版本再安装新版本。点击下方按钮会先备份曲库与设置，再转存安装包并调起系统卸载；卸载完成后到下载目录安装新安装包，首次启动会自动恢复。网易云账号登录需要重新登录一次。';
   }
   if (btn) {
     btn.style.display = 'flex';
@@ -228,6 +247,12 @@ function executeAppUpdate() {
     return;
   }
 
+  if (isBrowserDownloadMode) {
+    openUpdateDownloadPage();
+    toast('已打开浏览器下载页，下载完成后安装即可');
+    return;
+  }
+
   if (btn) btn.style.display = 'none';
   if (cancelBtn) cancelBtn.style.display = 'none';
   if (progressWrap) progressWrap.style.display = 'flex';
@@ -240,6 +265,19 @@ function executeAppUpdate() {
   } else {
     window.open(currentPendingUpdate.downloadUrl, '_blank');
     toast('已打开浏览器下载');
+  }
+}
+
+function openUpdateDownloadPage() {
+  const url = currentPendingUpdate && currentPendingUpdate.downloadUrl;
+  if (!url) {
+    toast('下载地址不可用');
+    return;
+  }
+  if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === 'function') {
+    window.AndroidBridge.openExternalUrl(url);
+  } else {
+    window.open(url, '_blank');
   }
 }
 
@@ -257,18 +295,24 @@ function runMigrationWithBackup(backupJson) {
   }
 }
 
-/* 迁移备份写入结果：用户取消保存则中止迁移，避免带着没备份的数据去卸载 */
+/* 迁移备份写入结果：用户取消保存则中止升级，避免带着没备份的数据去卸载 */
 window.onMigrationBackupExported = function(ok) {
   if (!isCleanInstallMigration) return;
   const btn = document.getElementById('btnStartAppUpdate');
   if (!ok) {
-    if (btn) { btn.disabled = false; btn.textContent = '备份曲库并开始迁移'; }
-    toast('未保存备份，已取消迁移');
+    if (btn) { btn.disabled = false; btn.textContent = '立即升级'; }
+    toast('未保存备份，已取消升级');
     return;
   }
   const backupJson = window.__pendingMigrationBackupJson || '';
   window.__pendingMigrationBackupJson = '';
-  toast('备份已保存，开始卸载旧版本');
+  if (isBrowserDownloadMode) {
+    toast('备份已保存，正在打开下载页');
+    openUpdateDownloadPage();
+    if (btn) { btn.disabled = false; btn.textContent = '重新打开下载页'; }
+    return;
+  }
+  toast('备份已保存，开始转存安装包');
   runMigrationWithBackup(backupJson);
 };
 
