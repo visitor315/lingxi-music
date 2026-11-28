@@ -34,3 +34,6 @@ android/.gradle/
 
 # Zwork platform runtime data
 .zwork/
+
+# 本机 SDK 路径，仅本地构建使用
+android/local.properties
