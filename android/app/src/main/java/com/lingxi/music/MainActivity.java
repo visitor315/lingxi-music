@@ -152,6 +152,8 @@ public class MainActivity extends Activity {
     private LinearLayout floatingHeaderLayout;
     private LinearLayout floatingControlsLayout;
     private TextView floatingTvCurrent;
+    private String lastAppliedFloatingLyricText = "";
+    private long lastWebLyricPushAt = 0;
     private TextView floatingTvSub;
     private ImageView floatingIvFav;
     private ImageView floatingIvPlay;
@@ -1695,6 +1697,9 @@ public class MainActivity extends Activity {
         MediaPlaybackService service = MediaPlaybackService.getInstance();
         if (service == null) return;
 
+        // 前端刚推送过歌词时以网页端为准，避免两路数据源交替覆盖导致来回闪
+        if (System.currentTimeMillis() - lastWebLyricPushAt < 900) return;
+
         boolean playing = service.isNativePlaying();
         if (isFloatingCurrentPlaying != playing) {
             isFloatingCurrentPlaying = playing;
@@ -1726,15 +1731,18 @@ public class MainActivity extends Activity {
         }
     }
 
-    // 桌面歌词单行显示：长句自动缩小字号适配宽度，尽量不再出现省略号
+    // 桌面歌词固定字号，过长时自动断成两句，绝不缩字号、不出现省略号
     private void applyFloatingLyricText(String text) {
         if (floatingTvCurrent == null) return;
-        String safe = (text == null) ? "" : text;
+        String safe = (text == null) ? "" : text.trim();
+        if (safe.equals(lastAppliedFloatingLyricText)) return;
+        lastAppliedFloatingLyricText = safe;
+        floatingTvCurrent.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18.5f);
         floatingTvCurrent.setText(safe);
-        fitFloatingLyricTextSize(safe, 0);
+        wrapFloatingLyricToTwoLines(safe, 0);
     }
 
-    private void fitFloatingLyricTextSize(final String text, final int attempt) {
+    private void wrapFloatingLyricToTwoLines(final String text, final int attempt) {
         if (floatingTvCurrent == null || attempt > 3) return;
         int available = floatingTvCurrent.getWidth()
                 - floatingTvCurrent.getPaddingLeft() - floatingTvCurrent.getPaddingRight();
@@ -1742,23 +1750,47 @@ public class MainActivity extends Activity {
             floatingTvCurrent.post(new Runnable() {
                 @Override
                 public void run() {
-                    fitFloatingLyricTextSize(text, attempt + 1);
+                    wrapFloatingLyricToTwoLines(text, attempt + 1);
                 }
             });
             return;
         }
         float density = getResources().getDisplayMetrics().scaledDensity;
         if (density <= 0f) density = 1f;
-        float maxSize = 18.5f;
-        float minSize = 10.5f;
         TextPaint paint = floatingTvCurrent.getPaint();
-        float size = maxSize;
-        while (size > minSize) {
-            paint.setTextSize(size * density);
-            if (paint.measureText(text) <= available) break;
-            size -= 0.5f;
+        paint.setTextSize(18.5f * density);
+        if (paint.measureText(text) <= available) return;
+
+        int cut = findFloatingLyricBreakIndex(paint, text, available);
+        if (cut <= 0 || cut >= text.length()) return;
+        String first = text.substring(0, cut).trim();
+        String second = text.substring(cut).trim();
+        if (first.isEmpty() || second.isEmpty()) return;
+        floatingTvCurrent.setText(first + "\n" + second);
+    }
+
+    private int findFloatingLyricBreakIndex(TextPaint paint, String text, int available) {
+        int lo = 1;
+        int hi = text.length() - 1;
+        int fit = 0;
+        while (lo <= hi) {
+            int mid = (lo + hi) / 2;
+            if (paint.measureText(text, 0, mid) <= available) {
+                fit = mid;
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
         }
-        floatingTvCurrent.setTextSize(TypedValue.COMPLEX_UNIT_SP, Math.max(minSize, size));
+        if (fit <= 0) return 0;
+        // 优先在断点前找标点或空格，避免把词句切得太生硬
+        for (int i = fit; i > Math.max(0, fit - 12); i--) {
+            char ch = text.charAt(i - 1);
+            if (ch == ' ' || ch == '，' || ch == '。' || ch == '、' || ch == '；' || ch == '！' || ch == '？' || ch == ',' || ch == '.') {
+                return i;
+            }
+        }
+        return fit;
     }
 
     private void resetAutoCollapseTimer() {
@@ -1958,15 +1990,19 @@ public class MainActivity extends Activity {
         }
         floatingTvCurrent.setTypeface(Typeface.DEFAULT_BOLD);
         floatingTvCurrent.setGravity(Gravity.CENTER);
-        floatingTvCurrent.setSingleLine(true);
-        floatingTvCurrent.setEllipsize(TextUtils.TruncateAt.END);
+        floatingTvCurrent.setSingleLine(false);
+        floatingTvCurrent.setMaxLines(2);
+        floatingTvCurrent.setEllipsize(null);
         // 纯净现代风，彻底移除黑色阴影
         floatingTvCurrent.setShadowLayer(0, 0, 0, 0);
         floatingTvCurrent.setText(currentFloatingLyricText);
         floatingTvCurrent.setClickable(false);
         floatingTvCurrent.setFocusable(false);
         lyricsBody.setClickable(false);
-        lyricsBody.setFocusable(false);        lyricsBody.addView(floatingTvCurrent);
+        lyricsBody.setFocusable(false);
+        floatingTvCurrent.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        lyricsBody.addView(floatingTvCurrent);
 
         // 彻底移除 floatingTvSub 第二行，保证视觉极简纯净
         floatingRootLayout.addView(lyricsBody);
@@ -2174,6 +2210,7 @@ public class MainActivity extends Activity {
     }
 
     public void updateDesktopLyric(final String current, final String next, final String themeColor, final boolean isFav, final boolean isPlaying) {
+        lastWebLyricPushAt = System.currentTimeMillis();
         runOnUiThread(new Runnable() {
             @Override
             public void run() {

@@ -141,7 +141,7 @@ const LIBRARY_SWITCH_ITEMS = [
 ];
 
 function closeAllPageMenus() {
-  ['squareModeMenu', 'squareFilterMenu', 'squareMoreMenu', 'librarySwitchMenu', 'libraryMoreMenu', 'mineSwitchMenu', 'discoverCategoryMenu'].forEach(function (id) {
+  ['squareModeMenu', 'squareFilterMenu', 'squareMoreMenu', 'librarySwitchMenu', 'libraryMoreMenu', 'mineSwitchMenu', 'discoverCategoryMenu', 'apiSourceMenu'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) el.classList.remove('open');
   });
@@ -5377,14 +5377,42 @@ function openApiSourcesSubpage() {
   }
 }
 
+/* 音源接口右上角菜单：1:1 复用全站 .square-nav-menu + has-leading-icon 规范 */
+function renderApiSourceMenu() {
+  const menu = document.getElementById('apiSourceMenu');
+  if (!menu) return;
+  const busy = isTestingApiSources;
+  menu.innerHTML = '' +
+    '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); openApiSourceFormModal(null)">' +
+      '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3.5" x2="12" y2="20.5"/><line x1="3.5" y1="12" x2="20.5" y2="12"/></svg>' +
+      '<span class="square-nav-option-text">新建音源</span>' +
+    '</div>' +
+    '<div class="square-nav-divider"></div>' +
+    '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); triggerApiSourceJsonImport()">' +
+      '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>' +
+      '<span class="square-nav-option-text">导入配置</span>' +
+    '</div>' +
+    '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); exportApiSourceConfig()">' +
+      '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>' +
+      '<span class="square-nav-option-text">导出配置</span>' +
+    '</div>' +
+    '<div class="square-nav-divider"></div>' +
+    '<div class="square-nav-option has-leading-icon ripple-btn" onclick="closeAllPageMenus(); testAllApiSourcesLatency()">' +
+      '<svg class="square-nav-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+      '<span class="square-nav-option-text">' + (busy ? '正在检测' : '重新检测') + '</span>' +
+    '</div>';
+}
+window.renderApiSourceMenu = renderApiSourceMenu;
+
 function toggleApiSourceMenu(ev) {
   if (ev) ev.stopPropagation();
   const menu = document.getElementById('apiSourceMenu');
   const btn = document.getElementById('apiSourceMoreBtn');
   if (!menu) return;
   const willOpen = !menu.classList.contains('open');
-  closeApiSourceMenu();
+  closeAllPageMenus();
   if (!willOpen) return;
+  renderApiSourceMenu();
   menu.classList.add('open');
   if (btn) btn.classList.add('active');
 }
@@ -5396,14 +5424,8 @@ function closeApiSourceMenu() {
   if (btn) btn.classList.remove('active');
 }
 
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('#apiSourceMenu') && !e.target.closest('#apiSourceMoreBtn')) {
-    closeApiSourceMenu();
-  }
-});
-
 function closeApiSourcesSubpage() {
-  closeApiSourceMenu();
+  closeAllPageMenus();
   const el = document.getElementById('viewApiSourcesSubpage');
   if (el) el.classList.remove('active');
   updateApiDescText();
@@ -5714,11 +5736,7 @@ function confirmDeleteCustomApiSource(sourceId) {
 async function testAllApiSourcesLatency() {
   if (isTestingApiSources) return;
   isTestingApiSources = true;
-  const menuItem = document.getElementById('apiSourceMenuRetest');
-  if (menuItem) {
-    menuItem.classList.add('is-busy');
-    menuItem.textContent = '检测中...';
-  }
+  renderApiSourceMenu();
 
   const all = getAllApiSources();
   all.forEach(s => {
@@ -5766,10 +5784,7 @@ async function testAllApiSourcesLatency() {
   }
 
   isTestingApiSources = false;
-  if (menuItem) {
-    menuItem.classList.remove('is-busy');
-    menuItem.textContent = '重新检测';
-  }
+  renderApiSourceMenu();
   toast('音源连通性检测完成');
 }
 
