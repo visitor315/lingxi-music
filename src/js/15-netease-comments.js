@@ -294,8 +294,8 @@ function renderYtInlineReplyNodeHtml(r, isLast, parentCommentId) {
 
 function renderYtRepliesTreeHtml(c) {
   /* 小芸音乐公开列表里 beReplied 表示「这条评论回复了谁」，不是它下面的楼层列表，
-     早前当成楼层渲染会把昵称与内容全部错位，这里统一改为内容下方的引用条 */
-  return renderYtQuoteLineHtml(c);
+     拿它当楼层渲染会让昵称与内容全部错位，这里不再渲染楼层树 */
+  return '';
 }
 
 function getYtQuoteRef(c) {
@@ -311,14 +311,11 @@ function getYtQuoteRef(c) {
   return { nick: nick, text: text, id: /^\d+$/.test(rid) ? rid : String(c.commentId || '') };
 }
 
-function renderYtQuoteLineHtml(c) {
+/* 复用列表里原有的“回复 @某人”前缀样式，不新造组件 */
+function renderYtQuotePrefixHtml(c) {
   const ref = getYtQuoteRef(c);
-  if (!ref) return '';
-  const nick = ref.nick || '云村村民';
-  return `<div class="yt-quote-line" data-nick="${escapeCommentHtml(nick)}" onclick="event.stopPropagation(); openCommentReplyTo('${ref.id}', this.getAttribute('data-nick'))">`
-    + `<span class="yt-quote-at">回复 @${escapeCommentHtml(nick)}</span>`
-    + `<span class="yt-quote-text">${formatCommentContent(ref.text)}</span>`
-    + '</div>';
+  if (!ref || !ref.nick) return '';
+  return `<span class="yt-reply-prefix">回复</span><span class="yt-reply-target">@${escapeCommentHtml(ref.nick)}</span><span class="yt-reply-prefix"> </span>`;
 }
 
 function toggleCommentRepliesExpand(commentId) {
@@ -365,7 +362,7 @@ function renderCommentCardHtml(c) {
             <span class="yt-username">@${escapeCommentHtml(nick)}</span>
             <span class="yt-time">${escapeCommentHtml(timeAndIp)}</span>
           </div>
-          <div class="yt-content">${formatCommentContent(c.content)}</div>
+          <div class="yt-content">${renderYtQuotePrefixHtml(c)}${formatCommentContent(c.content)}</div>
           <div class="yt-actions-row">
             <button type="button" class="yt-action-btn ${isLiked ? 'is-liked' : ''}" onpointerdown="event.stopPropagation()" onclick="toggleCommentLike('${c.commentId}', this, event)" title="赞">
               ${renderYtThumbSvg()}
@@ -823,9 +820,13 @@ function renderSubRepliesMainCardHtml(c) {
   const rawLikedCount = Number(c.likedCount) || 0;
   const likedText = rawLikedCount > 0 ? formatNeteaseCount(rawLikedCount) : '';
   const isLiked = userLikedCommentIds.has(String(c.commentId));
+  const quoteRef = getYtQuoteRef(c);
+  const subCardQuotePrefix = (quoteRef && quoteRef.nick)
+    ? `<span class="sub-reply-prefix">回复</span><span class="sub-reply-target">${escapeCommentHtml(quoteRef.nick)}</span><span class="sub-reply-prefix">：</span>`
+    : '';
 
   return `
-    <div class="comment-card ripple-btn" onclick="openCommentReplyTo('${c.commentId}', '${escapeCommentHtml(nick)}')">
+    <div class="comment-card ripple-btn" data-nick="${escapeCommentHtml(nick)}" onclick="openCommentReplyTo('${c.commentId}', this.getAttribute('data-nick'))">
       <div class="comment-avatar-box">
         <img class="comment-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.src='${fallbackAvatar}'" referrerpolicy="no-referrer" loading="lazy" alt="">
       </div>
@@ -842,8 +843,7 @@ function renderSubRepliesMainCardHtml(c) {
             </button>
           </div>
         </div>
-        <div class="comment-content">${formatCommentContent(c.content)}</div>
-        ${renderYtQuoteLineHtml(c)}
+        <div class="comment-content">${subCardQuotePrefix}${formatCommentContent(c.content)}</div>
       </div>
     </div>
   `;
