@@ -15572,7 +15572,7 @@ const OTHER_AVATAR_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="
 
 const APP_CONFIG = {
   name: '灵犀音乐',
-  version: '2.6.18',
+  version: '2.6.19',
   build: '2026.11.27',
   codename: 'Pure Sound'
 };
@@ -24546,6 +24546,28 @@ function maybeAutoRefreshSquarePlaylists() {
 
 const neteasePlaylistCacheMap = new Map();
 
+/* 歌单详情接口在未登录时只返回前若干首，trackIds 才是完整曲目表：按 id 分批补全并保持原顺序 */
+async function fetchNeteaseSongsByTrackIds(trackIds) {
+  const ids = (Array.isArray(trackIds) ? trackIds : [])
+    .map(function (it) { return (it && typeof it === 'object') ? it.id : it; })
+    .filter(function (v) { return v !== undefined && v !== null && v !== ''; })
+    .map(String);
+  if (ids.length === 0) return [];
+  const byId = new Map();
+  const batchSize = 100;
+  for (let i = 0; i < ids.length; i += batchSize) {
+    const chunk = ids.slice(i, i + batchSize);
+    const url = 'https://music.163.com/api/song/detail?ids=' + encodeURIComponent('[' + chunk.join(',') + ']');
+    const res = await universalFetch(url, { timeout: 12000 });
+    if (!res || !res.ok) throw new Error('曲目详情请求失败');
+    const data = JSON.parse(await res.text());
+    (Array.isArray(data.songs) ? data.songs : []).forEach(function (s) {
+      if (s && s.id !== undefined && s.id !== null) byId.set(String(s.id), s);
+    });
+  }
+  return ids.map(function (id) { return byId.get(id); }).filter(Boolean);
+}
+
 async function fetchNeteasePlaylistTracks(playlistId) {
   const pidStr = String(playlistId);
   if (neteasePlaylistCacheMap.has(pidStr)) {
@@ -24559,10 +24581,21 @@ async function fetchNeteasePlaylistTracks(playlistId) {
     const data = JSON.parse(text);
     if (!data || data.code !== 200 || !data.playlist) throw new Error('歌单数据返回异常');
     const pl = data.playlist;
-    const rawTracks = pl.tracks || [];
-    const songs = rawTracks.map(t => {
+    const rawTracks = Array.isArray(pl.tracks) ? pl.tracks : [];
+    const trackIds = Array.isArray(pl.trackIds) ? pl.trackIds : [];
+    let fullTracks = rawTracks;
+    if (trackIds.length > rawTracks.length) {
+      try {
+        const complete = await fetchNeteaseSongsByTrackIds(trackIds);
+        if (complete.length > rawTracks.length) fullTracks = complete;
+      } catch (e) {
+        console.warn('补全歌单曲目失败，先使用接口返回的部分曲目:', e);
+      }
+    }
+    const songs = fullTracks.map(t => {
       const arNames = (t.ar || t.artists || []).map(a => a.name).filter(Boolean).join(' ') || '群星';
-      let cover = (t.al && t.al.picUrl) || pl.coverImgUrl || '';
+      const albumObj = t.al || t.album || {};
+      let cover = (albumObj && albumObj.picUrl) || pl.coverImgUrl || '';
       if (cover.startsWith('http://')) cover = cover.replace('http://', 'https://');
       if (cover && !cover.includes('?param=')) cover += '?param=300y300';
       return {
@@ -24571,9 +24604,9 @@ async function fetchNeteasePlaylistTracks(playlistId) {
         title: String(t.name || '').replace(/[\u00b7\/]/g, ' ').trim(),
         name: String(t.name || '').replace(/[\u00b7\/]/g, ' ').trim(),
         artist: String(arNames).replace(/[\u00b7\/]/g, ' ').trim(),
-        album: String((t.al && t.al.name) || '').replace(/[\u00b7\/]/g, ' ').trim(),
+        album: String((albumObj && albumObj.name) || '').replace(/[\u00b7\/]/g, ' ').trim(),
         cover: cover,
-        duration: Math.floor((t.dt || 0) / 1000),
+        duration: Math.floor((t.dt || t.duration || 0) / 1000),
         source: 'netease',
         fileUrl: ''
       };
