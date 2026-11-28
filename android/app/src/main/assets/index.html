@@ -6600,6 +6600,13 @@ margin: auto 4px auto auto !important;
 .api-header-more-btn:active {
 transform: none !important;
 }
+.api-header-more-btn .playlist-more-dots-svg {
+width: 18px !important;
+height: 18px !important;
+fill: currentColor !important;
+stroke: none !important;
+display: block;
+}
 .api-cards-scroll {
 padding: 14px 16px max(36px, calc(24px + var(--safe-bottom, 0px))) !important;
 gap: 12px !important;
@@ -13951,7 +13958,7 @@ transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
       </button>
       <div class="nav-title">音源接口</div>
       <button type="button" class="nav-btn api-header-more-btn ripple-btn" id="apiSourceMoreBtn" onclick="toggleApiSourceMenu(event)" title="更多" aria-label="更多">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">
+        <svg class="playlist-more-dots-svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">
           <circle cx="12" cy="5" r="1.75"></circle>
           <circle cx="12" cy="12" r="1.75"></circle>
           <circle cx="12" cy="19" r="1.75"></circle>

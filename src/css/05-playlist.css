@@ -998,6 +998,13 @@ body.night #viewApiSourcesSubpage .api-cards-scroll {
 .api-header-more-btn:active {
   transform: none !important;
 }
+.api-header-more-btn .playlist-more-dots-svg {
+  width: 18px !important;
+  height: 18px !important;
+  fill: currentColor !important;
+  stroke: none !important;
+  display: block;
+}
 .api-cards-scroll {
   padding: 14px 16px max(36px, calc(24px + var(--safe-bottom, 0px))) !important;
   gap: 12px !important;
