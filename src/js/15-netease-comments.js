@@ -282,7 +282,7 @@ function renderYtInlineReplyNodeHtml(r, isLast, parentCommentId) {
               ${renderYtThumbSvg()}
               <span class="like-count" data-raw-count="${rawLikedCount}">${likedText}</span>
             </button>
-            <button type="button" class="yt-action-btn" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); openCommentReplyTo('${escapeCommentHtml(parentCommentId)}', '${escapeCommentHtml(nick)}')" title="回复">
+            <button type="button" class="yt-action-btn" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); openCommentReplyTo('${escapeCommentHtml(parentCommentId)}', this.getAttribute('data-nick'))" data-nick="${escapeCommentHtml(nick)}" title="回复">
               ${renderYtReplyBubbleSvg()}
             </button>
           </div>
@@ -353,7 +353,7 @@ function renderCommentCardHtml(c) {
 
   return `
     <div class="yt-thread-group ${hasReplies ? 'has-replies' : ''}">
-      <div class="yt-comment-row" onclick="openCommentActiveSheet('@${escapeCommentHtml(nick)}')">
+      <div class="yt-comment-row" data-nick="${escapeCommentHtml(nick)}" onclick="openCommentReplyTo('${c.commentId}', this.getAttribute('data-nick'))">
         <div class="yt-avatar-col">
           <div class="yt-avatar-box">
             <img class="comment-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.src='${fallbackAvatar}'" referrerpolicy="no-referrer" loading="lazy" alt="">
@@ -370,7 +370,7 @@ function renderCommentCardHtml(c) {
               ${renderYtThumbSvg()}
               <span class="like-count" data-raw-count="${rawLikedCount}">${likedText}</span>
             </button>
-            <button type="button" class="yt-action-btn" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); openCommentActiveSheet('@${escapeCommentHtml(nick)}')" title="回复">
+            <button type="button" class="yt-action-btn" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); openCommentReplyTo('${c.commentId}', this.getAttribute('data-nick'))" data-nick="${escapeCommentHtml(nick)}" title="回复">
               ${renderYtReplyBubbleSvg()}
             </button>
           </div>
@@ -861,7 +861,7 @@ function renderSubReplyItemHtml(r, mainC) {
     : '';
 
   return `
-    <div class="sub-reply-item ripple-btn" onclick="openCommentReplyTo('${currentReplyCommentId || ''}', '${escapeCommentHtml(nick)}')">
+    <div class="sub-reply-item ripple-btn" data-nick="${escapeCommentHtml(nick)}" onclick="openCommentReplyTo('${/^\d+$/.test(String(r.replyId)) ? r.replyId : (currentReplyCommentId || '')}', this.getAttribute('data-nick'))">
       <div class="sub-reply-avatar-box">
         <img class="sub-reply-avatar-img" src="${escapeCommentHtml(avatarUrl)}" onerror="this.src='${fallbackAvatar}'" referrerpolicy="no-referrer" loading="lazy" alt="">
       </div>
@@ -1022,13 +1022,19 @@ window.focusCommentComposer = focusCommentComposer;
 function openCommentActiveSheet(replyPrefix) {
   const input = document.getElementById('commentInlineInput');
   if (!input) return;
-  if (replyPrefix) {
-    input.placeholder = '回复 ' + String(replyPrefix).replace(/^@/, '') + '...';
+  const prefix = replyPrefix ? String(replyPrefix) : '';
+  const mention = prefix.indexOf('@') === 0 ? prefix.replace(/^@/, '').trim() : '';
+  if (mention) {
+    /* 真正把 @昵称 写进输入框，用户一眼能看到回复对象，发出时也会带上 beReplied 结构 */
+    input.value = '@' + mention + ' ';
+    try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {}
+    input.placeholder = '回复 ' + mention + '...';
   } else if (currentSubReplyTargetNick) {
     input.placeholder = '回复 ' + currentSubReplyTargetNick + '...';
   } else {
     input.placeholder = '说点什么...';
   }
+  if (typeof handleInlineCommentInput === 'function') handleInlineCommentInput(input);
   try { input.focus(); } catch (e) {}
 }
 
@@ -1041,17 +1047,52 @@ function closeCommentActiveSheet() {
 
 function handleInlineCommentInput(el) {
   const btn = document.getElementById('commentInlineSendBtn');
-  const hasText = !!(el && (el.value || '').trim().length > 0);
+  const raw = el ? (el.value || '') : '';
+  const hasText = !!raw.trim().length;
   if (btn) btn.classList.toggle('has-text', hasText);
+  /* 用户把内容全删掉，回复目标一并复位，避免下一条变成误回复 */
+  if (!hasText) {
+    currentReplyCommentId = null;
+    currentSubReplyTargetNick = null;
+    if (el) el.placeholder = '说点什么...';
+  }
+}
+
+/* 手动在输入框敲 @昵称 也算指定回复对象 */
+function resolveReplyTargetByMention(text) {
+  const m = String(text || '').match(/^@([^\s@]{1,30})\s+/);
+  if (!m) return null;
+  const want = m[1].trim();
+  if (!want) return null;
+  let hit = null;
+  try {
+    if (commentState && commentState.allCommentsMap && commentState.allCommentsMap.forEach) {
+      commentState.allCommentsMap.forEach(function (c) {
+        if (hit || !c || !c.commentId) return;
+        const nick = (c.user && c.user.nickname) ? String(c.user.nickname) : '';
+        if (nick && nick === want) hit = c;
+      });
+    }
+  } catch (e) {}
+  if (!hit) return null;
+  return { id: String(hit.commentId), nick: want };
 }
 
 function handleSendInlineComment() {
   const input = document.getElementById('commentInlineInput');
   const val = input ? (input.value || '').trim() : '';
   if (!val) return;
+  let replyId = currentReplyCommentId;
+  if (!replyId) {
+    const hit = resolveReplyTargetByMention(val);
+    if (hit) {
+      replyId = hit.id;
+      currentSubReplyTargetNick = hit.nick;
+    }
+  }
   if (typeof isNeteaseAccountLoggedIn === 'function' && isNeteaseAccountLoggedIn()
       && typeof submitNeteaseComment === 'function') {
-    submitNeteaseComment(val, currentReplyCommentId, input);
+    submitNeteaseComment(val, replyId, input);
     return;
   }
   if (typeof toast === 'function') {
