@@ -3224,6 +3224,10 @@ function applySongCoverToUI(coverUrl) {
   } else {
     renderDefaultSvg();
   }
+  const commentViewEl = document.getElementById('viewCommentFull');
+  if (commentViewEl && commentViewEl.classList.contains('active') && typeof syncCommentSongCard === 'function') {
+    syncCommentSongCard();
+  }
 }
 
 function toggleCoverDisplayMode() {

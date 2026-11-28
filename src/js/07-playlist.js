@@ -2629,6 +2629,7 @@ function handleDeletePlaylistMenu() {
         libraryTabIndex--;
       }
       activeRadioIndex = libraryTabIndex;
+      if (typeof saveLibrarySelection === 'function') saveLibrarySelection(libraryTabIndex);
       persistData();
       renderLibraryAlbumPills();
       renderVinylDiscs();

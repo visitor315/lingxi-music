@@ -119,11 +119,17 @@ function handlePillLongPress(idx) {
     onConfirm: () => {
       const wasActive = (activeRadioIndex === idx);
       VINYL_ALBUMS.splice(idx, 1);
+      if (libraryTabIndex === idx) {
+        libraryTabIndex = 0;
+      } else if (libraryTabIndex > idx) {
+        libraryTabIndex--;
+      }
       if (wasActive) {
         activeRadioIndex = 0;
       } else if (activeRadioIndex > idx) {
         activeRadioIndex--;
       }
+      if (typeof saveLibrarySelection === 'function') saveLibrarySelection(libraryTabIndex);
       persistData();
       renderLibraryAlbumPills();
       renderVinylDiscs();
@@ -233,6 +239,7 @@ async function selectNeteaseLibraryPlaylist(pid, event) {
 
   libraryTabIndex = albIdx;
   activeRadioIndex = albIdx;
+  saveLibrarySelection(albIdx);
   const alb = VINYL_ALBUMS[albIdx];
   if (alb && (!alb.songs || alb.songs.length === 0)) alb._songsLoading = true;
   renderLibraryAlbumPills();
@@ -381,11 +388,47 @@ function selectLibraryTab(type, event) {
   }
   libraryTabIndex = tabIdx;
   activeRadioIndex = tabIdx;
+  saveLibrarySelection(tabIdx);
   renderLibraryAlbumPills();
   renderSongList();
 }
 
+/* 记住乐库上次选中的分组，重进应用后原样恢复（全部 / 我喜欢的 / 本地 / 自建 / 收藏歌单） */
+const LIBRARY_LAST_ALBUM_KEY = 'lingxi_library_last_album';
+let librarySelectionRestored = false;
+
+function saveLibrarySelection(idx) {
+  try {
+    const alb = (Array.isArray(VINYL_ALBUMS) && VINYL_ALBUMS[idx]) ? VINYL_ALBUMS[idx] : null;
+    const key = (alb && alb.id) ? String(alb.id) : 'alb_all';
+    localStorage.setItem(LIBRARY_LAST_ALBUM_KEY, key);
+  } catch (e) {}
+}
+
+function restoreLibrarySelection() {
+  if (librarySelectionRestored) return;
+  if (!Array.isArray(VINYL_ALBUMS) || !VINYL_ALBUMS.length) return;
+  let key = '';
+  try { key = localStorage.getItem(LIBRARY_LAST_ALBUM_KEY) || ''; } catch (e) {}
+  if (!key) {
+    librarySelectionRestored = true;
+    return;
+  }
+  const idx = VINYL_ALBUMS.findIndex(function (a) { return a && String(a.id) === key; });
+  /* 收藏歌单是异步补进来的，暂时找不到就先不锁死，等下一次渲染再对一次 */
+  if (idx < 0) return;
+  librarySelectionRestored = true;
+  const alb = VINYL_ALBUMS[idx];
+  if (alb && alb.isOnlineNetease && alb.neteaseId && (!alb.songs || !alb.songs.length)) {
+    if (typeof selectNeteaseLibraryPlaylist === 'function') selectNeteaseLibraryPlaylist(alb.neteaseId);
+    return;
+  }
+  libraryTabIndex = idx;
+  activeRadioIndex = idx;
+}
+
 function renderLibraryAlbumPills() {
+  restoreLibrarySelection();
   const panelTitle = document.getElementById('songListPanelTitle');
   const countLabel = document.getElementById('libraryTotalCountLabel');
   const manageBtn = document.getElementById('libraryPlaylistManageBtn');
@@ -415,6 +458,7 @@ function selectLibraryAlbum(idx, event) {
   if (!Array.isArray(VINYL_ALBUMS) || idx < 0 || idx >= VINYL_ALBUMS.length) idx = 0;
   libraryTabIndex = idx;
   activeRadioIndex = idx;
+  saveLibrarySelection(idx);
   renderLibraryAlbumPills();
   renderSongList();
 }

@@ -19,7 +19,8 @@ const LINGXI_BACKUP_SETTING_KEYS = [
   'lingxi_daily_listen_log',
   'lingxi_period_listen_log',
   'lingxi_sleep_finish_track',
-  'lingxi_seen_tutorial_v2'
+  'lingxi_seen_tutorial_v2',
+  'lingxi_library_last_album'
 ];
 
 /* ================== 民间音源（Meting 协议）统一出口 ==================

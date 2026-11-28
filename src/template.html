@@ -1891,7 +1891,7 @@
     </footer>
   </div>
 
-  <!-- 7.5 歌曲评论独立全屏子页（右侧推入 + 项目标准顶栏 + YouTube 连续树状连线楼中楼 + hhznx 纯白单胶囊输入栏） -->
+  <!-- 7.5 歌曲评论独立全屏子页（宣纸水墨风 + 黑胶小唱片歌曲条 + 极简评论列表 + 纯白悬浮单胶囊输入栏） -->
   <div class="view-comment-full" id="viewCommentFull">
     <header class="nav-header sc-comment-header">
       <button type="button" class="nav-btn fine-back ripple-btn" onclick="closeCommentView()" title="返回">
@@ -1900,16 +1900,41 @@
           <polyline points="11.5 18.5 5 12 11.5 5.5"/>
         </svg>
       </button>
-      <div class="nav-title">评论 (<span id="commentDrawerCount">0</span>)</div>
-      <button type="button" class="nav-btn comment-sort-icon-btn ripple-btn" id="commentSortToggleBtn" onclick="toggleCommentSortMode()" title="切换排序">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9.2 20V4L4.5 8.7"/>
-          <path d="M14.8 4V20L19.5 15.3"/>
-        </svg>
-      </button>
+      <div class="nav-title">评论</div>
+      <div class="comment-header-spacer"></div>
     </header>
 
     <div class="comment-full-scroll" id="commentScrollContainer">
+      <!-- 歌曲封面信息条：黑胶小唱片 + 歌名与歌手（轻点返回播放页） -->
+      <div class="comment-song-bar ripple-btn" id="commentSongBar" onclick="closeCommentView()">
+        <div class="comment-vinyl-disc" id="commentVinylDisc">
+          <div class="comment-vinyl-core">
+            <img class="comment-vinyl-cover" id="commentSongCover" alt="" referrerpolicy="no-referrer" style="display:none;">
+            <span class="comment-vinyl-fallback" id="commentSongCoverFallback">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+        <div class="comment-song-meta">
+          <div class="comment-song-title" id="commentSongTitle">灵犀音乐</div>
+          <div class="comment-song-artist" id="commentSongArtist">未知歌手</div>
+        </div>
+      </div>
+
+      <!-- 满宽宣纸微隔断带 -->
+      <div class="comment-section-gap"></div>
+
+      <!-- 评论计数与排序栏 -->
+      <div class="comment-toolbar-row">
+        <div class="comment-toolbar-title">评论<span class="comment-toolbar-count" id="commentDrawerCountWrap" style="display:none;">(<span id="commentDrawerCount">0</span>)</span></div>
+        <div class="comment-sort-tabs" role="tablist" aria-label="评论排序">
+          <button type="button" class="comment-sort-tab is-active" id="commentSortHotBtn" onclick="setCommentSortMode('hot')">最热</button>
+          <button type="button" class="comment-sort-tab" id="commentSortLatestBtn" onclick="setCommentSortMode('latest')">最新</button>
+        </div>
+      </div>
+
       <div class="comment-list-container" id="commentListContainer"></div>
 
       <div class="comment-end-art-box" id="commentEndArtBox" style="display:none;">
