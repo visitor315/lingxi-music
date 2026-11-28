@@ -320,7 +320,7 @@ function getYtQuoteRef(c) {
   return { nick: nick, avatarUrl: avatarUrl, text: text, id: /^\d+$/.test(rid) ? rid : String(c.commentId || '') };
 }
 
-/* 回复前缀与方案二双行柔纸引文卡 */
+/* 方案五：书卷纯字注脚引用 */
 function renderYtQuotePrefixHtml(c) {
   const ref = getYtQuoteRef(c);
   if (!ref || !ref.nick || ref.text) return '';
@@ -330,16 +330,8 @@ function renderYtQuotePrefixHtml(c) {
 function renderCommentQuoteBlockHtml(c) {
   const ref = getYtQuoteRef(c);
   if (!ref || !ref.text) return '';
-  const quoteMarkSvg = '<svg class="cm-quote-mark" viewBox="0 0 24 18" aria-hidden="true"><path d="M5.6 17.2C2.3 17.2 0 14.8 0 11.1 0 5.5 3.6 1.6 9.3.2l1.1 2.4C6.9 3.8 5.2 5.9 4.9 8.6c.4-.2 1-.3 1.6-.3 2.5 0 4.4 1.9 4.4 4.4 0 2.6-2 4.5-5.3 4.5zm12.9 0c-3.3 0-5.6-2.4-5.6-6.1 0-5.6 3.6-9.5 9.3-10.9l1.1 2.4c-3.5 1.2-5.2 3.3-5.5 6 .4-.2 1-.3 1.6-.3 2.5 0 4.4 1.9 4.4 4.4 0 2.6-2 4.5-5.3 4.5z"/></svg>';
-  const fallbackAv = getHhznxAvatarUrl(ref.nick || ref.id || 'q');
-  const avSrc = ref.avatarUrl || fallbackAv;
-  const avatarHtml = ref.nick
-    ? `<img class="cm-quote-avatar" src="${escapeCommentHtml(avSrc)}" onerror="this.onerror=null;this.src='${fallbackAv}'" referrerpolicy="no-referrer" loading="lazy" alt="">`
-    : '';
-  const nickHtml = ref.nick
-    ? `<span class="cm-quote-nick">${escapeCommentHtml(ref.nick)}</span>`
-    : '';
-  return `<div class="cm-quote-block"><div class="cm-quote-head">${quoteMarkSvg}${avatarHtml}${nickHtml}</div><div class="cm-quote-text">${formatCommentContent(ref.text)}</div></div>`;
+  const nickPart = ref.nick ? `<span class="cm-quote-nick">${escapeCommentHtml(ref.nick)}</span>：` : '';
+  return `<div class="cm-quote-block">「${nickPart}${formatCommentContent(ref.text)}」</div>`;
 }
 
 function updateCommentCountDisplay(total) {
