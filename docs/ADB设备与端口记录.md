@@ -61,3 +61,6 @@
 | 2026-11-28 | 192.168.2.44:5555 | 云端 Release v2.6.21 安装（md5 1BE16E3997D146D52214E7B9DB0E8786，经 ghfast 镜像下载） | 成功，V2352A / 10CE8T048B000CP |
 | 2026-11-28 | 192.168.2.69:39893 | adb connect（一加 7 / GM1900，root 机，端口 39893） | 成功 |
 | 2026-11-28 | 192.168.2.69:39893 | adb install -r（v2.6.21 / 114 云端 Release 包，md5 1BE16E3997D146D52214E7B9DB0E8786） | 成功，从 2.6.8 / 101 直接覆盖升级 |
+| 2026-11-28 | 192.168.2.69:5555 | adb tcpip 5555 固定端口并重连 | 成功（一加 7 / GM1900） |
+| 2026-11-28 | 192.168.2.69:5555 | adb install -r（安装器 ACTION_INSTALL_PACKAGE 修复版，md5 B5503D711CAAC559D3CC68E1DA1EB199） | 成功 |
+| 2026-11-28 | 192.168.2.44:5555 | adb install -r（同一修复版） | 失败：INSTALL_FAILED_ABORTED: User rejected permissions，设备端未确认 |

@@ -1330,11 +1330,25 @@ public class MainActivity extends Activity {
 
         try {
             Uri apkUri = LingXiFileProvider.getUriForFile(this, apkFile);
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            /* 优先走系统安装器专用 Action：ACTION_VIEW 会被第三方文件管理器（如 MT 管理器）
+               抢走，它把安装包复制到自己的私有目录后再调安装器，Android 11 起安装器读不到
+               那个目录，就会报 INSTALL_PARSE_FAILED_NOT_APK */
+            Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
+            intent.setData(apkUri);
+            intent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
+            intent.putExtra(Intent.EXTRA_RETURN_RESULT, false);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(intent);
+            intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            try {
+                startActivity(intent);
+            } catch (Exception noInstaller) {
+                Intent fallback = new Intent(Intent.ACTION_VIEW);
+                fallback.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(fallback);
+            }
         } catch (Exception e) {
             notifyUpdateFailed("唤起安装程序失败: " + e.getMessage());
         }
