@@ -1,6 +1,6 @@
 {
-  "versionCode": 110,
-  "versionName": "2.6.17",
-  "changelog": "1. 自定义音源保存前先做真实检测，搜索和取流都验证，未通过的不自动启用；\n2. 音源取流出错后自动降级 10 分钟并绕开换源，填错地址不会再拖死整站播放；\n3. 自动识别改为实测 Meting 与 GDStudio，按真实可用的协议保存；\n4. 音源卡片改为显示真实域名与实测延迟，去掉写死的版本号，并新增导入导出配置与重新检测；\n5. 曲库备份恢复时一并带上自定义音源与主源设置。",
-  "downloadUrl": "https://ghfast.top/https://github.com/visitor315/lingxi-music/releases/download/v2.6.17/LingXiMusic.apk"
+  "versionCode": 111,
+  "versionName": "2.6.18",
+  "changelog": "1. 界面全面重构：发现页、曲库、播放页、设置页重新排版，层级更清楚，操作更顺手；\n2. 接入网易云歌单：别人的歌单也能直接打开来看，喜欢的可以收进自己的曲库；\n3. 支持网易云账号登录：登录后同步云端歌单与收藏，喜欢列表和歌单互通；\n4. 播放页新增评论区：能直接看网易云的真实评论。",
+  "downloadUrl": "https://ghfast.top/https://github.com/visitor315/lingxi-music/releases/download/v2.6.18/LingXiMusic.apk"
 }

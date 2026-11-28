@@ -2675,9 +2675,9 @@ public class MainActivity extends Activity {
         public String getAppVersion() {
             try {
                 PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-                return "2.6.17";
+                return "2.6.18";
             } catch (Exception e) {
-                return "2.6.17";
+                return "2.6.18";
             }
         }
 
@@ -2691,7 +2691,7 @@ public class MainActivity extends Activity {
                     return pInfo.versionCode;
                 }
             } catch (Exception e) {
-                return 110;
+                return 111;
             }
         }
 
