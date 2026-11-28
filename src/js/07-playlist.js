@@ -3793,7 +3793,7 @@ function renderMineStatsDashboard() {
   const artistListEl = document.getElementById('mineArtistRankList');
   if (artistListEl) {
     if (topArtists.length === 0) {
-      artistListEl.innerHTML = '<div class="mine-insight-empty">多听几首歌，这里会记下你偏爱的声音</div>';
+      artistListEl.innerHTML = '<div class="mine-insight-empty">多听几首歌，这里会记下你的口味</div>';
     } else {
       const topVal = topArtists[0][1] || 1;
       const unitLabel = useHistorySource ? '次' : '首';
@@ -3819,10 +3819,10 @@ function renderMineStatsDashboard() {
 
   // 4. 听歌节律四时段分布（优先实时计时分布，不足时用历史播放时间戳补充）
   const periodDefs = [
-    { key: 'morning', label: '晨间', title: '偏爱晨间聆听' },
-    { key: 'afternoon', label: '午后', title: '偏爱午后聆听' },
-    { key: 'evening', label: '傍晚', title: '偏爱傍晚聆听' },
-    { key: 'night', label: '深夜', title: '偏爱深夜聆听' }
+    { key: 'morning', label: '晨间', title: '最常在晨间听歌' },
+    { key: 'afternoon', label: '午后', title: '最常在午后听歌' },
+    { key: 'evening', label: '傍晚', title: '最常在傍晚听歌' },
+    { key: 'night', label: '深夜', title: '最常在深夜听歌' }
   ];
   const storedPeriodMap = getMinePeriodListenMap();
   const periodWeights = { morning: 0, afternoon: 0, evening: 0, night: 0 };
@@ -3957,10 +3957,10 @@ const MINE_JOURNAL_FALLBACK_COLORS = [
   'linear-gradient(145deg, #4A5D6E, #24303B)'
 ];
 const MINE_JOURNAL_PERIODS = [
-  { key: 'morning', label: '晨间', insight: '偏爱晨间聆听', x: 40 },
-  { key: 'afternoon', label: '午后', insight: '偏爱午后聆听', x: 120 },
-  { key: 'evening', label: '傍晚', insight: '偏爱傍晚聆听', x: 200 },
-  { key: 'night', label: '深夜', insight: '偏爱深夜聆听', x: 280 }
+  { key: 'morning', label: '晨间', insight: '此刻是晨间', x: 40 },
+  { key: 'afternoon', label: '午后', insight: '此刻是午后', x: 120 },
+  { key: 'evening', label: '傍晚', insight: '此刻是傍晚', x: 200 },
+  { key: 'night', label: '深夜', insight: '此刻是深夜', x: 280 }
 ];
 const MINE_JOURNAL_IDLE_WEIGHTS = { morning: 4, afternoon: 46, evening: 6, night: 88 };
 let mineVinylTracksCache = [];

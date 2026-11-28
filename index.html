@@ -8458,6 +8458,37 @@ word-break: break-word;
 body.night .yt-content {
 color: #EFECE5;
 }
+/* 引用条：这条评论回复了谁，与被引用原文，一行灰色小字，点它可继续回复被引用者 */
+.yt-quote-line {
+display: flex;
+align-items: baseline;
+gap: 6px;
+margin-top: 6px;
+padding-left: 8px;
+border-left: 2px solid rgba(20, 20, 19, 0.12);
+font-size: calc(12.6px * var(--app-font-scale, 1));
+line-height: 1.5;
+color: var(--ink-gray, #8A8880);
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+}
+body.night .yt-quote-line {
+border-left-color: rgba(250, 249, 245, 0.16);
+color: #A7A39B;
+}
+.yt-quote-at {
+flex-shrink: 0;
+color: var(--ink-gray, #8A8880);
+}
+.yt-quote-text {
+flex: 1;
+min-width: 0;
+overflow: hidden;
+text-overflow: ellipsis;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+}
 /* YouTube 极简操作行（细线赞 + 计数 + 细线气泡回复） */
 .yt-actions-row {
 display: flex;
@@ -31716,7 +31747,7 @@ function renderMineStatsDashboard() {
   const artistListEl = document.getElementById('mineArtistRankList');
   if (artistListEl) {
     if (topArtists.length === 0) {
-      artistListEl.innerHTML = '<div class="mine-insight-empty">多听几首歌，这里会记下你偏爱的声音</div>';
+      artistListEl.innerHTML = '<div class="mine-insight-empty">多听几首歌，这里会记下你的口味</div>';
     } else {
       const topVal = topArtists[0][1] || 1;
       const unitLabel = useHistorySource ? '次' : '首';
@@ -31742,10 +31773,10 @@ function renderMineStatsDashboard() {
 
   // 4. 听歌节律四时段分布（优先实时计时分布，不足时用历史播放时间戳补充）
   const periodDefs = [
-    { key: 'morning', label: '晨间', title: '偏爱晨间聆听' },
-    { key: 'afternoon', label: '午后', title: '偏爱午后聆听' },
-    { key: 'evening', label: '傍晚', title: '偏爱傍晚聆听' },
-    { key: 'night', label: '深夜', title: '偏爱深夜聆听' }
+    { key: 'morning', label: '晨间', title: '最常在晨间听歌' },
+    { key: 'afternoon', label: '午后', title: '最常在午后听歌' },
+    { key: 'evening', label: '傍晚', title: '最常在傍晚听歌' },
+    { key: 'night', label: '深夜', title: '最常在深夜听歌' }
   ];
   const storedPeriodMap = getMinePeriodListenMap();
   const periodWeights = { morning: 0, afternoon: 0, evening: 0, night: 0 };
@@ -31880,10 +31911,10 @@ const MINE_JOURNAL_FALLBACK_COLORS = [
   'linear-gradient(145deg, #4A5D6E, #24303B)'
 ];
 const MINE_JOURNAL_PERIODS = [
-  { key: 'morning', label: '晨间', insight: '偏爱晨间聆听', x: 40 },
-  { key: 'afternoon', label: '午后', insight: '偏爱午后聆听', x: 120 },
-  { key: 'evening', label: '傍晚', insight: '偏爱傍晚聆听', x: 200 },
-  { key: 'night', label: '深夜', insight: '偏爱深夜聆听', x: 280 }
+  { key: 'morning', label: '晨间', insight: '此刻是晨间', x: 40 },
+  { key: 'afternoon', label: '午后', insight: '此刻是午后', x: 120 },
+  { key: 'evening', label: '傍晚', insight: '此刻是傍晚', x: 200 },
+  { key: 'night', label: '深夜', insight: '此刻是深夜', x: 280 }
 ];
 const MINE_JOURNAL_IDLE_WEIGHTS = { morning: 4, afternoon: 46, evening: 6, night: 88 };
 let mineVinylTracksCache = [];
@@ -39546,31 +39577,32 @@ function renderYtInlineReplyNodeHtml(r, isLast, parentCommentId) {
 }
 
 function renderYtRepliesTreeHtml(c) {
-  if (!c || !Array.isArray(c.beReplied) || c.beReplied.length === 0 || !c.beReplied[0]) return '';
-  const cId = String(c.commentId);
-  const allReplies = getSubRepliesForComment(c);
-  if (!allReplies.length) return '';
+  /* 小芸音乐公开列表里 beReplied 表示「这条评论回复了谁」，不是它下面的楼层列表，
+     早前当成楼层渲染会把昵称与内容全部错位，这里统一改为内容下方的引用条 */
+  return renderYtQuoteLineHtml(c);
+}
 
-  const isExpanded = expandedCommentThreadIds.has(cId);
-  const visibleReplies = isExpanded ? allReplies : allReplies.slice(0, 1);
-  const remainingCount = Math.max(0, allReplies.length - visibleReplies.length);
-  const showMoreBtn = allReplies.length > 1;
+function getYtQuoteRef(c) {
+  if (!c || !Array.isArray(c.beReplied) || !c.beReplied.length) return null;
+  const ref = c.beReplied[0];
+  if (!ref) return null;
+  const nick = (ref.user && ref.user.nickname) ? String(ref.user.nickname) : '';
+  const text = String(ref.content || '').replace(/^\s+|\s+$/g, '');
+  if (!nick && !text) return null;
+  const rid = (ref.beRepliedCommentId !== undefined && ref.beRepliedCommentId !== null)
+    ? String(ref.beRepliedCommentId)
+    : ((ref.commentId !== undefined && ref.commentId !== null) ? String(ref.commentId) : '');
+  return { nick: nick, text: text, id: /^\d+$/.test(rid) ? rid : String(c.commentId || '') };
+}
 
-  const nodesHtml = visibleReplies.map((r, idx) => {
-    const isLast = !showMoreBtn && (idx === visibleReplies.length - 1);
-    return renderYtInlineReplyNodeHtml(r, isLast, cId);
-  }).join('');
-
-  const moreBtnHtml = showMoreBtn ? `
-    <div class="yt-more-replies-node">
-      <button type="button" class="yt-more-replies-btn ${isExpanded ? 'is-expanded' : ''}" onclick="event.stopPropagation(); toggleCommentRepliesExpand('${cId}')">
-        <span>${isExpanded ? '收起回复' : `${remainingCount} 条回复`}</span>
-        <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
-    </div>
-  ` : '';
-
-  return `<div class="yt-replies-tree" id="ytRepliesTree_${cId}">${nodesHtml}${moreBtnHtml}</div>`;
+function renderYtQuoteLineHtml(c) {
+  const ref = getYtQuoteRef(c);
+  if (!ref) return '';
+  const nick = ref.nick || '云村村民';
+  return `<div class="yt-quote-line" data-nick="${escapeCommentHtml(nick)}" onclick="event.stopPropagation(); openCommentReplyTo('${ref.id}', this.getAttribute('data-nick'))">`
+    + `<span class="yt-quote-at">回复 @${escapeCommentHtml(nick)}</span>`
+    + `<span class="yt-quote-text">${formatCommentContent(ref.text)}</span>`
+    + '</div>';
 }
 
 function toggleCommentRepliesExpand(commentId) {
@@ -39685,15 +39717,32 @@ function prependOwnCommentLocally(remoteComment, content, replyToId) {
     : ('local_' + Date.now().toString(36));
   if (commentState.loadedCommentIds && commentState.loadedCommentIds.has(commentId)) return;
 
+  /* 自己发的回复也要带上被回复对象，本地立刻能看到“回复 @某人”的引用条 */
+  let quoteRef = null;
+  if (replyToId && commentState.allCommentsMap && commentState.allCommentsMap.get) {
+    const parent = commentState.allCommentsMap.get(String(replyToId));
+    if (parent) {
+      quoteRef = {
+        beRepliedCommentId: String(replyToId),
+        content: String(parent.content || ''),
+        user: { nickname: (parent.user && parent.user.nickname) ? String(parent.user.nickname) : '云村村民' }
+      };
+    }
+  }
+  let ownText = String(content);
+  if (quoteRef && quoteRef.user.nickname) {
+    ownText = ownText.replace(new RegExp('^@' + quoteRef.user.nickname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+'), '');
+  }
+
   const entry = {
     commentId: commentId,
-    content: String(content),
+    content: ownText,
     time: Number(remoteComment && remoteComment.time) || Math.floor(Date.now() / 1000),
     timeStr: (remoteComment && remoteComment.timeStr) ? String(remoteComment.timeStr) : '',
     likedCount: Number(remoteComment && remoteComment.likedCount) || 0,
     liked: false,
     ipLocation: { location: (remoteComment && remoteComment.ipLocation && remoteComment.ipLocation.location) ? String(remoteComment.ipLocation.location) : '' },
-    beReplied: [],
+    beReplied: quoteRef ? [quoteRef] : [],
     user: {
       userId: remoteUser && remoteUser.userId ? remoteUser.userId : (account && account.uid ? account.uid : ''),
       nickname: remoteUser && remoteUser.nickname ? String(remoteUser.nickname) : ((account && account.nickname) || '我'),
@@ -40043,26 +40092,9 @@ let currentSubReplyTargetNick = null;
 let currentReplyCommentId = null;
 
 function getSubRepliesForComment(c) {
-  const replies = [];
-  const cId = String(c ? c.commentId : '');
-  if (c && Array.isArray(c.beReplied)) {
-    c.beReplied.forEach((r, idx) => {
-      if (!r || !r.content) return;
-      replies.push({
-        replyId: String((r.commentId !== undefined && r.commentId !== null) ? r.commentId : ('rep_' + cId + '_' + idx)),
-        user: {
-          nickname: (r.user && r.user.nickname) ? r.user.nickname : '云村村民',
-          avatarUrl: (r.user && r.user.avatarUrl) ? r.user.avatarUrl : ''
-        },
-        content: r.content || '',
-        timeStr: '',
-        location: '',
-        likedCount: Number(r.likedCount) || 0,
-        replyTo: null
-      });
-    });
-  }
-  return replies;
+  /* 公开评论接口不返回某条评论下的楼层列表，只有「回复了谁」这一条引用关系。
+     为避免昵称与楼层错位，这里不再伪造子回复列表，楼层视图只展示主评论与引用条。 */
+  return [];
 }
 
 function renderSubRepliesMainCardHtml(c) {
@@ -40094,6 +40126,7 @@ function renderSubRepliesMainCardHtml(c) {
           </div>
         </div>
         <div class="comment-content">${formatCommentContent(c.content)}</div>
+        ${renderYtQuoteLineHtml(c)}
       </div>
     </div>
   `;
