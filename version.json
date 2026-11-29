@@ -1,6 +1,7 @@
 {
-  "versionCode": 114,
-  "versionName": "2.6.21",
+  "versionCode": 115,
+  "versionName": "2.6.22",
   "changelog": "1. 界面全面重构，发现页、曲库、播放页、设置页重新排版；\n2. 接入网易云歌单，别人的歌单也能直接打开来看；\n3. 支持网易云账号登录，同步云端歌单与收藏；\n4. 播放页新增评论区，支持直接回复他人并显示引用；\n5. 支持自行切换音源，音源接口改为右上角菜单，检测结果直接显示在音源名称后；\n6. 乐库会记住上次选中的歌单分组，进听歌节奏页默认落在当前时段；\n7. 修复了已知问题。",
-  "downloadUrl": "https://ghfast.top/https://github.com/visitor315/lingxi-music/releases/download/v2.6.21/LingXiMusic.apk"
+  "downloadUrl": "https://ghfast.top/https://github.com/visitor315/lingxi-music/releases/download/v2.6.22/LingXiMusic.apk"
 }
+
